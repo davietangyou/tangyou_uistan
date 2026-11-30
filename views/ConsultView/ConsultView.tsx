@@ -1,4 +1,5 @@
 import React from 'react';
+import {Bookmark} from 'lucide-react';
 import {View} from '../../utils/types';
 import {confirmThen, Toast, UI_ICON_DEFAULTS, uiIcons} from '../../components/ui';
 import type {ConsultViewProps} from './types';
@@ -18,7 +19,6 @@ export const ConsultView: React.FC<ConsultViewProps> = (props) => {
         handleClearChatHistory,
     } = vm;
 
-    const NoteIcon = uiIcons.note;
     const NewChatIcon = uiIcons.newChat;
     const LoadingIcon = uiIcons.loading;
     const Chevron = uiIcons.forward;
@@ -64,7 +64,7 @@ export const ConsultView: React.FC<ConsultViewProps> = (props) => {
                     className="ds-consult-memo ds-control"
                     title="聊天時隨手記下想問醫生的問題"
                 >
-                    <NoteIcon size={UI_ICON_DEFAULTS.size} strokeWidth={UI_ICON_DEFAULTS.strokeWidth} aria-hidden="true" />
+                    <Bookmark size={22} strokeWidth={1.8} aria-hidden="true" />
                     <span>隨手記問診備忘</span>
                     <span className="ds-consult-memo-count t-caption">
                         {(profile.savedDoctorQuestions || []).length}

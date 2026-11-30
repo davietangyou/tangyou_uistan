@@ -1,0 +1,54 @@
+/* 問 AI aligned to the reference app (DiaGuide HK chat page) — layout and
+   style only. DOM, copy, request payloads and flows are unchanged; loads
+   after native.css so these values win over the earlier passes. */
+
+/* Page colour: the reference chat page is #f7faf8. */
+.ds-shell-canvas:has(.ds-consult),
+.ds-shell-canvas:has(.ds-consult) .ds-shell-column { background: #f7faf8; }
+.ds-consult .ds-consult-composer { background: #f7faf8; }
+
+/* 隨手記 bar: reference chat-question-entry — sage fill, 18px radius,
+   14px inset, white 32px count disc. */
+.ds-consult .ds-consult-memo {
+    min-height: 52px;
+    padding: 0 14px;
+    border-radius: 18px;
+    background: #dce8cc;
+    color: #373531;
+}
+.ds-consult .ds-consult-memo-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 32px;
+    height: 32px;
+    padding: 0 6px;
+    border-radius: 50%;
+    background: #fff;
+    color: #373531;
+}
+
+/* Topic cards: reference chat-topic — 128px tall, 12px inset. */
+.ds-consult .ds-consult-shortcut { min-height: 128px; padding: 12px; }
+.ds-consult .ds-consult-shortcut:last-child:nth-child(odd) { min-height: 0; }
+.ds-consult .ds-consult-shortcut-list { gap: 12px; }
+
+/* Composer: reference chat-entry — a 76px white pill, 38px radius, 10px
+   inset, no outline or shadow at rest (focus ring kept for keyboard users). */
+.ds-consult .ds-consult-composer { padding-inline: 0; margin-inline: -2px; }
+.ds-consult .ds-consult-capsule {
+    align-items: center;
+    gap: 6px;
+    min-height: 76px;
+    padding: 10px;
+    border-color: transparent;
+    border-radius: 38px;
+    box-shadow: none;
+}
+.ds-consult .ds-consult-capsule .ds-consult-upload { color: #373531; }
+.ds-consult .ds-consult-memo { line-height: 27px; }
+
+/* Send: as the reference, the send disc only appears once there is something
+   to send (an empty field shows field + mic only); sage when ready. */
+.ds-consult .ds-consult-capsule:has(.ds-consult-input:placeholder-shown) .ds-consult-send.is-idle { display: none; }
+.ds-consult .ds-consult-send:not(.is-idle) { background: #dce8cc; color: #373531; }

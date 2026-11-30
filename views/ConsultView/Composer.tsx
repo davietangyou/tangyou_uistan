@@ -1,5 +1,6 @@
 import {useRef, useState} from 'react';
 import type {ConsultViewModel} from './useConsultViewModel';
+import {Plus} from 'lucide-react';
 import {Icon} from '../../components/ui';
 
 /** Hidden file input and the composer (attachment preview, textarea, tools, send). */
@@ -98,7 +99,7 @@ export function Composer({vm}: {vm: ConsultViewModel}) {
                         aria-label="拍照或上傳相片"
                         className="ds-consult-tool ds-consult-upload ds-control"
                     >
-                        <Icon name="camera" />
+                        <Plus size={28} strokeWidth={1.8} aria-hidden="true" />
                     </button>
 
                     <label htmlFor="chat-input-box" className="ds-sr-only">輸入您的控糖疑問</label>

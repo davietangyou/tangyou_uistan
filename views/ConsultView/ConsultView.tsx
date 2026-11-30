@@ -56,7 +56,7 @@ export const ConsultView: React.FC<ConsultViewProps> = (props) => {
                 </Toast>
             )}
 
-            {/* 頂部操作列：隨手記問診備忘 + 開啟新對話 */}
+            {/* 頂部操作列：隨手記覆診問題 + 開啟新對話 */}
             <div className="ds-consult-bar">
                 <button
                     type="button"
@@ -65,7 +65,7 @@ export const ConsultView: React.FC<ConsultViewProps> = (props) => {
                     title="聊天時隨手記下想問醫生的問題"
                 >
                     <Bookmark size={22} strokeWidth={1.8} aria-hidden="true" />
-                    <span>隨手記問診備忘</span>
+                    <span>隨手記覆診問題</span>
                     <span className="ds-consult-memo-count t-caption">
                         {(profile.savedDoctorQuestions || []).length}
                     </span>

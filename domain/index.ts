@@ -20,5 +20,5 @@ export { toggleNextClinicQuestionOnProfile, addSavedDoctorQuestion, deleteSavedD
 export { timeOfDayGreeting, personalGreeting } from './greeting';
 export { clinicDateReminder } from './clinicDate';
 export type { DateReminderStatus } from './clinicDate';
-export { loadClinicStatus, persistClinicStatus, loadMicOffset, persistMicOffset } from './uiState';
-export type { ClinicStatus, MicOffset } from './uiState';
+export { loadClinicStatus, persistClinicStatus, loadMicOffset, persistMicOffset, loadSetupState, persistSetupState, loadProfileUi, persistProfileUi } from './uiState';
+export type { ClinicStatus, MicOffset, SetupState, ProfileUi } from './uiState';

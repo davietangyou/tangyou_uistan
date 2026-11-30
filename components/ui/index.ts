@@ -14,6 +14,7 @@ export {Icon} from './Icon';
 export {Segmented, type SegmentedOption, type SegmentedProps} from './Segmented';
 export {StatTile, type StatTileProps, type StatTone} from './StatTile';
 export {Toast, type ToastProps} from './Toast';
+export {FlashToastHost, flashToast} from './FlashToast';
 export {WheelPicker, type WheelOption, type WheelPickerProps} from './WheelPicker';
 export {UI_ICON_DEFAULTS, uiIcons, type UiIconName} from './icons';
 export {SlowWaitNote, SLOW_WAIT_TEXT} from './SlowWaitNote';

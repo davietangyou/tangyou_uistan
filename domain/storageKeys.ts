@@ -13,6 +13,8 @@ export const STORAGE_KEYS = {
     // UI-only state (never read when building 問 AI requests):
     clinicStatus: 'dia_clinic_status',
     micPosition: 'dia_mic_position',
+    setup: 'dia_setup',
+    profileUi: 'dia_profile_ui',
 } as const;
 
 /**

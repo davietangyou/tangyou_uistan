@@ -1,7 +1,6 @@
-import type {OnboardingViewModel} from './useOnboardingViewModel';
 
 /** Quiet first screen: brand, title, one line of purpose, then 開始使用. */
-export function WelcomeHeader({onStart}: {vm?: OnboardingViewModel; onStart: () => void}) {
+export function WelcomeHeader({onStart}: {onStart: () => void}) {
     return (
         <div className="ds-root ds-onboarding is-welcome">
             <main className="ds-ob-welcome" aria-labelledby="welcome-title">

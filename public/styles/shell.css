@@ -365,13 +365,10 @@ html[data-subpages] .ds-shell-mic {
     color: inherit;
 }
 
-/* 首次設定: the voice button floats just above the wizard's pinned action bar. */
-html:has(.ds-onboarding) .ds-shell-mic {
-    bottom: calc(env(safe-area-inset-bottom, 0px) + 128px);
-}
-
-html:has(.ds-onboarding .large-font, .large-font .ds-onboarding) .ds-shell-mic {
-    bottom: calc(env(safe-area-inset-bottom, 0px) + 140px);
+/* Profile editors and 首次設定 (reference): the voice button sits in the corner, 16px up, over the end of
+   the full-width 稍後填寫 / 儲存 bar, as the reference app places it. */
+html:has(.ds-profile-editor-layer) .ds-shell-mic {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
 }
 
 /* A bottom sheet (shared or the quick memo) is open: like a sub-page, the nav

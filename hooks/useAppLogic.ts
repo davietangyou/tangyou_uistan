@@ -15,6 +15,7 @@
 
 import {useMemo, useState} from 'react';
 import {View} from '../utils/types';
+import {loadSetupState} from '../domain';
 import {useSpeechFocus} from './useSpeechFocus';
 import {useConsultState} from './appLogic/useConsultState';
 import {useDataUpload} from './appLogic/useDataUpload';
@@ -37,7 +38,8 @@ export const useAppLogic = () => {
 
     // 3. Navigation State (导航与视图)
     const [view, setView] = useState<View>(() => {
-        if (!profile.age || !profile.gender) return View.Onboarding;
+        // 首次設定：未有年齡／性別（與之前相同），或 5 步設定做到一半（dia_setup 仍是 active）。
+        if (!profile.age || !profile.gender || loadSetupState()?.status === 'active') return View.Onboarding;
         return View.Home;
     });
 

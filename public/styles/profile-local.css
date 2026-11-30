@@ -1,0 +1,35 @@
+/* Hand edits for the reference profile editors / first-run setup (profile-ref.css is generated). */
+.rx.profile-scope, .rx .profile-scope {
+    --ui-blue: #d7eaf0; --ui-purple: #e8def1; --ui-yellow: #f7e8a7; --ui-brand: #dce8cc; --ui-muted: #596153; --ui-surface: #fff;
+}
+/* The reference editor fills its app frame; ours is a fixed layer over the app column. */
+.rx.profile-editor.ds-profile-editor-layer {
+    position: fixed;
+    inset: 0 auto 0 50%;
+    translate: -50% 0;
+    width: min(100vw, var(--shell-column, 520px));
+    height: auto;
+    z-index: 45;
+    background: var(--profile-bg, #f7f9f5);
+    animation: ds-profile-editor-in .24s cubic-bezier(.2,.8,.2,1) both;
+}
+@keyframes ds-profile-editor-in { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .rx.profile-editor.ds-profile-editor-layer { animation: none; } }
+/* Keyboard open: the layer ends at the keyboard and the save bar stops floating (reference compact viewport). */
+html[data-keyboard] .rx.profile-editor.ds-profile-editor-layer { bottom: var(--ds-kb-inset, 0px); }
+html[data-keyboard] .rx.profile-editor .profile-save-bar { position: static; }
+html[data-keyboard] .rx.profile-editor .profile-setup-progress { display: none; }
+/* The setup view itself has nothing behind the layer. */
+.ds-onboarding.is-setup { min-height: 100%; }
+/* Touch floors: the reference sizes already give 56px+ controls (min-height on .profile-input/.profile-choice/
+   .profile-save etc.), so only the back button gets an explicit 48 / 56px floor here. */
+.rx.profile-editor .profile-back { min-width: 48px; min-height: 48px; }
+.rx.rx-lf.profile-editor .profile-back { min-width: 56px; min-height: 56px; }
+/* Fields at 16px+ so iOS does not zoom. */
+.rx.profile-editor :is(input, textarea) { font-size: max(16px, 1em); }
+/* 飲食與運動 panel headers: the reference grows the tap area with a ::before; here the button itself grows into the
+   panel padding (same look, measured 57px+ normal / 63px+ large so the touch floor holds). */
+.rx.profile-editor .lifestyle-toggle { margin-block: -12px; padding-block: 12px; }
+.rx.profile-editor .lifestyle-toggle::before { content: none; }
+/* Large type: condition chips stay at the 56px touch floor (reference large chips measure 54px). */
+.rx.rx-lf.profile-editor .profile-chip { min-height: 56px; }

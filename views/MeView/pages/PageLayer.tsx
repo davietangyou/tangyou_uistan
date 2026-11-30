@@ -3,12 +3,13 @@
  * portalled into the view layer (so the voice button stays above it), hides the nav, and the system back
  * gesture closes it like the on-screen back button.
  */
-import React, { useContext, useEffect, useId, useLayoutEffect, useRef } from 'react';
+import React, { useCallback, useContext, useEffect, useId, useLayoutEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import {overlayRoot} from '../../../components/shell/overlayRoot';
 import { RxLargeFont } from '../../GlucoseView/parts/DeviceModal';
 import { backFromSubPage, dropSubPage, pushSubPage } from '../../../components/shell/subPageHistory';
 import { ViewPaneContext } from '../../../components/shell/viewPane';
+import { useLeaveGhost } from '../../../components/shell/leaveGhost';
 
 export interface PageLayerApi { back: () => void }
 
@@ -22,6 +23,8 @@ export function PageLayer({ onClose, className, label, children }: {
     const large = useContext(RxLargeFont);
     const pane = useContext(ViewPaneContext);
     const root = useRef<HTMLDivElement>(null);
+    const ghost = useLeaveGhost<HTMLDivElement>();
+    const setRoot = useCallback((node: HTMLDivElement | null) => { root.current = node; return ghost(node); }, [ghost]);
     const closeRef = useRef(onClose);
     closeRef.current = onClose;
 
@@ -40,7 +43,7 @@ export function PageLayer({ onClose, className, label, children }: {
 
     const back = () => backFromSubPage(id, () => closeRef.current());
     return createPortal(
-        <div ref={root} className={`rx${large ? ' rx-lf' : ''} ds-ref-page-layer ${className || ''}`} role="dialog" aria-modal="true" aria-label={label}>
+        <div ref={setRoot} className={`rx${large ? ' rx-lf' : ''} ds-ref-page-layer ${className || ''}`} role="dialog" aria-modal="true" aria-label={label}>
             {children({ back })}
         </div>,
         pane?.layer ?? overlayRoot(),

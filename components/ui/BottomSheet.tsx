@@ -133,13 +133,16 @@ export function BottomSheet({open, onClose, title, hint, children, footer, hideC
                 className={`ds-sheet${card ? ' ds-sheet-card' : ''}${leaving ? ' is-leaving' : ''}${drag ? ' is-dragging' : ''}${className ? ` ${className}` : ''}`}
                 style={drag ? {transform: `translateY(${drag}px)`} : undefined}
                 onClick={(e) => e.stopPropagation()}
+                // D2: a panel's own handle ([data-sheet-drag-handle], the reference 飲食 / 運動 / 症狀 sheet)
+                // drags the sheet down like the grabber (reference: ≥72px, or >16px fast, closes).
+                onPointerDownCapture={(e) => { if (e.button === 0 && (e.target as Element).closest?.('[data-sheet-drag-handle]')) onPointerDown(e); }}
+                onPointerMove={onPointerMove}
+                onPointerUp={onPointerUp}
+                onPointerCancel={() => { dragRef.current = null; setDrag(0); }}
             >
                 {!card && <div
                     className="ds-sheet-grab"
                     onPointerDown={onPointerDown}
-                    onPointerMove={onPointerMove}
-                    onPointerUp={onPointerUp}
-                    onPointerCancel={() => { dragRef.current = null; setDrag(0); }}
                     aria-hidden
                 >
                     <span className="ds-sheet-grabber" />

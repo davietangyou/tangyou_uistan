@@ -10,6 +10,7 @@ import { ChevronLeft } from 'lucide-react';
 import { RxLargeFont } from '../GlucoseView/parts/DeviceModal';
 import { backFromSubPage, dropSubPage, pushSubPage } from '../../components/shell/subPageHistory';
 import { ViewPaneContext } from '../../components/shell/viewPane';
+import { useLeaveGhost } from '../../components/shell/leaveGhost';
 
 export type EditorIntent = 'save' | 'next' | 'back' | 'exit';
 export interface SetupChromeValue { step: number; total: number; error: string; go: (intent: EditorIntent, submit: (intent: EditorIntent) => void) => void }
@@ -32,6 +33,8 @@ export function EditorShell({ title, onBack, onSave, saveLabel = '儲存', child
     const heading = useRef<HTMLHeadingElement>(null);
     const scroll = useRef<HTMLDivElement>(null);
     const onBackRef = useRef(onBack);
+    // 我的 editors slide out (reference exit); setup steps re-key per step, so they keep their enter only.
+    const ghost = useLeaveGhost<HTMLDivElement>(!setup);
     onBackRef.current = onBack;
 
     const perform = (action: EditorIntent) => {
@@ -64,7 +67,7 @@ export function EditorShell({ title, onBack, onSave, saveLabel = '儲存', child
     const error = saveError || setup?.error;
     const last = setup ? setup.step === setup.total - 1 : false;
     return createPortal(
-        <div className={`rx${large ? ' rx-lf' : ''} profile-scope profile-editor ds-profile-editor-layer`} role="dialog" aria-modal="true" aria-labelledby={`${id}-t`}>
+        <div ref={ghost} className={`rx${large ? ' rx-lf' : ''} profile-scope profile-editor ds-profile-editor-layer`} role="dialog" aria-modal="true" aria-labelledby={`${id}-t`}>
             <header className="profile-editor-header">
                 {setup && (
                     <div className="profile-setup-progress">

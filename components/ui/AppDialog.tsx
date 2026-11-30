@@ -1,4 +1,5 @@
 import React, {useEffect, useId, useRef, useState} from 'react';
+import {useLeaveGhost} from '../shell/leaveGhost';
 
 /**
  * In-app alert / confirm dialog (Stage 12; S3 same-designer recipe). Replaces
@@ -83,6 +84,7 @@ export function AppDialogHost() {
     const returnFocusRef = useRef<HTMLElement | null>(null);
     const messageId = useId();
     const titleId = useId();
+    const ghost = useLeaveGhost<HTMLDivElement>();
     const current = items[0];
 
     useEffect(() => {
@@ -139,7 +141,7 @@ export function AppDialogHost() {
     };
 
     return (
-        <div className={`ds-root ds-app-dialog-backdrop${current.options.appearance === 'record' ? ' ds-app-dialog-record' : ''}`} onClick={() => close(false)}>
+        <div ref={ghost} className={`ds-root ds-app-dialog-backdrop${current.options.appearance === 'record' ? ' ds-app-dialog-record' : ''}`} onClick={() => close(false)}>
             <div
                 key={current.id}
                 ref={sheetRef}

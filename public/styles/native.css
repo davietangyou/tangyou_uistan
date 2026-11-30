@@ -423,3 +423,41 @@ button:not(:disabled):not(.ds-shell-mic):not(.ds-subpage-back):is([class*="card"
     label:has(> input:is([type="checkbox"], [type="radio"]):not(:disabled)):active,
     button:not(:disabled):not(.ds-shell-mic):not(.ds-subpage-back):is([class*="card"], [class*="-row"], .med-add-button):active { scale: none; }
 }
+
+/* =============================================================================
+   D2 — exits, as the reference (framer-motion exit + backdrop 120ms):
+   · 我的 editors and pages (基本資料…, 我的藥物, 關於) leave the way they came:
+     fade + 16px to the right, 200ms cubic-bezier(.4,0,1,1) (were removed in
+     one frame).
+   · The centred confirm / alert dialog leaves with opacity 0 + 24px down in
+     200ms (was removed in one frame).
+   · Scrims clear in 120ms (reference .device-modal-backdrop exit) while the
+     panel on them keeps its own 200ms exit: the dim no longer lingers.
+   (components/shell/leaveGhost.ts leaves an inert copy to animate.)
+   ========================================================================== */
+.ds-leave-ghost { pointer-events: none !important; }
+.ds-profile-editor-layer.ds-leave-ghost,
+.ds-ref-page-layer.ds-leave-ghost {
+    animation: ds-layer-out var(--ds-duration) var(--ds-ease-exit) both !important;
+}
+@keyframes ds-layer-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateX(16px); } }
+.ds-app-dialog-backdrop.ds-leave-ghost {
+    animation: ds-scrim-clear var(--ds-duration-fast) ease-out both;
+}
+.ds-app-dialog-backdrop.ds-leave-ghost > .ds-app-dialog {
+    animation: ds-lift-off var(--ds-duration) var(--ds-ease-exit) both;
+}
+.ds-sheet-scrim.is-leaving {
+    animation: ds-scrim-clear var(--ds-duration-fast) ease-out both;
+}
+@keyframes ds-scrim-clear { to { background-color: transparent; } }
+/* · The 飲食 / 運動 / 症狀 sheet (the reference's one swipe-to-dismiss sheet)
+     leaves by dropping its full height, as the reference (exit y: 100%),
+     instead of the 24px lift-off the other sheets use. */
+.ds-sheet.record-tag-sheet.is-leaving {
+    animation: ds-sheet-drop var(--ds-duration) var(--ds-ease-exit) both;
+}
+@keyframes ds-sheet-drop { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(100%); } }
+@media (prefers-reduced-motion: reduce) {
+    .ds-sheet-scrim.is-leaving, .ds-sheet.record-tag-sheet.is-leaving { animation: none; }
+}

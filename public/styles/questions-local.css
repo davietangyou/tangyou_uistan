@@ -97,3 +97,12 @@
     }
     .rx.question-doctor .question-doctor-scroll { overflow: visible !important; height: auto !important; max-height: none !important; padding: 0 !important; }
 }
+
+/* D2 — focus ring on 問題's 覆診資料 card (care-card) buttons: the reference's
+   later care rule (#386341, offset 3px) beats .questions-scope's purple ring;
+   after the CSS split home-ref.css loads first, so the purple won here. */
+:is(.rx .questions-scope, .rx.questions-scope) :is(.care-page, .care-card) button:focus-visible,
+:is(.rx .questions-scope, .rx.questions-scope) .care-page :is(input, select, textarea):focus-visible {
+    outline: 3px solid #386341;
+    outline-offset: 3px;
+}

@@ -446,3 +446,9 @@ button:not(:disabled):not(.ds-shell-mic):not(.ds-subpage-back):is([class*="card"
 @media (prefers-reduced-motion: reduce) {
     .ds-sheet-scrim.is-leaving, .ds-sheet.record-tag-sheet.is-leaving { animation: none; }
 }
+
+/* D2 — keyboard focus rings on the shell controls, reference values:
+   .app-bottom-nav button:focus-visible  → 3px solid #373531, offset 3px (ink, not green)
+   .floating-voice-button:focus-visible  → 3px solid #386047, offset 3px */
+.ds-shell-tab:focus-visible { outline: 3px solid #373531 !important; outline-offset: 3px !important; }
+.ds-shell-mic:focus-visible { outline: 3px solid #386047 !important; outline-offset: 3px !important; }

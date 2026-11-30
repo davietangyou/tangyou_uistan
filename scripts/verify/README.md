@@ -88,7 +88,7 @@ element that does that job. Hooks are attributes only — no behaviour.
 | `q-add-open` `q-input` `q-add-confirm` `q-delete` + `data-verify-id=<savedDoctorQuestions index>` | 問題: add sheet, delete on a 尚未加入 card (`q-list-expand` is gone: every card is in a carousel, so `reveal` finds the target directly) |
 | `q-move-in` / `q-edit` + `data-verify-id=<index>`, `q-move-out`, `q-edit-input` `q-edit-save`, `q-ai` | 問題: 加入／移出本次覆診, edit sheet, AI 幫我整理 (same analyze-saved-questions request) |
 | `q-clinic-edit` `q-clinic-done` `q-clinic-cancel` `q-clinic-date` `q-clinic-time` `q-clinic-location` `q-clinic-save` | 問題 page clinic card (same card as home; separate hooks because both pages stay mounted) |
-| `me-open-<personal/diabetes/lifestyle/conditions/caregiver>` `me-name` `me-editor-done` `me-save` `me-med-pick` (the native select behind the sheet) | me / profile |
+| `me-open-<personal/diabetes/lifestyle/conditions/caregiver/medication/about>` `me-completion` `me-resume-setup` `me-reset` · in a section editor `pf-save` `pf-back` (fields reuse the `ob-*` hooks) · 我的藥物 `med-add` `med-name` `med-name-done` `med-name-mode` `med-name-input` `med-scan` `med-save` `med-card` `med-delete` · sub-pages `page-back` | me / profile (O2, 2026-11-30: per-section 儲存, no page-wide 保存修改) |
 | `consult-open` `chat-input` `chat-send` `chat-thread` `chat-new` | consult entry, compose, send, thread, new chat |
 | `home-clinic-edit` `home-clinic-date` `home-clinic-time` `home-clinic-location` `home-clinic-save` | home clinic sheet: date + optional time/location (`clinic` flow) |
 | `shortcut-<i>` `pref-option` + `data-verify-id=<valueCategory>` `pref-submit` `followup` | shortcuts, preference card, follow-ups |

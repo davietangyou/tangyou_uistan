@@ -294,26 +294,39 @@ async function me(cdp) {
     await reload(cdp, seed());
     await tap(cdp, H('nav-ME'));
     await touchGate(cdp, 'me');
+    // 2026-11-30 (O2): 我的 follows the reference — each section saves on its own 儲存 (pf-save); no page-wide 保存修改.
     await tap(cdp, H('me-open-personal'));
-    await waitHook(cdp, H('me-name'));
+    await waitHook(cdp, H('ob-name'));
     await touchGate(cdp, 'me-personal');
-    await fill(cdp, H('me-name'), '陳生驗證');
-    await tap(cdp, H('me-editor-done'));
-    await tap(cdp, H('me-save'));
+    await fill(cdp, H('ob-name'), '陳生驗證');
+    await tap(cdp, H('pf-save'));
     await waitStorage(cdp, (x) => J(x, 'dia_profile', {}).name === '陳生驗證', 'name saved');
     await hardReload(cdp);
     check('me', 'name persists after reload', J(await storage(cdp), 'dia_profile', {}).name === '陳生驗證');
-    // medication from the HA list
+    // medication from the HA list, on the 我的藥物 page (wheel picker, keyboard-driven).
     await tap(cdp, H('nav-ME'));
     const meds0 = J(await storage(cdp), 'dia_profile', {}).medicationDetails || [];
-    await tap(cdp, H('me-open-diabetes'));
-    await waitHook(cdp, H('me-med-pick'));
-    const pick = await evaluate(cdp, `(() => { const s = document.querySelector('[data-verify="me-med-pick"]'); const o = [...s.options].map((x) => x.value).filter(Boolean); return o.find((v) => !${JSON.stringify(meds0.map((m) => m.name))}.includes(v)); })()`);
-    await fill(cdp, H('me-med-pick'), pick);
-    await tap(cdp, H('me-editor-done'));
-    await tap(cdp, H('me-save'));
-    const p = J(await waitStorage(cdp, (x) => (J(x, 'dia_profile', {}).medicationDetails || []).length === meds0.length + 1, 'med added'), 'dia_profile', {});
-    check('me', 'HA medication added', p.medicationDetails.some((m) => m.name === pick) && p.medications.includes(pick), { pick, medications: p.medications });
+    await tap(cdp, H('me-open-medication'));
+    await waitHook(cdp, H('med-add'));
+    await touchGate(cdp, 'me-medication');
+    let p = null;
+    for (let steps = 1; steps <= 8 && !p; steps++) {
+        await tap(cdp, H('med-add'));
+        await tap(cdp, H('med-name'));
+        await waitHook(cdp, H('med-name-done'));
+        for (let i = 0; i < steps; i++) {
+            await evaluate(cdp, `(() => { const lb = document.querySelector('[aria-label="藥物名單"][role="listbox"]'); lb.focus(); lb.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true })); return true; })()`);
+            await delay(250);
+        }
+        await tap(cdp, H('med-name-done'));
+        await tap(cdp, H('med-save'));
+        await waitHook(cdp, H('med-add'));
+        const cur = J(await storage(cdp), 'dia_profile', {});
+        if ((cur.medicationDetails || []).length === meds0.length + 1) p = cur;
+        else check('me', 'duplicate HA medication is not added twice', (cur.medicationDetails || []).length === meds0.length, cur.medications);
+    }
+    const added = p && p.medicationDetails.find((m) => !meds0.some((o) => o.name === m.name));
+    check('me', 'HA medication added', Boolean(added) && p.medications.split('、').includes(added.name), { medications: p && p.medications });
 }
 
 /** Owner-approved 2026-11-28: optional nextClinicTime / nextClinicLocation via the home clinic sheet. */

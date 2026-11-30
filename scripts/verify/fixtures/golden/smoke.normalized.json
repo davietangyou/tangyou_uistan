@@ -59,6 +59,7 @@
     },
     "me": {
       "HA medication added": true,
+      "duplicate HA medication is not added twice": true,
       "name persists after reload": true
     },
     "onboarding": {
@@ -107,6 +108,7 @@
       "hba1c-entry: controls >= 56px": true,
       "home-clinic-sheet: controls >= 56px": true,
       "home: controls >= 56px": true,
+      "me-medication: controls >= 56px": true,
       "me-personal: controls >= 56px": true,
       "me: controls >= 56px": true,
       "onboarding-1: controls >= 56px": true,
@@ -160,6 +162,11 @@
       "min": 56
     },
     "me": {
+      "below": 0,
+      "large": true,
+      "min": 56
+    },
+    "me-medication": {
       "below": 0,
       "large": true,
       "min": 56

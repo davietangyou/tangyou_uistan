@@ -182,7 +182,7 @@ async function main() {
         writeSnapshot(outDir, 'saved-questions', snap.html, snap.text);
 
         await fromHome();
-        snap = await activate(cdp, { text: '我的', withinNav: true, expectText: '糖尿病相關信息' });
+        snap = await activate(cdp, { text: '我的', withinNav: true, expectText: '關於糖友導航' });
         writeSnapshot(outDir, 'me', snap.html, snap.text);
 
         await fromHome();

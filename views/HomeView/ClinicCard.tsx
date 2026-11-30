@@ -1,5 +1,7 @@
+import {useEffect, useState} from 'react';
+import {Check, X} from 'lucide-react';
 import {View} from '../../utils/types';
-import {BottomSheet, Button, Field} from '../../components/ui';
+import {appConfirm, BottomSheet, Button, Field, Toast} from '../../components/ui';
 import type {HomeViewModel} from './useHomeViewModel';
 
 /** zh-HK long date, as the reference appointmentDateLabel: 2026年9月18日星期五. */
@@ -12,8 +14,9 @@ function appointmentDateLabel(date: string): string {
 
 /**
  * 覆診安排 — the reference AppointmentCard (summary variant) on our stored
- * fields (nextClinicDate / Time / Location). The reference's 標記完成 / 取消覆診
- * need a new stored status field, so they are not shown (stored shape kept).
+ * fields (nextClinicDate / Time / Location). 標記完成 / 取消覆診 are stored in
+ * the UI-only key dia_clinic_status (domain/uiState.ts), never in dia_profile,
+ * so they cannot reach a 問 AI request.
  */
 export function ClinicCard({vm}: {vm: HomeViewModel}) {
     const {
@@ -24,7 +27,14 @@ export function ClinicCard({vm}: {vm: HomeViewModel}) {
         tempDate, setTempDate,
         dateReminderStatus,
         handleSaveDate,
+        clinicStatus, setClinicStatus,
     } = vm;
+    const [toast, setToast] = useState<string | null>(null);
+    useEffect(() => {
+        if (!toast) return;
+        const t = window.setTimeout(() => setToast(null), 3200);
+        return () => window.clearTimeout(t);
+    }, [toast]);
     const cancelEdit = () => {
         setTempDate(nextClinicDate);
         setTempTime(nextClinicTime);
@@ -38,13 +48,26 @@ export function ClinicCard({vm}: {vm: HomeViewModel}) {
         setIsEditingDate(true);
     };
     const label = appointmentDateLabel(nextClinicDate);
+    const status = label ? clinicStatus : undefined;
+    const active = status === 'scheduled';
+    const changeStatus = (next: 'completed' | 'cancelled') => {
+        const done = next === 'completed';
+        void appConfirm(done ? '完成後將停止顯示這次覆診的提醒。' : '取消後將停止顯示這次覆診的提醒。', {
+            title: done ? '標記這次覆診為完成？' : '取消這次覆診？',
+            confirmLabel: done ? '確認完成' : '確認取消',
+        }).then((ok) => {
+            if (!ok) return;
+            setClinicStatus(next);
+            setToast(done ? '已標記覆診為完成。' : '已取消這次覆診。');
+        });
+    };
 
     return (
         <section className="care-card care-lilac appointment-card appointment-summary" aria-label="下次覆診">
             <div className="appointment-heading-and-date">
                 <div className="appointment-heading">
                     <p className="care-eyebrow">覆診安排</p>
-                    <h2>下次覆診</h2>
+                    <h2>{active || !status ? '下次覆診' : '最近覆診'}</h2>
                 </div>
                 <p className="appointment-date">
                     {label
@@ -58,22 +81,35 @@ export function ClinicCard({vm}: {vm: HomeViewModel}) {
                     {nextClinicLocation && <p>地點：{nextClinicLocation}</p>}
                 </div>
             )}
-            {label && dateReminderStatus === 'PAST' && <p className="care-warning">這個覆診日期已過，請更新下次安排。</p>}
-            {label && dateReminderStatus === 'TODAY' && <p className="appointment-status">今天覆診</p>}
+            {active && dateReminderStatus === 'PAST' && <p className="care-warning">這個覆診日期已過，請更新下次安排。</p>}
+            {active && dateReminderStatus === 'TODAY' && <p className="appointment-status">今天覆診</p>}
             <div className="appointment-actions">
                 <button
                     type="button"
                     className="care-secondary"
                     data-verify="home-clinic-edit"
                     onClick={openEditor}
-                    aria-label={label ? '修改覆診資料' : undefined}
+                    aria-label={active && label ? '修改覆診資料' : undefined}
                 >
-                    {label ? '修改覆診資料' : '新增覆診資料'}
+                    {active && label ? '修改覆診資料' : label ? '設定新覆診' : '新增覆診資料'}
                 </button>
                 <button type="button" className="care-secondary" onClick={() => setView(View.SavedQuestions)}>
                     查看覆診清單
                 </button>
             </div>
+            {active && label && (
+                <div className="appointment-actions appointment-status-actions">
+                    <button type="button" className="care-secondary" data-verify="home-clinic-done" onClick={() => changeStatus('completed')}>
+                        <Check size={18} aria-hidden />
+                        標記完成
+                    </button>
+                    <button type="button" className="care-secondary" data-verify="home-clinic-cancel" onClick={() => changeStatus('cancelled')}>
+                        <X size={18} aria-hidden />
+                        取消覆診
+                    </button>
+                </div>
+            )}
+            {toast && <Toast tone="success" className="ds-shell-toast">{toast}</Toast>}
 
             <BottomSheet
                 open={isEditingDate}

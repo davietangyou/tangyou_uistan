@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { personalGreeting, clinicDateReminder, saveNextClinicDetails, loadReminders } from '../../domain';
+import { personalGreeting, clinicDateReminder, saveNextClinicDetails, loadReminders, loadClinicStatus, persistClinicStatus } from '../../domain';
+import type { ClinicStatus } from '../../domain';
 import type { MedicationReminder } from '../../utils/types';
 import type { HomeViewProps } from './types';
 
@@ -27,9 +28,20 @@ export function useHomeViewModel({glucoseRecords, setGlucoseRecords, setView, se
     const dateReminderStatus = reminder.status;
     const daysDiff = reminder.daysDiff;
 
-    // 儲存修改的問診日期
+    // 覆診狀態（標記完成／取消覆診）：UI 專用鍵 dia_clinic_status，不在 dia_profile，不會送 AI
+    const [statusTick, setStatusTick] = useState(0);
+    const clinicStatus = useMemo(() => loadClinicStatus(nextClinicDate), [nextClinicDate, statusTick]);
+    const setClinicStatus = (status: ClinicStatus) => {
+        persistClinicStatus(nextClinicDate, status);
+        setStatusTick((n) => n + 1);
+    };
+
+    // 儲存修改的問診日期（如參考：儲存即回到「已安排」）
     const handleSaveDate = () => {
-        setProfile(saveNextClinicDetails(profile, { date: tempDate, time: tempTime, location: tempLocation }));
+        const next = saveNextClinicDetails(profile, { date: tempDate, time: tempTime, location: tempLocation });
+        persistClinicStatus(next.nextClinicDate || '', 'scheduled');
+        setStatusTick((n) => n + 1);
+        setProfile(next);
         setIsEditingDate(false);
     };
 
@@ -67,6 +79,8 @@ export function useHomeViewModel({glucoseRecords, setGlucoseRecords, setView, se
         dateReminderStatus,
         daysDiff,
         handleSaveDate,
+        clinicStatus,
+        setClinicStatus,
     };
 }
 

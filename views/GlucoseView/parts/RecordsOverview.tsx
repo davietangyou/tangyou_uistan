@@ -726,13 +726,27 @@ function LogList({ focus, groups, onOpenHbA1c, onOpenRecord, onDeleteRecord, onT
         );
     };
     useEffect(() => {
-        // Our page scrolls in the shell's scroll root (the reference scrolls its <main>).
+        // Our page scrolls in the shell's scroll root (the reference scrolls its <main>,
+        // which ends 8px above the bottom nav and holds nothing after the 記錄 page).
+        // Land where the reference lands: scroll the detail to the top, but never
+        // past the point where the 記錄 page's own end meets the nav — the shell
+        // footer below it (disclaimer) does not add scroll room, as in the reference.
         const target = detailRef.current;
-        if (selection && target)
-            target.scrollIntoView({
-                block: "start",
-                behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
-            });
+        if (!selection || !target) return;
+        const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+        const root = target.closest("[data-scroll-root]");
+        const page = target.closest(".ds-records-rx");
+        const nav = document.querySelector(".ds-shell-nav-bar");
+        if (!root || !page || !nav) {
+            target.scrollIntoView({ block: "start", behavior });
+            return;
+        }
+        const rootTop = root.getBoundingClientRect().top;
+        const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+        const wanted = root.scrollTop + target.getBoundingClientRect().top - rootTop - margin;
+        const visibleBottom = nav.getBoundingClientRect().top - 8;
+        const pageEnd = root.scrollTop + page.getBoundingClientRect().bottom - visibleBottom;
+        root.scrollTo({ top: Math.max(0, Math.min(wanted, pageEnd)), behavior });
     }, [selection]);
     const confirmDelete = async (record) => {
         const ok = await appConfirm("刪除後無法復原，這筆紀錄將從數據日誌及統計中移除。", {

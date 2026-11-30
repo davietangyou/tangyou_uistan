@@ -302,10 +302,13 @@ html:not([data-subpages]):not([data-keyboard]):not(:has(.ds-sheet-scrim, .ds-con
     color: #2f312e;
     box-shadow: 0 4px 18px rgba(35, 38, 31, 0.18);
     cursor: pointer;
-    touch-action: manipulation;
+    touch-action: none; /* draggable, as the reference */
+    user-select: none;
+    -webkit-user-select: none;
     -webkit-tap-highlight-color: transparent;
-    transition: background-color var(--ds-duration) var(--ds-ease), color var(--ds-duration) var(--ds-ease), bottom var(--ds-duration) var(--ds-ease), scale var(--ds-duration-fast) var(--ds-ease);
+    transition: background-color .12s, color .12s, bottom var(--ds-duration) var(--ds-ease), scale .16s cubic-bezier(.2, .8, .2, 1);
 }
+.ds-shell-mic[data-dragging] { transition: none; cursor: grabbing; }
 
 html[data-subpages] .ds-shell-mic {
     bottom: calc(var(--shell-nav-offset) + 8px);
@@ -315,8 +318,15 @@ html[data-subpages] .ds-shell-mic {
     min-height: var(--shell-mic) !important;
 }
 
-.ds-shell-mic:active:not(:disabled) {
+/* Pressed, as the reference voice-feedback button: deep green, white icon. */
+.ds-shell-mic:active:not(:disabled, [data-dragging]) {
     scale: 0.92;
+    background: #386341;
+    color: #fff;
+}
+@media (prefers-reduced-motion: reduce) {
+    .ds-shell-mic { transition: none; }
+    .ds-shell-mic:active:not(:disabled) { scale: none; }
 }
 
 .ds-shell-mic-listening {

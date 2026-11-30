@@ -10,6 +10,9 @@ export const STORAGE_KEYS = {
     chatMessages: 'dia_chat_messages',
     reminders: 'dia_reminders_v2',
     takenLogs: 'dia_taken_logs_v2',
+    // UI-only state (never read when building 問 AI requests):
+    clinicStatus: 'dia_clinic_status',
+    micPosition: 'dia_mic_position',
 } as const;
 
 /**

@@ -3,7 +3,7 @@ import { personalGreeting, clinicDateReminder, saveNextClinicDetails, loadRemind
 import type { MedicationReminder } from '../../utils/types';
 import type { HomeViewProps } from './types';
 
-export function useHomeViewModel({glucoseRecords, setView, setConsultStep, profile, setProfile, isLargeFont, setIsLargeFont}: HomeViewProps) {
+export function useHomeViewModel({glucoseRecords, setGlucoseRecords, setView, setConsultStep, profile, setProfile, isLargeFont, setIsLargeFont}: HomeViewProps) {
     const hour = new Date().getHours();
     const greeting = personalGreeting(profile?.name, hour);
 
@@ -45,6 +45,7 @@ export function useHomeViewModel({glucoseRecords, setView, setConsultStep, profi
 
     return {
         glucoseRecords,
+        setGlucoseRecords,
         setView,
         setConsultStep,
         profile,

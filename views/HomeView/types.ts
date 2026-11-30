@@ -2,6 +2,7 @@ import type {GlucoseRecord, View, UserProfile, ConsultStep} from '../../utils/ty
 
 export interface HomeViewProps {
     glucoseRecords: GlucoseRecord[];
+    setGlucoseRecords?: (records: GlucoseRecord[]) => void;
     setView: (view: View) => void;
     setConsultStep: (step: ConsultStep) => void;
     profile: UserProfile;

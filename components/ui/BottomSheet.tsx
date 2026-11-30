@@ -28,11 +28,13 @@ export interface BottomSheetProps {
     hideClose?: boolean;
     closeLabel?: string;
     className?: string;
+    /** Keep the bottom nav in place under the scrim (the reference 紀錄 sheets do); default hides it like a sub-page. */
+    keepNav?: boolean;
 }
 
 const EXIT_MS = 200;
 
-export function BottomSheet({open, onClose, title, hint, children, footer, hideClose, closeLabel = '關閉', className}: BottomSheetProps) {
+export function BottomSheet({open, onClose, title, hint, children, footer, hideClose, closeLabel = '關閉', className, keepNav = false}: BottomSheetProps) {
     const pane = useContext(ViewPaneContext);
     const active = useContext(ViewActiveContext);
     const id = useId();
@@ -72,7 +74,7 @@ export function BottomSheet({open, onClose, title, hint, children, footer, hideC
     }, [open, rendered]);
 
     useEffect(() => {
-        pane?.setSubPageOpen(id, shown);
+        if (!keepNav) pane?.setSubPageOpen(id, shown);
         if (!shown) return;
         pushSubPage(id, () => onCloseRef.current());
         const onKey = (e: KeyboardEvent) => {
@@ -84,7 +86,7 @@ export function BottomSheet({open, onClose, title, hint, children, footer, hideC
         document.addEventListener('keydown', onKey);
         return () => {
             document.removeEventListener('keydown', onKey);
-            pane?.setSubPageOpen(id, false);
+            if (!keepNav) pane?.setSubPageOpen(id, false);
             dropSubPage(id);
         };
     }, [shown]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -113,7 +115,7 @@ export function BottomSheet({open, onClose, title, hint, children, footer, hideC
     };
 
     return createPortal(
-        <div className={`ds-root ds-sheet-scrim${leaving ? ' is-leaving' : ''}`} onClick={close}>
+        <div className={`ds-root ds-sheet-scrim${keepNav ? ' ds-sheet-keep-nav' : ''}${leaving ? ' is-leaving' : ''}`} onClick={close}>
             <div
                 ref={sheetRef}
                 tabIndex={-1}

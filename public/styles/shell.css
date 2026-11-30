@@ -258,10 +258,11 @@
     font-weight: 500;
 }
 
-/* Sub-page open: the nav steps out of the way (one task, one way back). */
+/* Sub-page open: the nav steps out of the way (one task, one way back).
+   R1: the 紀錄 tab's sheets (DeviceModal) keep the nav in place under the scrim, as the reference does. */
 html[data-subpages] .ds-shell-nav,
 html[data-keyboard] .ds-shell-nav,
-html:has(.ds-sheet-scrim, .ds-consult-memo-backdrop) .ds-shell-nav {
+html:has(.ds-sheet-scrim:not(.ds-sheet-keep-nav), .ds-consult-memo-backdrop) .ds-shell-nav {
     transform: translateY(calc(100% + 24px));
     opacity: 0;
     visibility: hidden;
@@ -278,7 +279,7 @@ html[data-keyboard] .ds-shell-nav {
     transition-timing-function: var(--ds-kb-ease, var(--ds-ease)), var(--ds-kb-ease, var(--ds-ease)), linear;
     transition-delay: 0s, 0s, var(--ds-kb-duration, 240ms);
 }
-html:not([data-subpages]):not([data-keyboard]):not(:has(.ds-sheet-scrim, .ds-consult-memo-backdrop)) .ds-shell-nav {
+html:not([data-subpages]):not([data-keyboard]):not(:has(.ds-sheet-scrim:not(.ds-sheet-keep-nav), .ds-consult-memo-backdrop)) .ds-shell-nav {
     transition-delay: 0s, 0s, 0s;
 }
 
@@ -374,7 +375,7 @@ html:has(.ds-profile-editor-layer, .ds-ref-page-layer) .ds-shell-mic {
 /* A bottom sheet (shared or the quick memo) is open: like a sub-page, the nav
    steps away and the voice button drops to the corner; the sheet's actions
    leave room for it. */
-html:has(.ds-sheet-scrim, .ds-consult-memo-backdrop) .ds-shell-mic {
+html:has(.ds-sheet-scrim:not(.ds-sheet-keep-nav), .ds-consult-memo-backdrop) .ds-shell-mic {
     bottom: calc(var(--shell-nav-offset) + 8px) !important; /* wins over the 首次設定 lift */
 }
 
@@ -593,17 +594,19 @@ html[data-keyboard] .ds-consult-memo-dialog {
 /* Floating voice button, as the reference (FloatingVoice): on every page and
    sub-page, hidden on 問 AI (its composer and 隨手記 carry their own 語音輸入)
    and over a sheet/dialog with no field to type into (incl. the fullscreen
-   chart). A tap with no field focused answers with the focus toast, as the
+   chart and, R1, every confirm dialog, as the reference). A tap with no field focused answers with the focus toast, as the
    reference does. A recording that is running keeps its button so it can be
    stopped. Where hidden, the room kept for it is given back (--ds-mic-on: 0). */
 html:is(
     :has(.ds-consult-composer),
+    :has(.ds-app-dialog-backdrop),
     :has(.ds-sheet-scrim):not(:has(.ds-sheet :is(input:not([type=checkbox], [type=radio], [type=date], [type=datetime-local], [type=time], [type=month], [type=file], [type=hidden], [type=range], [type=button], [type=submit]), textarea)))
 ):not(:has(.ds-shell-mic-listening, .ds-shell-mic-processing)) {
     --ds-mic-on: 0;
 }
 html:is(
     :has(.ds-consult-composer),
+    :has(.ds-app-dialog-backdrop),
     :has(.ds-sheet-scrim):not(:has(.ds-sheet :is(input:not([type=checkbox], [type=radio], [type=date], [type=datetime-local], [type=time], [type=month], [type=file], [type=hidden], [type=range], [type=button], [type=submit]), textarea)))
 ):not(:has(.ds-shell-mic-listening, .ds-shell-mic-processing)) .ds-shell-mic {
     visibility: hidden;

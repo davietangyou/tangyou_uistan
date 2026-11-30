@@ -19,6 +19,8 @@ export interface AppDialogOptions {
     confirmLabel?: string;
     cancelLabel?: string;
     tone?: 'default' | 'danger';
+    /** 'record': the reference 紀錄 confirm (ConfirmDialog appearance="record"): same sizes at normal and large type. UI only. */
+    appearance?: 'record';
 }
 
 type DialogRequest = {id: number; kind: 'alert' | 'confirm'; message: string; options: AppDialogOptions; resolve: (ok: boolean) => void};
@@ -137,7 +139,7 @@ export function AppDialogHost() {
     };
 
     return (
-        <div className="ds-root ds-app-dialog-backdrop" onClick={() => close(false)}>
+        <div className={`ds-root ds-app-dialog-backdrop${current.options.appearance === 'record' ? ' ds-app-dialog-record' : ''}`} onClick={() => close(false)}>
             <div
                 key={current.id}
                 ref={sheetRef}

@@ -41,11 +41,23 @@
       "profile sent = stored profile": true,
       "user + reply persisted": true
     },
+    "epoch": {
+      "data written after the wipe survives reloads": true,
+      "first-run welcome shown": true,
+      "marker set": true,
+      "no old records left": true,
+      "normal text after the wipe": true,
+      "old data without marker: every dia_* value wiped": true,
+      "older marker: wiped too": true
+    },
     "font": {
       "first run starts at normal text": true,
+      "legacy stored true without marker starts at normal text": true,
+      "legacy value not re-written on load": true,
       "no stored preference starts at normal text": true,
       "seeded on": true,
-      "toggled off then on": true
+      "toggled off then on": true,
+      "user turned large on: stays large after reload": true
     },
     "glucose": {
       "added +1": true,
@@ -130,6 +142,8 @@
   },
   "storageKeys": [
     "dia_chat_messages",
+    "dia_epoch",
+    "dia_font_v2",
     "dia_glucose",
     "dia_hba1c",
     "dia_large_font",

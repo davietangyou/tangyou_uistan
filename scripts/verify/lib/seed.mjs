@@ -72,6 +72,8 @@ export function buildSeed(now = Date.now()) {
         dia_glucose: JSON.stringify(glucose),
         dia_hba1c: JSON.stringify(hba1c),
         dia_large_font: 'true',
+        dia_font_v2: '1', // the large size is the user's own choice (font hotfix 2026-11-30)
+        dia_epoch: '2026-11-30b', // data written in the current epoch (one-time wipe 2026-11-30); without it the app wipes on load
         dia_chat_messages: JSON.stringify(chat),
         dia_reminders_v2: JSON.stringify([{ id: 'r1', name: 'Metformin (Glucophage)', time: '08:00' }]),
         dia_taken_logs_v2: JSON.stringify({}),

@@ -200,6 +200,37 @@ async function onboarding(cdp) {
     check('onboarding', 'gender', p.gender === '男', p.gender);
 }
 
+// One-time data wipe (2026-11-30, Davie 23:02): local data from before the epoch (no / other dia_epoch) is
+// wiped on first load — welcome screen, normal text; data written after it survives reloads (no re-wipe).
+async function epoch(cdp) {
+    const old = seed();
+    delete old.dia_epoch;
+    old.dia_mic_position = JSON.stringify({ x: -20, y: -40 });
+    await reload(cdp, old);
+    await waitHook(cdp, '[data-verify="ob-welcome-start"], [data-verify="ob-name"]');
+    const s = await storage(cdp);
+    // the app writes its empty defaults on mount (dia_profile / dia_glucose / dia_hba1c), so compare contents
+    const left = Object.keys(old).filter((k) => k.startsWith('dia_') && k !== 'dia_font_v2' && k in s && s[k] === old[k]); // dia_font_v2 is re-marked by the font load
+    check('epoch', 'old data without marker: every dia_* value wiped', left.length === 0, left);
+    check('epoch', 'no old records left', J(s, 'dia_glucose', []).length === 0 && J(s, 'dia_hba1c', []).length === 0 && !J(s, 'dia_profile', {}).name);
+    check('epoch', 'marker set', s.dia_epoch === '2026-11-30b', s.dia_epoch);
+    check('epoch', 'first-run welcome shown', await has(cdp, H('ob-welcome-start')));
+    check('epoch', 'normal text after the wipe', !(await evaluate(cdp, `Boolean(document.querySelector('.large-font'))`)));
+    const stale = seed();
+    stale.dia_epoch = '2026-01-01';
+    await reload(cdp, stale);
+    await waitHook(cdp, '[data-verify="ob-welcome-start"], [data-verify="ob-name"]');
+    { const u = await storage(cdp); check('epoch', 'older marker: wiped too', !J(u, 'dia_profile', {}).name && J(u, 'dia_glucose', []).length === 0); }
+    // after the wipe: write data without touching the marker, reload twice — still there
+    await evaluate(cdp, `(()=>{const s=${JSON.stringify(seed())};for(const k of ['dia_profile','dia_glucose','dia_hba1c']) localStorage.setItem(k,s[k]);return true})()`);
+    await hardReload(cdp);
+    await waitHook(cdp, H('nav-HOME'));
+    await hardReload(cdp);
+    await waitHook(cdp, H('nav-HOME'));
+    const t = await storage(cdp);
+    check('epoch', 'data written after the wipe survives reloads', ['dia_profile', 'dia_glucose', 'dia_hba1c'].every((k) => k in t));
+}
+
 async function largeFont(cdp) {
     // R1 (2026-11-30): normal text is the default; large text only after the user turns it on.
     const noPref = seed();
@@ -210,6 +241,19 @@ async function largeFont(cdp) {
     await reload(cdp, 'clear');
     await waitHook(cdp, '[data-verify="ob-welcome-start"], [data-verify="ob-name"]');
     check('font', 'first run starts at normal text', !(await evaluate(cdp, `Boolean(document.querySelector('.large-font'))`)));
+    // Font hotfix (2026-11-30): a 'true' left by the pre-R1 auto-persist (no dia_font_v2 marker) starts at normal text;
+    // turning large on then survives a reload.
+    const legacy = seed();
+    delete legacy.dia_font_v2;
+    await reload(cdp, legacy);
+    await waitHook(cdp, H('font-toggle'));
+    check('font', 'legacy stored true without marker starts at normal text', !(await evaluate(cdp, `Boolean(document.querySelector('.large-font'))`)));
+    check('font', 'legacy value not re-written on load', (await storage(cdp)).dia_large_font == null);
+    await tap(cdp, H('font-toggle'));
+    await waitStorage(cdp, (s) => s.dia_large_font === 'true' && s.dia_font_v2 === '1', 'font on (choice)');
+    await hardReload(cdp);
+    await waitHook(cdp, H('font-toggle'));
+    check('font', 'user turned large on: stays large after reload', await evaluate(cdp, `Boolean(document.querySelector('.large-font'))`));
     await reload(cdp, seed());
     await waitHook(cdp, H('font-toggle'));
     check('font', 'seeded on', (await storage(cdp)).dia_large_font === 'true');
@@ -475,6 +519,7 @@ let chatRequest = null, req = null, shapeOut = null, keys = null;
 try {
     const steps = [
         ['onboarding', () => onboarding(cdp)],
+        ['epoch', () => epoch(cdp)],
         ['font', () => largeFont(cdp)],
         ['glucose', () => glucose(cdp)],
         ['hba1c', () => hba1c(cdp)],

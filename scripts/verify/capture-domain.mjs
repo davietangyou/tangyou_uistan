@@ -193,6 +193,14 @@ const font = { defaultOn: domain.loadLargeFontPreference() };
 domain.persistLargeFontPreference(false);
 font.storedOff = ls.getItem('dia_large_font');
 font.loadedOff = domain.loadLargeFontPreference();
+// hotfix 2026-11-30: a 'true' written by the old auto-persist (no dia_font_v2 marker) is dropped once
+ls.clear();
+ls.setItem('dia_large_font', 'true');
+font.legacyTrueNoMarker = domain.loadLargeFontPreference();
+font.legacyKeyAfter = ls.getItem('dia_large_font');
+font.markerAfter = ls.getItem('dia_font_v2');
+domain.persistLargeFontPreference(true);
+font.chosenOnReloaded = domain.loadLargeFontPreference();
 
 // ---- greeting (frozen clock 09:30 HK) ----
 const greeting = {

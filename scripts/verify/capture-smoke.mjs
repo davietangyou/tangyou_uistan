@@ -280,7 +280,9 @@ async function questions(cdp) {
     check('questions', 'cancel keeps question', (J(await storage(cdp), 'dia_profile', {}).savedDoctorQuestions || []).includes(text));
     await tap(cdp, del);
     await tap(cdp, H('confirm-ok'));
-    const after = J(await waitStorage(cdp, (x) => !(J(x, 'dia_profile', {}).savedDoctorQuestions || []).includes(text), 'question deleted'), 'dia_profile', {});
+    // 問題 now offers 「復原」 for 8 s (as the reference) and writes the delete when that prompt ends,
+    // so wait past the undo window instead of the default 6 s.
+    const after = J(await waitStorage(cdp, (x) => !(J(x, 'dia_profile', {}).savedDoctorQuestions || []).includes(text), 'question deleted', 12000), 'dia_profile', {});
     check('questions', 'confirm deletes it only', after.savedDoctorQuestions.length === 2, after.savedDoctorQuestions);
 }
 

@@ -11,6 +11,7 @@
 @import url('./home.css'); /* Home view. */
 @import url('./consult.css'); /* Consult / 問 AI view. */
 @import url('./records.css'); /* Records / 血糖紀錄 view. */
+@import url('./records-ref.css'); /* 紀錄 tab aligned to the reference app (generated, scoped under .rx). */
 @import url('./questions.css'); /* 問題紀錄 / Saved questions view. */
 @import url('./profile.css'); /* 個人檔案 / Profile and 首次引導 / Onboarding. */
 @import url('./polish.css'); /* Cross-view polish and accessibility (Stage 9). */

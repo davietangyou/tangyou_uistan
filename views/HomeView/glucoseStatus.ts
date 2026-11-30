@@ -1,6 +1,6 @@
 /**
  * Display-only classification for the Home glucose card.
- * Thresholds match views/GlucoseView/useGlucoseViewModel.ts
+ * Thresholds match views/GlucoseView/data/constants.ts glucoseStatus (reference app):
  * (low < 4.0; fasting/餐前 high > 7.0; otherwise high > 10.0).
  * Do not treat this as a new clinical rule — keep it in lock-step with GlucoseView.
  */

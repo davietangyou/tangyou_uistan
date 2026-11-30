@@ -259,10 +259,13 @@
 }
 
 /* Sub-page open: the nav steps out of the way (one task, one way back).
-   R1: the 紀錄 tab's sheets (DeviceModal) keep the nav in place under the scrim, as the reference does. */
+   R1: the 紀錄 tab's sheets (DeviceModal) keep the nav in place under the scrim, as the reference does.
+   D5: a leaving sheet (is-leaving) no longer keeps the nav hidden — the bar
+   returns in the same window as the card exit, as the reference frames show
+   (ours used to start a 240ms slide only after the 200ms exit had finished). */
 html[data-subpages] .ds-shell-nav,
 html[data-keyboard] .ds-shell-nav,
-html:has(.ds-sheet-scrim:not(.ds-sheet-keep-nav), .ds-consult-memo-backdrop) .ds-shell-nav {
+html:has(.ds-sheet-scrim:not(.ds-sheet-keep-nav):not(.is-leaving), .ds-consult-memo-backdrop) .ds-shell-nav {
     transform: translateY(calc(100% + 24px));
     opacity: 0;
     visibility: hidden;
@@ -279,7 +282,7 @@ html[data-keyboard] .ds-shell-nav {
     transition-timing-function: var(--ds-kb-ease, var(--ds-ease)), var(--ds-kb-ease, var(--ds-ease)), linear;
     transition-delay: 0s, 0s, var(--ds-kb-duration, 240ms);
 }
-html:not([data-subpages]):not([data-keyboard]):not(:has(.ds-sheet-scrim:not(.ds-sheet-keep-nav), .ds-consult-memo-backdrop)) .ds-shell-nav {
+html:not([data-subpages]):not([data-keyboard]):not(:has(.ds-sheet-scrim:not(.ds-sheet-keep-nav):not(.is-leaving), .ds-consult-memo-backdrop)) .ds-shell-nav {
     transition-delay: 0s, 0s, 0s;
 }
 
@@ -320,7 +323,8 @@ html:not([data-subpages]):not([data-keyboard]):not(:has(.ds-sheet-scrim:not(.ds-
     user-select: none;
     -webkit-user-select: none;
     -webkit-tap-highlight-color: transparent;
-    transition: background-color .12s, color .12s, scale .16s cubic-bezier(.2, .8, .2, 1);
+    /* D5: same clock as the reference voice-feedback button (bg/color .12s, transform .16s). */
+    transition: background-color .12s, color .12s, transform .16s cubic-bezier(.2, .8, .2, 1);
 }
 .ds-shell-mic[data-dragging] { transition: none; cursor: grabbing; }
 
@@ -332,15 +336,19 @@ html[data-subpages] .ds-shell-mic {
     min-height: var(--shell-mic) !important;
 }
 
-/* Pressed, as the reference voice-feedback button: deep green, white icon. */
-.ds-shell-mic:active:not(:disabled, [data-dragging]) {
-    scale: 0.92;
+/* Pressed, as the reference voice-feedback button: data-pressed=true (JS on
+   pointer down) or :active. Deep green, white icon, scale .92. D4's :active-only
+   probe missed the reference because it keys off data-pressed, not :active. */
+.ds-shell-mic:active:not(:disabled, [data-dragging]),
+.ds-shell-mic[data-pressed="true"]:not(:disabled, [data-dragging]) {
+    transform: scale(0.92);
     background: #386341;
     color: #fff;
 }
 @media (prefers-reduced-motion: reduce) {
     .ds-shell-mic { transition: none; }
-    .ds-shell-mic:active:not(:disabled) { scale: none; }
+    .ds-shell-mic:active:not(:disabled),
+    .ds-shell-mic[data-pressed="true"]:not(:disabled) { transform: none; }
 }
 
 .ds-shell-mic-listening {
@@ -394,7 +402,7 @@ html:has(.ds-profile-editor-layer .profile-save-bar):not(:has(.profile-setup-pro
 /* A bottom sheet (shared or the quick memo) is open: like a sub-page, the nav
    steps away and the voice button drops to the corner; the sheet's actions
    leave room for it. */
-html:has(.ds-sheet-scrim:not(.ds-sheet-keep-nav), .ds-consult-memo-backdrop) .ds-shell-mic {
+html:has(.ds-sheet-scrim:not(.ds-sheet-keep-nav):not(.is-leaving), .ds-consult-memo-backdrop) .ds-shell-mic {
     bottom: calc(var(--shell-nav-offset) + 8px) !important; /* wins over the 首次設定 lift */
 }
 
@@ -647,7 +655,8 @@ html[data-keyboard]:not(:has(.ds-shell-mic-listening, .ds-shell-mic-processing))
 .ds-shell-mic {
     /* D4: no `bottom` transition — the reference voice button takes its new place in one frame when
        a page opens or closes (ours glided ~200ms after the page had already gone). */
-    transition: background-color var(--ds-duration) var(--ds-ease), color var(--ds-duration) var(--ds-ease), scale var(--ds-duration-fast) var(--ds-ease), opacity var(--ds-duration-fast) var(--ds-ease), visibility 0s;
+    /* Keep the press clock (bg/color .12s, transform .16s); hide still uses opacity/visibility. */
+    transition: background-color .12s, color .12s, transform .16s cubic-bezier(.2, .8, .2, 1), opacity var(--ds-duration-fast) var(--ds-ease), visibility 0s, scale var(--ds-duration-fast) var(--ds-ease);
 }
 
 /* R2-7: on a sub-page with a pinned action bar the voice button is the bar's

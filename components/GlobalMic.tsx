@@ -66,6 +66,7 @@ export const GlobalMic: React.FC<GlobalMicProps> = ({isListening, isProcessing, 
     const press = useRef<{x: number; y: number; origin: MicOffset; drag: boolean} | null>(null);
     const suppressClick = useRef(false);
     const [dragging, setDragging] = useState(false);
+    const [pressed, setPressed] = useState(false);
 
     // Re-fit the remembered position when the screen changes (rotation, keyboard,
     // a sheet moving the default corner); the stored preference is kept.
@@ -94,6 +95,7 @@ export const GlobalMic: React.FC<GlobalMicProps> = ({isListening, isProcessing, 
     const onPointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
         if (e.button !== 0 || isProcessing) return;
         press.current = {x: e.clientX, y: e.clientY, origin: offsetRef.current, drag: false};
+        setPressed(true);
     };
     const onPointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
         const p = press.current;
@@ -102,6 +104,7 @@ export const GlobalMic: React.FC<GlobalMicProps> = ({isListening, isProcessing, 
         if (!p.drag && Math.hypot(dx, dy) <= DRAG_START) return;
         if (!p.drag) {
             p.drag = true;
+            setPressed(false);
             setDragging(true);
             ref.current.setPointerCapture?.(e.pointerId);
         }
@@ -112,6 +115,7 @@ export const GlobalMic: React.FC<GlobalMicProps> = ({isListening, isProcessing, 
     const onPointerEnd = () => {
         const p = press.current;
         press.current = null;
+        setPressed(false);
         if (p?.drag) {
             suppressClick.current = true;
             setDragging(false);
@@ -147,6 +151,7 @@ export const GlobalMic: React.FC<GlobalMicProps> = ({isListening, isProcessing, 
             onKeyDown={onKeyDown}
             title="點擊說話 · 拖動移動 · 方向鍵調整位置"
             data-dragging={dragging || undefined}
+            data-pressed={pressed ? 'true' : 'false'}
             style={offset.x || offset.y ? {translate: `${offset.x}px ${offset.y}px`} : undefined}
             disabled={isProcessing} // 处理中禁用点击，防止重复提交
             className={`ds-root ds-shell-mic ds-control print:hidden${stateClass}`}

@@ -25,6 +25,8 @@ html[data-keyboard] .rx.profile-editor .profile-setup-progress { display: none; 
    .profile-save etc.), so only the back button gets an explicit 48 / 56px floor here. */
 .rx.profile-editor .profile-back { min-width: 48px; min-height: 48px; }
 .rx.rx-lf.profile-editor .profile-back { min-width: 56px; min-height: 56px; }
+/* O3: the 56px large-type touch floor no longer grows the header row past the 51px title line (it pushed the setup header ~5px below the reference): the extra height is an invisible band. */
+.rx.rx-lf.profile-editor .profile-header-row > .profile-back { margin-block: -2.5px; }
 /* Fields at 16px+ so iOS does not zoom. */
 .rx.profile-editor :is(input, textarea) { font-size: max(16px, 1em); }
 /* 飲食與運動 panel headers: the reference grows the tap area with a ::before; here the button itself grows into the

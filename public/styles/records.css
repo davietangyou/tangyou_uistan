@@ -220,6 +220,7 @@
 .ds-shell-canvas:has(.ds-records-rx) .ds-shell-column { background: #f7f9f5; }
 .ds-records-rx {
     margin-inline: calc(-1 * var(--ds-page-pad));
+    padding-top: env(safe-area-inset-top, 0px); /* the header is absorbed here: keep the tabs clear of the notch */
     font-family: var(--font-sans);
     font-size: 18px;
     line-height: 28px;

@@ -78,3 +78,7 @@
 .rx .question-undo button { min-height: 48px; padding: 8px 12px; color: #fff; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; background: none; border: 0; }
 .rx.rx-lf .question-undo button { min-height: 56px; }
 .rx .question-summary .question-secondary { margin-top: 12px; }
+
+/* 給醫生查看 is a full-screen layer: clear the notch and home indicator; its list scrolls on its own. */
+.rx .question-doctor-header { padding-top: calc(24px + env(safe-area-inset-top, 0px)); }
+.rx .question-doctor-scroll { overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; }

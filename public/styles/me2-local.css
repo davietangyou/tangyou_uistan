@@ -62,3 +62,4 @@ html[data-keyboard] .rx.ds-ref-page-layer { bottom: var(--ds-kb-inset, 0px); }
 .rx.rx-lf .med-overview-page .med-list-toggle { min-height: 56px; }
 .rx .medication-workflow.med-details-page .med-secondary-zone > button { min-height: 48px; }
 .rx.rx-lf .medication-workflow.med-details-page .med-secondary-zone > button { min-height: 56px; }
+.rx .profile-name[data-empty] { color: var(--color-ink-soft, #686c66); }

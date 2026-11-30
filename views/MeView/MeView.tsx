@@ -81,7 +81,7 @@ export const MeView: React.FC<MeViewProps> = ({ profile, setProfile, setView, is
                             <div className="profile-person">
                                 <span className="profile-avatar" aria-hidden="true"><User width={34} height={34} strokeWidth={1.8} /></span>
                                 <div className="min-w-0">
-                                    <div className="profile-name">{(profile.name || '').trim() || '朋友'}</div>
+                                    <div className="profile-name" data-empty={!(profile.name || '').trim() || undefined}>{(profile.name || '').trim() || '未填寫稱呼'}</div>
                                     <p className="profile-help">已完成 {doneCount} / {SECTIONS.length}</p>
                                 </div>
                             </div>

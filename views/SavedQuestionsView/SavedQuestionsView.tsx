@@ -18,6 +18,7 @@ import { QuestionEditorSheet } from './QuestionEditorSheet';
 import { QuestionSummary } from './QuestionSummary';
 import { DoctorView } from './DoctorView';
 import { confirmThen } from '../../components/ui';
+import { deleteSavedDoctorQuestion, persistProfile } from '../../domain';
 
 const same = (a: string, b: string) => a.trim() === b.trim();
 
@@ -48,15 +49,21 @@ export const SavedQuestionsView: React.FC<SavedQuestionsViewProps> = (props) => 
     const undoTimer = useRef<number | null>(null);
     const latest = useRef(vm);
     latest.current = vm;
+    const latestProfile = useRef(props.profile);
+    latestProfile.current = props.profile;
     const pendingRef = useRef<string | null>(null);
-    const commitDelete = useCallback(() => {
+    // leaving = 頁面即將關閉／重新載入／轉到背景：React 的保存 effect 未必來得及執行，
+    // 所以同時用原有的 deleteSavedDoctorQuestion + persistProfile 即時寫入（結果與 effect 寫入的相同）。
+    const commitDelete = useCallback((leaving = false) => {
         if (undoTimer.current) { window.clearTimeout(undoTimer.current); undoTimer.current = null; }
         const text = pendingRef.current;
         pendingRef.current = null;
         if (text === null) return;
         setPendingDelete(null);
         const idx = latest.current.savedQuestions.findIndex((q) => q === text);
-        if (idx >= 0) latest.current.handleDeleteQuestion(idx);
+        if (idx < 0) return;
+        if (leaving) persistProfile(deleteSavedDoctorQuestion(latestProfile.current, idx));
+        latest.current.handleDeleteQuestion(idx);
     }, []);
     const undoDelete = () => {
         if (undoTimer.current) { window.clearTimeout(undoTimer.current); undoTimer.current = null; }
@@ -67,16 +74,21 @@ export const SavedQuestionsView: React.FC<SavedQuestionsViewProps> = (props) => 
         commitDelete();
         pendingRef.current = text;
         setPendingDelete(text);
-        undoTimer.current = window.setTimeout(commitDelete, 8000);
+        undoTimer.current = window.setTimeout(() => commitDelete(), 8000);
     };
+    // 已確認的刪除不會因離開而失效：切頁（上面的 isActive effect）、重新整理／關閉（beforeunload、pagehide）、
+    // App 轉到背景（visibilitychange hidden）都會立即寫入。
     useEffect(() => {
-        const flush = () => { if (document.visibilityState === 'hidden') commitDelete(); };
-        window.addEventListener('pagehide', commitDelete);
+        const leave = () => commitDelete(true);
+        const flush = () => { if (document.visibilityState === 'hidden') commitDelete(true); };
+        window.addEventListener('beforeunload', leave);
+        window.addEventListener('pagehide', leave);
         document.addEventListener('visibilitychange', flush);
         return () => {
-            window.removeEventListener('pagehide', commitDelete);
+            window.removeEventListener('beforeunload', leave);
+            window.removeEventListener('pagehide', leave);
             document.removeEventListener('visibilitychange', flush);
-            commitDelete();
+            commitDelete(true);
         };
     }, [commitDelete]);
     useEffect(() => {

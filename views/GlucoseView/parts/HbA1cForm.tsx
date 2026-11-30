@@ -70,7 +70,7 @@ export function HbA1cForm({
     };
     if (editing && !record) {
         return (
-            <div className="hba1c-entry">
+            <div className="mx-auto max-w-[520px] px-[18px]">
                 <RecordMissing kind="糖化" onBack={onBack} />
             </div>
         );
@@ -94,8 +94,12 @@ export function HbA1cForm({
                   ? "var(--color-danger)"
                   : "var(--color-text-primary)";
     return (
-        <div className="hba1c-entry">
-            <form noValidate onSubmit={submit} className="flex flex-col gap-5">
+        <>
+            <form
+                noValidate
+                onSubmit={submit}
+                className="mx-auto flex max-w-[520px] flex-col gap-5 px-[18px] pb-[max(24px,env(safe-area-inset-bottom))]"
+            >
                 <RecordDateTimePicker
                     measurementStyle
                     startAtNow={!editing}
@@ -196,6 +200,6 @@ export function HbA1cForm({
                     )}
                 </div>
             </form>
-        </div>
+        </>
     );
 }

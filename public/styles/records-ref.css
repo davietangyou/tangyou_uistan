@@ -8,9 +8,13 @@
   --color-sage:#dae7ca; --color-sky:#d3e7ee; --color-sun:#fae388; --color-ok-text:#206a3d; --color-disabled:#d8dfd5; --color-hairline:#e4e7e1; --color-field:#eef1ec;
   --ui-bg:#f6f7f5; --ui-surface:#fff; --ui-brand:#dce8cc; --ui-ink:#2f312e; --ui-muted:#596153; --ui-border:#7a8374; --ui-selected:#386341;
   --record-title:28px; --record-heading:22px; --record-body:18px; --record-help:16px; --record-control:16px; --record-entry-title:28px;
-  font-family:"PingFang TC","Noto Sans TC",system-ui,-apple-system,"PingFang HK","Microsoft JhengHei",sans-serif;
+  --font-sans:"PingFang TC","Noto Sans TC",system-ui,-apple-system,"PingFang HK","Microsoft JhengHei",sans-serif; --app-safe-top:env(safe-area-inset-top, 0px);
+  --motion-ease-in:cubic-bezier(.2,.8,.2,1); --motion-enter:.24s; --motion-instant:.12s;
+  --med-border:#2f2b291f; --med-field-green:#f2f7ec; --med-lilac:#eae2f2; --med-muted:#67645f; --med-peach-ink:#713b25; --med-wheel-highlight:#171c230d;
+  --chat-body:1.125rem; --chat-help:1rem; --profile-body:1.125rem; --profile-help:1rem; --profile-title:2rem; --q-body:18px; --q-heading:22px; --q-title:28px;
+  font-family:var(--font-sans);
 }
-.rx-lf { --record-title:36px; --record-heading:26px; --record-body:22px; --record-help:18px; --record-control:20px; --record-entry-title:30px; }
+.rx-lf { --record-title:36px; --record-heading:26px; --record-body:22px; --record-help:18px; --record-control:20px; --record-entry-title:30px; --profile-body:22px; --profile-help:20px; --profile-title:34px; --q-body:22px; --q-heading:26px; --q-title:36px; }
 /* ---- index-type.css ---- */
 .rx .profile-scope .hm-title, .rx.profile-scope .hm-title {
   font-size: var(--profile-title);

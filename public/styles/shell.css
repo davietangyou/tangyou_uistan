@@ -619,10 +619,10 @@ html:is(
 /* R2-7: on a sub-page with a pinned action bar the voice button is the bar's
    last item — centred on the same line as 完成 / 儲存, not floating 8–10px
    above it. */
-html[data-subpages]:has(.ds-subpage-footer, .ds-rec-entry-page .ds-rec-actions) .ds-shell-mic {
+html[data-subpages]:has(.ds-subpage-footer) .ds-shell-mic {
     bottom: calc(16px + env(safe-area-inset-bottom, 0px) + (var(--touch-min) - var(--shell-mic)) / 2);
 }
-html[data-keyboard][data-subpages]:has(.ds-subpage-footer, .ds-rec-entry-page .ds-rec-actions) .ds-shell-mic {
+html[data-keyboard][data-subpages]:has(.ds-subpage-footer) .ds-shell-mic {
     bottom: calc(var(--ds-kb-inset, 0px) + 16px + env(safe-area-inset-bottom, 0px) + (var(--touch-min) - var(--shell-mic)) / 2) !important;
 }
 

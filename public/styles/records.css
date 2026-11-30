@@ -20,11 +20,24 @@
 }
 .ds-sheet.rx-modal :is(button, input, textarea, select) { min-height: 48px; }
 
+/* sheet: the reference panel may fill the screen up to a 16px top gap. */
+.ds-sheet.rx-modal.rx-sheet { max-height: calc(100% - 16px); }
+/* Reference flex panels space their children with gap; ours sit one level
+   down in .ds-sheet-body, so the body carries the same column + gap. */
+.ds-sheet.rx-modal:is(.record-measurement-picker, .record-tag-sheet) > .ds-sheet-body {
+    display: flex;
+    flex-direction: column;
+    gap: inherit;
+    min-height: 0;
+}
+
 /* center: small dialog (range pickers, date range). */
 .ds-sheet-scrim:has(> .rx-center) {
     align-items: center;
     padding: calc(env(safe-area-inset-top, 0px) + 12px) 12px 20px;
 }
+.ds-sheet-scrim:has(> .rx-center.record-range-picker) { padding-inline: 0; }
+.ds-sheet.rx-modal.rx-center.record-range-picker { width: 100%; }
 .ds-sheet.rx-modal.rx-center {
     border-radius: 26px;
     max-height: 100%;
@@ -41,13 +54,50 @@
     padding: 0;
 }
 
-/* Entry sub-pages (記錄血糖 / 記錄糖化). */
-.ds-subpage.rx-entry-page { background: var(--color-app-bg, #f5f6f6); }
+/* Entry sub-pages (記錄血糖 / 記錄糖化): SubPage keeps the native header
+   (back gesture, focus, keyboard) dressed as the reference RecordView header:
+   60px row, 48px round white back button, 24/36 bold title, #f7f9f5 page. */
+.ds-subpage.rx-entry-page { background: #f7f9f5; }
+.ds-subpage.rx-entry-page .ds-subpage-scroller { padding-inline: 0; }
+.ds-subpage.rx-entry-page .ds-subpage-header {
+    margin: 0;
+    gap: 12px;
+    padding: calc(6px + env(safe-area-inset-top, 0px)) 18px 6px;
+    background: rgb(247 249 245 / 0.95);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+}
+.ds-subpage.rx-entry-page .ds-subpage-back {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    min-height: 48px;
+    margin: 0;
+    border-radius: 50%;
+    background: #fff;
+    color: #373531;
+    box-shadow: 0 2px 8px rgba(55, 53, 49, 0.08);
+}
+.ds-subpage.rx-entry-page .ds-subpage-back svg { width: 24px; height: 24px; }
+.ds-subpage.rx-entry-page .ds-subpage-title {
+    font-family: "Noto Sans TC", "PingFang TC", system-ui, sans-serif;
+    font-size: 24px;
+    line-height: 36px;
+    font-weight: 700;
+    color: #373531;
+}
+.large-font .ds-subpage.rx-entry-page .ds-subpage-header { padding: calc(24px + env(safe-area-inset-top, 0px)) 18px 20px; }
+.large-font .ds-subpage.rx-entry-page .ds-subpage-back { width: 56px; height: 56px; min-width: 56px; min-height: 56px; }
+.ds-subpage.rx-entry-page .ds-subpage-body { padding-top: 0; }
 .rx.record-entry-page,
-.rx.hba1c-entry-page {
-    background: transparent;
+.rx.hba1c-entry {
+    color: var(--color-text-primary);
+    font-size: 18px;
+    line-height: 28px;
     padding-bottom: calc(var(--shell-mic, 60px) + 24px + env(safe-area-inset-bottom, 0px));
 }
+.rx-lf.record-entry-page,
+.rx-lf.hba1c-entry { font-size: 22px; line-height: 34px; }
 
 /* Print: only the health-log sheet (portaled to body), A4 landscape. */
 .health-log-print {
@@ -90,10 +140,17 @@
     body:has(.rx [data-record-tab="log"]) > .health-log-print { display: block; page: health-log; }
 }
 
-/* Touch floor (our native rule: 48px, 56px with 放大字). The reference uses
-   40px measure tabs and chips; only the height grows, the look stays. */
-.ds-root.rx .record-measure-tabs > button,
-.ds-root.rx .symptom-overview-counts > button { min-height: 48px; }
+/* Touch floor (our native rule: 48px, 56px with 放大字). The reference draws
+   40px measure tabs and chips; the extra height is an invisible band (negative
+   margin / transparent border), so the drawn size stays the reference's. */
+.ds-root.rx .record-measure-tabs > button { min-height: 48px; margin-block: -4px; }
+.ds-root.rx .symptom-overview-counts { row-gap: 0; margin-block: -4px; }
+.ds-root.rx .symptom-overview-counts > button {
+    min-height: 48px;
+    padding-block: 4px;
+    border-block: 4px solid transparent;
+    background-clip: padding-box;
+}
 .ds-root.rx.rx-lf .glucose-scope :is(
     .record-tabs > button,
     .record-measure-tabs > button,
@@ -106,4 +163,26 @@
     .schedule-print,
     .symptom-overview-card header button
 ) { min-height: 56px; }
+.ds-root.rx.rx-lf .glucose-scope .record-measure-tabs > button { margin-block: -8px; }
 .ds-root.rx.rx-lf .glucose-scope .record-expand { min-width: 56px; }
+
+/* Page: the reference 紀錄 page has no app header row, an 18px gutter, the
+   #f7f9f5 page colour and 18/28 medium body text. */
+.ds-shell-canvas:has(.ds-records-rx),
+.ds-shell-canvas:has(.ds-records-rx) .ds-shell-column { background: #f7f9f5; }
+.ds-records-rx {
+    margin-inline: calc(-1 * var(--ds-page-pad));
+    font-family: var(--font-sans);
+    font-size: 18px;
+    line-height: 28px;
+    font-weight: 500;
+}
+.ds-records-rx.rx-lf { font-size: 22px; line-height: 34px; }
+.ds-sheet.rx-modal { font-family: var(--font-sans); font-size: 18px; line-height: 28px; font-weight: 500; }
+.ds-sheet.rx-modal.rx-lf { font-size: 22px; line-height: 34px; }
+
+/* Charts: reference base chart colours (the overview card overrides to green). */
+.rx .glucose-chart,
+.rx.glucose-chart { --chart-line: #386d85; --chart-label: var(--ui-muted); --chart-grid: #b5bdae; font-family: inherit; }
+.rx .glucose-chart text { font-weight: 400; }
+.rx .glucose-scope [class*="shadow-"] { box-shadow: none; }

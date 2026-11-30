@@ -32,14 +32,16 @@ function Entry({open, onClose, glucoseRecords, setGlucoseRecords, onSaved, formK
     const rx = useRxClass();
     return (
         <SubPage open={open} title="記錄血糖" onBack={onClose} className="rx-entry-page">
-            <div key={formKey} className={`${rx} record-entry-page`}>
-                <GlucoseForm
-                    mode="add"
-                    onSubmit={(input) => {
-                        setGlucoseRecords(addGlucose(glucoseRecords, input));
-                        onSaved();
-                    }}
-                />
+            <div key={formKey} className={`${rx} record-entry record-entry-page min-h-full bg-app-bg`}>
+                <div className="mx-auto max-w-[520px] px-[18px] pb-[max(24px,env(safe-area-inset-bottom))]">
+                    <GlucoseForm
+                        mode="add"
+                        onSubmit={(input) => {
+                            setGlucoseRecords(addGlucose(glucoseRecords, input));
+                            onSaved();
+                        }}
+                    />
+                </div>
             </div>
         </SubPage>
     );

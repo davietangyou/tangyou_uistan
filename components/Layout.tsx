@@ -26,6 +26,8 @@ const COMPACT_HEADER_VIEWS = new Set<View>([View.SavedQuestions, View.Me, View.O
 
 export const Layout: React.FC<LayoutProps> = ({children, isLargeFont, setIsLargeFont, view}) => {
     const isHome = view === View.Home;
+    // The reference 紀錄 page has no app header row (brand stays for screen readers).
+    const isRecords = view === View.Glucose;
     const isOnboarding = view === View.Onboarding;
     const isCompact = view !== undefined && COMPACT_HEADER_VIEWS.has(view);
     const FontIcon = uiIcons.fontSize;
@@ -255,12 +257,12 @@ export const Layout: React.FC<LayoutProps> = ({children, isLargeFont, setIsLarge
     return (
         <div className="ds-shell-canvas" data-scroll-root>
             <div className={`ds-shell-column min-h-screen flex flex-col ${isLargeFont ? 'large-font' : ''}`}>
-                <header ref={headerRef} className={`ds-root ds-shell-header${isHome || isOnboarding ? ' ds-shell-header-home ds-shell-header-absorbed' : ''}${isCompact && !isOnboarding ? ' ds-shell-header-compact' : ''}`}>
+                <header ref={headerRef} className={`ds-root ds-shell-header${isHome || isOnboarding ? ' ds-shell-header-home ds-shell-header-absorbed' : ''}${isRecords ? ' ds-shell-header-absorbed' : ''}${isCompact && !isOnboarding ? ' ds-shell-header-compact' : ''}`}>
                     <div className="ds-shell-brand">
                         {isHome && <p className="ds-shell-eyebrow">DiaGuide HK</p>}
                         <h1 className={`ds-shell-title ${isHome ? 'ds-sr-only' : ''}`}>糖友導航</h1>
                     </div>
-                    {setIsLargeFont && !isHome && !isOnboarding && (
+                    {setIsLargeFont && !isHome && !isOnboarding && !isRecords && (
                         <button
                             type="button"
                             onClick={() => setIsLargeFont(!isLargeFont)}

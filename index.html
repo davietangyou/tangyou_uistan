@@ -28,7 +28,7 @@
          instead of after the blocking script. No new origins or URLs. -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+HK:wght@400;500;600;700&display=swap">
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+HK:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap">
     <link rel="preload" as="style" href="%BASE_URL%styles/base.css">
     <link rel="preload" as="style" href="%BASE_URL%styles/large-font.css">
     <link rel="preload" as="style" href="%BASE_URL%styles/tokens.css">
@@ -48,8 +48,8 @@
     <script>
         // Colour names used by the 紀錄 tab markup, same values as the reference app's theme.
         tailwind.config = {theme: {extend: {colors: {
-            'app-bg': '#f5f6f6', surface: '#ffffff', ink: '#373531', 'ink-soft': '#686c66', 'ink-muted': '#969c94',
-            action: '#2f3033', sage: '#dae7ca', sky: '#d3e7ee', sun: '#fae388', lilac: '#e8dcf3', 'ok-text': '#206a3d',
+            'app-bg': 'var(--color-app-bg, #f5f6f6)', surface: '#ffffff', ink: '#373531', 'ink-soft': '#686c66', 'ink-muted': '#969c94',
+            action: '#2f3033', sage: 'var(--color-sage, #dae7ca)', sky: 'var(--color-sky, #d3e7ee)', sun: 'var(--color-sun, #fae388)', lilac: '#e8dcf3', 'ok-text': '#206a3d',
             disabled: '#d8dfd5', hairline: '#e4e7e1', field: '#eef1ec', positive: '#166534', warning: '#92400e',
             danger: '#9f1239', 'text-muted': '#64748b', 'text-primary': '#0f172a', primary: '#155eef', divider: '#e4eaf3', border: '#d5e0ef', 'surface-subtle': '#eef3ff'
         }}}};

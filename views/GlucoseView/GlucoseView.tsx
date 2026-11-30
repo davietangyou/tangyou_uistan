@@ -115,10 +115,15 @@ function Records({glucoseRecords, setGlucoseRecords, hba1cRecords, setHba1cRecor
                 onToast={onToast}
             />
             <SubPage open={entryOpen} title={title} onBack={close} className="rx-entry-page">
-                <div key={entryKey} className={`${rx} ${entry?.kind === 'hba1c' ? 'hba1c-entry-page' : 'record-entry-page'}`}>
-                    {entry?.kind === 'glucose' && (entry.mode === 'edit' && !editing
-                        ? <RecordMissing onBack={close} />
-                        : <GlucoseForm mode={entry.mode} initial={editing} onSubmit={submitGlucose} onDelete={entry.mode === 'edit' ? deleteEditing : undefined} />)}
+                {/* Same wrappers as the reference RecordView / HbA1cRecordView (its CSS keys on them); the header is SubPage's. */}
+                <div key={entryKey} className={`${rx} ${entry?.kind === 'hba1c' ? 'hba1c-entry' : 'record-entry record-entry-page'} min-h-full bg-app-bg`}>
+                    {entry?.kind === 'glucose' && (
+                        <div className="mx-auto max-w-[520px] px-[18px] pb-[max(24px,env(safe-area-inset-bottom))]">
+                            {entry.mode === 'edit' && !editing
+                                ? <RecordMissing onBack={close} />
+                                : <GlucoseForm mode={entry.mode} initial={editing} onSubmit={submitGlucose} onDelete={entry.mode === 'edit' ? deleteEditing : undefined} />}
+                        </div>
+                    )}
                     {entry?.kind === 'hba1c' && (
                         <HbA1cForm
                             editing={Boolean(entry.id)}

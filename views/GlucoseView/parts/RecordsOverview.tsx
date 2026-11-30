@@ -726,11 +726,11 @@ function LogList({ focus, groups, onOpenHbA1c, onOpenRecord, onDeleteRecord, onT
         );
     };
     useEffect(() => {
-        const target = detailRef.current,
-            scroller = target?.closest("main");
-        if (selection && target && scroller)
-            scroller.scrollTo({
-                top: scroller.scrollTop + target.getBoundingClientRect().top - scroller.getBoundingClientRect().top,
+        // Our page scrolls in the shell's scroll root (the reference scrolls its <main>).
+        const target = detailRef.current;
+        if (selection && target)
+            target.scrollIntoView({
+                block: "start",
                 behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
             });
     }, [selection]);

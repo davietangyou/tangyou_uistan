@@ -7,8 +7,10 @@ body {
     line-height: 1.6;
 }
 
-/* Native controls outside a more specific .ds-* rule. */
-input, textarea, select, button {
+/* Native controls outside a more specific .ds-* rule. The 記錄 tab (.rx)
+   uses the reference app's own preflight look, so it is left out (the
+   :where() keeps this rule's specificity at a bare element selector). */
+:is(input, textarea, select, button):where(:not(.rx, .rx *)) {
     font-size: 1.125rem;
     border-radius: 1rem;
 }

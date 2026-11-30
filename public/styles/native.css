@@ -205,28 +205,13 @@ html:has(.ds-sheet-scrim, .ds-consult-memo-backdrop, .ds-app-dialog-backdrop) .d
 }
 
 /* =============================================================================
-   Consolidation — tab direction. The arrival keeps its 240ms / --ds-ease clock
-   and gains a 12px drift from the side of the tapped tab (html[data-tab-dir],
-   set by ViewStage before paint). Transform only; no layout. Reduced motion:
-   no animation at all.
+   D2 — tab switch = the reference main[data-transition=tab] > .main-panel:
+   ui-fade only (opacity 0 → 1, 240ms, cubic-bezier(.2,.8,.2,1)); no sideways
+   drift in either direction (the earlier ±12px drift is not in the reference).
+   Backwards fill: once arrived the page keeps no animated style, so fixed
+   sub-pages and sheets inside it stay sized to the screen. Reduced motion: none.
    ============================================================================= */
-html[data-tab-dir="fwd"] .ds-view-stage > * { animation-name: ds-view-in-fwd; }
-html[data-tab-dir="back"] .ds-view-stage > * { animation-name: ds-view-in-back; }
-/* Round 4: once arrived, keep no transform. With fill "both" the end state
-   stayed as an identity matrix (not none), which made the page slot the
-   containing block of the fixed sub-pages and sheets mounted inside it: they
-   were sized to the page, not the screen, and their bottom bars could not rest
-   on the keyboard. Backwards fill keeps the first frame; the last frame is
-   the element's own (opacity 1, no transform), so nothing looks different. */
 html[data-tab-dir] .ds-view-stage > * { animation-fill-mode: backwards; }
-@keyframes ds-view-in-fwd {
-    from { opacity: 0; transform: translateX(12px); }
-    to { opacity: 1; transform: none; }
-}
-@keyframes ds-view-in-back {
-    from { opacity: 0; transform: translateX(-12px); }
-    to { opacity: 1; transform: none; }
-}
 @media (prefers-reduced-motion: reduce) {
     html[data-tab-dir] .ds-view-stage > * { animation: none; }
 }

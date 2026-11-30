@@ -33,7 +33,7 @@
 }
 
 .ds-shell-canvas {
-    min-height: 100vh;
+    min-height: var(--device-vh, 100vh);
     background: var(--c-canvas);
 }
 
@@ -287,7 +287,7 @@ html:not([data-subpages]):not([data-keyboard]):not(:has(.ds-sheet-scrim:not(.ds-
    and drops to the nav's place while a sub-page hides the nav. */
 .ds-shell-mic {
     position: fixed;
-    right: calc(max(0px, (100vw - var(--shell-column)) / 2) + 18px);
+    right: calc(max(0px, (var(--device-vw, 100vw) - var(--shell-column)) / 2) + 18px);
     bottom: calc(var(--shell-nav-offset) + var(--shell-nav-h) + var(--shell-gap));
     z-index: 60;
     display: inline-flex;
@@ -417,7 +417,7 @@ html:has(.ds-sheet-scrim:not(.ds-sheet-keep-nav), .ds-consult-memo-backdrop) .ds
     z-index: 45;
     display: flex;
     flex-direction: column;
-    width: min(100vw, var(--shell-column));
+    width: min(var(--device-vw, 100vw), var(--shell-column));
     background: var(--c-canvas);
     translate: -50% 0;
     animation: ds-subpage-in var(--ds-duration-slow) var(--ds-ease) both;
@@ -455,7 +455,7 @@ html:has(.ds-sheet-scrim:not(.ds-sheet-keep-nav), .ds-consult-memo-backdrop) .ds
     align-items: center;
     gap: 12px;
     margin: 0 calc(var(--ds-page-pad) * -1);
-    padding: calc(12px + env(safe-area-inset-top, 0px)) var(--ds-page-pad) 12px;
+    padding: calc(12px + var(--device-safe-top, env(safe-area-inset-top, 0px))) var(--ds-page-pad) 12px;
     /* S5: solid ground — a translucent bar let content (e.g. 症狀 「已選 N 個」)
        blur through behind the title. */
     background: var(--c-canvas);

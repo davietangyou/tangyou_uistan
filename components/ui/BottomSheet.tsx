@@ -1,5 +1,6 @@
 import React, {useContext, useEffect, useId, useLayoutEffect, useRef, useState} from 'react';
 import {createPortal} from 'react-dom';
+import {overlayRoot} from '../shell/overlayRoot';
 import {ViewActiveContext, ViewPaneContext} from '../shell/viewPane';
 import {backFromSubPage, dropSubPage, pushSubPage} from '../shell/subPageHistory';
 import {uiIcons} from './icons';
@@ -92,7 +93,7 @@ export function BottomSheet({open, onClose, title, hint, children, footer, hideC
     }, [shown]); // eslint-disable-line react-hooks/exhaustive-deps
 
     if (!rendered) return null;
-    const target = pane?.layer ?? document.body;
+    const target = pane?.layer ?? overlayRoot();
     const close = () => backFromSubPage(id, () => onCloseRef.current());
     const CloseIcon = uiIcons.close;
 

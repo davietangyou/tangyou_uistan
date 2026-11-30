@@ -12,7 +12,7 @@
 }
 
 .ds-shell-header {
-    padding-top: calc(12px + env(safe-area-inset-top, 0px));
+    padding-top: calc(12px + var(--device-safe-top, env(safe-area-inset-top, 0px)));
 }
 
 /* 2. No web feel: no grey tap flash, no double-tap zoom (pinch zoom still
@@ -84,7 +84,7 @@ button:not(:disabled):not(.ds-shell-mic):not(.ds-subpage-back):active,
    the content (S2: main tabs have no title bar). Each tab fades in — a level
    move, so no direction. */
 html {
-    scroll-padding-top: calc(16px + env(safe-area-inset-top, 0px));
+    scroll-padding-top: calc(16px + var(--device-safe-top, env(safe-area-inset-top, 0px)));
     scroll-padding-bottom: calc(var(--shell-nav-offset, 12px) + var(--shell-nav-h, 76px) + 16px);
 }
 
@@ -237,8 +237,8 @@ html[data-tab-dir] .ds-view-stage > * { animation-fill-mode: backwards; }
    on 問題紀錄 / 我的 the absolutely placed font capsule ignored the top
    inset. Both now start below it. Normal browsers: inset 0, nothing moves.
    ============================================================================= */
-.ds-home { padding-top: env(safe-area-inset-top, 0px); }
-.ds-shell-header-compact .ds-shell-font-toggle { top: calc(18px + env(safe-area-inset-top, 0px)); }
+.ds-home { padding-top: var(--device-safe-top, env(safe-area-inset-top, 0px)); }
+.ds-shell-header-compact .ds-shell-font-toggle { top: calc(18px + var(--device-safe-top, env(safe-area-inset-top, 0px))); }
 
 /* Consolidation — one easing: scrims fade on the same curve as the sheet or
    dialog they sit under (was a stray ease-out). */
@@ -272,24 +272,24 @@ html[data-keyboard] .ds-consult-memo-backdrop {
     bottom: 0;
 }
 .ds-sheet {
-    max-height: min(88vh, calc(100vh - 32px - env(safe-area-inset-top, 0px)), calc(100% - 16px));
+    max-height: min(calc(var(--device-vh, 100vh) * .88), calc(var(--device-vh, 100vh) - 32px - var(--device-safe-top, env(safe-area-inset-top, 0px))), calc(100% - 16px));
     /* A copy of the surface below the sheet: while the keyboard and the
        sheet glide together, the strip between them is sheet, not scrim. */
     box-shadow: var(--ds-e2), 0 var(--ds-kb-inset, 0px) 0 0 var(--c-surface);
 }
 .ds-consult-memo-dialog {
-    max-height: min(90vh, calc(100vh - 24px - env(safe-area-inset-top, 0px)), calc(100% - 16px));
+    max-height: min(calc(var(--device-vh, 100vh) * .9), calc(var(--device-vh, 100vh) - 24px - var(--device-safe-top, env(safe-area-inset-top, 0px))), calc(100% - 16px));
     box-shadow: var(--ds-e2), 0 var(--ds-kb-inset, 0px) 0 0 var(--c-surface);
 }
 .ds-app-dialog {
-    max-height: min(calc(100vh - 48px), 100%);
+    max-height: min(calc(var(--device-vh, 100vh) - 48px), 100%);
 }
 html[data-keyboard] .ds-sheet,
 html[data-keyboard] .ds-consult-memo-dialog {
-    max-height: min(88vh, calc(100% - 16px), calc(var(--ds-kb-visible, 100vh) - 16px));
+    max-height: min(calc(var(--device-vh, 100vh) * .88), calc(100% - 16px), calc(var(--ds-kb-visible, var(--device-vh, 100vh)) - 16px));
 }
 html[data-keyboard] .ds-app-dialog {
-    max-height: min(100%, calc(var(--ds-kb-visible, 100vh) - 32px));
+    max-height: min(100%, calc(var(--ds-kb-visible, var(--device-vh, 100vh)) - 32px));
 }
 
 .ds-subpage-footer,

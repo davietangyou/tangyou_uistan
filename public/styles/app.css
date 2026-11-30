@@ -23,3 +23,4 @@
 @import url('./profile-ref.css'); /* Profile editors / first-run setup from the reference app (generated, scoped under .rx). */
 @import url('./profile-local.css'); /* Profile editors: fixed layer, keyboard, touch floors. */
 @import url('./me2-local.css'); /* 我的 pages: layer, sub-page header, reset button. */
+@import url('./device.css'); /* F2: desktop phone frame (reference #device-shell); no effect on phones. Must load last. */

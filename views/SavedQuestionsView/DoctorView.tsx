@@ -1,5 +1,6 @@
 /** 「給醫生查看」：參考 app 的 DoctorViewMode，只讀顯示本次覆診問題；列印及分享都在本機進行。 */
 import { createPortal } from 'react-dom';
+import {overlayRoot} from '../../components/shell/overlayRoot';
 import { ChevronLeft } from 'lucide-react';
 import { appointmentDateLabel } from '../HomeView/ClinicCard';
 
@@ -40,6 +41,6 @@ export function DoctorView({ date, questions, onBack, isLargeFont }: { date: str
                 <button type="button" className="question-secondary" onClick={() => void share()}><span>分享</span></button>
             </footer>
         </div>,
-        document.body,
+        overlayRoot(),
     );
 }

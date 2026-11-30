@@ -5,6 +5,7 @@
  */
 import React, { useContext, useEffect, useId, useLayoutEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import {overlayRoot} from '../../../components/shell/overlayRoot';
 import { RxLargeFont } from '../../GlucoseView/parts/DeviceModal';
 import { backFromSubPage, dropSubPage, pushSubPage } from '../../../components/shell/subPageHistory';
 import { ViewPaneContext } from '../../../components/shell/viewPane';
@@ -42,7 +43,7 @@ export function PageLayer({ onClose, className, label, children }: {
         <div ref={root} className={`rx${large ? ' rx-lf' : ''} ds-ref-page-layer ${className || ''}`} role="dialog" aria-modal="true" aria-label={label}>
             {children({ back })}
         </div>,
-        pane?.layer ?? document.body,
+        pane?.layer ?? overlayRoot(),
     );
 }
 

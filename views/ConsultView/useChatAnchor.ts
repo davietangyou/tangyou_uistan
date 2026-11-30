@@ -41,7 +41,7 @@ export function useChatAnchor(messages: ChatMessage[], waiting: boolean) {
         const top = last.getBoundingClientRect().top + y;
         const bottom = (follow ?? last).getBoundingClientRect().bottom + y;
         const visibleTop = (vv?.offsetTop ?? 0) + 12;
-        let bandBottom = window.innerHeight - 12;
+        let bandBottom = Math.min(window.innerHeight, document.getElementById('root')?.getBoundingClientRect().bottom ?? Infinity) - 12; // F2: frame bottom on desktop
         if (composer) {
             // Use the painted box (sticky), not style.bottom; minus any
             // keyboard glide still running, so we aim at where it rests.

@@ -32,8 +32,11 @@ function clampOffset(el: HTMLElement, current: MicOffset, want: MicOffset): MicO
     const vv = window.visualViewport;
     const left = Math.max(col?.left ?? 0, vv?.offsetLeft ?? 0) + EDGE;
     const right = Math.min(col?.right ?? window.innerWidth, (vv?.offsetLeft ?? 0) + (vv?.width ?? window.innerWidth)) - EDGE;
-    const top = (vv?.offsetTop ?? 0) + EDGE;
-    let bottom = (vv?.offsetTop ?? 0) + (vv?.height ?? window.innerHeight);
+    // F2: on desktop the app screen is the phone frame (#root), not the window;
+    // on a phone #root fills the viewport, so this is the same as before.
+    const app = document.getElementById('root')?.getBoundingClientRect();
+    const top = Math.max(vv?.offsetTop ?? 0, app?.top ?? 0) + EDGE;
+    let bottom = Math.min((vv?.offsetTop ?? 0) + (vv?.height ?? window.innerHeight), app?.bottom ?? Infinity);
     const nav = document.querySelector('.ds-shell-nav-bar')?.getBoundingClientRect();
     if (nav && nav.height && nav.top < bottom && nav.bottom > top) bottom = nav.top;
     bottom -= EDGE;

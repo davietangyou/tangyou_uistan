@@ -5,7 +5,7 @@
     position: fixed;
     inset: 0 auto 0 50%;
     translate: -50% 0;
-    width: min(100vw, var(--shell-column, 520px));
+    width: min(var(--device-vw, 100vw), var(--shell-column, 520px));
     z-index: 45;
     background: var(--color-app-bg, #f5f6f6);
     color: var(--color-ink, #373531);
@@ -18,7 +18,7 @@ html[data-keyboard] .rx.ds-ref-page-layer { bottom: var(--ds-kb-inset, 0px); }
     overflow-y: auto;
     overscroll-behavior-y: contain;
     -webkit-overflow-scrolling: touch;
-    padding-top: env(safe-area-inset-top, 0px);
+    padding-top: var(--device-safe-top, env(safe-area-inset-top, 0px));
 }
 .rx.ds-med-page .care-page { min-height: 100%; margin-inline: auto; }
 .rx .hidden { display: none; }

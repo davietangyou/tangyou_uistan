@@ -921,7 +921,7 @@
     overflow: hidden;
     max-width: none;
     margin: 0 calc(-1 * var(--ds-page-pad));
-    min-height: 100dvh;
+    min-height: var(--device-vh, 100dvh);
     padding: 0;
     gap: 0;
     /* Phase 3: one soft watercolor plate (static asset, shipped with the app),
@@ -934,7 +934,7 @@
     width: 100%;
     max-width: 354px;
     margin: 0 auto;
-    min-height: 100dvh;
+    min-height: var(--device-vh, 100dvh);
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -1008,7 +1008,7 @@ html:has(.ds-onboarding.is-setup) .ds-shell-canvas[data-scroll-root] {
 .ds-onboarding.is-setup {
     max-width: 520px;
     margin: 0 auto;
-    min-height: 100dvh;
+    min-height: var(--device-vh, 100dvh);
     padding: 0;
     gap: 0;
     display: flex;
@@ -1020,7 +1020,7 @@ html:has(.ds-onboarding.is-setup) .ds-shell-canvas[data-scroll-root] {
     top: 0;
     z-index: 3;
     flex: 0 0 auto;
-    padding: calc(env(safe-area-inset-top, 0px) + 20px) 6px 12px;
+    padding: calc(var(--device-safe-top, env(safe-area-inset-top, 0px)) + 20px) 6px 12px;
     background: var(--c-bg, #f5f6f6);
 }
 

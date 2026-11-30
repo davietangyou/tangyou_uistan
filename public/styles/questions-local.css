@@ -80,5 +80,5 @@
 .rx .question-summary .question-secondary { margin-top: 12px; }
 
 /* 給醫生查看 is a full-screen layer: clear the notch and home indicator; its list scrolls on its own. */
-.rx .question-doctor-header { padding-top: calc(24px + env(safe-area-inset-top, 0px)); }
+.rx .question-doctor-header { padding-top: calc(24px + var(--device-safe-top, env(safe-area-inset-top, 0px))); }
 .rx .question-doctor-scroll { overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; }

@@ -5,6 +5,7 @@
  */
 import React, { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import {overlayRoot} from '../../components/shell/overlayRoot';
 import { ChevronLeft } from 'lucide-react';
 import { RxLargeFont } from '../GlucoseView/parts/DeviceModal';
 import { backFromSubPage, dropSubPage, pushSubPage } from '../../components/shell/subPageHistory';
@@ -96,6 +97,6 @@ export function EditorShell({ title, onBack, onSave, saveLabel = '儲存', child
                 </footer>
             </div>
         </div>,
-        pane?.layer ?? document.body,
+        pane?.layer ?? overlayRoot(),
     );
 }

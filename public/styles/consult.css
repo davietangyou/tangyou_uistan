@@ -106,7 +106,7 @@
 
 /* Toast (saved to question list): the shared Toast, success tone. */
 .ds-consult-toast {
-    width: min(calc(100vw - 32px), 30rem);
+    width: min(calc(var(--device-vw, 100vw) - 32px), 30rem);
 }
 
 .ds-consult-toast .t-body-strong {
@@ -1116,8 +1116,8 @@
 
 .ds-consult-memo-dialog {
     position: relative;
-    width: min(100vw, var(--shell-column, 32rem));
-    max-height: min(90vh, calc(100vh - 24px - env(safe-area-inset-top, 0px)));
+    width: min(var(--device-vw, 100vw), var(--shell-column, 32rem));
+    max-height: min(calc(var(--device-vh, 100vh) * .9), calc(var(--device-vh, 100vh) - 24px - var(--device-safe-top, env(safe-area-inset-top, 0px))));
     overflow-y: auto;
     overscroll-behavior: contain;
     display: flex;
@@ -1844,7 +1844,7 @@ html[data-keyboard] .ds-consult-composer {
 .ds-view-stage:has(.ds-consult) {
     display: flex;
     flex-direction: column;
-    min-height: calc(100dvh - var(--shell-header-h, 0px));
+    min-height: calc(var(--device-vh, 100dvh) - var(--shell-header-h, 0px));
     min-height: calc(100svh - var(--shell-header-h, 0px));
     padding-bottom: 0;
 }

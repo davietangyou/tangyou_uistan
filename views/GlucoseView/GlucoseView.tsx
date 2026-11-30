@@ -85,7 +85,7 @@ function Records({glucoseRecords, setGlucoseRecords, hba1cRecords, setHba1cRecor
     };
     const deleteEditing = async () => {
         if (entry?.kind !== 'glucose' || entry.mode !== 'edit') return;
-        const ok = await appConfirm('刪除後無法復原，這筆紀錄將從數據日誌及分析中移除。', {title: '刪除這筆血糖紀錄？', confirmLabel: '確定刪除', cancelLabel: '取消', tone: 'danger'});
+        const ok = await appConfirm('刪除後無法復原，這筆紀錄將從數據日誌及分析中移除。', {title: '刪除這筆血糖紀錄？', confirmLabel: '確定刪除', cancelLabel: '取消', tone: 'danger', appearance: 'record'});
         if (!ok) return;
         try {
             setGlucoseRecords(deleteGlucose(glucoseRef.current, entry.id));

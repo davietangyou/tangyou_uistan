@@ -58,6 +58,7 @@ export function HbA1cForm({
             confirmLabel: "確定刪除",
             cancelLabel: "取消",
             tone: "danger",
+            appearance: "record",
         });
         if (!ok) return;
         try {

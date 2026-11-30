@@ -30,7 +30,7 @@ interface DeviceModalProps {
 export function DeviceModal({ open, onClose, className = "", placement = "sheet", children }: DeviceModalProps) {
     const rx = useRxClass(`rx-modal rx-${placement} device-modal-panel ${className}`);
     return (
-        <BottomSheet open={open} onClose={onClose} hideClose className={rx}>
+        <BottomSheet open={open} onClose={onClose} hideClose className={rx} keepNav={placement !== "chart"}>
             {children}
         </BottomSheet>
     );

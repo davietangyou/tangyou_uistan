@@ -754,6 +754,7 @@ function LogList({ focus, groups, onOpenHbA1c, onOpenRecord, onDeleteRecord, onT
             confirmLabel: "確定刪除",
             cancelLabel: "取消",
             tone: "danger",
+            appearance: "record",
         });
         if (!ok) return;
         try {

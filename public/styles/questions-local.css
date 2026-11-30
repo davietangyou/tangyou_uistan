@@ -1,0 +1,64 @@
+/* 問題 tab: hand edits on top of the generated questions-ref.css (scoped under .rx).
+ * Layout fit inside our shell, reference large-type quirks, and our touch floors
+ * (48px normal / 56px large) kept with transparent border bands + negative
+ * margins, so the painted buttons stay the reference size. */
+/* 問題 tab (questions-ref.css is generated): sit in the shell column like the reference page (18px gutters). */
+.ds-shell-main .rx.question-page {
+    padding-inline: 0;
+    padding-bottom: 0;
+    margin: -10px -2px 0;
+}
+.question-sheet .rx .question-editor-form { padding: 0; }
+/* Reference large type: its global `.large-font .hm-body` (20/30) wins over the questions scope; card text keeps 1.4. */
+.rx.rx-lf .questions-scope .hm-body, .rx.rx-lf.questions-scope .hm-body { font-size: 20px; line-height: 30px; }
+.rx.rx-lf .questions-scope .question-unified-card > p.hm-body, .rx.rx-lf.questions-scope .question-unified-card > p.hm-body { line-height: 1.4; }
+/* Our CJK fallback renders the large heading 1–3px wider; keep 給醫生查看 on the heading row as in the reference. */
+.rx.rx-lf .question-section-header { column-gap: 4px; }
+
+/* Touch floors, normal type: card actions and 給醫生查看 are 44px in the reference. */
+:is(.rx.questions-scope, .rx .questions-scope) :is(.question-card-action, .question-doctor-link) {
+    border-color: transparent;
+    border-style: solid;
+    border-width: 2px 0;
+    margin-block: -2px;
+    min-height: 48px;
+    background-clip: padding-box;
+    box-shadow: inset 0 0 0 1px var(--q-border);
+}
+:is(.rx.questions-scope, .rx .questions-scope) .question-card-action { padding-inline: 5px; }
+:is(.rx.questions-scope, .rx .questions-scope) .question-card-action.question-move { padding-inline: 7px; box-shadow: inset 0 0 0 1px #e0d4eb; }
+:is(.rx.questions-scope, .rx .questions-scope) .question-doctor-link { padding-inline: 15px; box-shadow: inset 0 0 0 1px #cfd6c8; }
+
+/* Large type: 56px. */
+:is(.rx.rx-lf.questions-scope, .rx.rx-lf .questions-scope) :is(.question-card-action, .question-doctor-link) {
+    border-width: 6px 0;
+    margin-block: -6px;
+    min-height: 57px;
+}
+.rx.rx-lf .question-backlog-tools > :is(.question-primary, .question-secondary) {
+    border-color: transparent;
+    border-width: 3px 0;
+    margin-block: -3px;
+    min-height: 57px;
+    padding-inline: 9px;
+    background-clip: padding-box;
+    box-shadow: inset 0 0 0 1px #e0d4eb;
+}
+.rx.rx-lf .question-backlog-tools > button:disabled { box-shadow: none; }
+.rx.rx-lf.questions-scope .appointment-actions > .care-secondary {
+    border-color: transparent;
+    border-style: solid;
+    border-width: 4px 0;
+    margin-block: -4px;
+    min-height: 56px;
+    background-clip: padding-box;
+    padding-inline: 5px;
+    box-shadow: inset 0 0 0 1px #dce1d8;
+}
+
+/* AI 總結 details (ours: categories and suggestions the reference keeps as card tags). */
+.rx .question-summary-list { display: flex; flex-direction: column; gap: 10px; margin: 12px 0 0; padding: 0; list-style: none; }
+.rx .question-summary-list li { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding-top: 10px; border-top: 1px solid #ddd3e6; }
+.rx .question-summary-list li:first-child { padding-top: 0; border-top: 0; }
+.rx .question-summary-list .question-card-action { min-width: 160px; }
+.rx .question-summary-loading { display: flex; align-items: center; gap: 10px; margin: 0; }

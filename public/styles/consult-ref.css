@@ -52,3 +52,21 @@
    to send (an empty field shows field + mic only); sage when ready. */
 .ds-consult .ds-consult-capsule:has(.ds-consult-input:placeholder-shown) .ds-consult-send.is-idle { display: none; }
 .ds-consult .ds-consult-send:not(.is-idle) { background: #dce8cc; color: #373531; }
+
+/* Header row: the reference chat header's treatment (20px top / 18px side /
+   12px bottom, 52px white icon-button discs with a 1px #dce1d8 rim). We keep
+   our own contents — page name + 放大字 — and add no history button. */
+.ds-shell-column:has(.ds-consult) .ds-shell-header {
+    padding: calc(20px + env(safe-area-inset-top, 0px)) 18px 12px;
+    min-height: 0;
+}
+.ds-shell-column:has(.ds-consult) .ds-shell-font-toggle {
+    min-height: 52px;
+    padding: 0 16px;
+    border: 1px solid #dce1d8;
+    border-radius: 26px;
+    background: #fff;
+    color: #373531;
+    box-shadow: none;
+}
+.ds-shell-column:has(.ds-consult) .ds-shell-font-toggle svg { width: 22px; height: 22px; }

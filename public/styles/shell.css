@@ -615,6 +615,16 @@ html:is(
     pointer-events: none;
     transition: opacity var(--ds-duration-fast) var(--ds-ease), scale var(--ds-duration-fast) var(--ds-ease), visibility 0s linear var(--ds-duration-fast);
 }
+/* Keyboard up: hidden, as the reference (#device-shell[data-keyboard-open]
+   hides the idle voice button) — the keyboard has its own dictation. A
+   running recording keeps its button so it can be stopped. */
+html[data-keyboard]:not(:has(.ds-shell-mic-listening, .ds-shell-mic-processing)) {
+    --ds-mic-on: 0;
+}
+html[data-keyboard]:not(:has(.ds-shell-mic-listening, .ds-shell-mic-processing)) .ds-shell-mic {
+    visibility: hidden;
+    pointer-events: none;
+}
 .ds-shell-mic {
     transition: background-color var(--ds-duration) var(--ds-ease), color var(--ds-duration) var(--ds-ease), bottom var(--ds-duration) var(--ds-ease), scale var(--ds-duration-fast) var(--ds-ease), opacity var(--ds-duration-fast) var(--ds-ease), visibility 0s;
 }

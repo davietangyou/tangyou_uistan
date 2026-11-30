@@ -1,11 +1,11 @@
 import {useEffect, useState} from 'react';
-import {Check, X} from 'lucide-react';
+import {CalendarDays, Check, X} from 'lucide-react';
 import {View} from '../../utils/types';
 import {appConfirm, BottomSheet, Button, Field, Toast} from '../../components/ui';
-import type {HomeViewModel} from './useHomeViewModel';
+import type {ClinicCardModel} from './useClinicCardModel';
 
 /** zh-HK long date, as the reference appointmentDateLabel: 2026年9月18日星期五. */
-function appointmentDateLabel(date: string): string {
+export function appointmentDateLabel(date: string): string {
     if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return '';
     const d = new Date(`${date}T12:00:00`);
     if (Number.isNaN(d.getTime())) return '';
@@ -18,7 +18,16 @@ function appointmentDateLabel(date: string): string {
  * the UI-only key dia_clinic_status (domain/uiState.ts), never in dia_profile,
  * so they cannot reach a 問 AI request.
  */
-export function ClinicCard({vm}: {vm: HomeViewModel}) {
+/** 2026/09/18（五）, as the reference questions variant. */
+function compactDateLabel(date: string): string {
+    const d = new Date(`${date}T12:00:00`);
+    const wd = new Intl.DateTimeFormat('zh-HK', {weekday: 'narrow'}).format(d);
+    return `${date.replaceAll('-', '/')}（${wd}）`;
+}
+
+export function ClinicCard({vm, variant = 'summary'}: {vm: ClinicCardModel; variant?: 'summary' | 'questions'}) {
+    const compact = variant === 'questions';
+    const hook = (name: string) => (compact ? `q-clinic-${name}` : `home-clinic-${name}`);
     const {
         setView,
         nextClinicDate, nextClinicTime, nextClinicLocation,
@@ -63,14 +72,19 @@ export function ClinicCard({vm}: {vm: HomeViewModel}) {
     };
 
     return (
-        <section className="care-card care-lilac appointment-card appointment-summary" aria-label="下次覆診">
+        <section className={`care-card care-lilac appointment-card ${compact ? 'appointment-compact' : 'appointment-summary'}`} aria-label="下次覆診">
             <div className="appointment-heading-and-date">
                 <div className="appointment-heading">
-                    <p className="care-eyebrow">覆診安排</p>
-                    <h2>{active || !status ? '下次覆診' : '最近覆診'}</h2>
+                    {!compact && <p className="care-eyebrow">覆診安排</p>}
+                    <h2>
+                        {compact && <CalendarDays size={20} aria-hidden />}
+                        {active || !status ? '下次覆診' : '最近覆診'}
+                    </h2>
                 </div>
                 <p className="appointment-date">
-                    {label
+                    {label && compact ? (
+                        <time dateTime={nextClinicDate} aria-label={label}>{compactDateLabel(nextClinicDate)}</time>
+                    ) : label
                         ? label.split(/(?=星期)/).map((part) => <span key={part} className="appointment-date-part">{part}</span>)
                         : '尚未設定覆診日期'}
                 </p>
@@ -87,23 +101,25 @@ export function ClinicCard({vm}: {vm: HomeViewModel}) {
                 <button
                     type="button"
                     className="care-secondary"
-                    data-verify="home-clinic-edit"
+                    data-verify={hook('edit')}
                     onClick={openEditor}
-                    aria-label={active && label ? '修改覆診資料' : undefined}
+                    aria-label={active && label ? (compact ? '修改資料' : '修改覆診資料') : undefined}
                 >
-                    {active && label ? '修改覆診資料' : label ? '設定新覆診' : '新增覆診資料'}
+                    {active && label ? (compact ? '修改資料' : '修改覆診資料') : label ? '設定新覆診' : '新增覆診資料'}
                 </button>
-                <button type="button" className="care-secondary" onClick={() => setView(View.SavedQuestions)}>
-                    查看覆診清單
-                </button>
+                {!compact && (
+                    <button type="button" className="care-secondary" onClick={() => setView(View.SavedQuestions)}>
+                        查看覆診清單
+                    </button>
+                )}
             </div>
             {active && label && (
                 <div className="appointment-actions appointment-status-actions">
-                    <button type="button" className="care-secondary" data-verify="home-clinic-done" onClick={() => changeStatus('completed')}>
+                    <button type="button" className="care-secondary" data-verify={hook('done')} onClick={() => changeStatus('completed')}>
                         <Check size={18} aria-hidden />
                         標記完成
                     </button>
-                    <button type="button" className="care-secondary" data-verify="home-clinic-cancel" onClick={() => changeStatus('cancelled')}>
+                    <button type="button" className="care-secondary" data-verify={hook('cancel')} onClick={() => changeStatus('cancelled')}>
                         <X size={18} aria-hidden />
                         取消覆診
                     </button>
@@ -119,7 +135,7 @@ export function ClinicCard({vm}: {vm: HomeViewModel}) {
                 footer={
                     <>
                         <Button variant="secondary" onClick={cancelEdit}>取消</Button>
-                        <Button data-verify="home-clinic-save" onClick={handleSaveDate}>保存</Button>
+                        <Button data-verify={hook('save')} onClick={handleSaveDate}>保存</Button>
                     </>
                 }
             >
@@ -127,21 +143,21 @@ export function ClinicCard({vm}: {vm: HomeViewModel}) {
                     <Field
                         label="覆診日期"
                         type="date"
-                        data-verify="home-clinic-date"
+                        data-verify={hook('date')}
                         value={tempDate}
                         onChange={(e) => setTempDate(e.target.value)}
                     />
                     <Field
                         label="時間（選填）"
                         type="time"
-                        data-verify="home-clinic-time"
+                        data-verify={hook('time')}
                         value={tempTime}
                         onChange={(e) => setTempTime(e.target.value)}
                     />
                     <Field
                         label="地點（選填）"
                         type="text"
-                        data-verify="home-clinic-location"
+                        data-verify={hook('location')}
                         value={tempLocation}
                         placeholder="例如：葵涌普通科門診"
                         maxLength={80}

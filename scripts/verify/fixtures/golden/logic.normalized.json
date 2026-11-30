@@ -61,7 +61,9 @@
       "dia_large_font",
       "dia_mic_position",
       "dia_profile",
+      "dia_profile_ui",
       "dia_reminders_v2",
+      "dia_setup",
       "dia_taken_logs_v2"
     ],
     "npmScripts": {

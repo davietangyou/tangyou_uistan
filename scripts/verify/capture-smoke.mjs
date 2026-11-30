@@ -184,9 +184,13 @@ async function onboarding(cdp) {
     await fill(cdp, H('ob-name'), '陳生');
     await fill(cdp, H('ob-age'), '72');
     await tap(cdp, H('ob-gender-男'));
-    await tap(cdp, H('ob-next'));
-    await waitHook(cdp, H('ob-finish'));
-    await touchGate(cdp, 'onboarding-2');
+    // Reference first-run setup: 5 steps (基本資料 → 糖尿病相關 → 長期疾病 → 家庭照顧支持 → 飲食與運動);
+    // the later steps are optional, so 下一步 walks through them and the last step shows ob-finish.
+    for (let step = 2; step <= 5; step++) {
+        await tap(cdp, H('ob-next'));
+        await waitHook(cdp, H(step === 5 ? 'ob-finish' : 'ob-next'));
+        await touchGate(cdp, `onboarding-${step}`);
+    }
     await tap(cdp, H('ob-finish'));
     await waitHook(cdp, H('nav-HOME'));
     const s = await storage(cdp); const p = J(s, 'dia_profile', {});

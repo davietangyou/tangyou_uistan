@@ -111,6 +111,9 @@
       "me: controls >= 56px": true,
       "onboarding-1: controls >= 56px": true,
       "onboarding-2: controls >= 56px": true,
+      "onboarding-3: controls >= 56px": true,
+      "onboarding-4: controls >= 56px": true,
+      "onboarding-5: controls >= 56px": true,
       "onboarding-welcome: controls >= 56px": true,
       "questions-adding: controls >= 56px": true,
       "questions: controls >= 56px": true,
@@ -172,6 +175,21 @@
       "min": 56
     },
     "onboarding-2": {
+      "below": 0,
+      "large": true,
+      "min": 56
+    },
+    "onboarding-3": {
+      "below": 0,
+      "large": true,
+      "min": 56
+    },
+    "onboarding-4": {
+      "below": 0,
+      "large": true,
+      "min": 56
+    },
+    "onboarding-5": {
       "below": 0,
       "large": true,
       "min": 56

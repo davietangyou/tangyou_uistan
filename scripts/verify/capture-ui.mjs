@@ -50,7 +50,7 @@ function classifyInventory(text) {
 }
 
 const VIEWS = [
-    { id: 'onboarding', setup: 'clear', expect: '如何稱呼您？' },
+    { id: 'onboarding', setup: 'clear', expect: '開始使用' },
     { id: 'home', setup: 'seed', expect: '問問 AI' },
     // S4b: the glucose / symptom entry forms are sub-pages; the page shows the
     // 記錄血糖 / 記錄症狀 entry card (with the draft's time + 時段). The forms are

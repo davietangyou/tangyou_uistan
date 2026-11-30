@@ -201,6 +201,15 @@ async function onboarding(cdp) {
 }
 
 async function largeFont(cdp) {
+    // R1 (2026-11-30): normal text is the default; large text only after the user turns it on.
+    const noPref = seed();
+    delete noPref.dia_large_font;
+    await reload(cdp, noPref);
+    await waitHook(cdp, H('font-toggle'));
+    check('font', 'no stored preference starts at normal text', !(await evaluate(cdp, `Boolean(document.querySelector('.large-font'))`)));
+    await reload(cdp, 'clear');
+    await waitHook(cdp, '[data-verify="ob-welcome-start"], [data-verify="ob-name"]');
+    check('font', 'first run starts at normal text', !(await evaluate(cdp, `Boolean(document.querySelector('.large-font'))`)));
     await reload(cdp, seed());
     await waitHook(cdp, H('font-toggle'));
     check('font', 'seeded on', (await storage(cdp)).dia_large_font === 'true');

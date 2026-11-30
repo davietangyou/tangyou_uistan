@@ -42,6 +42,8 @@
       "user + reply persisted": true
     },
     "font": {
+      "first run starts at normal text": true,
+      "no stored preference starts at normal text": true,
       "seeded on": true,
       "toggled off then on": true
     },
@@ -111,12 +113,12 @@
       "me-medication: controls >= 56px": true,
       "me-personal: controls >= 56px": true,
       "me: controls >= 56px": true,
-      "onboarding-1: controls >= 56px": true,
-      "onboarding-2: controls >= 56px": true,
-      "onboarding-3: controls >= 56px": true,
-      "onboarding-4: controls >= 56px": true,
-      "onboarding-5: controls >= 56px": true,
-      "onboarding-welcome: controls >= 56px": true,
+      "onboarding-1: controls >= 48px": true,
+      "onboarding-2: controls >= 48px": true,
+      "onboarding-3: controls >= 48px": true,
+      "onboarding-4: controls >= 48px": true,
+      "onboarding-5: controls >= 48px": true,
+      "onboarding-welcome: controls >= 48px": true,
       "questions-adding: controls >= 56px": true,
       "questions: controls >= 56px": true,
       "records: controls >= 56px": true,
@@ -178,33 +180,33 @@
     },
     "onboarding-1": {
       "below": 0,
-      "large": true,
-      "min": 56
+      "large": false,
+      "min": 48
     },
     "onboarding-2": {
       "below": 0,
-      "large": true,
-      "min": 56
+      "large": false,
+      "min": 48
     },
     "onboarding-3": {
       "below": 0,
-      "large": true,
-      "min": 56
+      "large": false,
+      "min": 48
     },
     "onboarding-4": {
       "below": 0,
-      "large": true,
-      "min": 56
+      "large": false,
+      "min": 48
     },
     "onboarding-5": {
       "below": 0,
-      "large": true,
-      "min": 56
+      "large": false,
+      "min": 48
     },
     "onboarding-welcome": {
       "below": 0,
-      "large": true,
-      "min": 56
+      "large": false,
+      "min": 48
     },
     "questions": {
       "below": 0,

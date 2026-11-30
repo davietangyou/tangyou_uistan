@@ -61,7 +61,7 @@
   },
   "clock": "2026-11-26T09:30:00+08:00",
   "font": {
-    "defaultOn": true,
+    "defaultOn": false,
     "loadedOff": false,
     "storedOff": "false"
   },

@@ -1,3 +1,4 @@
+import {Disclaimer} from '../../components/Layout';
 
 /** Quiet first screen: brand, title, one line of purpose, then 開始使用. */
 export function WelcomeHeader({onStart}: {onStart: () => void}) {
@@ -23,6 +24,8 @@ export function WelcomeHeader({onStart}: {onStart: () => void}) {
                 >
                     開始使用
                 </button>
+                {/* O3: the locked disclaimer stays visible on the first screen (the shell footer is hidden). */}
+                <Disclaimer className="ds-ob-welcome-disclaimer" />
             </main>
         </div>
     );

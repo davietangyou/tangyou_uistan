@@ -2,6 +2,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Code, FileText, Info } from 'lucide-react';
 import { PageLayer, useNestedBack } from './PageLayer';
+import { Disclaimer } from '../../../components/Layout';
 import { ABOUT_DOCUMENTS, APP_VERSION, type AboutDocument } from './aboutContent';
 
 const LINKS: { id: AboutDocument; icon: typeof Info }[] = [
@@ -76,6 +77,8 @@ export function AboutPage({ onClose }: { onClose: () => void }) {
                                 <dl className="profile-section about-metadata">
                                     <div><dt>版本</dt><dd>{APP_VERSION}</dd></div>
                                 </dl>
+                                {/* O3: the locked disclaimer, visible here (the shell footer is hidden on every tab). */}
+                                <Disclaimer className="about-disclaimer" />
                             </>
                         )}
                     </div>

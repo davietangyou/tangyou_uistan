@@ -7,6 +7,31 @@ import {uiIcons} from './ui/icons';
 const DISCLAIMER = 'AI 輔助衛教工具 · 數據加密守護 · 非醫療診斷';
 const DISCLAIMER_SEGMENTS = DISCLAIMER.split(' · ');
 
+/**
+ * The locked disclaimer line (icon + text, broken only at 「 · 」). O3: the
+ * shell footer is visually hidden on every tab as in the reference (screen
+ * readers keep it); the line stays visible on the first-run welcome and on
+ * 關於糖友導航, where these components render it with the same wording.
+ */
+export function Disclaimer({className = ''}: {className?: string}) {
+    const PrivacyIcon = uiIcons.privacy;
+    return (
+        <p className={`t-caption ds-shell-disclaimer${className ? ` ${className}` : ''}`}>
+            <PrivacyIcon size={16} strokeWidth={2} aria-hidden />
+            <span>
+                {DISCLAIMER_SEGMENTS.map((segment, i) => (
+                    <React.Fragment key={segment}>
+                        {i > 0 && ' '}
+                        <span className="ds-shell-disclaimer-seg">
+                            {segment}{i < DISCLAIMER_SEGMENTS.length - 1 && ' ·'}
+                        </span>
+                    </React.Fragment>
+                ))}
+            </span>
+        </p>
+    );
+}
+
 interface LayoutProps {
     children: React.ReactNode;
     isLargeFont?: boolean;
@@ -33,7 +58,6 @@ export const Layout: React.FC<LayoutProps> = ({children, isLargeFont, setIsLarge
     const isOnboarding = view === View.Onboarding;
     const isCompact = view !== undefined && COMPACT_HEADER_VIEWS.has(view);
     const FontIcon = uiIcons.fontSize;
-    const PrivacyIcon = uiIcons.privacy;
     const headerRef = useRef<HTMLElement>(null);
 
     // 把頁頭實際高度交給 CSS（階段十二起），供需要避讓頁頭的樣式使用。
@@ -282,20 +306,9 @@ export const Layout: React.FC<LayoutProps> = ({children, isLargeFont, setIsLarge
                     {children}
                 </main>
 
-                <footer className={`ds-root ds-shell-footer${isHome || isOnboarding ? " ds-shell-footer-home" : ""}`}>
-                    <p className="t-caption ds-shell-disclaimer">
-                        <PrivacyIcon size={16} strokeWidth={2} aria-hidden />
-                        <span>
-                            {DISCLAIMER_SEGMENTS.map((segment, i) => (
-                                <React.Fragment key={segment}>
-                                    {i > 0 && ' '}
-                                    <span className="ds-shell-disclaimer-seg">
-                                        {segment}{i < DISCLAIMER_SEGMENTS.length - 1 && ' ·'}
-                                    </span>
-                                </React.Fragment>
-                            ))}
-                        </span>
-                    </p>
+                {/* O3 (E7): as the reference shell, no visible footer on any tab; screen readers keep the locked line. */}
+                <footer className={`ds-root ds-shell-footer ds-shell-footer-quiet${isHome || isOnboarding ? " ds-shell-footer-home" : ""}`}>
+                    <Disclaimer />
                 </footer>
             </div>
         </div>

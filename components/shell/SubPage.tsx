@@ -5,8 +5,8 @@ import {ViewActiveContext, ViewPaneContext} from './viewPane';
 import {backFromSubPage, dropSubPage, pushSubPage} from './subPageHistory';
 
 /**
- * Sub-page (stage S2): "one step in". Slides 16px in from the right with a
- * fade (240ms), leaves the same way (200ms), hides the bottom nav, has one way
+ * Sub-page (stage S2): "one step in". Swaps in and out instantly, as the
+ * reference's record entry pages do (D4 frame recordings), hides the bottom nav, has one way
  * back (round back button, system back gesture), starts at the top, and
  * returns focus to whatever opened it.
  *
@@ -27,15 +27,12 @@ export interface SubPageProps {
     className?: string;
 }
 
-const EXIT_MS = 200;
-
 export function SubPage({open, title, onBack, children, footer, eyebrow, backLabel = '返回', className}: SubPageProps) {
     const pane = useContext(ViewPaneContext);
     const active = useContext(ViewActiveContext);
     const id = useId();
     const titleId = `${id}-title`;
     const [rendered, setRendered] = useState(open);
-    const [leaving, setLeaving] = useState(false);
     const openerRef = useRef<HTMLElement | null>(null);
     const scrollerRef = useRef<HTMLDivElement>(null);
     const backRef = useRef<HTMLButtonElement>(null);
@@ -49,18 +46,17 @@ export function SubPage({open, title, onBack, children, footer, eyebrow, backLab
         if (open) {
             if (!rendered) openerRef.current = document.activeElement as HTMLElement | null;
             setRendered(true);
-            setLeaving(false);
             return;
         }
         if (!rendered) return;
-        setLeaving(true);
-        const t = window.setTimeout(() => {
-            setRendered(false);
-            setLeaving(false);
-            const opener = openerRef.current;
+        // The reference swaps these pages back instantly (no exit motion).
+        setRendered(false);
+        // Focus goes back once the page behind is live again (no longer inert).
+        const opener = openerRef.current;
+        const f = requestAnimationFrame(() => {
             if (opener && document.body.contains(opener)) opener.focus({preventScroll: true});
-        }, EXIT_MS);
-        return () => window.clearTimeout(t);
+        });
+        return () => cancelAnimationFrame(f);
     }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
     // Start at the top; put focus on the way back.
@@ -81,13 +77,22 @@ export function SubPage({open, title, onBack, children, footer, eyebrow, backLab
         };
     }, [shown]); // eslint-disable-line react-hooks/exhaustive-deps
 
-    useEffect(() => {
+    // The nav goes and comes back in the same frame as the page (the reference
+    // has no nav slide around its record pages): data-nav-snap turns the nav's
+    // transition off for the frame the flag flips.
+    useLayoutEffect(() => {
         if (!shown) return;
         const root = document.documentElement;
+        const snap = () => {
+            root.dataset.navSnap = '';
+            requestAnimationFrame(() => requestAnimationFrame(() => delete root.dataset.navSnap));
+        };
         const n = Number(root.dataset.subpages || '0') + 1;
+        snap();
         root.dataset.subpages = String(n);
         return () => {
             const m = Number(root.dataset.subpages || '1') - 1;
+            snap();
             if (m > 0) root.dataset.subpages = String(m);
             else delete root.dataset.subpages;
         };
@@ -98,7 +103,7 @@ export function SubPage({open, title, onBack, children, footer, eyebrow, backLab
 
     return createPortal(
         <section
-            className={`ds-root ds-subpage${leaving ? ' is-leaving' : ''}${className ? ` ${className}` : ''}`}
+            className={`ds-root ds-subpage${className ? ` ${className}` : ''}`}
             role="region"
             aria-labelledby={titleId}
         >

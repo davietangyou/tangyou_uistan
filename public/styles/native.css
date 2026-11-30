@@ -459,3 +459,8 @@ label:has(> input:is([type="checkbox"], [type="radio"]):not(:disabled)) {
 }
 .rx.ds-med-page > .ds-leave-ghost.is-over { z-index: 2; }
 @media (prefers-reduced-motion: reduce) { .rx.ds-med-page > .ds-med-push { animation: none; } }
+
+/* D4: record entry pages (記錄血糖 / 記錄糖化, the only SubPage users) swap in
+   and out in one frame in the reference; no slide, no fade. */
+.ds-subpage { animation: none; }
+html[data-nav-snap] .ds-shell-nav { transition: none; }

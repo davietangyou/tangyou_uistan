@@ -5,7 +5,8 @@ import type {HomeViewModel} from './useHomeViewModel';
 import {toRxGlucose} from '../GlucoseView/data/records';
 import {slotLabelFor} from '../GlucoseView/data/constants';
 
-const HomeGlucoseEntry = lazy(() => import('../GlucoseView/HomeGlucoseEntry'));
+const loadEntry = () => import('../GlucoseView/HomeGlucoseEntry');
+const HomeGlucoseEntry = lazy(loadEntry);
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const dayKey = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
@@ -33,6 +34,21 @@ export function LatestGlucoseCard({vm}: {vm: HomeViewModel}) {
     const [entryOpen, setEntryOpen] = useState(false);
     const [entryKey, setEntryKey] = useState(0);
     const [toast, setToast] = useState<string | null>(null);
+    // D4: the reference paints 記錄血糖 on the frame after the tap. Loading the
+    // chunk on the tap cost ~330ms, so it is fetched and mounted (closed: renders
+    // nothing) once the page is idle.
+    const [warm, setWarm] = useState(false);
+    useEffect(() => {
+        let live = true;
+        const run = () => void loadEntry().then(() => live && setWarm(true), () => {});
+        const w = window as Window & {requestIdleCallback?: (cb: () => void, o?: {timeout: number}) => number; cancelIdleCallback?: (id: number) => void};
+        const id = w.requestIdleCallback ? w.requestIdleCallback(run, {timeout: 2500}) : window.setTimeout(run, 1200);
+        return () => {
+            live = false;
+            if (w.requestIdleCallback) w.cancelIdleCallback?.(id);
+            else window.clearTimeout(id);
+        };
+    }, []);
     useEffect(() => {
         if (!toast) return;
         const t = window.setTimeout(() => setToast(null), 3200);
@@ -77,7 +93,7 @@ export function LatestGlucoseCard({vm}: {vm: HomeViewModel}) {
                 <Plus size={16} aria-hidden />
                 記錄血糖
             </button>
-            {setGlucoseRecords && (entryOpen || entryKey > 0) && (
+            {setGlucoseRecords && (warm || entryOpen || entryKey > 0) && (
                 <Suspense fallback={null}>
                     <HomeGlucoseEntry
                         open={entryOpen}

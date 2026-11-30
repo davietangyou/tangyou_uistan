@@ -12,7 +12,7 @@
     --shell-nav-h: calc(var(--shell-tab-h) + var(--shell-nav-pad) * 2);
     --shell-tab-font: 16px;
     --shell-mic: 60px;
-    --shell-column: 32rem;
+    --shell-column: 512px; /* px, not rem: the 記錄 tab raises the root size in large type (reference) */
     /* R2-7: the voice button's height only where it shows (--ds-mic-on, below). */
     --shell-clearance: calc(var(--shell-nav-offset) + var(--shell-nav-h) + var(--shell-gap) + var(--ds-mic-on, 1) * var(--shell-mic) + 16px);
 }

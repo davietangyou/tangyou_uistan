@@ -15,7 +15,6 @@
   font-family:var(--font-sans);
 }
 .rx-lf { --record-title:36px; --record-heading:26px; --record-body:22px; --record-help:18px; --record-control:20px; --record-entry-title:30px; --profile-body:22px; --profile-help:20px; --profile-title:34px; --q-body:22px; --q-heading:26px; --q-title:36px; }
-/* ---- index-type.css ---- */
 .rx .profile-scope .hm-title, .rx.profile-scope .hm-title {
   font-size: var(--profile-title);
   line-height: 1.3;
@@ -36,284 +35,24 @@
   line-height: 1.5;
   font-weight: 500;
 }
-.rx-lf .profile-scope .hm-title, .rx-lf.profile-scope .hm-title {
+.rx.rx-lf .profile-scope .hm-title, .rx.rx-lf.profile-scope .hm-title {
   font-size: var(--profile-title);
 }
-.rx-lf .profile-scope :is(.hm-body, .t-body, .hm-cardtitle), .rx-lf.profile-scope :is(.hm-body, .t-body, .hm-cardtitle) {
+.rx.rx-lf .profile-scope :is(.hm-body, .t-body, .hm-cardtitle), .rx.rx-lf.profile-scope :is(.hm-body, .t-body, .hm-cardtitle) {
   font-size: var(--profile-body);
 }
-.rx-lf .profile-scope .t-support, .rx-lf.profile-scope .t-support {
+.rx.rx-lf .profile-scope .t-support, .rx.rx-lf.profile-scope .t-support {
   font-size: var(--profile-help);
 }
 .rx .profile-scope li .hm-body, .rx.profile-scope li .hm-body {
   overflow-wrap: anywhere;
 }
-.rx-lf .profile-scope :is(.hm-body, .t-body, .hm-cardtitle, .t-support), .rx-lf.profile-scope :is(.hm-body, .t-body, .hm-cardtitle, .t-support) {
+.rx.rx-lf .profile-scope :is(.hm-body, .t-body, .hm-cardtitle, .t-support), .rx.rx-lf.profile-scope :is(.hm-body, .t-body, .hm-cardtitle, .t-support) {
   line-height: 1.5;
 }
-.rx-lf .profile-scope .hm-title, .rx-lf.profile-scope .hm-title {
+.rx.rx-lf .profile-scope .hm-title, .rx.rx-lf.profile-scope .hm-title {
   line-height: 1.3;
 }
-.rx .chat-scope :is(.hm-body, .t-body, .hm-cardtitle), .rx.chat-scope :is(.hm-body, .t-body, .hm-cardtitle) {
-  font-size: var(--chat-body);
-  line-height: 1.5;
-}
-.rx .chat-scope .t-support, .rx.chat-scope .t-support {
-  font-size: var(--chat-help);
-  line-height: 1.5;
-}
-.rx-lf .chat-scope :is(.hm-body, .t-body, .hm-cardtitle), .rx-lf.chat-scope :is(.hm-body, .t-body, .hm-cardtitle) {
-  font-size: var(--chat-body);
-  line-height: 1.5;
-}
-.rx-lf .chat-scope .t-support, .rx-lf.chat-scope .t-support {
-  font-size: var(--chat-help);
-  line-height: 1.5;
-}
-.rx .chat-scope .hm-body, .rx.chat-scope .hm-body {
-  overflow-wrap: anywhere;
-}
-.rx .chat-answer-actions .t-support, .rx.chat-answer-actions .t-support {
-  font-size: 14px;
-}
-.rx .questions-scope .hm-body, .rx.questions-scope .hm-body {
-  font-size: var(--q-body);
-  line-height: 1.5;
-  font-weight: 400;
-}
-.rx .questions-scope .hm-title, .rx.questions-scope .hm-title {
-  font-size: var(--q-title);
-  line-height: 1.5;
-  font-weight: 700;
-  letter-spacing: 0;
-}
-.rx .questions-scope .hm-cardtitle, .rx.questions-scope .hm-cardtitle {
-  font-size: var(--q-heading);
-  line-height: 1.5;
-  font-weight: 600;
-}
-.rx .question-editor-form > .hm-cardtitle, .rx.question-editor-form > .hm-cardtitle, .rx .question-editor-actions, .rx.question-editor-actions, .rx .question-editor-field > label, .rx.question-editor-field > label, .rx .question-editor-field > .question-field-error, .rx.question-editor-field > .question-field-error {
-  flex-shrink: 0;
-}
-.rx .glucose-scope :is(.hm-body, .hm-btn), .rx.glucose-scope :is(.hm-body, .hm-btn) {
-  font-size: var(--glucose-body);
-  line-height: 1.5;
-}
-.rx .glucose-scope .t-support, .rx.glucose-scope .t-support {
-  font-size: var(--glucose-help);
-  line-height: 1.5;
-  font-weight: 400;
-}
-.rx .glucose-scope .hm-title, .rx.glucose-scope .hm-title {
-  font-size: 2rem;
-  font-weight: 600;
-  line-height: 1.35;
-}
-.rx .glucose-scope .hm-cardtitle, .rx.glucose-scope .hm-cardtitle {
-  font-size: 1.25rem;
-  font-weight: 500;
-  line-height: 1.5;
-}
-.rx .glucose-stat-value .hm-cardtitle, .rx.glucose-stat-value .hm-cardtitle {
-  font-size: 2rem;
-  font-weight: 600;
-}
-.rx .glucose-scope .glucose-stat-value .t-support, .rx.glucose-scope .glucose-stat-value .t-support {
-  font-weight: 400;
-}
-.rx .glucose-scope .glucose-card-heading .hm-cardtitle, .rx.glucose-scope .glucose-card-heading .hm-cardtitle {
-  font-weight: 500;
-}
-@container (width < 17rem) {
-.rx .record-datetime-selector .hm-body, .rx.record-datetime-selector .hm-body {
-    font-size: 1rem;
-}
-}
-.rx :is(.record-entry-page, .hba1c-entry, .symptom-page) .record-datetime-selector .t-support, .rx:is(.record-entry-page, .hba1c-entry, .symptom-page) .record-datetime-selector .t-support {
-  font-size: 16px;
-  line-height: 24px;
-}
-.rx :is(.record-entry-page, .hba1c-entry, .symptom-page) .record-datetime-selector .hm-body, .rx:is(.record-entry-page, .hba1c-entry, .symptom-page) .record-datetime-selector .hm-body {
-  font-size: 20px;
-  line-height: 30px;
-  font-weight: 600;
-}
-.rx .record-entry-page .record-entry > section > .grid > button .hm-body, .rx.record-entry-page .record-entry > section > .grid > button .hm-body {
-  font-weight: 600;
-}
-.rx .record-measurement-picker > .ds-sheet-body > div:has([role="listbox"]) > .hm-body, .rx.record-measurement-picker > .ds-sheet-body > div:has([role="listbox"]) > .hm-body {
-  width: 10px;
-  text-align: center;
-  font-size: 22px;
-  font-weight: 600;
-}
-.rx .record-value-gauge .hm-body.font-semibold, .rx.record-value-gauge .hm-body.font-semibold {
-  font-weight: 600;
-}
-.rx .glucose-scope.glucose-scope[data-record-tab] .hm-title, .rx.glucose-scope.glucose-scope[data-record-tab] .hm-title {
-  font-size: var(--record-title);
-  font-weight: 700;
-  line-height: 1.5;
-  letter-spacing: 0;
-}
-.rx .glucose-scope.glucose-scope[data-record-tab] :is( .glucose-card-heading .hm-cardtitle, .glucose-stats > div > button .hm-cardtitle, .symptom-choice-copy h2, .log-date ), .rx.glucose-scope.glucose-scope[data-record-tab] :is( .glucose-card-heading .hm-cardtitle, .glucose-stats > div > button .hm-cardtitle, .symptom-choice-copy h2, .log-date ) {
-  font-size: var(--record-heading);
-  font-weight: 600;
-  line-height: 1.5;
-}
-.rx .glucose-scope.glucose-scope[data-record-tab] :is( .symptom-review-heading p, .glucose-latest > p, .analysis-hba1c-hero .t-support, .hba1c-trend-meta .t-support, .glucose-method, .demo-caption, .log-edit-hint, .log-no-reading ), .rx.glucose-scope.glucose-scope[data-record-tab] :is( .symptom-review-heading p, .glucose-latest > p, .analysis-hba1c-hero .t-support, .hba1c-trend-meta .t-support, .glucose-method, .demo-caption, .log-edit-hint, .log-no-reading ) {
-  font-size: var(--record-help);
-  font-weight: 400;
-  line-height: 1.5;
-  white-space: normal;
-}
-.rx :is(.record-entry, .hba1c-entry, .record-time-picker) .hm-cardtitle, .rx:is(.record-entry, .hba1c-entry, .record-time-picker) .hm-cardtitle {
-  font-size: var(--record-heading);
-  font-weight: 600;
-  line-height: 1.5;
-}
-.rx :is(.record-entry, .hba1c-entry, .record-time-picker) :is(.hm-body, .hm-btn, .record-tag-choice), .rx:is(.record-entry, .hba1c-entry, .record-time-picker) :is(.hm-body, .hm-btn, .record-tag-choice) {
-  font-size: var(--record-body);
-  line-height: 1.5;
-}
-.rx :is(.record-entry, .hba1c-entry, .record-measurement-picker) .t-support, .rx:is(.record-entry, .hba1c-entry, .record-measurement-picker) .t-support {
-  font-weight: 400;
-}
-.rx .tnum, .rx.tnum {
-  font-variant-numeric: tabular-nums;
-  font-feature-settings: "tnum" 1;
-}
-.rx .t-health, .rx.t-health {
-  font-size: 64px;
-  line-height: 72px;
-  font-weight: 900;
-  letter-spacing: -0.02em;
-}
-.rx .t-page, .rx.t-page {
-  font-size: 30px;
-  line-height: 40px;
-  font-weight: 700;
-}
-.rx .t-section, .rx.t-section {
-  font-size: 24px;
-  line-height: 32px;
-  font-weight: 700;
-}
-.rx .t-card, .rx.t-card {
-  font-size: 20px;
-  line-height: 28px;
-  font-weight: 700;
-}
-.rx .t-body, .rx.t-body {
-  font-size: 18px;
-  line-height: 28px;
-  font-weight: 500;
-}
-.rx .t-support, .rx.t-support {
-  font-size: 16px;
-  line-height: 24px;
-  font-weight: 500;
-}
-.rx-lf .t-health, .rx-lf.t-health {
-  font-size: 76px;
-  line-height: 84px;
-}
-.rx-lf .t-page, .rx-lf.t-page {
-  font-size: 36px;
-  line-height: 48px;
-}
-.rx-lf .t-section, .rx-lf.t-section {
-  font-size: 29px;
-  line-height: 40px;
-}
-.rx-lf .t-card, .rx-lf.t-card {
-  font-size: 24px;
-  line-height: 34px;
-}
-.rx-lf .t-body, .rx-lf.t-body {
-  font-size: 22px;
-  line-height: 34px;
-}
-.rx-lf .t-support, .rx-lf.t-support {
-  font-size: 19px;
-  line-height: 28px;
-}
-.rx .hm-title, .rx.hm-title {
-  font-size: 38px;
-  line-height: 46px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-.rx .hm-greet, .rx.hm-greet {
-  font-size: 23px;
-  line-height: 32px;
-  font-weight: 600;
-}
-.rx .hm-cardtitle, .rx.hm-cardtitle {
-  font-size: 21px;
-  line-height: 28px;
-  font-weight: 600;
-}
-.rx .hm-glucose, .rx.hm-glucose {
-  font-size: 56px;
-  line-height: 60px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-}
-.rx .hm-body, .rx.hm-body {
-  font-size: 18px;
-  line-height: 26px;
-  font-weight: 500;
-}
-.rx .hm-btn, .rx.hm-btn {
-  font-size: 22px;
-  line-height: 28px;
-  font-weight: 600;
-}
-.rx .hm-nav, .rx.hm-nav {
-  font-size: 16px;
-  line-height: 20px;
-  font-weight: 600;
-}
-.rx-lf .hm-title, .rx-lf.hm-title {
-  font-size: 44px;
-  line-height: 52px;
-}
-.rx-lf .hm-greet, .rx-lf.hm-greet {
-  font-size: 27px;
-  line-height: 36px;
-}
-.rx-lf .hm-cardtitle, .rx-lf.hm-cardtitle {
-  font-size: 24px;
-  line-height: 32px;
-}
-.rx-lf .hm-glucose, .rx-lf.hm-glucose {
-  font-size: 64px;
-  line-height: 68px;
-}
-.rx-lf .hm-body, .rx-lf.hm-body {
-  font-size: 20px;
-  line-height: 30px;
-}
-.rx-lf .hm-btn, .rx-lf.hm-btn {
-  font-size: 25px;
-  line-height: 32px;
-}
-.rx-lf .hm-nav, .rx-lf.hm-nav {
-  font-size: 17px;
-  line-height: 22px;
-}
-.rx .app-bottom-nav .hm-nav, .rx.app-bottom-nav .hm-nav {
-  font-family: "Noto Sans TC", var(--font-sans);
-  font-size: 16px;
-  line-height: 1.3;
-  font-weight: 500;
-  white-space: normal;
-}
-.rx-lf .app-bottom-nav .hm-nav, .rx-lf.app-bottom-nav .hm-nav {
-  font-size: 19px;
-}
-/* ---- index-records.css ---- */
 .rx .device-modal-panel.profile-option-dialog, .rx.device-modal-panel.profile-option-dialog {
   display: flex;
   flex-direction: column;
@@ -323,6 +62,25 @@
   max-width: 402px;
   border-radius: 26px;
   background: white;
+}
+.rx .chat-scope :is(.hm-body, .t-body, .hm-cardtitle), .rx.chat-scope :is(.hm-body, .t-body, .hm-cardtitle) {
+  font-size: var(--chat-body);
+  line-height: 1.5;
+}
+.rx .chat-scope .t-support, .rx.chat-scope .t-support {
+  font-size: var(--chat-help);
+  line-height: 1.5;
+}
+.rx.rx-lf .chat-scope :is(.hm-body, .t-body, .hm-cardtitle), .rx.rx-lf.chat-scope :is(.hm-body, .t-body, .hm-cardtitle) {
+  font-size: var(--chat-body);
+  line-height: 1.5;
+}
+.rx.rx-lf .chat-scope .t-support, .rx.rx-lf.chat-scope .t-support {
+  font-size: var(--chat-help);
+  line-height: 1.5;
+}
+.rx .chat-scope .hm-body, .rx.chat-scope .hm-body {
+  overflow-wrap: anywhere;
 }
 .rx .chat-entry .photo-trigger.chat-upload, .rx.chat-entry .photo-trigger.chat-upload {
   background: transparent;
@@ -381,6 +139,25 @@
   border-radius: 26px;
   color: var(--ui-ink);
 }
+.rx .chat-answer-actions .t-support, .rx.chat-answer-actions .t-support {
+  font-size: 14px;
+}
+.rx .questions-scope .hm-body, .rx.questions-scope .hm-body {
+  font-size: var(--q-body);
+  line-height: 1.5;
+  font-weight: 400;
+}
+.rx .questions-scope .hm-title, .rx.questions-scope .hm-title {
+  font-size: var(--q-title);
+  line-height: 1.5;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.rx .questions-scope .hm-cardtitle, .rx.questions-scope .hm-cardtitle {
+  font-size: var(--q-heading);
+  line-height: 1.5;
+  font-weight: 600;
+}
 .rx .device-modal:has(> :is(.question-editor-panel, .question-appointment-panel)), .rx.device-modal:has(> :is(.question-editor-panel, .question-appointment-panel)) {
   padding: 12px 12px max(24px, env(safe-area-inset-bottom));
 }
@@ -399,6 +176,9 @@
   border-radius: 26px;
   background: white;
   box-shadow: none;
+}
+.rx .question-editor-form > .hm-cardtitle, .rx.question-editor-form > .hm-cardtitle, .rx .question-editor-actions, .rx.question-editor-actions, .rx .question-editor-field > label, .rx.question-editor-field > label, .rx .question-editor-field > .question-field-error, .rx.question-editor-field > .question-field-error {
+  flex-shrink: 0;
 }
 .rx .glucose-scope, .rx.glucose-scope {
   --glucose-body: 1.125rem;
@@ -429,6 +209,10 @@
 .rx .glucose-scope :is(.text-ink-soft, .text-ink-muted), .rx.glucose-scope :is(.text-ink-soft, .text-ink-muted) {
   color: var(--ui-muted);
 }
+.rx .glucose-stat-value .hm-cardtitle, .rx.glucose-stat-value .hm-cardtitle {
+  font-size: 2rem;
+  font-weight: 600;
+}
 .rx .glucose-scope [role="tablist"], .rx.glucose-scope [role="tablist"] {
   box-shadow: none;
   border-radius: 16px;
@@ -442,25 +226,25 @@
   outline: 3px solid var(--ui-selected);
   outline-offset: 2px;
 }
-.rx-lf .glucose-scope, .rx-lf.glucose-scope {
+.rx.rx-lf .glucose-scope, .rx.rx-lf.glucose-scope {
   --glucose-body: 0.977778rem;
   --glucose-help: 0.844444rem;
 }
-.rx-lf .glucose-scope .glucose-stat-grid, .rx-lf.glucose-scope .glucose-stat-grid {
+.rx.rx-lf .glucose-scope .glucose-stat-grid, .rx.rx-lf.glucose-scope .glucose-stat-grid {
   grid-template-columns: 1fr;
 }
-.rx-lf .glucose-scope .glucose-stat, .rx-lf.glucose-scope .glucose-stat {
+.rx.rx-lf .glucose-scope .glucose-stat, .rx.rx-lf.glucose-scope .glucose-stat {
   text-align: left;
   border-bottom: 1px solid var(--ui-border);
 }
 .rx .glucose-scope [class*="shadow-"], .rx.glucose-scope [class*="shadow-"] {
   box-shadow: none;
 }
-.rx-lf .glucose-scope .glucose-log-value, .rx-lf.glucose-scope .glucose-log-value {
+.rx.rx-lf .glucose-scope .glucose-log-value, .rx.rx-lf.glucose-scope .glucose-log-value {
   grid-column: 2 / -1;
   align-items: flex-start;
 }
-.rx-lf .glucose-scope .glucose-log-value > div, .rx-lf.glucose-scope .glucose-log-value > div {
+.rx.rx-lf .glucose-scope .glucose-log-value > div, .rx.rx-lf.glucose-scope .glucose-log-value > div {
   align-items: flex-start;
 }
 .rx .glucose-scope, .rx.glucose-scope {
@@ -479,6 +263,11 @@
 }
 .rx .glucose-scope .glucose-card-heading .hm-cardtitle, .rx.glucose-scope .glucose-card-heading .hm-cardtitle {
   font-weight: 500;
+}
+@container (width < 17rem) {
+.rx .record-datetime-selector .hm-body, .rx.record-datetime-selector .hm-body {
+    font-size: 1rem;
+}
 }
 .rx .record-tag-choice, .rx.record-tag-choice {
   display: inline-flex;
@@ -519,7 +308,7 @@
   outline: 3px solid var(--ui-selected);
   outline-offset: 3px;
 }
-.rx-lf .record-tag-choice, .rx-lf.record-tag-choice {
+.rx.rx-lf .record-tag-choice, .rx.rx-lf.record-tag-choice {
   font-size: 0.977778rem;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -869,22 +658,22 @@
   font-weight: 600;
   margin-top: 16px;
 }
-.rx-lf .glucose-scope[data-record-tab="symptom"], .rx-lf.glucose-scope[data-record-tab="symptom"] {
+.rx.rx-lf .glucose-scope[data-record-tab="symptom"], .rx.rx-lf.glucose-scope[data-record-tab="symptom"] {
   font-size: 20px;
 }
-.rx-lf .symptom-page :is(h2, h3), .rx-lf.symptom-page :is(h2, h3) {
+.rx.rx-lf .symptom-page :is(h2, h3), .rx.rx-lf.symptom-page :is(h2, h3) {
   font-size: 25px;
 }
-.rx-lf .symptom-page-intro, .rx-lf.symptom-page-intro {
+.rx.rx-lf .symptom-page-intro, .rx.rx-lf.symptom-page-intro {
   font-size: 18px;
 }
-.rx-lf .symptom-choice-copy .symptom-heading-line > span, .rx-lf.symptom-choice-copy .symptom-heading-line > span {
+.rx.rx-lf .symptom-choice-copy .symptom-heading-line > span, .rx.rx-lf.symptom-choice-copy .symptom-heading-line > span {
   font-size: 18px;
 }
-.rx-lf .symptom-choice-grid, .rx-lf.symptom-choice-grid {
+.rx.rx-lf .symptom-choice-grid, .rx.rx-lf.symptom-choice-grid {
   grid-template-columns: 1fr;
 }
-.rx-lf .symptom-choice-grid .symptom-choice, .rx-lf.symptom-choice-grid .symptom-choice {
+.rx.rx-lf .symptom-choice-grid .symptom-choice, .rx.rx-lf.symptom-choice-grid .symptom-choice {
   font-size: 22px;
   min-height: 60px;
 }
@@ -906,7 +695,7 @@
 }
 }
 @container (width < 340px) {
-.rx-lf .symptom-choice-grid .symptom-choice, .rx-lf.symptom-choice-grid .symptom-choice {
+.rx.rx-lf .symptom-choice-grid .symptom-choice, .rx.rx-lf.symptom-choice-grid .symptom-choice {
     font-size: 22px;
 }
 }
@@ -1012,11 +801,6 @@
 }
 }
 @container (width < 17rem) {
-.rx .record-datetime-selector .hm-body, .rx.record-datetime-selector .hm-body {
-    font-size: 1rem;
-}
-}
-@container (width < 17rem) {
 .rx .record-value-gauge, .rx.record-value-gauge {
     padding-inline: 4px;
 }
@@ -1077,6 +861,9 @@
 .rx :is(.record-entry-page, .hba1c-entry, .symptom-page) .record-datetime-selector .hm-body, .rx:is(.record-entry-page, .hba1c-entry, .symptom-page) .record-datetime-selector .hm-body {
   font-size: 20px;
   line-height: 30px;
+  font-weight: 600;
+}
+.rx .record-entry-page .record-entry > section > .grid > button .hm-body, .rx.record-entry-page .record-entry > section > .grid > button .hm-body {
   font-weight: 600;
 }
 .rx :is(.record-entry-page, .hba1c-entry) section:has(.record-value-gauge), .rx:is(.record-entry-page, .hba1c-entry) section:has(.record-value-gauge) {
@@ -1247,7 +1034,7 @@
   z-index: 0;
   background: rgb(55 53 49 / 5%);
 }
-.rx-lf .record-time-picker.record-measurement-picker [role="option"], .rx-lf.record-time-picker.record-measurement-picker [role="option"] {
+.rx.rx-lf .record-time-picker.record-measurement-picker [role="option"], .rx.rx-lf.record-time-picker.record-measurement-picker [role="option"] {
   font-size: 22px;
 }
 .rx :is(.record-entry-page, .hba1c-entry) .record-entry-delete, .rx:is(.record-entry-page, .hba1c-entry) .record-entry-delete {
@@ -1263,9 +1050,6 @@
   font-size: 16px;
   line-height: 24px;
   color: #596153;
-}
-.rx .record-entry-page .record-entry > section > .grid > button .hm-body, .rx.record-entry-page .record-entry > section > .grid > button .hm-body {
-  font-weight: 600;
 }
 .rx .record-measurement-picker > .ds-sheet-body > div:nth-child(2) button, .rx.record-measurement-picker > .ds-sheet-body > div:nth-child(2) button {
   font-weight: 600;
@@ -1543,7 +1327,7 @@
 }
 }
 @container (max-width:350px) {
-.rx-lf .record-time-picker.record-time-picker [role="option"], .rx-lf.record-time-picker.record-time-picker [role="option"] {
+.rx.rx-lf .record-time-picker.record-time-picker [role="option"], .rx.rx-lf.record-time-picker.record-time-picker [role="option"] {
     font-size: 18px;
 }
 }
@@ -1609,7 +1393,7 @@
   --record-help: 14px;
   font-family: var(--font-sans);
 }
-.rx-lf .record-time-picker:not(.record-measurement-picker), .rx-lf.record-time-picker:not(.record-measurement-picker) {
+.rx.rx-lf .record-time-picker:not(.record-measurement-picker), .rx.rx-lf.record-time-picker:not(.record-measurement-picker) {
   --record-heading: 26px;
   --record-help: 18px;
 }
@@ -1628,6 +1412,140 @@
 }
 .rx .record-tag-sheet .record-entry-title, .rx.record-tag-sheet .record-entry-title {
   font-weight: 600;
+}
+.rx .tnum, .rx.tnum {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+.rx .t-health, .rx.t-health {
+  font-size: 64px;
+  line-height: 72px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+.rx .t-page, .rx.t-page {
+  font-size: 30px;
+  line-height: 40px;
+  font-weight: 700;
+}
+.rx .t-section, .rx.t-section {
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 700;
+}
+.rx .t-card, .rx.t-card {
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 700;
+}
+.rx .t-body, .rx.t-body {
+  font-size: 18px;
+  line-height: 28px;
+  font-weight: 500;
+}
+.rx .t-support, .rx.t-support {
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 500;
+}
+.rx.rx-lf .t-health, .rx.rx-lf.t-health {
+  font-size: 76px;
+  line-height: 84px;
+}
+.rx.rx-lf .t-page, .rx.rx-lf.t-page {
+  font-size: 36px;
+  line-height: 48px;
+}
+.rx.rx-lf .t-section, .rx.rx-lf.t-section {
+  font-size: 29px;
+  line-height: 40px;
+}
+.rx.rx-lf .t-card, .rx.rx-lf.t-card {
+  font-size: 24px;
+  line-height: 34px;
+}
+.rx.rx-lf .t-body, .rx.rx-lf.t-body {
+  font-size: 22px;
+  line-height: 34px;
+}
+.rx.rx-lf .t-support, .rx.rx-lf.t-support {
+  font-size: 19px;
+  line-height: 28px;
+}
+.rx .hm-title, .rx.hm-title {
+  font-size: 38px;
+  line-height: 46px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.rx .hm-greet, .rx.hm-greet {
+  font-size: 23px;
+  line-height: 32px;
+  font-weight: 600;
+}
+.rx .hm-cardtitle, .rx.hm-cardtitle {
+  font-size: 21px;
+  line-height: 28px;
+  font-weight: 600;
+}
+.rx .hm-glucose, .rx.hm-glucose {
+  font-size: 56px;
+  line-height: 60px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.rx .hm-body, .rx.hm-body {
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 500;
+}
+.rx .hm-btn, .rx.hm-btn {
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 600;
+}
+.rx .hm-nav, .rx.hm-nav {
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 600;
+}
+.rx.rx-lf .hm-title, .rx.rx-lf.hm-title {
+  font-size: 44px;
+  line-height: 52px;
+}
+.rx.rx-lf .hm-greet, .rx.rx-lf.hm-greet {
+  font-size: 27px;
+  line-height: 36px;
+}
+.rx.rx-lf .hm-cardtitle, .rx.rx-lf.hm-cardtitle {
+  font-size: 24px;
+  line-height: 32px;
+}
+.rx.rx-lf .hm-glucose, .rx.rx-lf.hm-glucose {
+  font-size: 64px;
+  line-height: 68px;
+}
+.rx.rx-lf .hm-body, .rx.rx-lf.hm-body {
+  font-size: 20px;
+  line-height: 30px;
+}
+.rx.rx-lf .hm-btn, .rx.rx-lf.hm-btn {
+  font-size: 25px;
+  line-height: 32px;
+}
+.rx.rx-lf .hm-nav, .rx.rx-lf.hm-nav {
+  font-size: 17px;
+  line-height: 22px;
+}
+.rx .app-bottom-nav .hm-nav, .rx.app-bottom-nav .hm-nav {
+  font-family: "Noto Sans TC", var(--font-sans);
+  font-size: 16px;
+  line-height: 1.3;
+  font-weight: 500;
+  white-space: normal;
+}
+.rx.rx-lf .app-bottom-nav .hm-nav, .rx.rx-lf.app-bottom-nav .hm-nav {
+  font-size: 19px;
 }
 .rx .record-add-actions > button, .rx.record-add-actions > button {
   flex: 1 1 120px;
@@ -1762,7 +1680,7 @@
   outline: 3px solid #53754b;
   outline-offset: 3px;
 }
-.rx-lf .med-schedule-setting, .rx-lf.med-schedule-setting {
+.rx.rx-lf .med-schedule-setting, .rx.rx-lf.med-schedule-setting {
   flex-wrap: wrap;
 }
 @media (max-width: 350px) {
@@ -1809,7 +1727,129 @@
 .rx .med-schedule-unit-fields, .rx.med-schedule-unit-fields {
   margin-bottom: 16px;
 }
-/* ---- analysis.css ---- */
+.rx .log-page-intro, .rx.log-page-intro {
+  font-size: var(--record-help);
+  line-height: 1.5;
+  color: #596153;
+  margin: 0;
+}
+.rx .log-entries, .rx.log-entries {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.rx .log-entry, .rx.log-entry {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding: 20px;
+  border-radius: 26px;
+  background: #edf6e9;
+  color: #373531;
+}
+.rx .log-entry-title, .rx.log-entry-title {
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.rx .log-reading, .rx.log-reading {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.rx .log-entry-time, .rx.log-entry-time {
+  font-size: 18px;
+  line-height: 27px;
+  color: #373531;
+}
+.rx .log-no-reading, .rx.log-no-reading {
+  font-size: 16px;
+  line-height: 24px;
+  color: #596153;
+}
+.rx .log-hba1c-entry .log-entry-title, .rx.log-hba1c-entry .log-entry-title {
+  font-size: 24px;
+}
+.rx .log-hba1c-entry .log-entry-time, .rx.log-hba1c-entry .log-entry-time {
+  color: #596153;
+}
+.rx .log-status, .rx.log-status {
+  align-self: flex-start;
+  font-size: 18px;
+  line-height: 27px;
+  font-weight: 600;
+}
+.rx .log-symptom-tags, .rx.log-symptom-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  font-size: 18px;
+  line-height: 1.5;
+  font-weight: 600;
+}
+.rx .log-symptom-tags span, .rx.log-symptom-tags span {
+  overflow-wrap: anywhere;
+}
+.rx .log-symptom-tags [data-active="true"], .rx.log-symptom-tags [data-active="true"] {
+  background: #dce8cc;
+  outline: 1px solid #446341;
+  border-radius: 5px;
+}
+.rx .log-edit, .rx.log-edit, .rx .log-delete, .rx.log-delete {
+  width: 100%;
+  min-height: 56px;
+  padding: 12px;
+  border-radius: 16px;
+  border: 1px solid #dce1d8;
+  background: white;
+  color: #373531;
+  font-size: 18px;
+  font-weight: 600;
+  text-align: center;
+}
+.rx .log-filter, .rx.log-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+  background: white;
+  border-radius: 26px;
+  font-size: 18px;
+  line-height: 27px;
+}
+.rx .log-filter h2, .rx.log-filter h2 {
+  font-size: 22px;
+  line-height: 33px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.rx .log-filter p, .rx.log-filter p {
+  margin: 0;
+}
+.rx .log-filter button, .rx.log-filter button {
+  width: 100%;
+  background: white;
+  border: 1px solid #dce1d8;
+  border-radius: 16px;
+  padding: 12px;
+  min-height: 56px;
+  font-size: 18px;
+  font-weight: 600;
+}
+.rx .log-empty, .rx.log-empty {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  border-radius: 26px;
+  background: #edf6e9;
+  padding: 20px;
+  font-size: 18px;
+  line-height: 1.5;
+}
+.rx.rx-lf :is(.log-entry-time, .log-no-reading, .log-status), .rx.rx-lf:is(.log-entry-time, .log-no-reading, .log-status) {
+  font-size: 20px;
+}
 .rx .record-overview.glucose-scope[data-record-tab], .rx.record-overview.glucose-scope[data-record-tab] {
   display: flex;
   flex-direction: column;
@@ -2288,44 +2328,44 @@
   background: #dce8cc;
   color: #373531;
 }
-.rx-lf .record-measurement-card, .rx-lf.record-measurement-card {
+.rx.rx-lf .record-measurement-card, .rx.rx-lf.record-measurement-card {
   min-height: 0;
 }
-.rx-lf .record-latest-row, .rx-lf.record-latest-row {
+.rx.rx-lf .record-latest-row, .rx.rx-lf.record-latest-row {
   grid-template-columns: 1fr 48px;
 }
-.rx-lf .record-latest-row p, .rx-lf.record-latest-row p {
+.rx.rx-lf .record-latest-row p, .rx.rx-lf.record-latest-row p {
   grid-row: 2;
   grid-column: 1/-1;
   font-size: 20px;
   line-height: 30px;
 }
-.rx-lf .record-expand, .rx-lf.record-expand {
+.rx.rx-lf .record-expand, .rx.rx-lf.record-expand {
   grid-row: 1;
   grid-column: 2;
 }
-.rx-lf .record-latest-value strong, .rx-lf.record-latest-value strong {
+.rx.rx-lf .record-latest-value strong, .rx.rx-lf.record-latest-value strong {
   font-size: 48px;
 }
-.rx-lf :is( .record-latest-value span, .record-stat-columns, .record-chart-tools, .record-stats-trigger, .symptom-overview-counts, .symptom-recent-heading span ), .rx-lf:is( .record-latest-value span, .record-stat-columns, .record-chart-tools, .record-stats-trigger, .symptom-overview-counts, .symptom-recent-heading span ) {
+.rx.rx-lf :is( .record-latest-value span, .record-stat-columns, .record-chart-tools, .record-stats-trigger, .symptom-overview-counts, .symptom-recent-heading span ), .rx.rx-lf:is( .record-latest-value span, .record-stat-columns, .record-chart-tools, .record-stats-trigger, .symptom-overview-counts, .symptom-recent-heading span ) {
   font-size: 20px;
   line-height: 30px;
 }
-.rx-lf .record-stat-columns strong, .rx-lf.record-stat-columns strong {
+.rx.rx-lf .record-stat-columns strong, .rx.rx-lf.record-stat-columns strong {
   font-size: 24px;
   line-height: 36px;
 }
-.rx-lf .record-overview .record-add-actions, .rx-lf.record-overview .record-add-actions {
+.rx.rx-lf .record-overview .record-add-actions, .rx.rx-lf.record-overview .record-add-actions {
   grid-template-columns: 1fr;
 }
-.rx-lf .record-sage-action, .rx-lf.record-sage-action, .rx-lf .record-overview .record-add-actions button, .rx-lf.record-overview .record-add-actions button {
+.rx.rx-lf .record-sage-action, .rx.rx-lf.record-sage-action, .rx.rx-lf .record-overview .record-add-actions button, .rx.rx-lf.record-overview .record-add-actions button {
   font-size: 22px;
   line-height: 33px;
 }
-.rx-lf .symptom-entry-content .symptom-choice-grid, .rx-lf.symptom-entry-content .symptom-choice-grid {
+.rx.rx-lf .symptom-entry-content .symptom-choice-grid, .rx.rx-lf.symptom-entry-content .symptom-choice-grid {
   grid-template-columns: 1fr;
 }
-.rx-lf .record-symptom-entry .symptom-heading-line, .rx-lf.record-symptom-entry .symptom-heading-line {
+.rx.rx-lf .record-symptom-entry .symptom-heading-line, .rx.rx-lf.record-symptom-entry .symptom-heading-line {
   align-items: start;
   flex-direction: column;
 }
@@ -2373,7 +2413,6 @@
 .rx:not(.rx-lf) .record-symptom-entry .symptom-selected-heading button, .rx:not(.rx-lf).record-symptom-entry .symptom-selected-heading button {
   margin-block: -12px;
 }
-/* ---- health-record-colors.css ---- */
 .rx {
   --record-metabolic-soft: #edf6e9;
   --record-metabolic-selected: #dce8cc;
@@ -2453,7 +2492,6 @@
   background: var(--record-symptom-selected);
   outline-color: var(--record-symptom-line);
 }
-/* ---- health-schedule.css ---- */
 .rx .health-schedule, .rx.health-schedule {
   display: flex;
   flex-direction: column;
@@ -2626,7 +2664,7 @@
   text-align: center;
   font-size: var(--record-help);
 }
-.rx-lf .schedule-date-fields input, .rx-lf.schedule-date-fields input {
+.rx.rx-lf .schedule-date-fields input, .rx.rx-lf.schedule-date-fields input {
   font-size: 20px;
 }
 .rx .schedule-pagination, .rx.schedule-pagination {
@@ -2831,20 +2869,20 @@
   outline: 3px solid #326c95;
   outline-offset: 2px;
 }
-.rx-lf .schedule-table, .rx-lf.schedule-table {
+.rx.rx-lf .schedule-table, .rx.rx-lf.schedule-table {
   min-width: 930px;
   font-size: 20px;
 }
-.rx-lf .schedule-table th:first-child, .rx-lf.schedule-table th:first-child {
+.rx.rx-lf .schedule-table th:first-child, .rx.rx-lf.schedule-table th:first-child {
   width: 128px;
 }
-.rx-lf .schedule-table tbody th strong, .rx-lf.schedule-table tbody th strong {
+.rx.rx-lf .schedule-table tbody th strong, .rx.rx-lf.schedule-table tbody th strong {
   font-size: 24px;
 }
-.rx-lf .schedule-reading strong, .rx-lf.schedule-reading strong {
+.rx.rx-lf .schedule-reading strong, .rx.rx-lf.schedule-reading strong {
   font-size: 34px;
 }
-.rx-lf .schedule-reading > span, .rx-lf.schedule-reading > span, .rx-lf .schedule-more, .rx-lf.schedule-more {
+.rx.rx-lf .schedule-reading > span, .rx.rx-lf.schedule-reading > span, .rx.rx-lf .schedule-more, .rx.rx-lf.schedule-more {
   font-size: 20px;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -2852,11 +2890,11 @@
     scroll-behavior: auto;
 }
 }
-.rx-lf .schedule-table thead th, .rx-lf.schedule-table thead th {
+.rx.rx-lf .schedule-table thead th, .rx.rx-lf.schedule-table thead th {
   font-size: 22px;
   line-height: 33px;
 }
-.rx-lf .schedule-reading > span, .rx-lf.schedule-reading > span, .rx-lf .schedule-more, .rx-lf.schedule-more {
+.rx.rx-lf .schedule-reading > span, .rx.rx-lf.schedule-reading > span, .rx.rx-lf .schedule-more, .rx.rx-lf.schedule-more {
   line-height: 30px;
 }
 .rx:not(.rx-lf) .schedule-table tbody tr, .rx:not(.rx-lf).schedule-table tbody tr {
@@ -2901,7 +2939,7 @@
 .rx:not(.rx-lf) .schedule-more > span:last-child, .rx:not(.rx-lf).schedule-more > span:last-child {
   display: none;
 }
-.rx-lf .schedule-range-trigger, .rx-lf.schedule-range-trigger, .rx-lf .schedule-summary-meta, .rx-lf.schedule-summary-meta {
+.rx.rx-lf .schedule-range-trigger, .rx.rx-lf.schedule-range-trigger, .rx.rx-lf .schedule-summary-meta, .rx.rx-lf.schedule-summary-meta {
   font-size: 20px;
   line-height: 30px;
 }
@@ -2950,131 +2988,7 @@
   line-height: 27px;
   font-weight: 500;
 }
-.rx-lf .schedule-range-value, .rx-lf.schedule-range-value {
+.rx.rx-lf .schedule-range-value, .rx.rx-lf.schedule-range-value {
   font-size: 22px;
   line-height: 33px;
-}
-/* ---- log.css ---- */
-.rx .log-page-intro, .rx.log-page-intro {
-  font-size: var(--record-help);
-  line-height: 1.5;
-  color: #596153;
-  margin: 0;
-}
-.rx .log-entries, .rx.log-entries {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-.rx .log-entry, .rx.log-entry {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  min-width: 0;
-  padding: 20px;
-  border-radius: 26px;
-  background: #edf6e9;
-  color: #373531;
-}
-.rx .log-entry-title, .rx.log-entry-title {
-  font-size: 22px;
-  font-weight: 600;
-  line-height: 1.5;
-}
-.rx .log-reading, .rx.log-reading {
-  font-size: 32px;
-  font-weight: 700;
-  line-height: 1.5;
-}
-.rx .log-entry-time, .rx.log-entry-time {
-  font-size: 18px;
-  line-height: 27px;
-  color: #373531;
-}
-.rx .log-no-reading, .rx.log-no-reading {
-  font-size: 16px;
-  line-height: 24px;
-  color: #596153;
-}
-.rx .log-hba1c-entry .log-entry-title, .rx.log-hba1c-entry .log-entry-title {
-  font-size: 24px;
-}
-.rx .log-hba1c-entry .log-entry-time, .rx.log-hba1c-entry .log-entry-time {
-  color: #596153;
-}
-.rx .log-status, .rx.log-status {
-  align-self: flex-start;
-  font-size: 18px;
-  line-height: 27px;
-  font-weight: 600;
-}
-.rx .log-symptom-tags, .rx.log-symptom-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0;
-  font-size: 18px;
-  line-height: 1.5;
-  font-weight: 600;
-}
-.rx .log-symptom-tags span, .rx.log-symptom-tags span {
-  overflow-wrap: anywhere;
-}
-.rx .log-symptom-tags [data-active="true"], .rx.log-symptom-tags [data-active="true"] {
-  background: #dce8cc;
-  outline: 1px solid #446341;
-  border-radius: 5px;
-}
-.rx .log-edit, .rx.log-edit, .rx .log-delete, .rx.log-delete {
-  width: 100%;
-  min-height: 56px;
-  padding: 12px;
-  border-radius: 16px;
-  border: 1px solid #dce1d8;
-  background: white;
-  color: #373531;
-  font-size: 18px;
-  font-weight: 600;
-  text-align: center;
-}
-.rx .log-filter, .rx.log-filter {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 24px;
-  background: white;
-  border-radius: 26px;
-  font-size: 18px;
-  line-height: 27px;
-}
-.rx .log-filter h2, .rx.log-filter h2 {
-  font-size: 22px;
-  line-height: 33px;
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-.rx .log-filter p, .rx.log-filter p {
-  margin: 0;
-}
-.rx .log-filter button, .rx.log-filter button {
-  width: 100%;
-  background: white;
-  border: 1px solid #dce1d8;
-  border-radius: 16px;
-  padding: 12px;
-  min-height: 56px;
-  font-size: 18px;
-  font-weight: 600;
-}
-.rx .log-empty, .rx.log-empty {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  border-radius: 26px;
-  background: #edf6e9;
-  padding: 20px;
-  font-size: 18px;
-  line-height: 1.5;
-}
-.rx-lf :is(.log-entry-time, .log-no-reading, .log-status), .rx-lf:is(.log-entry-time, .log-no-reading, .log-status) {
-  font-size: 20px;
 }

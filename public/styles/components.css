@@ -605,15 +605,16 @@ textarea.ds-field-control {
     border-radius: var(--ds-radius-inner);
     box-shadow: var(--ds-e2);
     transform: translateX(-50%);
-    animation: ds-toast-land var(--ds-duration-slow) var(--ds-ease) both;
+    animation: ds-toast-land var(--ds-duration-fast) ease-out both;
     font-family: var(--ds-font);
     font-size: var(--t-label);
     line-height: var(--t-label-lh);
     font-weight: 600;
 }
 
+/* D7: reference toast-feedback is ui-fade / 120ms / ease-out (opacity only). */
 @keyframes ds-toast-land {
-    from { opacity: 0; transform: translate(-50%, -8px); }
+    from { opacity: 0; transform: translate(-50%, 0); }
     to { opacity: 1; transform: translate(-50%, 0); }
 }
 

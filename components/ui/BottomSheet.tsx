@@ -31,11 +31,18 @@ export interface BottomSheetProps {
     className?: string;
     /** Keep the bottom nav in place under the scrim (the reference 紀錄 sheets do); default hides it like a sub-page. */
     keepNav?: boolean;
+    /**
+     * The reference DeviceModal card placements: an inset white card with all
+     * corners rounded and no grabber, at the bottom ('bottom', the 問題 editors)
+     * or in the middle ('center', the 首頁 覆診資料 editor). The card keeps
+     * clear of the voice button instead of sliding under it.
+     */
+    card?: 'bottom' | 'center';
 }
 
 const EXIT_MS = 200;
 
-export function BottomSheet({open, onClose, title, hint, children, footer, hideClose, closeLabel = '關閉', className, keepNav = false}: BottomSheetProps) {
+export function BottomSheet({open, onClose, title, hint, children, footer, hideClose, closeLabel = '關閉', className, keepNav = false, card}: BottomSheetProps) {
     const pane = useContext(ViewPaneContext);
     const active = useContext(ViewActiveContext);
     const id = useId();
@@ -116,18 +123,18 @@ export function BottomSheet({open, onClose, title, hint, children, footer, hideC
     };
 
     return createPortal(
-        <div className={`ds-root ds-sheet-scrim${keepNav ? ' ds-sheet-keep-nav' : ''}${leaving ? ' is-leaving' : ''}`} onClick={close}>
+        <div className={`ds-root ds-sheet-scrim${keepNav ? ' ds-sheet-keep-nav' : ''}${card ? ` ds-sheet-scrim-card is-${card}` : ''}${leaving ? ' is-leaving' : ''}`} onClick={close}>
             <div
                 ref={sheetRef}
                 tabIndex={-1}
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby={title ? titleId : undefined}
-                className={`ds-sheet${leaving ? ' is-leaving' : ''}${drag ? ' is-dragging' : ''}${className ? ` ${className}` : ''}`}
+                className={`ds-sheet${card ? ' ds-sheet-card' : ''}${leaving ? ' is-leaving' : ''}${drag ? ' is-dragging' : ''}${className ? ` ${className}` : ''}`}
                 style={drag ? {transform: `translateY(${drag}px)`} : undefined}
                 onClick={(e) => e.stopPropagation()}
             >
-                <div
+                {!card && <div
                     className="ds-sheet-grab"
                     onPointerDown={onPointerDown}
                     onPointerMove={onPointerMove}
@@ -136,7 +143,7 @@ export function BottomSheet({open, onClose, title, hint, children, footer, hideC
                     aria-hidden
                 >
                     <span className="ds-sheet-grabber" />
-                </div>
+                </div>}
                 {(title || !hideClose) && (
                     <div className="ds-sheet-head">
                         <div className="ds-sheet-titles">

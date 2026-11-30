@@ -128,7 +128,7 @@ export const SavedQuestionsView: React.FC<SavedQuestionsViewProps> = (props) => 
         <div className={`rx${vm.isLargeFont ? ' rx-lf' : ''} questions-scope question-page`} data-empty={empty}>
             <h1 className="sr-only">問題</h1>
             <div className="question-page-content">
-                <ClinicCard vm={clinicModel} variant="questions" />
+                <ClinicCard vm={clinicModel} variant="questions" isLargeFont={vm.isLargeFont} />
                 <div className="question-backlog-tools">
                     <button type="button" className="question-primary" data-verify="q-add-open" onClick={() => { vm.setNewQuestionText(''); vm.setIsAdding(true); }}>
                         <Plus width={22} height={22} strokeWidth={2} aria-hidden />

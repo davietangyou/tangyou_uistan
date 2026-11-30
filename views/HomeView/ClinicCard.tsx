@@ -1,7 +1,7 @@
 import {useEffect, useState} from 'react';
 import {CalendarDays, Check, X} from 'lucide-react';
 import {View} from '../../utils/types';
-import {appConfirm, BottomSheet, Button, Field, Toast} from '../../components/ui';
+import {appConfirm, BottomSheet, Toast} from '../../components/ui';
 import type {ClinicCardModel} from './useClinicCardModel';
 
 /** zh-HK long date, as the reference appointmentDateLabel: 2026年9月18日星期五. */
@@ -25,7 +25,7 @@ function compactDateLabel(date: string): string {
     return `${date.replaceAll('-', '/')}（${wd}）`;
 }
 
-export function ClinicCard({vm, variant = 'summary'}: {vm: ClinicCardModel; variant?: 'summary' | 'questions'}) {
+export function ClinicCard({vm, variant = 'summary', isLargeFont = false}: {vm: ClinicCardModel; variant?: 'summary' | 'questions'; isLargeFont?: boolean}) {
     const compact = variant === 'questions';
     const hook = (name: string) => (compact ? `q-clinic-${name}` : `home-clinic-${name}`);
     const {
@@ -127,42 +127,38 @@ export function ClinicCard({vm, variant = 'summary'}: {vm: ClinicCardModel; vari
             )}
             {toast && <Toast tone="success" className="ds-shell-toast">{toast}</Toast>}
 
-            <BottomSheet
-                open={isEditingDate}
-                onClose={cancelEdit}
-                title="覆診資料"
-                hideClose
-                footer={
-                    <>
-                        <Button variant="secondary" onClick={cancelEdit}>取消</Button>
-                        <Button data-verify={hook('save')} onClick={handleSaveDate}>保存</Button>
-                    </>
-                }
-            >
-                <div className="ds-home-clinic-edit">
-                    <Field
-                        label="覆診日期"
-                        type="date"
-                        data-verify={hook('date')}
-                        value={tempDate}
-                        onChange={(e) => setTempDate(e.target.value)}
-                    />
-                    <Field
-                        label="時間（選填）"
-                        type="time"
-                        data-verify={hook('time')}
-                        value={tempTime}
-                        onChange={(e) => setTempTime(e.target.value)}
-                    />
-                    <Field
-                        label="地點（選填）"
-                        type="text"
-                        data-verify={hook('location')}
-                        value={tempLocation}
-                        placeholder="例如：葵涌普通科門診"
-                        maxLength={80}
-                        onChange={(e) => setTempLocation(e.target.value)}
-                    />
+            {/* 覆診資料: the reference appointment editor — a centred card on 首頁, an inset bottom card on 問題.
+                Same fields and the same save as before (no new validation: what is stored is unchanged). */}
+            <BottomSheet open={isEditingDate} onClose={cancelEdit} hideClose card={compact ? 'bottom' : 'center'} className="clinic-editor-sheet">
+                <div className={`rx${isLargeFont ? ' rx-lf' : ''} appointment-editor${compact ? ' question-appointment-panel' : ''}`}>
+                    <form className="care-card med-editor" noValidate aria-labelledby={`${hook('editor')}-t`} onSubmit={(e) => { e.preventDefault(); handleSaveDate(); }}>
+                        <div className="appointment-editor-heading">
+                            <h2 id={`${hook('editor')}-t`}>覆診資料</h2>
+                        </div>
+                        <label className="care-field">
+                            覆診日期
+                            <input type="date" data-verify={hook('date')} value={tempDate} onChange={(e) => setTempDate(e.target.value)} />
+                        </label>
+                        <label className="care-field">
+                            覆診時間（選填）
+                            <input type="time" data-verify={hook('time')} value={tempTime} onChange={(e) => setTempTime(e.target.value)} />
+                        </label>
+                        <label className="care-field">
+                            診所／地點（選填）
+                            <input
+                                type="text"
+                                data-verify={hook('location')}
+                                value={tempLocation}
+                                placeholder={compact ? '請填寫診所或地點' : undefined}
+                                maxLength={80}
+                                onChange={(e) => setTempLocation(e.target.value)}
+                            />
+                        </label>
+                        <div className="care-actions">
+                            <button type="submit" className="care-primary" data-verify={hook('save')}>儲存覆診資料</button>
+                            <button type="button" className="care-secondary" onClick={cancelEdit}>取消</button>
+                        </div>
+                    </form>
                 </div>
             </BottomSheet>
         </section>

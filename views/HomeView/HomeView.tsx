@@ -21,7 +21,7 @@ export const HomeView: React.FC<HomeViewProps> = (props) => {
             <div className="home-content">
                 <GreetingCard vm={vm} />
                 <AskAiButton vm={vm} />
-                <ClinicCard vm={vm} />
+                <ClinicCard vm={vm} isLargeFont={vm.isLargeFont} />
                 <div className="home-health-grid">
                     <LatestGlucoseCard vm={vm} />
                     <TodayMedicationCard vm={vm} />

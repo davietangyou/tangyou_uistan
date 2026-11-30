@@ -1,5 +1,5 @@
-/** 新增／編輯問題：參考 app 的 QuestionEditorModal 版面，放在本 app 的底部彈出頁內。 */
-import { useEffect, useId, useRef, useState } from 'react';
+/** 新增／編輯問題：參考 app 的 QuestionEditorModal（底部內縮白卡）。 */
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { BottomSheet } from '../../components/ui';
 
 export function QuestionEditorSheet({ open, title, placeholder, value, onChange, submitLabel, verify, onSubmit, onCancel, isLargeFont }: {
@@ -16,17 +16,26 @@ export function QuestionEditorSheet({ open, title, placeholder, value, onChange,
 }) {
     const id = useId();
     const areaRef = useRef<HTMLTextAreaElement>(null);
+    // The sheet mounts its content one render after `open`, so the textarea is
+    // tracked as state: sizing runs once it exists (an existing question used
+    // to open clipped at the 68px minimum).
+    const [area, setArea] = useState<HTMLTextAreaElement | null>(null);
+    const setAreaRef = (node: HTMLTextAreaElement | null) => { areaRef.current = node; setArea(node); };
     const [error, setError] = useState<string | null>(null);
+    useEffect(() => { if (!open) setError(null); }, [open]);
+    useLayoutEffect(() => {
+        if (!open || !area) return;
+        const resize = () => {
+            area.style.height = 'auto';
+            area.style.height = `${Math.min(240, Math.max(68, area.scrollHeight + 2))}px`;
+        };
+        resize();
+        window.addEventListener('resize', resize);
+        return () => window.removeEventListener('resize', resize);
+    }, [open, value, area]);
     useEffect(() => {
-        if (!open) { setError(null); return; }
-        const node = areaRef.current;
-        if (!node) return;
-        node.style.height = 'auto';
-        node.style.height = `${Math.min(240, Math.max(68, node.scrollHeight + 2))}px`;
-    }, [open, value]);
-    useEffect(() => {
-        if (open) requestAnimationFrame(() => areaRef.current?.focus({ preventScroll: true }));
-    }, [open]);
+        if (open && area) area.focus({ preventScroll: true });
+    }, [open, area]);
     const submit = () => {
         if (!value.trim()) {
             setError('請輸入想問醫生的問題');
@@ -36,7 +45,7 @@ export function QuestionEditorSheet({ open, title, placeholder, value, onChange,
         onSubmit();
     };
     return (
-        <BottomSheet open={open} onClose={onCancel} hideClose className="question-sheet">
+        <BottomSheet open={open} onClose={onCancel} hideClose card="bottom" className="question-sheet">
             <div className={`rx${isLargeFont ? ' rx-lf' : ''}`}>
                 <div className="questions-scope question-editor-form">
                     <h2 className="hm-cardtitle text-ink">{title}</h2>
@@ -44,7 +53,7 @@ export function QuestionEditorSheet({ open, title, placeholder, value, onChange,
                         <label htmlFor={`${id}-q`}>問題內容</label>
                         <textarea
                             id={`${id}-q`}
-                            ref={areaRef}
+                            ref={setAreaRef}
                             value={value}
                             data-verify={verify.input}
                             onChange={(e) => { onChange(e.target.value); if (error) setError(null); }}

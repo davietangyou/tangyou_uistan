@@ -355,3 +355,42 @@ html[data-focus-keys] .ds-consult-composer:focus-within .ds-consult-capsule {
     border-color: var(--c-focus);
     box-shadow: inset 0 0 0 1px var(--c-focus), 0 4px 16px rgba(51, 72, 56, 0.06);
 }
+
+/* =============================================================================
+   D1 — card sheets (reference DeviceModal 'sheet' card / 'center' placements:
+   question-editor-panel, question-appointment-panel, appointment-editor).
+   An inset white card, 26px on every corner, 12px from the sides, no
+   grabber, no shadow, softer #20241d52 scrim. Its bottom edge keeps clear of
+   the voice button (which drops to the corner while a sheet is open) instead
+   of sliding under it; with the voice button hidden it sits 24px / the home
+   indicator up, and on the keyboard 12px above it.
+   ========================================================================== */
+.ds-sheet-scrim.ds-sheet-scrim-card {
+    padding: calc(var(--device-safe-top, env(safe-area-inset-top, 0px)) + 12px) 12px
+        calc(var(--ds-mic-on, 1) * (var(--shell-mic) + var(--shell-nav-offset) + 20px)
+            + (1 - var(--ds-mic-on, 1)) * max(24px, env(safe-area-inset-bottom, 0px))
+            + var(--ds-kb-inset, 0px));
+    background: #20241d52;
+}
+html[data-keyboard] .ds-sheet-scrim.ds-sheet-scrim-card {
+    padding-bottom: calc(var(--ds-mic-on, 1) * (var(--shell-mic) + 24px) + 12px + var(--ds-kb-inset, 0px));
+}
+.ds-sheet-scrim.ds-sheet-scrim-card.is-center { align-items: center; }
+.ds-sheet.ds-sheet-card,
+html[data-keyboard] .ds-sheet.ds-sheet-card {
+    width: 100%;
+    max-width: 440px;
+    max-height: 100%;
+    border-radius: 26px;
+    background: #fff;
+    box-shadow: none;
+}
+.ds-sheet.ds-sheet-card:not(:has(> .ds-sheet-footer)),
+html[data-keyboard] .ds-sheet.ds-sheet-card:not(:has(> .ds-sheet-footer)) { padding: 0; }
+.ds-sheet.ds-sheet-card > .ds-sheet-body { padding: 20px; }
+.ds-sheet.ds-sheet-card.clinic-editor-sheet > .ds-sheet-body { padding: 0; }
+/* 覆診資料 card: the form is the card (reference form.care-card, 18px). */
+.ds-sheet.clinic-editor-sheet .appointment-editor form.care-card { display: flex; flex-direction: column; background: #fff; box-shadow: none; }
+.ds-sheet.clinic-editor-sheet .care-field input:focus-visible { outline: 3px solid var(--c-focus, #2f6f4f); outline-offset: 2px; }
+.ds-sheet.clinic-editor-sheet .care-actions > button { flex: none; }
+

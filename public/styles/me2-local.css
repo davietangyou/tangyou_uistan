@@ -89,3 +89,19 @@ html[data-keyboard] .rx.ds-ref-page-layer { bottom: var(--ds-kb-inset, 0px); }
     .rx.rx-lf.profile-overview .profile-directory-row,
     .rx.rx-lf.profile-overview .profile-more-content > .profile-directory .profile-directory-row { min-height: 56px; }
 }
+
+/* D1: cascade order. In the reference bundle the medication-workflow card
+   tint (--med-card-green / --med-field-green, home.css) comes after the
+   generic white .med-overview-card rule; split into home-ref.css (loaded
+   first) and me2-ref.css it lost, so 我的藥物 cards showed white. Restated
+   here, after me2-ref.css, with the reference's values. */
+.rx .medication-workflow :is(.care-card, .med-form-card, .med-detail-hero, .med-module-link, .med-overview-card, .med-inventory-hero, .med-wizard-card, .med-wizard-context, .med-basic-form, .med-permission-panel, .med-add-button),
+.rx.medication-workflow :is(.care-card, .med-form-card, .med-detail-hero, .med-module-link, .med-overview-card, .med-inventory-hero, .med-wizard-card, .med-wizard-context, .med-basic-form, .med-permission-panel, .med-add-button) {
+    background: var(--med-card-green);
+    color: var(--med-ink);
+}
+.rx .medication-workflow :is(.care-secondary, .med-photo-button, .med-package-button, .med-add-time, .med-summary-edit-actions button):not(:disabled),
+.rx.medication-workflow :is(.care-secondary, .med-photo-button, .med-package-button, .med-add-time, .med-summary-edit-actions button):not(:disabled) {
+    background: var(--med-field-green);
+    color: #171c23;
+}

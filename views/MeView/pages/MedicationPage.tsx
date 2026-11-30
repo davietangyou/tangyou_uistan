@@ -24,8 +24,18 @@ function withMeds(profile: UserProfile, meds: Med[]): UserProfile {
     return { ...profile, medicationDetails: meds, medications: meds.map((m) => m.name).join('、') };
 }
 
-function Badge({ tone = 'peach' }: { tone?: 'peach' | 'sage' | 'lilac' }) {
-    return <span className={`med-icon-badge med-icon-${tone}`} aria-hidden="true"><Pill width={24} height={24} strokeWidth={1.8} /></span>;
+/** The reference capsule (icons.tsx PillIcon), used on the 藥物詳情 hero. */
+function Capsule({ size }: { size: number }) {
+    return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <rect x="3" y="8" width="18" height="8" rx="4" />
+            <path d="M12 8v8" />
+        </svg>
+    );
+}
+function Badge({ tone = 'peach', hero = false }: { tone?: 'peach' | 'sage' | 'lilac'; hero?: boolean }) {
+    // Reference sizes: list card lucide Pill 30 / 1.65; detail hero capsule 28.
+    return <span className={`med-icon-badge med-icon-${tone}`} aria-hidden="true">{hero ? <Capsule size={28} /> : <Pill width={30} height={30} strokeWidth={1.65} />}</span>;
 }
 
 function PageHeader({ title, intro, onBack }: { title: string; intro: string; onBack: () => void }) {
@@ -171,7 +181,7 @@ export function MedicationPage({ profile, setProfile, large, onClose }: { profil
                                 <PageHeader title="藥物詳情" intro="查看這款藥物的資料。" onBack={toOverview} />
                                 <section className="med-detail-hero">
                                     <div className="med-detail-identity">
-                                        <Badge />
+                                        <Badge hero />
                                         <div>
                                             <p className="care-eyebrow">已登記藥物</p>
                                             <h2>{med.name}</h2>

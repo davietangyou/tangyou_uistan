@@ -121,3 +121,30 @@
         pointer-events: none;
     }
 }
+
+/* Printing (給醫生查看, 數據日誌): no frame on paper. Not display: contents, so
+   the health-log print rule (body > :not(.health-log-print) hidden) still wins. */
+@media print {
+    body {
+        display: block;
+        padding: 0;
+        background: none;
+    }
+    #device-shell,
+    #device-shell > #root,
+    #device-overlay-layer {
+        position: static;
+        width: auto;
+        height: auto;
+        overflow: visible;
+        border: 0;
+        outline: 0;
+        border-radius: 0;
+        box-shadow: none;
+        transform: none;
+    }
+    #device-shell::before,
+    #device-shell::after {
+        display: none;
+    }
+}

@@ -53,23 +53,51 @@
 .ds-consult .ds-consult-capsule:has(.ds-consult-input:placeholder-shown) .ds-consult-send.is-idle { display: none; }
 .ds-consult .ds-consult-send:not(.is-idle) { background: #dce8cc; color: #373531; }
 
-/* Header row: the reference chat header's treatment (20px top / 18px side /
-   12px bottom, 52px white icon-button discs with a 1px #dce1d8 rim). We keep
-   our own contents — page name + 放大字 — and add no history button. */
-.ds-shell-column:has(.ds-consult) .ds-shell-header {
-    padding: calc(20px + env(safe-area-inset-top, 0px)) 18px 12px;
-    min-height: 0;
+/* Header row: the reference chat header (20px top / 18px side / 12px bottom,
+   space-between, 52px white discs with a 1px #dce1d8 rim). Left is 放大字 (Aa),
+   right is 開始新對話. No history / hamburger. */
+.ds-consult-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: calc(20px + env(safe-area-inset-top, 0px)) var(--ds-page-pad, 18px) 12px;
+    margin-inline: calc(-1 * var(--ds-page-pad, 18px));
 }
-.ds-shell-column:has(.ds-consult) .ds-shell-font-toggle {
+.ds-consult-header-action {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    min-width: 52px;
+    height: 52px;
     min-height: 52px;
-    padding: 0 16px;
+    padding: 0;
     border: 1px solid #dce1d8;
     border-radius: 26px;
     background: #fff;
     color: #373531;
     box-shadow: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
 }
-.ds-shell-column:has(.ds-consult) .ds-shell-font-toggle svg { width: 22px; height: 22px; }
+.ds-consult-header-action svg { width: 22px; height: 22px; }
+.ds-consult-header-aa {
+    font-family: var(--font-sans, "Noto Sans TC", sans-serif);
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0;
+    line-height: 1;
+}
+.ds-consult-header-action:active { background: #292e2c0d; }
+.large-font .ds-consult-header-action {
+    width: 60px;
+    min-width: 60px;
+    height: 60px;
+    min-height: 60px;
+    border-radius: 30px;
+}
 
 /* Cross-tab pass: welcome block on the reference grid — 18px gutters (354px
    content), title 6px below the 隨手記 row's 12px gap, 72px art at the right,
@@ -82,10 +110,28 @@
 .ds-consult .ds-consult-shortcut-label { margin-top: 0; }
 .ds-consult .ds-consult-shortcut { justify-content: flex-start; gap: 4px; }
 .ds-consult .ds-consult-shortcut:not(:last-child:nth-child(odd)) .ds-consult-shortcut-mark { margin: 0; }
-.ds-shell-column.large-font:has(.ds-consult) .ds-shell-header { padding-bottom: 14px; }
+.large-font .ds-consult-header { padding-bottom: 14px; }
 .large-font .ds-consult .ds-consult-welcome { margin-top: -32px; }
 .large-font .ds-consult .ds-consult-guide { min-height: 88px; padding-top: 10px; }
 .large-font .ds-consult .ds-consult-shortcut-label { line-height: 27px; }
 .large-font .ds-consult .ds-consult-guide-orb { top: 8px; }
 /* Chevron: reference chat-topic arrow, 15px from the top and 12px from the right edge. */
 .ds-consult .ds-consult-shortcut:not(:last-child:nth-child(odd)) .ds-consult-shortcut-go { top: 15px; right: 12px; width: 18px; height: 18px; transform: none; }
+
+/* Header 開始新對話 shares .ds-consult-newchat; keep the 52px disc, not the old pill. */
+.ds-consult-header .ds-consult-newchat {
+    width: 52px;
+    min-width: 52px;
+    height: 52px;
+    min-height: 52px;
+    padding: 0;
+    border-radius: 26px;
+    white-space: normal;
+}
+.large-font .ds-consult-header .ds-consult-newchat {
+    width: 60px;
+    min-width: 60px;
+    height: 60px;
+    min-height: 60px;
+    border-radius: 30px;
+}

@@ -109,7 +109,7 @@ export const MeView: React.FC<MeViewProps> = ({ profile, setProfile, setView, is
                                 <span className="profile-directory-icon profile-tint-purple" aria-hidden="true"><Pill width={28} height={28} strokeWidth={1.8} /></span>
                                 <span className="profile-directory-copy">
                                     <span className="profile-label">我的藥物</span>
-                                    <span className="profile-help">{(profile.medicationDetails || []).length ? `已登記 ${(profile.medicationDetails || []).length} 種藥物` : '管理藥物清單'}</span>
+                                    <span className="profile-help">管理藥物與提醒</span>
                                 </span>
                                 <span className="profile-directory-end"><ChevronRight width={22} height={22} aria-hidden="true" /></span>
                             </button>

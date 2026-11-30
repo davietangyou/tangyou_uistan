@@ -18,6 +18,7 @@ export const ConsultView: React.FC<ConsultViewProps> = (props) => {
         chatMessages,
         handleClearChatHistory,
     } = vm;
+    const {isLargeFont, setIsLargeFont} = props;
 
     const NewChatIcon = uiIcons.newChat;
     const LoadingIcon = uiIcons.loading;
@@ -56,7 +57,37 @@ export const ConsultView: React.FC<ConsultViewProps> = (props) => {
                 </Toast>
             )}
 
-            {/* 頂部操作列：隨手記覆診問題 + 開啟新對話 */}
+            {/* Header: two 52px discs like the reference (font on the left so
+                放大字 stays reachable here; 開始新對話 on the right). No history
+                button. New chat only resets the on-screen thread (existing clear). */}
+            <div className="ds-consult-header">
+                {setIsLargeFont && (
+                    <button
+                        type="button"
+                        onClick={() => setIsLargeFont(!isLargeFont)}
+                        data-verify="font-toggle"
+                        className="ds-consult-header-action ds-control"
+                        aria-label={isLargeFont ? '切換至標準字' : '切換至放大字'}
+                        title={isLargeFont ? '切換至標準字型' : '切換至老友大字'}
+                    >
+                        <span className="ds-consult-header-aa" aria-hidden="true">Aa</span>
+                    </button>
+                )}
+                <button
+                    type="button"
+                    onClick={() => {
+                        if (chatMessages.length <= 1) return;
+                        confirmThen('開始新對話？', '目前畫面上的問答會被清空，無法恢復。', '開始新對話', handleClearChatHistory);
+                    }}
+                    data-verify="chat-new"
+                    className="ds-consult-header-action ds-consult-newchat ds-control"
+                    aria-label="開始新對話"
+                    title="開始新對話"
+                >
+                    <NewChatIcon size={22} strokeWidth={UI_ICON_DEFAULTS.strokeWidth} aria-hidden="true" />
+                </button>
+            </div>
+
             <div className="ds-consult-bar">
                 <button
                     type="button"
@@ -70,19 +101,6 @@ export const ConsultView: React.FC<ConsultViewProps> = (props) => {
                         {(profile.savedDoctorQuestions || []).length}
                     </span>
                 </button>
-
-                {chatMessages.length > 1 && (
-                    <button
-                        type="button"
-                        onClick={() => confirmThen('開啟新對話？', '目前的對話紀錄會被清空，無法恢復。', '開啟新對話', handleClearChatHistory)}
-                        data-verify="chat-new"
-                        className="ds-consult-newchat ds-control"
-                        title="清空對話紀錄並開啟新對話"
-                    >
-                        <NewChatIcon size={UI_ICON_DEFAULTS.size} strokeWidth={UI_ICON_DEFAULTS.strokeWidth} aria-hidden="true" />
-                        <span>開啟新對話</span>
-                    </button>
-                )}
             </div>
 
             <ChatPanel vm={vm} />

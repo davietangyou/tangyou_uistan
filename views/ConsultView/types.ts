@@ -8,4 +8,5 @@ export interface ConsultViewProps {
     setView: (view: View) => void;
     saveDoctorQuestions: (qs: string[]) => void;
     isLargeFont?: boolean;
+    setIsLargeFont?: (val: boolean) => void;
 }

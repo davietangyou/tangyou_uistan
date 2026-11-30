@@ -217,7 +217,7 @@ export function MedicationPage({ profile, setProfile, large, onClose }: { profil
                 return (
                     <div className="ds-ref-page-scroll" ref={screenEl} key="overview">
                         <div className="care-page medication-workflow med-overview-page">
-                            <PageHeader title="我的藥物" intro="記錄正在使用的藥物，方便覆診時向醫生說明。" onBack={back} />
+                            <PageHeader title="我的藥物" intro="記錄正在使用的藥物，按需要設定服藥提醒。" onBack={back} />
                             <button type="button" className="med-add-button" onClick={() => { setName(''); setNameError(''); scan.setScanFeedback(null); setScreen({ kind: 'add' }); }} data-verify="med-add">
                                 <span className="med-add-symbol" aria-hidden="true"><Plus width={28} height={28} /></span>
                                 <span>新增藥物</span>

@@ -1,57 +1,46 @@
-import type {ReactNode} from 'react';
+import {Pill} from 'lucide-react';
 import {View} from '../../utils/types';
-import {uiIcons} from '../../components/ui';
 import type {HomeViewModel} from './useHomeViewModel';
 
 /**
- * 今日服藥 — read-only summary (owner decision 2026-11-28). Reads the
- * profile's medicationDetails and dia_reminders_v2 only; it never writes,
- * never marks anything as taken and does not touch the reminder rules.
+ * 今日服藥 — read-only summary (owner decision 2026-11-28), drawn as the
+ * reference home-medication-card. Reads the profile's medicationDetails and
+ * dia_reminders_v2 only; it never writes or marks anything as taken (we keep
+ * no intake confirmations, so the reference's "N / M 項已確認" bar has no data).
  */
 export function TodayMedicationCard({vm}: {vm: HomeViewModel}) {
     const {setView, medicationReminders, medications} = vm;
-    const Pill = uiIcons.medication;
 
-    let value: ReactNode;
-    let note: string;
+    let headline: string;
+    let unit = '';
+    let hint: string;
     if (medicationReminders.length > 0) {
         const nowHm = new Date().toTimeString().slice(0, 5);
         const next = medicationReminders.find((r) => r.time >= nowHm);
-        value = (
-            <>
-                <span>{medicationReminders.length}</span>
-                <span className="ds-home-tile-unit">次</span>
-            </>
-        );
-        note = next ? `下一次 ${next.time} · ${next.name}` : '今日提醒時間已過';
-    } else if (medications.length > 0) {
-        value = (
-            <>
-                <span>{medications.length}</span>
-                <span className="ds-home-tile-unit">種藥物</span>
-            </>
-        );
-        note = '未設定服藥時間';
+        headline = String(medicationReminders.length);
+        unit = '次提醒';
+        hint = next ? `下次 · ${next.time}` : '今日提醒時間已過';
     } else {
-        value = '未設定';
-        note = '先加入藥物資料';
+        headline = '未設定';
+        hint = medications.length ? '可稍後設定時間表' : '先加入藥物資料';
     }
-    const isPhrase = medicationReminders.length === 0 && medications.length === 0;
+    const empty = !unit;
 
     return (
-        <section className="ds-home-tile ds-home-tile-sun" aria-label="今日服藥（唯讀）">
-            <p className="ds-home-tile-kicker">
-                <Pill size={18} strokeWidth={1.8} aria-hidden />
+        <section className="home-summary-card home-medication-card" aria-label="今日服藥">
+            <h2>
+                <span className="home-summary-icon">
+                    <Pill size={20} strokeWidth={1.8} aria-hidden />
+                </span>
                 今日服藥
+            </h2>
+            <p className="home-summary-value" data-empty={empty}>
+                <span>{headline}</span>
+                {unit && <small>{unit}</small>}
             </p>
-            <p className={`ds-home-tile-value${isPhrase ? ' ds-home-tile-phrase' : ''}`}>{value}</p>
-            <p className="ds-home-tile-note">{note}</p>
-            <button
-                type="button"
-                className="ds-home-tile-btn ds-control"
-                onClick={() => setView(View.Me)}
-            >
-                管理藥物
+            <p className="home-summary-hint">{hint}</p>
+            <button type="button" className="home-summary-action" onClick={() => setView(View.Me)}>
+                {medications.length ? '查看全部' : '管理藥物'}
             </button>
         </section>
     );

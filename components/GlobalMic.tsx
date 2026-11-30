@@ -51,7 +51,7 @@ export const GlobalMic: React.FC<GlobalMicProps> = ({isListening, isProcessing, 
             ) : isListening ? (
                 <StopIcon size={26} strokeWidth={2} fill="currentColor" aria-hidden />
             ) : (
-                <MicIcon size={28} strokeWidth={2} aria-hidden />
+                <MicIcon size={28} strokeWidth={1.8} aria-hidden />
             )}
         </button>
     );

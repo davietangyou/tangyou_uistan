@@ -1,3 +1,4 @@
+import {ArrowRight} from 'lucide-react';
 import {View} from '../../utils/types';
 import type {HomeViewModel} from './useHomeViewModel';
 
@@ -9,17 +10,21 @@ export function AskAiButton({vm}: {vm: HomeViewModel}) {
             type="button"
             id="btn-home-ask-ai"
             data-verify="consult-open"
-            className="ds-home-ask ds-control"
+            className="home-ai-hero"
             onClick={() => {
                 setView(View.Consult);
                 setConsultStep('INPUT');
             }}
         >
-            <span className="ds-home-ask-text">
-                <span className="ds-home-ask-title">問問 AI</span>
-                <span className="ds-home-ask-sub">整理疑問，準備覆診</span>
-                <span className="ds-home-ask-go">開始提問 →</span>
+            <span className="home-ai-copy">
+                <strong>問問 AI</strong>
+                <span className="home-ai-description">整理疑問，準備覆診</span>
+                <span className="home-ai-cta">
+                    開始提問
+                    <ArrowRight size={20} strokeWidth={1.8} aria-hidden />
+                </span>
             </span>
+            <span className="home-ai-art" aria-hidden="true" />
         </button>
     );
 }

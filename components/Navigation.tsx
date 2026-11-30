@@ -10,7 +10,7 @@
 
 import React from 'react';
 import {View, type ConsultStep} from '../utils/types';
-import {UI_ICON_DEFAULTS, uiIcons, type UiIconName} from './ui/icons';
+import {Droplet, Home, List, MessageSquare, UserRound, type LucideIcon} from 'lucide-react';
 import {scrollRoot} from './shell/scrollRoot';
 
 interface NavigationProps {
@@ -19,12 +19,13 @@ interface NavigationProps {
     setConsultStep?: (step: ConsultStep) => void;
 }
 
-const NAV_ITEMS: ReadonlyArray<{v: View; icon: UiIconName; l: string}> = [
-    {v: View.Home, icon: 'home', l: '首頁'},
-    {v: View.Glucose, icon: 'glucose', l: '紀錄'},
-    {v: View.Consult, icon: 'consult', l: '問 AI'},
-    {v: View.SavedQuestions, icon: 'savedQuestions', l: '問題'},
-    {v: View.Me, icon: 'profile', l: '我的'},
+// Same icons as the reference BottomNav (lucide, 24px, stroke 1.8 in every state).
+const NAV_ITEMS: ReadonlyArray<{v: View; icon: LucideIcon; l: string}> = [
+    {v: View.Home, icon: Home, l: '首頁'},
+    {v: View.Glucose, icon: Droplet, l: '紀錄'},
+    {v: View.Consult, icon: MessageSquare, l: '問 AI'},
+    {v: View.SavedQuestions, icon: List, l: '問題'},
+    {v: View.Me, icon: UserRound, l: '我的'},
 ];
 
 function returnToRest(v: View) {
@@ -45,7 +46,7 @@ export const Navigation: React.FC<NavigationProps> = ({view, setView, setConsult
                 <span className="ds-shell-nav-slider" aria-hidden />
                 {NAV_ITEMS.map((item) => {
                     const isActive = view === item.v;
-                    const Icon = uiIcons[item.icon];
+                    const Icon = item.icon;
                     const isAi = item.v === View.Consult;
 
                     return (
@@ -65,7 +66,7 @@ export const Navigation: React.FC<NavigationProps> = ({view, setView, setConsult
                             className={`ds-shell-tab ds-control${isAi ? ' ds-shell-tab-ai' : ''}`}
                         >
                             <span className="ds-shell-tab-icon" aria-hidden>
-                                <Icon size={24} strokeWidth={isActive ? 2 : UI_ICON_DEFAULTS.strokeWidth} />
+                                <Icon size={24} strokeWidth={1.8} />
                             </span>
                             <span className="ds-shell-tab-label">{item.l}</span>
                         </button>

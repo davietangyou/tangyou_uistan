@@ -24,7 +24,7 @@
 .ds-sheet.rx-modal.rx-sheet { max-height: calc(100% - 16px); }
 /* Reference flex panels space their children with gap; ours sit one level
    down in .ds-sheet-body, so the body carries the same column + gap. */
-.ds-sheet.rx-modal:is(.record-measurement-picker, .record-tag-sheet) > .ds-sheet-body {
+.ds-sheet.rx-modal:is(.record-measurement-picker, .record-tag-sheet, .record-symptom-entry) > .ds-sheet-body {
     display: flex;
     flex-direction: column;
     gap: inherit;
@@ -189,6 +189,24 @@
     margin-block: -8px;
     border-block: 8px solid transparent;
     background-clip: padding-box;
+}
+/* 記錄血糖 / 記錄糖化 / 記錄這次不適 draw 51px with a 1px #c8d7bc frame in the
+   reference: the frame moves to an inset ring and the band to 56px is a
+   transparent border, so neither the size nor the layout changes. */
+.ds-root.rx.rx-lf .glucose-scope :is(.record-add-actions > button, .record-sage-action) {
+    border-color: transparent;
+    border-width: 3px 0 2px; /* borders snap to whole px: 3 + 2 = the 5px band */
+    padding-inline: 7px;
+    margin-block: -3px -2px;
+    background-clip: padding-box;
+    box-shadow: inset 0 0 0 1px #c8d7bc;
+}
+/* Symptom count chips: 46px drawn, 8px apart in large type (reference). */
+.ds-root.rx.rx-lf .symptom-overview-counts { margin-block: -4px; }
+.ds-root.rx.rx-lf .symptom-overview-counts > button {
+    padding-block: 3px;
+    border-block-width: 5px;
+    margin-block: -1px;
 }
 .ds-root.rx.rx-lf .glucose-scope .record-expand {
     min-width: 56px;

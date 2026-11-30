@@ -6,8 +6,10 @@
 
 :root {
     --shell-gap: 12px;
-    --shell-nav-offset: max(12px, env(safe-area-inset-bottom, 0px));
-    --shell-tab-h: 64px;
+    /* Reference BottomNav: 8px / 18px / max(24px, safe area) around a 6px-padded
+       capsule of 72px tabs, 2px apart, in both type sizes. */
+    --shell-nav-offset: max(24px, env(safe-area-inset-bottom, 0px));
+    --shell-tab-h: 72px;
     --shell-nav-pad: 6px;
     --shell-nav-h: calc(var(--shell-tab-h) + var(--shell-nav-pad) * 2);
     --shell-tab-font: 16px;
@@ -22,7 +24,6 @@
     /* S5: two-character labels (首頁/紀錄/問 AI/問題/我的, as 被仿侧) — the
        large size can now be a true 19px. */
     --shell-tab-font: 19px;
-    --shell-mic: 64px;
 }
 
 @media (max-width: 359px) {
@@ -153,7 +154,7 @@
     right: 0;
     bottom: var(--shell-nav-offset);
     z-index: 40;
-    padding: 0 12px;
+    padding: 0 18px;
     pointer-events: none;
     transition: transform var(--ds-duration) var(--ds-ease-exit), opacity var(--ds-duration) var(--ds-ease-exit), visibility 0s linear var(--ds-duration);
 }
@@ -175,12 +176,13 @@
     position: relative;
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    max-width: calc(var(--shell-column) - 24px);
+    gap: 2px;
+    max-width: 520px;
     margin: 0 auto;
     padding: var(--shell-nav-pad);
     border-radius: 26px;
     background: var(--c-surface);
-    box-shadow: var(--ds-shadow-nav), inset 0 0 0 1px rgba(55, 53, 49, 0.04);
+    box-shadow: 0 3px 10px rgba(55, 53, 49, 0.05);
     pointer-events: auto;
 }
 
@@ -188,12 +190,12 @@
     position: absolute;
     top: var(--shell-nav-pad);
     left: var(--shell-nav-pad);
-    width: calc((100% - var(--shell-nav-pad) * 2) / 5);
+    width: calc((100% - var(--shell-nav-pad) * 2 - 8px) / 5);
     height: var(--shell-tab-h);
     border-radius: 20px;
     background: var(--c-action);
-    transform: translateX(calc(var(--nav-index, 0) * 100%));
-    transition: transform var(--ds-duration) var(--ds-ease);
+    transform: translateX(calc(var(--nav-index, 0) * (100% + 2px)));
+    transition: transform 280ms cubic-bezier(0.22, 0.7, 0.25, 1);
     pointer-events: none;
 }
 
@@ -209,14 +211,14 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 4px;
+    gap: 3px;
     min-height: var(--shell-tab-h);
-    padding: 8px 0 4px;
+    padding: 8px 2px;
     border: 0;
     border-radius: 20px;
     background: transparent;
     color: var(--c-ink-3);
-    font-family: var(--ds-font);
+    font-family: "Noto Sans TC", var(--ds-font);
     cursor: pointer;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
@@ -238,7 +240,7 @@
     display: block;
     max-width: 100%;
     font-size: var(--shell-tab-font);
-    line-height: 1.2;
+    line-height: 1.3;
     font-weight: 500;
     letter-spacing: 0;
     white-space: nowrap;
@@ -253,7 +255,7 @@
 }
 
 .ds-shell-tab[aria-current="page"] .ds-shell-tab-label {
-    font-weight: 600;
+    font-weight: 500;
 }
 
 /* Sub-page open: the nav steps out of the way (one task, one way back). */
@@ -284,7 +286,7 @@ html:not([data-subpages]):not([data-keyboard]):not(:has(.ds-sheet-scrim, .ds-con
    and drops to the nav's place while a sub-page hides the nav. */
 .ds-shell-mic {
     position: fixed;
-    right: calc(max(0px, (100vw - var(--shell-column)) / 2) + 16px);
+    right: calc(max(0px, (100vw - var(--shell-column)) / 2) + 18px);
     bottom: calc(var(--shell-nav-offset) + var(--shell-nav-h) + var(--shell-gap));
     z-index: 60;
     display: inline-flex;
@@ -293,11 +295,12 @@ html:not([data-subpages]):not([data-keyboard]):not(:has(.ds-sheet-scrim, .ds-con
     width: var(--shell-mic);
     height: var(--shell-mic);
     padding: 0;
-    border: 0;
+    /* reference floating voice: sage disc, 3px white rim, soft drop shadow */
+    border: 3px solid #fff;
     border-radius: 50%;
-    background: var(--c-surface);
-    color: var(--c-ink);
-    box-shadow: var(--ds-shadow-fab), inset 0 0 0 var(--ds-stroke) var(--c-hairline);
+    background: #dce8cc;
+    color: #2f312e;
+    box-shadow: 0 4px 18px rgba(35, 38, 31, 0.18);
     cursor: pointer;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
@@ -580,31 +583,21 @@ html[data-keyboard] .ds-consult-memo-dialog {
     max-height: calc(100% - 16px);
 }
 
-/* R2-7: the floating voice button shows only where it can do something —
-   the screen in front (the open sheet, else the open sub-page, else the
-   page) has a field it can type into (useSpeechFocus: input / textarea; date,
-   time and choice inputs are not targets). Elsewhere a tap could only answer
-   「請先點擊一下您想要輸入的空格」, while the button sat on 完成, on
-   「管理/增減問題」 or on a row's chevron. Voice itself is unchanged wherever
-   there is a field.
-   - 問 AI: the composer and 隨手記 carry their own 語音輸入, so the floating
-     button steps away and the composer spans the column.
-   A recording that is running keeps its button so it can be stopped.
-   Screens that lose the button also give back the room kept for it
-   (--ds-mic-on: 0 → footers, sheet bottoms, the composer). */
+/* Floating voice button, as the reference (FloatingVoice): on every page and
+   sub-page, hidden on 問 AI (its composer and 隨手記 carry their own 語音輸入)
+   and over a sheet/dialog with no field to type into (incl. the fullscreen
+   chart). A tap with no field focused answers with the focus toast, as the
+   reference does. A recording that is running keeps its button so it can be
+   stopped. Where hidden, the room kept for it is given back (--ds-mic-on: 0). */
 html:is(
     :has(.ds-consult-composer),
-    :has(.ds-sheet-scrim):not(:has(.ds-sheet :is(input:not([type=checkbox], [type=radio], [type=date], [type=datetime-local], [type=time], [type=month], [type=file], [type=hidden], [type=range], [type=button], [type=submit]), textarea))),
-    [data-subpages]:not(:has(.ds-sheet-scrim)):not(:has(.ds-subpage :is(input:not([type=checkbox], [type=radio], [type=date], [type=datetime-local], [type=time], [type=month], [type=file], [type=hidden], [type=range], [type=button], [type=submit]), textarea))),
-    :not([data-subpages]):not(:has(.ds-sheet-scrim)):not(:has(.ds-view-stage :is(input:not([type=checkbox], [type=radio], [type=date], [type=datetime-local], [type=time], [type=month], [type=file], [type=hidden], [type=range], [type=button], [type=submit]), textarea), .ds-onboarding :is(input:not([type=checkbox], [type=radio], [type=date], [type=datetime-local], [type=time], [type=month], [type=file], [type=hidden], [type=range], [type=button], [type=submit]), textarea)))
+    :has(.ds-sheet-scrim):not(:has(.ds-sheet :is(input:not([type=checkbox], [type=radio], [type=date], [type=datetime-local], [type=time], [type=month], [type=file], [type=hidden], [type=range], [type=button], [type=submit]), textarea)))
 ):not(:has(.ds-shell-mic-listening, .ds-shell-mic-processing)) {
     --ds-mic-on: 0;
 }
 html:is(
     :has(.ds-consult-composer),
-    :has(.ds-sheet-scrim):not(:has(.ds-sheet :is(input:not([type=checkbox], [type=radio], [type=date], [type=datetime-local], [type=time], [type=month], [type=file], [type=hidden], [type=range], [type=button], [type=submit]), textarea))),
-    [data-subpages]:not(:has(.ds-sheet-scrim)):not(:has(.ds-subpage :is(input:not([type=checkbox], [type=radio], [type=date], [type=datetime-local], [type=time], [type=month], [type=file], [type=hidden], [type=range], [type=button], [type=submit]), textarea))),
-    :not([data-subpages]):not(:has(.ds-sheet-scrim)):not(:has(.ds-view-stage :is(input:not([type=checkbox], [type=radio], [type=date], [type=datetime-local], [type=time], [type=month], [type=file], [type=hidden], [type=range], [type=button], [type=submit]), textarea), .ds-onboarding :is(input:not([type=checkbox], [type=radio], [type=date], [type=datetime-local], [type=time], [type=month], [type=file], [type=hidden], [type=range], [type=button], [type=submit]), textarea)))
+    :has(.ds-sheet-scrim):not(:has(.ds-sheet :is(input:not([type=checkbox], [type=radio], [type=date], [type=datetime-local], [type=time], [type=month], [type=file], [type=hidden], [type=range], [type=button], [type=submit]), textarea)))
 ):not(:has(.ds-shell-mic-listening, .ds-shell-mic-processing)) .ds-shell-mic {
     visibility: hidden;
     opacity: 0;

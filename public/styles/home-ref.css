@@ -1,0 +1,810 @@
+/* Generated from the reference app (DiaGuide HK) home / appointment / care-card stylesheets, scoped under .rx.
+ * Source: care-card rules of its index.css, appointment.css, home.css (cascade order of its live bundle).
+ * Regenerate: tools/build-css.py <out> care.css appointment.css home.css; hand edits go in home.css. */
+.rx {
+  --color-surface:#ffffff; --color-app-bg:#f5f6f6; --color-ink:#373531; --color-ink-soft:#686c66; --color-ink-muted:#969c94; --color-action:#2f3033;
+  --color-positive:#166534; --color-warning:#92400e; --color-danger:#9f1239; --color-primary:#155eef; --color-divider:#e4eaf3; --color-text-muted:#64748b; --color-text-primary:#0f172a;
+  --color-sage:#dae7ca; --color-sky:#d3e7ee; --color-sun:#fae388; --color-ok-text:#206a3d; --color-disabled:#d8dfd5; --color-hairline:#e4e7e1; --color-field:#eef1ec;
+  --ui-bg:#f6f7f5; --ui-surface:#fff; --ui-brand:#dce8cc; --ui-ink:#2f312e; --ui-muted:#596153; --ui-border:#7a8374; --ui-selected:#386341;
+  --record-title:28px; --record-heading:22px; --record-body:18px; --record-help:16px; --record-control:16px; --record-entry-title:28px;
+  --font-sans:"PingFang TC","Noto Sans TC",system-ui,-apple-system,"PingFang HK","Microsoft JhengHei",sans-serif; --app-safe-top:env(safe-area-inset-top, 0px);
+  --motion-ease-in:cubic-bezier(.2,.8,.2,1); --motion-enter:.24s; --motion-instant:.12s;
+  --med-border:#2f2b291f; --med-field-green:#f2f7ec; --med-lilac:#eae2f2; --med-muted:#67645f; --med-peach-ink:#713b25; --med-wheel-highlight:#171c230d;
+  --chat-body:1.125rem; --chat-help:1rem; --profile-body:1.125rem; --profile-help:1rem; --profile-title:2rem; --q-body:18px; --q-heading:22px; --q-title:28px;
+  font-family:var(--font-sans);
+}
+.rx-lf { --record-title:36px; --record-heading:26px; --record-body:22px; --record-help:18px; --record-control:20px; --record-entry-title:30px; --profile-body:22px; --profile-help:20px; --profile-title:34px; --q-body:22px; --q-heading:26px; --q-title:36px; }
+.rx .question-appointment-panel .care-warning, .rx.question-appointment-panel .care-warning {
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: #b42346;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.rx .care-page h1, .rx.care-page h1, .rx .care-page h2, .rx.care-page h2, .rx .care-page h3, .rx.care-page h3, .rx .care-card h2, .rx.care-card h2, .rx .care-card h3, .rx.care-card h3 {
+  margin: 0;
+  font-weight: 600;
+}
+.rx .care-page h2, .rx.care-page h2, .rx .care-card h2, .rx.care-card h2 {
+  font-size: 1.3rem;
+  line-height: 1.4;
+}
+.rx .care-page h3, .rx.care-page h3, .rx .care-card h3, .rx.care-card h3 {
+  font-size: 1.08rem;
+  line-height: 1.5;
+}
+.rx .care-page p, .rx.care-page p, .rx .care-card p, .rx.care-card p {
+  margin: 0;
+  line-height: 1.6;
+}
+.rx .care-card, .rx.care-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: var(--color-surface);
+  padding: 22px;
+  border-radius: 26px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.rx .care-tint, .rx.care-tint {
+  background: var(--color-sage);
+}
+.rx .care-lilac, .rx.care-lilac {
+  background: var(--color-lilac);
+}
+.rx .care-muted, .rx.care-muted {
+  color: var(--color-ink-soft);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+.rx .care-eyebrow, .rx.care-eyebrow {
+  font-size: 0.85rem;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+  color: var(--color-ink-soft);
+}
+.rx .care-actions, .rx.care-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: stretch;
+}
+.rx .care-primary, .rx.care-primary, .rx .care-secondary, .rx.care-secondary, .rx .care-danger, .rx.care-danger {
+  min-height: 52px;
+  padding: 12px 18px;
+  border-radius: 16px;
+  font-size: 1rem;
+  line-height: 1.4;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-weight: 600;
+}
+.rx .care-primary, .rx.care-primary {
+  background: var(--color-action);
+  color: white;
+}
+.rx .care-secondary, .rx.care-secondary {
+  background: #eff1ed;
+  color: var(--color-ink);
+}
+.rx .care-text-button, .rx.care-text-button {
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 2px;
+  font-size: 0.95rem;
+  color: var(--color-ink);
+  font-weight: 600;
+}
+.rx .care-page button:disabled, .rx.care-page button:disabled, .rx .care-card button:disabled, .rx.care-card button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.rx .care-page button:focus-visible, .rx.care-page button:focus-visible, .rx .care-card button:focus-visible, .rx.care-card button:focus-visible, .rx .care-page input:focus-visible, .rx.care-page input:focus-visible, .rx .care-page select:focus-visible, .rx.care-page select:focus-visible, .rx .care-page textarea:focus-visible, .rx.care-page textarea:focus-visible {
+  outline: 3px solid #386341;
+  outline-offset: 3px;
+}
+.rx .care-warning, .rx.care-warning {
+  color: #774408;
+  background: #fff1d6;
+  padding: 12px 14px;
+  border-radius: 14px;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+.rx .med-intake .care-primary, .rx.med-intake .care-primary, .rx .med-intake .care-secondary, .rx.med-intake .care-secondary {
+  padding: 10px 14px;
+}
+.rx .care-card-link, .rx.care-card-link {
+  align-self: flex-end;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.rx .care-card, .rx.care-card {
+    padding: 18px;
+}
+.rx .care-actions > button, .rx.care-actions > button {
+    flex: 1 1 120px;
+}
+.rx .medication-workflow .care-card, .rx.medication-workflow .care-card, .rx .med-form-card, .rx.med-form-card, .rx .med-detail-hero, .rx.med-detail-hero, .rx .med-module-link, .rx.med-module-link, .rx .med-overview-card, .rx.med-overview-card, .rx .med-inventory-hero, .rx.med-inventory-hero {
+  box-shadow: var(--med-shadow);
+}
+.rx .medication-workflow .care-card, .rx.medication-workflow .care-card, .rx .med-form-card, .rx.med-form-card {
+  border-radius: 26px;
+  background: var(--med-surface);
+}
+.rx .medication-workflow .care-card h2, .rx.medication-workflow .care-card h2, .rx .med-list-heading h2, .rx.med-list-heading h2 {
+  font-size: 1.35rem;
+  line-height: 1.3;
+}
+.rx .medication-workflow .care-muted, .rx.medication-workflow .care-muted, .rx .medication-workflow .care-eyebrow, .rx.medication-workflow .care-eyebrow {
+  color: var(--med-muted);
+}
+.rx .medication-workflow .care-eyebrow, .rx.medication-workflow .care-eyebrow {
+  font-size: 0.9rem;
+  letter-spacing: 0;
+  font-weight: 550;
+}
+.rx .medication-workflow .med-intake .care-primary, .rx.medication-workflow .med-intake .care-primary, .rx .medication-workflow .med-intake .care-secondary, .rx.medication-workflow .med-intake .care-secondary {
+  min-width: 92px;
+  min-height: 52px;
+  border-radius: 16px;
+}
+.rx .medication-workflow .med-intake .care-primary, .rx.medication-workflow .med-intake .care-primary {
+  color: #fff;
+  background: var(--med-ink);
+}
+.rx .medication-workflow .med-intake .care-secondary, .rx.medication-workflow .med-intake .care-secondary {
+  background: #f0eeeb;
+}
+.rx .medication-workflow .care-card, .rx.medication-workflow .care-card, .rx .med-form-card, .rx.med-form-card, .rx .med-detail-hero, .rx.med-detail-hero {
+    padding: 18px;
+}
+.rx .med-overview-page .med-section-heading .care-muted, .rx.med-overview-page .med-section-heading .care-muted {
+  margin: 2px 0 0;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+.rx .med-details-page .med-detail-identity .care-eyebrow, .rx.med-details-page .med-detail-identity .care-eyebrow {
+  margin: 0 0 4px;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  font-weight: 600;
+  color: #171c23;
+}
+.rx .medication-workflow :is( .care-card, .med-form-card, .med-detail-hero, .med-module-link, .med-overview-card, .med-inventory-hero, .med-wizard-card, .med-wizard-context, .med-basic-form, .med-permission-panel, .med-add-button ), .rx.medication-workflow :is( .care-card, .med-form-card, .med-detail-hero, .med-module-link, .med-overview-card, .med-inventory-hero, .med-wizard-card, .med-wizard-context, .med-basic-form, .med-permission-panel, .med-add-button ) {
+  background: var(--med-card-green);
+  color: var(--med-ink);
+}
+.rx .medication-workflow :is( .care-secondary, .med-photo-button, .med-package-button, .med-add-time, .med-summary-edit-actions button ):not(:disabled), .rx.medication-workflow :is( .care-secondary, .med-photo-button, .med-package-button, .med-add-time, .med-summary-edit-actions button ):not(:disabled) {
+  background: var(--med-field-green);
+  color: #171c23;
+}
+.rx .home-page, .rx.home-page {
+  min-height: 100%;
+  color: #373531;
+  font-family: "Noto Sans TC", var(--font-sans);
+  container-type: inline-size;
+}
+.rx .home-page button, .rx.home-page button {
+  color: inherit;
+}
+.rx .home-content, .rx.home-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 520px;
+  min-width: 0;
+  margin: auto;
+  padding: 8px 18px 12px;
+}
+.rx .home-header, .rx.home-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+}
+.rx .home-avatar, .rx.home-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #dce8cc;
+  color: #596153 !important;
+}
+.rx .home-identity, .rx.home-identity {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.rx .home-brand, .rx.home-brand, .rx .home-greeting, .rx.home-greeting {
+  margin: 0;
+  font-weight: 400;
+  line-height: 1.5;
+}
+.rx .home-brand, .rx.home-brand {
+  color: #596153;
+  font-size: 12px;
+}
+.rx .home-greeting, .rx.home-greeting {
+  font-size: 22px;
+  overflow-wrap: anywhere;
+}
+.rx .home-font-button, .rx.home-font-button {
+  flex: none;
+  width: 62px;
+  min-height: 48px;
+  padding: 0;
+  border-radius: 24px;
+  background: white;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.rx .home-voice-space, .rx.home-voice-space {
+  flex: none;
+  width: 60px;
+  height: 60px;
+}
+.rx .home-ai-hero, .rx.home-ai-hero {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 120px;
+  padding: 12px;
+  border-radius: 26px;
+  background: #d7eaf0;
+  text-align: left;
+}
+.rx .home-ai-copy, .rx.home-ai-copy {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+.rx .home-ai-copy strong, .rx.home-ai-copy strong {
+  font-size: 24px;
+  font-weight: 650;
+  line-height: 1.25;
+}
+.rx .home-ai-description, .rx.home-ai-description {
+  color: #596153;
+  font-size: 16px;
+  line-height: 1.4;
+}
+.rx .home-ai-cta, .rx.home-ai-cta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.rx .home-ai-art, .rx.home-ai-art {
+  flex: none;
+  width: 96px;
+  height: 96px;
+  background: var(--home-ai-art) -110px -36px / 202px 175.5px no-repeat;
+  mask-image:
+    linear-gradient(to right, transparent, #000 16px),
+    linear-gradient(to bottom, #000 80px, transparent);
+  mask-composite: intersect;
+  pointer-events: none;
+}
+.rx .home-health-grid, .rx.home-health-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.rx .home-summary-card, .rx.home-summary-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+  min-width: 0;
+  min-height: 208px;
+  padding: 12px;
+  border-radius: 26px;
+}
+.rx .home-glucose-card, .rx.home-glucose-card {
+  background: #d7eaf0;
+}
+.rx .home-medication-card, .rx.home-medication-card {
+  background: #dce8cc;
+}
+.rx .home-summary-card h2, .rx.home-summary-card h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+.rx .home-summary-icon, .rx.home-summary-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: white;
+}
+.rx .home-summary-value, .rx.home-summary-value {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 0;
+  font-size: 32px;
+  font-weight: 400;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.rx .home-summary-value[data-empty="true"], .rx.home-summary-value[data-empty="true"] {
+  font-size: 26px;
+}
+.rx .home-summary-value small, .rx.home-summary-value small {
+  color: #596153;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.rx .home-summary-hint, .rx.home-summary-hint {
+  margin: 0;
+  color: #596153;
+  font-size: 14px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.rx .home-glucose-bars, .rx.home-glucose-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  height: 24px;
+}
+.rx .home-glucose-bars > span, .rx.home-glucose-bars > span {
+  flex: 1;
+  min-width: 0;
+  border-radius: 4px;
+  background: #a4c7d1;
+}
+.rx .home-glucose-bars > span[data-latest="true"], .rx.home-glucose-bars > span[data-latest="true"] {
+  background: #373531;
+}
+.rx .home-intake-progress, .rx.home-intake-progress {
+  display: flex;
+  gap: 4px;
+  height: 10px;
+}
+.rx .home-intake-progress > span, .rx.home-intake-progress > span {
+  flex: 1;
+  min-width: 0;
+  height: 10px;
+  border-radius: 5px;
+  background: #bdcea9;
+}
+.rx .home-intake-progress > span[data-confirmed="true"], .rx.home-intake-progress > span[data-confirmed="true"] {
+  background: #52684a;
+}
+.rx .home-summary-action, .rx.home-summary-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 48px;
+  width: 100%;
+  padding: 8px 4px;
+  border-radius: 16px;
+  background: white;
+  font-size: 16px;
+  line-height: 1.4;
+}
+.rx .home-page button:focus-visible, .rx.home-page button:focus-visible {
+  outline: 3px solid #386341;
+  outline-offset: 3px;
+}
+.rx .floating-voice.is-home-route .floating-voice-button, .rx.floating-voice.is-home-route .floating-voice-button {
+  border-width: 3px;
+  background: #dce8cc;
+  color: #302e2b;
+  box-shadow: 0 8px 26px #2b352933;
+}
+.rx.rx-lf .home-brand, .rx.rx-lf.home-brand {
+  font-size: 15px;
+}
+.rx.rx-lf .home-greeting, .rx.rx-lf.home-greeting {
+  font-size: 26px;
+}
+.rx.rx-lf .home-font-button, .rx.rx-lf.home-font-button {
+  font-size: 17px;
+}
+.rx.rx-lf .home-ai-copy strong, .rx.rx-lf.home-ai-copy strong {
+  font-size: 30px;
+}
+.rx.rx-lf :is( .home-ai-description, .home-ai-cta, .home-summary-card h2, .home-summary-action ), .rx.rx-lf:is( .home-ai-description, .home-ai-cta, .home-summary-card h2, .home-summary-action ) {
+  font-size: 20px;
+}
+.rx.rx-lf :is(.home-summary-hint, .home-summary-value small), .rx.rx-lf:is(.home-summary-hint, .home-summary-value small) {
+  font-size: 18px;
+}
+.rx.rx-lf .home-summary-value, .rx.rx-lf.home-summary-value {
+  font-size: 36px;
+}
+.rx.rx-lf .home-summary-card, .rx.rx-lf.home-summary-card {
+  min-height: 240px;
+  gap: 8px;
+}
+@container (width < 350px) {
+.rx .home-header, .rx.home-header {
+    flex-wrap: wrap;
+}
+.rx .home-identity, .rx.home-identity {
+    flex-basis: calc(100% - 72px);
+}
+.rx .home-font-button, .rx.home-font-button {
+    margin-left: 60px;
+}
+.rx .home-voice-space, .rx.home-voice-space {
+    margin-left: auto;
+}
+}
+@container (width < 320px) {
+.rx .home-health-grid, .rx.home-health-grid {
+    grid-template-columns: 1fr;
+}
+}
+@media (max-width: 599px) {
+.rx .home-content, .rx.home-content {
+    padding-top: calc(env(safe-area-inset-top) + 8px);
+}
+}
+.rx .appointment-card, .rx.appointment-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  gap: 12px;
+  padding: 22px 20px 10px;
+  background: #e9dffe;
+  color: #373531;
+  font-family: "Noto Sans TC", var(--font-sans);
+}
+.rx .appointment-card::before, .rx.appointment-card::before {
+  position: absolute;
+  z-index: -1;
+  content: "";
+  top: -58px;
+  right: 0;
+  width: 373.32px;
+  height: 256.36px;
+  background: var(--home-appointment-art) center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+.rx .appointment-heading, .rx.appointment-heading {
+  min-height: 108px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-right: 100px;
+}
+.rx .appointment-heading-and-date, .rx.appointment-heading-and-date {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.rx .appointment-card .care-eyebrow, .rx.appointment-card .care-eyebrow {
+  margin: 0;
+  color: #686569;
+  font-size: 17px;
+  line-height: 1.5;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.rx .care-card.appointment-card .appointment-heading h2, .rx.care-card.appointment-card .appointment-heading h2 {
+  margin: 0;
+  font-size: 30px;
+  line-height: 1.5;
+  font-weight: 400;
+}
+.rx .appointment-card .appointment-date, .rx.appointment-card .appointment-date {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.5;
+  font-weight: 600;
+}
+.rx .appointment-date-part, .rx.appointment-date-part {
+  white-space: nowrap;
+}
+.rx .appointment-date-part + .appointment-date-part, .rx.appointment-date-part + .appointment-date-part {
+  color: #68616f;
+  font-size: 17px;
+  font-weight: 400;
+}
+.rx .appointment-card > p, .rx.appointment-card > p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.rx .appointment-card :is(.care-warning, .appointment-status), .rx.appointment-card :is(.care-warning, .appointment-status) {
+  min-height: 48px;
+  padding: 12px;
+  border: 0;
+  border-radius: 14px;
+  background: #fff1d6;
+  color: #774408;
+  font-weight: 400;
+}
+.rx .appointment-meta, .rx.appointment-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.rx .appointment-meta:has(> p + p), .rx.appointment-meta:has(> p + p) {
+  min-height: 58px;
+}
+.rx .appointment-card .appointment-meta > p, .rx.appointment-card .appointment-meta > p {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+.rx .appointment-card .appointment-status, .rx.appointment-card .appointment-status {
+  background: #eaf3e2;
+  color: #446341;
+}
+.rx .appointment-actions, .rx.appointment-actions {
+  display: flex;
+  gap: 10px;
+}
+.rx .appointment-card .appointment-actions .care-secondary, .rx.appointment-card .appointment-actions .care-secondary {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 8px;
+  gap: 6px;
+  border: 1.5px solid #dce1d8;
+  border-radius: 16px;
+  background: white;
+  color: #373531;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.rx .appointment-card .appointment-status-actions .care-secondary, .rx.appointment-card .appointment-status-actions .care-secondary {
+  background: #ffffff88;
+}
+.rx .appointment-actions svg, .rx.appointment-actions svg {
+  flex-shrink: 0;
+}
+.rx .appointment-card.appointment-compact, .rx.appointment-card.appointment-compact {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px 6px;
+  padding: 12px;
+  border-radius: 22px;
+  background: #e8e0f3;
+}
+.rx .appointment-compact::before, .rx.appointment-compact::before {
+  display: none;
+}
+.rx .appointment-compact .appointment-heading-and-date, .rx.appointment-compact .appointment-heading-and-date {
+  grid-column: 1/-1;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 28px;
+}
+.rx .appointment-compact .appointment-heading, .rx.appointment-compact .appointment-heading {
+  flex-shrink: 0;
+  min-height: 0;
+  padding: 0;
+}
+.rx .care-card.appointment-compact .appointment-heading h2, .rx.care-card.appointment-compact .appointment-heading h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 28px;
+}
+.rx .appointment-compact .appointment-heading svg, .rx.appointment-compact .appointment-heading svg {
+  color: #655672;
+  flex-shrink: 0;
+}
+.rx .appointment-compact .appointment-date, .rx.appointment-compact .appointment-date {
+  justify-content: flex-end;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 28px;
+  text-align: right;
+}
+.rx .appointment-compact > :is( .appointment-actions, .appointment-meta, .care-warning, .appointment-status ), .rx.appointment-compact > :is( .appointment-actions, .appointment-meta, .care-warning, .appointment-status ) {
+  grid-column: 1/-1;
+}
+.rx .appointment-compact:has(.appointment-status-actions) > .appointment-actions:not(.appointment-status-actions), .rx.appointment-compact:has(.appointment-status-actions) > .appointment-actions:not(.appointment-status-actions) {
+  grid-column: 1;
+}
+.rx .appointment-compact > .appointment-status-actions, .rx.appointment-compact > .appointment-status-actions {
+  grid-column: 2/-1;
+}
+.rx .appointment-compact .appointment-actions, .rx.appointment-compact .appointment-actions {
+  gap: 6px;
+}
+.rx .appointment-card.appointment-compact .appointment-actions .care-secondary, .rx.appointment-card.appointment-compact .appointment-actions .care-secondary {
+  min-height: 48px;
+  padding: 6px;
+  border-width: 1px;
+  border-radius: 14px;
+  font-size: 16px;
+  line-height: 1.4;
+}
+.rx .appointment-compact .appointment-status-actions svg, .rx.appointment-compact .appointment-status-actions svg {
+  display: none;
+}
+.rx.rx-lf .appointment-compact .appointment-heading-and-date, .rx.rx-lf.appointment-compact .appointment-heading-and-date {
+  flex-wrap: wrap;
+}
+.rx.rx-lf .care-card.appointment-compact .appointment-heading h2, .rx.rx-lf.care-card.appointment-compact .appointment-heading h2 {
+  font-size: 22px;
+  line-height: 1.4;
+}
+.rx.rx-lf .appointment-compact .appointment-date, .rx.rx-lf.appointment-compact .appointment-date {
+  font-size: 22px;
+  line-height: 1.4;
+}
+.rx.rx-lf .appointment-compact:has(.appointment-status-actions) > .appointment-actions, .rx.rx-lf.appointment-compact:has(.appointment-status-actions) > .appointment-actions {
+  grid-column: 1/-1;
+}
+.rx.rx-lf .appointment-card.appointment-compact .appointment-actions .care-secondary, .rx.rx-lf.appointment-card.appointment-compact .appointment-actions .care-secondary {
+  font-size: 20px;
+}
+.rx .appointment-summary, .rx.appointment-summary {
+  padding: 12px 16px;
+  gap: 8px;
+  background: #e8e0f3;
+}
+.rx .appointment-summary::before, .rx.appointment-summary::before {
+  right: 0;
+  top: 0;
+  width: 142px;
+  height: 122px;
+  background-position: right -4px top -20px;
+  background-size: 260px 178.5px;
+  mask-image:
+    linear-gradient(to right, transparent, #000 30px),
+    linear-gradient(to bottom, #000 106px, transparent);
+  mask-composite: intersect;
+}
+.rx .appointment-summary .appointment-heading-and-date, .rx.appointment-summary .appointment-heading-and-date {
+  width: calc(100% - 126px);
+  min-width: 160px;
+  min-height: 104px;
+  gap: 4px;
+}
+.rx .appointment-summary .appointment-heading, .rx.appointment-summary .appointment-heading {
+  min-height: 0;
+  padding: 0;
+  gap: 4px;
+}
+.rx .appointment-summary .care-eyebrow, .rx.appointment-summary .care-eyebrow {
+  color: #596153;
+  font-size: 16px;
+  line-height: 1.3;
+}
+.rx .care-card.appointment-summary .appointment-heading h2, .rx.care-card.appointment-summary .appointment-heading h2 {
+  font-size: 22px;
+  font-weight: 650;
+  line-height: 1.3;
+}
+.rx .appointment-summary .appointment-date, .rx.appointment-summary .appointment-date {
+  font-size: 18px;
+  line-height: 1.3;
+  gap: 6px;
+}
+.rx .appointment-summary .appointment-date-part + .appointment-date-part, .rx.appointment-summary .appointment-date-part + .appointment-date-part {
+  color: #596153;
+  font-size: 14px;
+}
+.rx .appointment-summary .appointment-actions, .rx.appointment-summary .appointment-actions {
+  gap: 8px;
+}
+.rx .appointment-summary .appointment-actions .care-secondary, .rx.appointment-summary .appointment-actions .care-secondary {
+  font-size: 16px;
+  padding: 8px 4px;
+}
+.rx.rx-lf .appointment-summary .appointment-heading-and-date, .rx.rx-lf.appointment-summary .appointment-heading-and-date {
+  width: 100%;
+  padding-right: 112px;
+}
+.rx.rx-lf .appointment-card .appointment-heading h2, .rx.rx-lf.appointment-card .appointment-heading h2 {
+  font-size: 34px;
+}
+.rx.rx-lf .home-appointment-card .appointment-heading, .rx.rx-lf.home-appointment-card .appointment-heading {
+  padding-right: 140px;
+}
+.rx.rx-lf .home-appointment-card .appointment-heading h2, .rx.rx-lf.home-appointment-card .appointment-heading h2 {
+  text-wrap: balance;
+}
+.rx.rx-lf .appointment-card .appointment-date, .rx.rx-lf.appointment-card .appointment-date {
+  font-size: 23px;
+}
+.rx.rx-lf .appointment-card :is( .care-eyebrow, .appointment-date-part + .appointment-date-part, .appointment-actions .care-secondary ), .rx.rx-lf.appointment-card :is( .care-eyebrow, .appointment-date-part + .appointment-date-part, .appointment-actions .care-secondary ) {
+  font-size: 20px;
+}
+.rx.rx-lf .appointment-card > p, .rx.rx-lf.appointment-card > p {
+  font-size: 20px;
+}
+.rx.rx-lf .appointment-card .appointment-meta > p, .rx.rx-lf.appointment-card .appointment-meta > p {
+  font-size: 20px;
+}
+@container (width < 330px) {
+.rx .appointment-card .appointment-actions .care-secondary, .rx.appointment-card .appointment-actions .care-secondary {
+    font-size: 16px;
+}
+}
+.rx .appointment-editor form.care-card, .rx.appointment-editor form.care-card {
+  padding: 18px;
+  gap: 20px;
+  border-radius: 26px;
+  font-family: "Noto Sans TC", var(--font-sans);
+}
+.rx .appointment-editor h2, .rx.appointment-editor h2 {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.rx .appointment-editor-heading, .rx.appointment-editor-heading {
+  position: relative;
+}
+.rx .appointment-editor-heading h2, .rx.appointment-editor-heading h2 {
+  padding-right: 60px;
+}
+.rx .appointment-editor .care-field, .rx.appointment-editor .care-field {
+  gap: 8px;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.rx .appointment-editor .care-field input, .rx.appointment-editor .care-field input {
+  min-height: 56px;
+  border: 1.5px solid #dce1d8;
+  border-radius: 16px;
+  padding: 12px 14px;
+  background: white;
+  color: #373531;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+.rx .appointment-editor .care-actions, .rx.appointment-editor .care-actions {
+  flex-direction: column;
+  gap: 20px;
+}
+.rx .appointment-editor .care-actions > button, .rx.appointment-editor .care-actions > button {
+  min-height: 56px;
+  border-radius: 16px;
+  font-size: 18px;
+  line-height: 1.5;
+}
+.rx .appointment-editor .care-secondary, .rx.appointment-editor .care-secondary {
+  background: white;
+  border: 1.5px solid #dce1d8;
+}

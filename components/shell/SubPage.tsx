@@ -25,14 +25,16 @@ export interface SubPageProps {
     eyebrow?: React.ReactNode;
     backLabel?: string;
     className?: string;
+    /** Keep children mounted while closed (D6: first 記錄血糖 open is a show, not a mount). */
+    keepMounted?: boolean;
 }
 
-export function SubPage({open, title, onBack, children, footer, eyebrow, backLabel = '返回', className}: SubPageProps) {
+export function SubPage({open, title, onBack, children, footer, eyebrow, backLabel = '返回', className, keepMounted = false}: SubPageProps) {
     const pane = useContext(ViewPaneContext);
     const active = useContext(ViewActiveContext);
     const id = useId();
     const titleId = `${id}-title`;
-    const [rendered, setRendered] = useState(open);
+    const [rendered, setRendered] = useState(open || keepMounted);
     const openerRef = useRef<HTMLElement | null>(null);
     const scrollerRef = useRef<HTMLDivElement>(null);
     const backRef = useRef<HTMLButtonElement>(null);
@@ -41,23 +43,23 @@ export function SubPage({open, title, onBack, children, footer, eyebrow, backLab
 
     const shown = open && active;
 
-    // Mount / exit animation.
+    // Mount / exit. keepMounted parks the page hidden instead of unmounting it.
     useLayoutEffect(() => {
-        if (open) {
-            if (!rendered) openerRef.current = document.activeElement as HTMLElement | null;
+        if (open || keepMounted) {
+            if (open && !rendered) openerRef.current = document.activeElement as HTMLElement | null;
             setRendered(true);
-            return;
+        } else if (rendered) {
+            setRendered(false);
         }
-        if (!rendered) return;
-        // The reference swaps these pages back instantly (no exit motion).
-        setRendered(false);
+        if (open) return;
         // Focus goes back once the page behind is live again (no longer inert).
         const opener = openerRef.current;
+        if (!opener) return;
         const f = requestAnimationFrame(() => {
-            if (opener && document.body.contains(opener)) opener.focus({preventScroll: true});
+            if (document.body.contains(opener)) opener.focus({preventScroll: true});
         });
         return () => cancelAnimationFrame(f);
-    }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+    }, [open, keepMounted]); // eslint-disable-line react-hooks/exhaustive-deps
 
     // Start at the top; put focus on the way back.
     useLayoutEffect(() => {
@@ -106,6 +108,9 @@ export function SubPage({open, title, onBack, children, footer, eyebrow, backLab
             className={`ds-root ds-subpage${className ? ` ${className}` : ''}`}
             role="region"
             aria-labelledby={titleId}
+            hidden={shown ? undefined : true}
+            inert={shown ? undefined : true}
+            aria-hidden={shown ? undefined : true}
         >
             <div className="ds-subpage-scroller" ref={scrollerRef}>
                 <header className="ds-subpage-header">

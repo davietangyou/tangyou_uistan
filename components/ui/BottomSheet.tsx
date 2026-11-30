@@ -99,7 +99,9 @@ export function BottomSheet({open, onClose, title, hint, children, footer, hideC
         };
     }, [shown]); // eslint-disable-line react-hooks/exhaustive-deps
 
-    if (!rendered) return null;
+    // A parked keep-alive page may still have open===true; never leave a scrim
+    // in the document (html:has(.ds-sheet-scrim) would hide the live tab's nav/mic).
+    if (!rendered || !active) return null;
     const target = pane?.layer ?? overlayRoot();
     const close = () => backFromSubPage(id, () => onCloseRef.current());
     const CloseIcon = uiIcons.close;

@@ -1,8 +1,11 @@
 import { createPortal } from "react-dom";
 import { slotLabelFor } from "../data/constants";
+import { useViewActive } from "../../../components/shell/viewPane";
 
 export function HealthLogPrint({ groups, start, end, symptomFilter }) {
+    const active = useViewActive();
     const entries = groups.flatMap((group) => group.items);
+    if (!active) return null;
     return createPortal(
         <article className="health-log-print">
             <h1>糖友導航 · 健康紀錄</h1>

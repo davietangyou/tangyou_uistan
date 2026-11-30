@@ -38,27 +38,54 @@ const MeView = Me.TabView;
 const SavedQuestionsView = SavedQuestions.TabView;
 
 function usePrefetchViews() {
+    const [prewarm, setPrewarm] = useState<readonly View[]>([]);
     useEffect(() => {
-        const run = () => { void Consult.prefetch(); void Glucose.prefetch(); void SavedQuestions.prefetch(); void Me.prefetch(); };
         const w = window as Window & {requestIdleCallback?: (cb: () => void, o?: {timeout: number}) => number; cancelIdleCallback?: (id: number) => void};
-        if (w.requestIdleCallback) {
-            const id = w.requestIdleCallback(run, {timeout: 2500});
-            return () => w.cancelIdleCallback?.(id);
-        }
-        const t = window.setTimeout(run, 1200);
-        return () => window.clearTimeout(t);
+        let warmId: number | undefined;
+        let live = true;
+        const warm = () => { if (live) setPrewarm([View.Glucose]); };
+        const run = () => {
+            void Consult.prefetch();
+            void SavedQuestions.prefetch();
+            void Me.prefetch();
+            void Glucose.prefetch().then(() => {
+                if (w.requestIdleCallback) warmId = w.requestIdleCallback(warm, {timeout: 1500});
+                else warmId = window.setTimeout(warm, 200);
+            });
+        };
+        // Fetch tab chunks right after first paint (not after a 2.5s idle cap) so a
+        // 紀錄 tap about a second after load can already be a show, not a mount.
+        const start = () => { run(); };
+        let startId: number;
+        const raf = window.requestAnimationFrame(() => {
+            if (w.requestIdleCallback) startId = w.requestIdleCallback(start, {timeout: 400});
+            else startId = window.setTimeout(start, 0);
+        });
+        return () => {
+            live = false;
+            window.cancelAnimationFrame(raf);
+            if (w.requestIdleCallback) {
+                if (startId != null) w.cancelIdleCallback?.(startId);
+                if (warmId != null) w.cancelIdleCallback?.(warmId);
+            } else {
+                if (startId != null) window.clearTimeout(startId);
+                if (warmId != null) window.clearTimeout(warmId);
+            }
+        };
     }, []);
+    return prewarm;
 }
 
 const paneFallback = <div className="ds-view-pending" aria-busy="true" />;
 
 /**
  * Renders the active view from useAppLogic. View.Detail / View.Result stay in the enum (logic contract) but have no page.
- * Stage S2: pages are hosted by ViewStage, which keeps 問 AI / 問題紀錄 / 個人檔案 mounted once visited
- * (user decision 2026-11-27) and mounts the others fresh on every visit, as before.
+ * Stage S2: pages are hosted by ViewStage, which keeps 問 AI / 問題紀錄 / 個人檔案
+ * / 血糖紀錄 mounted once visited (血糖紀錄: D6, so a 紀錄 tab tap is not a remount).
+ * 首頁 and 首次設定 still mount fresh on every visit.
  */
 export function ViewRouter({logic}: {logic: AppLogic}) {
-    usePrefetchViews();
+    const prewarm = usePrefetchViews();
     const renderView = (v: View) => {
         switch (v) {
             case View.Onboarding: return <OnboardingView {...logic} />;
@@ -70,5 +97,5 @@ export function ViewRouter({logic}: {logic: AppLogic}) {
             default: return null;
         }
     };
-    return <ViewStage view={logic.view} renderView={renderView} />;
+    return <ViewStage view={logic.view} renderView={renderView} prewarm={prewarm} />;
 }

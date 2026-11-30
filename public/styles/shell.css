@@ -435,6 +435,19 @@ html:has(.ds-sheet-scrim:not(.ds-sheet-keep-nav):not(.is-leaving), .ds-consult-m
     display: none;
 }
 
+/* D6: pre-layout a kept-alive 紀錄 page off-screen so the first 紀錄 tap
+   does not pay a full style/layout of a tree that was never in the document. */
+.ds-view-park {
+    position: fixed;
+    left: -200vw;
+    top: 0;
+    width: min(var(--device-vw, 100vw), var(--shell-column));
+    height: 100dvh;
+    visibility: hidden;
+    pointer-events: none;
+    overflow: hidden;
+}
+
 /* Sub-page: one step in. Covers the column, owns its scroll, hides the nav. */
 .ds-subpage {
     position: fixed;
@@ -448,6 +461,11 @@ html:has(.ds-sheet-scrim:not(.ds-sheet-keep-nav):not(.is-leaving), .ds-consult-m
     background: var(--c-canvas);
     translate: -50% 0;
     animation: ds-subpage-in var(--ds-duration-slow) var(--ds-ease) both;
+}
+
+/* display:flex above would otherwise win over the hidden attribute. */
+.ds-subpage[hidden] {
+    display: none !important;
 }
 
 .ds-subpage.is-leaving {

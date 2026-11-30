@@ -44,6 +44,16 @@ function Records({glucoseRecords, setGlucoseRecords, hba1cRecords, setHba1cRecor
     const [entry, setEntry] = useState<Entry | null>(null);
     const [entryKey, setEntryKey] = useState(0);
     const [entryOpen, setEntryOpen] = useState(false);
+    const [keepForm, setKeepForm] = useState(false);
+    useEffect(() => {
+        const w = window as Window & {requestIdleCallback?: (cb: () => void, o?: {timeout: number}) => number; cancelIdleCallback?: (id: number) => void};
+        const run = () => setKeepForm(true);
+        const id = w.requestIdleCallback ? w.requestIdleCallback(run, {timeout: 1800}) : window.setTimeout(run, 200);
+        return () => {
+            if (w.requestIdleCallback) w.cancelIdleCallback?.(id);
+            else window.clearTimeout(id);
+        };
+    }, []);
     const open = (next: Entry) => {
         setEntry(next);
         setEntryKey((k) => k + 1);
@@ -114,14 +124,14 @@ function Records({glucoseRecords, setGlucoseRecords, hba1cRecords, setHba1cRecor
                 onDeleteRecord={(id) => setGlucoseRecords(deleteGlucose(glucoseRef.current, id))}
                 onToast={onToast}
             />
-            <SubPage open={entryOpen} title={title} onBack={close} className="rx-entry-page">
+            <SubPage open={entryOpen} title={title} onBack={close} className="rx-entry-page" keepMounted={keepForm && entry?.kind !== 'hba1c'}>
                 {/* Same wrappers as the reference RecordView / HbA1cRecordView (its CSS keys on them); the header is SubPage's. */}
-                <div key={entryKey} className={`${rx} ${entry?.kind === 'hba1c' ? 'hba1c-entry' : 'record-entry record-entry-page'} min-h-full bg-app-bg`}>
-                    {entry?.kind === 'glucose' && (
+                <div className={`${rx} ${entry?.kind === 'hba1c' ? 'hba1c-entry' : 'record-entry record-entry-page'} min-h-full bg-app-bg`}>
+                    {(entry?.kind === 'hba1c' ? false : (keepForm || entry?.kind === 'glucose')) && (
                         <div className="mx-auto max-w-[520px] px-[18px] pb-[max(24px,env(safe-area-inset-bottom))]">
-                            {entry.mode === 'edit' && !editing
+                            {entry?.kind === 'glucose' && entry.mode === 'edit' && !editing
                                 ? <RecordMissing onBack={close} />
-                                : <GlucoseForm mode={entry.mode} initial={editing} onSubmit={submitGlucose} onDelete={entry.mode === 'edit' ? deleteEditing : undefined} />}
+                                : <GlucoseForm mode={entry?.kind === 'glucose' && entry.mode === 'edit' ? 'edit' : 'add'} initial={editing} revision={entryKey} onSubmit={submitGlucose} onDelete={entry?.kind === 'glucose' && entry.mode === 'edit' ? deleteEditing : undefined} />}
                         </div>
                     )}
                     {entry?.kind === 'hba1c' && (

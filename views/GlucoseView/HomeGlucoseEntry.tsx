@@ -31,11 +31,12 @@ export default function HomeGlucoseEntry(props: HomeGlucoseEntryProps) {
 function Entry({open, onClose, glucoseRecords, setGlucoseRecords, onSaved, formKey}: HomeGlucoseEntryProps) {
     const rx = useRxClass();
     return (
-        <SubPage open={open} title="記錄血糖" onBack={onClose} className="rx-entry-page">
-            <div key={formKey} className={`${rx} record-entry record-entry-page min-h-full bg-app-bg`}>
+        <SubPage open={open} title="記錄血糖" onBack={onClose} className="rx-entry-page" keepMounted>
+            <div className={`${rx} record-entry record-entry-page min-h-full bg-app-bg`}>
                 <div className="mx-auto max-w-[520px] px-[18px] pb-[max(24px,env(safe-area-inset-bottom))]">
                     <GlucoseForm
                         mode="add"
+                        revision={formKey}
                         onSubmit={(input) => {
                             setGlucoseRecords(addGlucose(glucoseRecords, input));
                             onSaved();

@@ -138,11 +138,14 @@ export function GlucoseForm({
     initial,
     onSubmit,
     onDelete,
+    revision = 0,
 }: {
     mode: "add" | "edit";
     initial?: RxGlucose;
     onSubmit: (input: RxGlucoseInput) => void;
     onDelete?: () => void;
+    /** Bump to reset fields in place (kept-mounted form) without remounting. */
+    revision?: number;
 }) {
     const now = Date.now();
     const [dt, setDt] = useState(initial ? toLocalDateTimeInput(initial.timestamp) : toLocalDateTimeInput(now));
@@ -153,6 +156,19 @@ export function GlucoseForm({
     const [dietTags, setDietTags] = useState<string[]>(lifestyleTagsForEditing(initial?.dietNote));
     const [exerciseTags, setExerciseTags] = useState<string[]>(lifestyleTagsForEditing(initial?.exerciseNote));
     const [symptoms, setSymptoms] = useState<string[]>(initial?.symptoms ?? []);
+    const [revisionSeen, setRevisionSeen] = useState(revision);
+    if (revision !== revisionSeen) {
+        setRevisionSeen(revision);
+        const t = Date.now();
+        setDt(initial ? toLocalDateTimeInput(initial.timestamp) : toLocalDateTimeInput(t));
+        setSlotId(initial ? slotIdForRecord(initial) : suggestSlotId(new Date(t).getHours()));
+        setValueStr(initial ? initial.value.toFixed(1) : "");
+        setError(null);
+        setActiveSheet(null);
+        setDietTags(lifestyleTagsForEditing(initial?.dietNote));
+        setExerciseTags(lifestyleTagsForEditing(initial?.exerciseNote));
+        setSymptoms(initial?.symptoms ?? []);
+    }
     const slot = slotById(slotId) ?? TIME_SLOTS[0];
     const numeric = Math.round(parseFloat(valueStr) * 10) / 10;
     const hasValue = valueStr !== "" && Number.isFinite(numeric) && numeric > 0 && numeric <= 33;

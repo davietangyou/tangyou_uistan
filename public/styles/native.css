@@ -394,3 +394,31 @@ html[data-keyboard] .ds-sheet.ds-sheet-card:not(:has(> .ds-sheet-footer)) { padd
 .ds-sheet.clinic-editor-sheet .care-field input:focus-visible { outline: 3px solid var(--c-focus, #2f6f4f); outline-offset: 2px; }
 .ds-sheet.clinic-editor-sheet .care-actions > button { flex: none; }
 
+/* =============================================================================
+   D1 — press feedback, completed.
+   · Choice tiles (性別 / 疾病 / 飲食 … are <label>s around a hidden
+     checkbox or radio) had no response under the finger; they now dim and
+     settle like buttons.
+   · Wide surfaces (cards, directory rows, full-width tiles) shrink less: 3%
+     of a 360px card is an 11px jump, so they take 1.5%.
+   ========================================================================== */
+label:has(> input:is([type="checkbox"], [type="radio"]):not(:disabled)) {
+    transition-property: scale, filter;
+    transition-duration: var(--ds-duration-fast);
+    transition-timing-function: var(--ds-ease);
+    -webkit-user-select: none;
+    user-select: none;
+}
+label:has(> input:is([type="checkbox"], [type="radio"]):not(:disabled)):active {
+    scale: 0.97;
+    filter: brightness(0.96);
+    transition-duration: 0ms;
+}
+button:not(:disabled):not(.ds-shell-mic):not(.ds-subpage-back):is([class*="card"], [class*="-row"], .med-add-button):active {
+    scale: 0.985;
+}
+@media (prefers-reduced-motion: reduce) {
+    label:has(> input:is([type="checkbox"], [type="radio"])) { transition: none !important; }
+    label:has(> input:is([type="checkbox"], [type="radio"]):not(:disabled)):active,
+    button:not(:disabled):not(.ds-shell-mic):not(.ds-subpage-back):is([class*="card"], [class*="-row"], .med-add-button):active { scale: none; }
+}

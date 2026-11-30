@@ -11,5 +11,5 @@ export function timeOfDayGreeting(hour: number): string {
 
 export function personalGreeting(name: string | undefined, hour: number): string {
     const userName = name || "老友記";
-    return `${userName}，${timeOfDayGreeting(hour)}`;
+    return `${timeOfDayGreeting(hour)}，${userName}`;
 }

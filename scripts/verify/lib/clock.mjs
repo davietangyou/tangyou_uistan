@@ -15,8 +15,8 @@ export const VERIFY_NOW_MS = Date.parse(VERIFY_NOW_ISO);
 
 export const VERIFY_EXPECTED = {
     dayPart: '早安',
-    greetingWithName: '陳生，早安',
-    greetingFallback: '老友記，早安',
+    greetingWithName: '早安，陳生',
+    greetingFallback: '早安，老友記',
     periodLabel: '早餐後 2 小時',
     periodTimeType: '餐後2小時',
     periodMealTag: '早餐',

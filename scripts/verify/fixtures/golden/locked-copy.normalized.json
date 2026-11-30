@@ -142,7 +142,7 @@
       "foundIn": "anywhere",
       "foundInSource": true,
       "id": "greeting_template",
-      "value": "${userName}，${timeOfDayGreeting(hour)}"
+      "value": "${timeOfDayGreeting(hour)}，${userName}"
     }
   ],
   "missing": [],

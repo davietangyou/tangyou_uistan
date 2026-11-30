@@ -154,7 +154,7 @@
     }
   },
   "greeting": {
-    "atVerifyNow": "陳生，早安",
+    "atVerifyNow": "早安，陳生",
     "byHour": {
       "3": "晚安",
       "5": "早安",
@@ -164,7 +164,7 @@
       "18": "晚安",
       "23": "晚安"
     },
-    "fallbackName": "老友記，午安"
+    "fallbackName": "午安，老友記"
   },
   "hba1c": {
     "built": {

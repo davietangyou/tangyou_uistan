@@ -148,8 +148,8 @@ export const LOCKED_COPY_SOURCES = [
     {
         id: 'greeting_template',
         file: 'domain/greeting.ts',
-        pattern: /return `\$\{userName\}，\$\{timeOfDayGreeting\(hour\)\}`/,
-        value: '${userName}，${timeOfDayGreeting(hour)}',
+        pattern: /return `\$\{timeOfDayGreeting\(hour\)\}，\$\{userName\}`/,
+        value: '${timeOfDayGreeting(hour)}，${userName}',
     },
 ];
 

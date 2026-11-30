@@ -46,6 +46,21 @@ export function clearAllStorage(): void {
     localStorage.clear();
 }
 
+/** All localStorage key names (data epoch wipe). */
+export function listKeys(): string[] {
+    const out: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k) out.push(k);
+    }
+    return out;
+}
+
+/** Clears this tab's sessionStorage (data epoch wipe; the app stores nothing there today). */
+export function clearSession(): void {
+    sessionStorage.clear();
+}
+
 export const storage = {
     keys: STORAGE_KEYS,
     readString,

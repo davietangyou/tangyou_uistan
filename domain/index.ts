@@ -14,6 +14,7 @@ export { loadHbA1cRecords, persistHbA1cRecords, sortHbA1cRecords, buildHbA1cReco
 export { calculateBmi } from './bmi';
 export { EXERCISE_TYPE_OPTIONS, calculateExerciseFromHabits } from './exercise';
 export { loadLargeFontPreference, persistLargeFontPreference } from './font';
+export { applyDataEpoch, DATA_EPOCH } from './dataEpoch';
 export { loadChatMessages, persistChatMessages, clearChatMessages } from './chatMessages';
 export { loadReminders, persistReminders, loadTakenLogs, persistTakenLogs, autoTriggeredStorageKey, hasAutoTriggered, markAutoTriggered } from './reminders';
 export { toggleNextClinicQuestionOnProfile, addSavedDoctorQuestion, deleteSavedDoctorQuestion, editSavedDoctorQuestion, saveNextClinicDate, saveNextClinicDetails, addNextClinicQuestion } from './questions';

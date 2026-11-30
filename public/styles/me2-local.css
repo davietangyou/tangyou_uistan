@@ -63,3 +63,29 @@ html[data-keyboard] .rx.ds-ref-page-layer { bottom: var(--ds-kb-inset, 0px); }
 .rx .medication-workflow.med-details-page .med-secondary-zone > button { min-height: 48px; }
 .rx.rx-lf .medication-workflow.med-details-page .med-secondary-zone > button { min-height: 56px; }
 .rx .profile-name[data-empty] { color: var(--color-ink-soft, #686c66); }
+
+/* O3: large-type chevron. The reference's generic narrow-container rule
+   (@container max-width 22rem: the row's end column drops under the text)
+   also hits the 我的 overview at large text and in the desktop frame, leaving
+   a lone chevron on its own line. Keep the chevron (and 已儲存) in the
+   right-hand column, centred on the row, as at normal text. */
+@container (max-width: 22rem) {
+    .rx .profile-overview .profile-directory-row,
+    .rx.profile-overview .profile-directory-row {
+        grid-template-columns: 40px minmax(0, 1fr) auto;
+    }
+    .rx .profile-overview .profile-more-content > .profile-directory .profile-directory-row,
+    .rx.profile-overview .profile-more-content > .profile-directory .profile-directory-row {
+        grid-template-columns: 26px minmax(0, 1fr) auto;
+    }
+    .rx .profile-overview .profile-directory-end,
+    .rx.profile-overview .profile-directory-end {
+        grid-column: auto;
+        flex-direction: row;
+        justify-content: flex-end;
+        align-items: center;
+    }
+    /* With the chevron back on the text line the row no longer grows on its own: keep the touch floors. */
+    .rx.rx-lf.profile-overview .profile-directory-row,
+    .rx.rx-lf.profile-overview .profile-more-content > .profile-directory .profile-directory-row { min-height: 56px; }
+}

@@ -55,9 +55,11 @@
     ],
     "localStorageKeys": [
       "dia_chat_messages",
+      "dia_clinic_status",
       "dia_glucose",
       "dia_hba1c",
       "dia_large_font",
+      "dia_mic_position",
       "dia_profile",
       "dia_reminders_v2",
       "dia_taken_logs_v2"

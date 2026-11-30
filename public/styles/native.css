@@ -399,8 +399,9 @@ html[data-keyboard] .ds-sheet.ds-sheet-card:not(:has(> .ds-sheet-footer)) { padd
    · Choice tiles (性別 / 疾病 / 飲食 … are <label>s around a hidden
      checkbox or radio) had no response under the finger; they now dim and
      settle like buttons.
-   · Wide surfaces (cards, directory rows, full-width tiles) shrink less: 3%
-     of a 360px card is an 11px jump, so they take 1.5%.
+   · Wide surfaces (cards, directory rows, full-width tiles) take the
+     reference's card press, scale .98 (.home-ai-hero / .chat-topic), not
+     the 3% of a button.
    ========================================================================== */
 label:has(> input:is([type="checkbox"], [type="radio"]):not(:disabled)) {
     transition-property: scale, filter;
@@ -415,7 +416,7 @@ label:has(> input:is([type="checkbox"], [type="radio"]):not(:disabled)):active {
     transition-duration: 0ms;
 }
 button:not(:disabled):not(.ds-shell-mic):not(.ds-subpage-back):is([class*="card"], [class*="-row"], .med-add-button):active {
-    scale: 0.985;
+    scale: 0.98;
 }
 @media (prefers-reduced-motion: reduce) {
     label:has(> input:is([type="checkbox"], [type="radio"])) { transition: none !important; }

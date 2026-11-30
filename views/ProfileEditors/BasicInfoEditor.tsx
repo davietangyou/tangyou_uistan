@@ -69,7 +69,7 @@ export function BasicInfoEditor({ profile, onBack, onSave }: EditorProps) {
                 <Field label="性別">
                     <ChoiceRows ariaLabel="選擇性別" layout="segments" value={gender} onChange={setGender}
                         options={GENDER_OPTIONS.map((g) => ({ id: g, label: g, verify: `ob-gender-${g}` }))} />
-                    <span id={`${fid}-gender`} tabIndex={-1} />
+                    <span id={`${fid}-gender`} tabIndex={-1} className="profile-focus-anchor" />
                     {err('gender')}
                 </Field>
                 <Field label="身高">

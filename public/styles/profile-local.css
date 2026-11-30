@@ -35,3 +35,10 @@ html[data-keyboard] .rx.profile-editor .profile-setup-progress { display: none; 
 .rx.profile-editor .lifestyle-toggle::before { content: none; }
 /* Large type: condition chips stay at the 56px touch floor (reference large chips measure 54px). */
 .rx.rx-lf.profile-editor .profile-chip { min-height: 56px; }
+/* D1: the 性別 focus anchor (validation focus target) sat in the field's flex
+   column and added a second 8px gap: 身高 was 8px lower than the reference.
+   Out of flow it keeps its place for focus but takes no room. */
+.rx .profile-focus-anchor { position: absolute; width: 1px; height: 1px; overflow: hidden; outline: none; }
+/* D1 scroll containment: reaching the end of an editor no longer hands the
+   swipe to the page underneath (it scrolled the 我的 page / setup behind). */
+.rx .profile-editor-scroll { overscroll-behavior: contain; }

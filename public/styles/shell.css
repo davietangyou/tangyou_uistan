@@ -371,6 +371,12 @@ html[data-subpages] .ds-shell-mic {
 html:has(.ds-profile-editor-layer, .ds-ref-page-layer) .ds-shell-mic {
     bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
 }
+/* D1: in a 我的 section editor (no 首次設定 progress) the reference keeps the
+   voice button clear of the single 儲存 bar, 38px above it (bar: 56px button
+   on safe area + 28px), so the end of 儲存 is never under the button. */
+html:has(.ds-profile-editor-layer .profile-save-bar):not(:has(.profile-setup-progress)) .ds-shell-mic {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 122px);
+}
 
 /* A bottom sheet (shared or the quick memo) is open: like a sub-page, the nav
    steps away and the voice button drops to the corner; the sheet's actions

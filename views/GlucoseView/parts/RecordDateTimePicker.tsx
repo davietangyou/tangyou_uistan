@@ -140,7 +140,16 @@ export function VirtualWheelColumn({
         const element = container.current;
         if (!element) return;
         element.scrollTop = selectedIndex * ITEM_HEIGHT2;
-        updateVisibleRange(element.scrollTop);
+        // Render the rows around the target first: scroll snapping only sees rendered rows.
+        updateVisibleRange(selectedIndex * ITEM_HEIGHT2);
+        // Our sheet lays out its body a frame later (portal + entry animation); place the wheel again then.
+        const frame = requestAnimationFrame(() => {
+            const el = container.current;
+            if (!el || el.scrollTop === selectedIndex * ITEM_HEIGHT2) return;
+            el.scrollTop = selectedIndex * ITEM_HEIGHT2;
+            updateVisibleRange(el.scrollTop);
+        });
+        return () => cancelAnimationFrame(frame);
     }, [instanceKey]);
     useEffect(
         () => () => {
@@ -226,6 +235,7 @@ export function VirtualWheelColumn({
                 }}
                 className="h-full overflow-y-scroll scrollbar-none outline-none focus-visible:ring-2 focus-visible:ring-ink/30"
                 style={{
+                    height: "100%",
                     scrollSnapType: "y mandatory",
                     overscrollBehavior: "contain",
                 }}

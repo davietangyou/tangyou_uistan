@@ -137,7 +137,7 @@
 .rx .record-entry-page .record-entry > section > .grid > button .hm-body, .rx.record-entry-page .record-entry > section > .grid > button .hm-body {
   font-weight: 600;
 }
-.rx .record-measurement-picker > div:has([role="listbox"]) > .hm-body, .rx.record-measurement-picker > div:has([role="listbox"]) > .hm-body {
+.rx .record-measurement-picker > .ds-sheet-body > div:has([role="listbox"]) > .hm-body, .rx.record-measurement-picker > .ds-sheet-body > div:has([role="listbox"]) > .hm-body {
   width: 10px;
   text-align: center;
   font-size: 22px;
@@ -1123,21 +1123,21 @@
   flex-direction: column;
   gap: 20px;
 }
-.rx .record-measurement-picker > div, .rx.record-measurement-picker > div {
+.rx .record-measurement-picker > .ds-sheet-body > div, .rx.record-measurement-picker > .ds-sheet-body > div {
   padding: 0;
 }
-.rx .record-measurement-picker > div:first-child, .rx.record-measurement-picker > div:first-child {
+.rx .record-measurement-picker > .ds-sheet-body > div:first-child, .rx.record-measurement-picker > .ds-sheet-body > div:first-child {
   height: 8px;
   flex: none;
 }
-.rx .record-measurement-picker > div:first-child > div, .rx.record-measurement-picker > div:first-child > div {
+.rx .record-measurement-picker > .ds-sheet-body > div:first-child > div, .rx.record-measurement-picker > .ds-sheet-body > div:first-child > div {
   width: 32px;
   height: 4px;
 }
-.rx .record-measurement-picker > div:nth-child(2), .rx.record-measurement-picker > div:nth-child(2), .rx .record-measurement-picker > div:nth-child(2) button, .rx.record-measurement-picker > div:nth-child(2) button {
+.rx .record-measurement-picker > .ds-sheet-body > div:nth-child(2), .rx.record-measurement-picker > .ds-sheet-body > div:nth-child(2), .rx .record-measurement-picker > .ds-sheet-body > div:nth-child(2) button, .rx.record-measurement-picker > .ds-sheet-body > div:nth-child(2) button {
   min-height: 48px;
 }
-.rx .record-measurement-picker > div:last-child, .rx.record-measurement-picker > div:last-child {
+.rx .record-measurement-picker > .ds-sheet-body > div:last-child, .rx.record-measurement-picker > .ds-sheet-body > div:last-child {
   display: none;
 }
 .rx .device-modal-panel.record-time-picker.record-measurement-picker, .rx.device-modal-panel.record-time-picker.record-measurement-picker {
@@ -1145,7 +1145,7 @@
   padding-bottom: max(28px, env(safe-area-inset-bottom));
   background: white;
 }
-.rx .record-measurement-picker > div:has([role="listbox"]), .rx.record-measurement-picker > div:has([role="listbox"]) {
+.rx .record-measurement-picker > .ds-sheet-body > div:has([role="listbox"]), .rx.record-measurement-picker > .ds-sheet-body > div:has([role="listbox"]) {
   gap: 8px;
 }
 .rx .record-confirm, .rx.record-confirm {
@@ -1263,10 +1263,10 @@
 .rx .record-entry-page .record-entry > section > .grid > button .hm-body, .rx.record-entry-page .record-entry > section > .grid > button .hm-body {
   font-weight: 600;
 }
-.rx .record-measurement-picker > div:nth-child(2) button, .rx.record-measurement-picker > div:nth-child(2) button {
+.rx .record-measurement-picker > .ds-sheet-body > div:nth-child(2) button, .rx.record-measurement-picker > .ds-sheet-body > div:nth-child(2) button {
   font-weight: 600;
 }
-.rx .record-measurement-picker > div:has([role="listbox"]) > .hm-body, .rx.record-measurement-picker > div:has([role="listbox"]) > .hm-body {
+.rx .record-measurement-picker > .ds-sheet-body > div:has([role="listbox"]) > .hm-body, .rx.record-measurement-picker > .ds-sheet-body > div:has([role="listbox"]) > .hm-body {
   width: 10px;
   text-align: center;
   font-size: 22px;

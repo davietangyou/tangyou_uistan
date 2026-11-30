@@ -23,18 +23,17 @@ import {loadMicOffset, persistMicOffset, type MicOffset} from '../domain';
 const EDGE = 12;
 const DRAG_START = 8;
 
-/** Keep the button inside the app column, below the top edge and above the bottom nav. */
+/** Keep the button inside the app screen (#root), below the top edge and above the bottom nav. */
 function clampOffset(el: HTMLElement, current: MicOffset, want: MicOffset): MicOffset {
     const r = el.getBoundingClientRect();
     if (!r.width) return current; // hidden on this screen
     const base = {left: r.left - current.x, top: r.top - current.y, right: r.right - current.x, bottom: r.bottom - current.y};
-    const col = document.querySelector('.ds-shell-column')?.getBoundingClientRect();
-    const vv = window.visualViewport;
-    const left = Math.max(col?.left ?? 0, vv?.offsetLeft ?? 0) + EDGE;
-    const right = Math.min(col?.right ?? window.innerWidth, (vv?.offsetLeft ?? 0) + (vv?.width ?? window.innerWidth)) - EDGE;
-    // F2: on desktop the app screen is the phone frame (#root), not the window;
-    // on a phone #root fills the viewport, so this is the same as before.
+    // D3: the reference clamps to #root (the whole screen, also in landscape), not the
+    // content column; on desktop #root is the phone frame, on a portrait phone both match.
     const app = document.getElementById('root')?.getBoundingClientRect();
+    const vv = window.visualViewport;
+    const left = Math.max(app?.left ?? 0, vv?.offsetLeft ?? 0) + EDGE;
+    const right = Math.min(app?.right ?? window.innerWidth, (vv?.offsetLeft ?? 0) + (vv?.width ?? window.innerWidth)) - EDGE;
     const top = Math.max(vv?.offsetTop ?? 0, app?.top ?? 0) + EDGE;
     let bottom = Math.min((vv?.offsetTop ?? 0) + (vv?.height ?? window.innerHeight), app?.bottom ?? Infinity);
     const nav = document.querySelector('.ds-shell-nav-bar')?.getBoundingClientRect();

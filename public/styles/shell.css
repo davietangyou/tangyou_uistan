@@ -283,11 +283,24 @@ html:not([data-subpages]):not([data-keyboard]):not(:has(.ds-sheet-scrim:not(.ds-
     transition-delay: 0s, 0s, 0s;
 }
 
+/* D3: a 我的 editor / page layer is full-screen in the reference (no tab bar). Ours lives in
+   the content column and covered the bar only there, so in landscape the bar showed on both
+   sides of it. Hidden at once there (no slide). Phones in portrait and the desktop frame are
+   unchanged: the layer covers the bar and fades in over it, as the reference does. */
+@media (pointer: coarse) and (min-width: 540px) {
+    html:has(.ds-profile-editor-layer:not(.ds-leave-ghost), .ds-ref-page-layer:not(.ds-leave-ghost)) .ds-shell-nav {
+        visibility: hidden;
+        transition: none;
+    }
+}
+
 /* Global voice button: white, light, always reachable; sits above the nav
    and drops to the nav's place while a sub-page hides the nav. */
 .ds-shell-mic {
     position: fixed;
-    right: calc(max(0px, (var(--device-vw, 100vw) - var(--shell-column)) / 2) + 18px);
+    /* D3: 18px from the screen edge (reference floating voice: #root right − 60 − 12, then −6),
+       also in landscape / wide screens where the content column is narrower than the screen. */
+    right: 18px;
     bottom: calc(var(--shell-nav-offset) + var(--shell-nav-h) + var(--shell-gap));
     z-index: 60;
     display: inline-flex;

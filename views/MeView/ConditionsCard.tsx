@@ -20,7 +20,7 @@ export function ConditionsCard({vm, open, onToggle}: {vm: MeViewModel} & GroupPr
             : selected.map(id => (id === 'OT' && profile.otherConditions ? profile.otherConditions : conditionsList.find(c => c.id === id)?.label || id)).join('、');
 
     return (
-        <ProfileGroup id="conditions" icon="records" tone="lavender" title="長期疾病調查（維持最少 6 個月）" summary={summary} open={open} onToggle={onToggle}>
+        <ProfileGroup id="conditions" icon="warning" tone="lavender" title="長期疾病調查（維持最少 6 個月）" summary={summary} open={open} onToggle={onToggle}>
             {/* 3. 長期慢性狀況與共病 */}
             <p className="t-caption t-ink-2">點擊直接切換與編輯</p>
 

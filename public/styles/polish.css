@@ -24,7 +24,6 @@
    adds sub-page titles 「…信 / 息」, option labels 「…胰島 / 素」, the 隨手記
    intro and picked values in sheet selects. Same scoped rule (none of these
    lines hold dates). */
-.ds-sq-header-text > p,
 .ds-pf-header > p,
 .ds-ob-step-title,
 .ds-consult-memo-titles > p,

@@ -70,3 +70,22 @@
     box-shadow: none;
 }
 .ds-shell-column:has(.ds-consult) .ds-shell-font-toggle svg { width: 22px; height: 22px; }
+
+/* Cross-tab pass: welcome block on the reference grid — 18px gutters (354px
+   content), title 6px below the 隨手記 row's 12px gap, 72px art at the right,
+   topic cards 171px with icon → title → description 4px apart. */
+.ds-consult .ds-consult-panel { margin-inline: -2px; }
+.ds-consult .ds-consult-welcome { margin-top: -24px; }
+.ds-consult .ds-consult-guide { min-height: 76px; padding: 6px 76px 0 0; justify-content: flex-start; }
+.ds-consult .ds-consult-guide-desc { margin-top: 4px; }
+.ds-consult .ds-consult-guide-orb { top: 2px; right: 0; width: 72px; height: 72px; }
+.ds-consult .ds-consult-shortcut-label { margin-top: 0; }
+.ds-consult .ds-consult-shortcut { justify-content: flex-start; gap: 4px; }
+.ds-consult .ds-consult-shortcut:not(:last-child:nth-child(odd)) .ds-consult-shortcut-mark { margin: 0; }
+.ds-shell-column.large-font:has(.ds-consult) .ds-shell-header { padding-bottom: 14px; }
+.large-font .ds-consult .ds-consult-welcome { margin-top: -32px; }
+.large-font .ds-consult .ds-consult-guide { min-height: 88px; padding-top: 10px; }
+.large-font .ds-consult .ds-consult-shortcut-label { line-height: 27px; }
+.large-font .ds-consult .ds-consult-guide-orb { top: 8px; }
+/* Chevron: reference chat-topic arrow, 15px from the top and 12px from the right edge. */
+.ds-consult .ds-consult-shortcut:not(:last-child:nth-child(odd)) .ds-consult-shortcut-go { top: 15px; right: 12px; width: 18px; height: 18px; transform: none; }

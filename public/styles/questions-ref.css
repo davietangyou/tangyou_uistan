@@ -1,5 +1,5 @@
 /* Generated from the reference app (DiaGuide HK) 問題 tab stylesheet rules (every index.css rule naming question*), scoped under .rx.
- * Regenerate: tools/build-css.py <out> questions.css (questions.css = question* rules extracted from ref index.css); hand edits go in questions.css. */
+ * Regenerate: tools/build-css.py <out> questions.css (questions.css = question* rules extracted from ref index.css); hand edits go in questions-local.css. */
 .rx {
   --color-surface:#ffffff; --color-app-bg:#f5f6f6; --color-ink:#373531; --color-ink-soft:#686c66; --color-ink-muted:#969c94; --color-action:#2f3033;
   --color-positive:#166534; --color-warning:#92400e; --color-danger:#9f1239; --color-primary:#155eef; --color-divider:#e4eaf3; --color-text-muted:#64748b; --color-text-primary:#0f172a;

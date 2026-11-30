@@ -7,6 +7,14 @@ import { ChevronDown, LoaderCircle, RotateCcw } from 'lucide-react';
 import { SlowWaitNote } from '../../components/ui';
 import type { SavedQuestionsViewModel } from './useSavedQuestionsViewModel';
 
+// 參考的離線後備「預設問診問題」（只作畫面內容，不送出任何資料、不寫入清單）。
+// 參考同時有一段後備「總結」及分類，但它們描述的是「你的問題」——離線時無從得知，故不採用。
+const FALLBACK_QUESTIONS = [
+    '醫生，我食完降糖藥之後有時覺得胃部唔適，想問下係咪正常反應？需唔需要調整？',
+    '醫生，我食某些食物（例如生果或澱粉類）之後血糖升得較急，份量應該點控制？',
+    '醫生，呢度係我最近記錄嘅血糖數值，想問下我目前嘅血糖波動算唔算理想？',
+];
+
 const plain = (s: string) => s
     .replace(/\\n/g, '\n')
     .replace(/<br\s*\/?>/gi, '\n')
@@ -31,8 +39,15 @@ export function QuestionSummary({ vm, tagCount, onShowTags }: { vm: SavedQuestio
     }
     if (analysisError) {
         return (
-            <section aria-label="AI 總結" className="question-summary" role="alert">
-                <p className="hm-body">{analysisError}</p>
+            <section aria-label="預設建議" className="question-summary">
+                <h2 className="hm-cardtitle">預設建議</h2>
+                <p className="hm-body mt-2" role="alert">{analysisError}</p>
+                <div className="question-summary-list">
+                    <p className="t-support font-semibold text-ink">預設問診問題：</p>
+                    {FALLBACK_QUESTIONS.map((q, i) => (
+                        <p key={q} className="t-support text-ink">{i + 1}. {q}</p>
+                    ))}
+                </div>
                 <button type="button" className="question-secondary" onClick={() => void vm.handleRefreshAnalysis()} disabled={!savedQuestions.length}>
                     <RotateCcw width={22} height={22} strokeWidth={1.8} aria-hidden />
                     <span>重新嘗試 AI 整理</span>

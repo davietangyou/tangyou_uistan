@@ -58,6 +58,7 @@ import {
     Filter,
     RotateCcw,
     ClipboardList,
+    Users,
 } from 'lucide-react';
 
 export const UI_ICON_DEFAULTS = {
@@ -90,6 +91,7 @@ export const uiIcons = {
     clock: Clock,
     clinic: Building2,
     support: Heart,
+    family: Users,
     morning: Sun,
     send: Send,
     stop: Square,

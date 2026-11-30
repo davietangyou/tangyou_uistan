@@ -6,7 +6,7 @@
  * 3. 「本次覆診要問」與「尚未加入」兩組可左右滑動的問題卡；資料仍是 dia_profile 的
  *    nextClinicQuestions / savedDoctorQuestions，所有改動經原有 domain 函數。
  */
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ClipboardList, MessageCirclePlus, Plus, Sun } from 'lucide-react';
 import type { SavedQuestionsViewProps } from './types';
 import { useSavedQuestionsViewModel } from './useSavedQuestionsViewModel';
@@ -38,12 +38,65 @@ export const SavedQuestionsView: React.FC<SavedQuestionsViewProps> = (props) => 
         vm.setTempClinicDate(vm.nextClinicDate);
         clinicModel.setIsEditingDate(false);
         setDoctorView(false);
+        commitDelete();
     }, [isActive]); // eslint-disable-line react-hooks/exhaustive-deps
 
-    const { savedQuestions, nextClinicQuestions } = vm;
+    // 刪除後「復原」（如參考的 8 秒提示）：純 UI —— 刪除先在畫面上隱藏，提示消失（或離開此頁、
+    // App 轉到背景、開始 AI 整理）時才呼叫原有的 handleDeleteQuestion；按「復原」則甚麼都不寫入。
+    const [pendingDelete, setPendingDelete] = useState<string | null>(null);
+    const [aiAfterCommit, setAiAfterCommit] = useState(false);
+    const undoTimer = useRef<number | null>(null);
+    const latest = useRef(vm);
+    latest.current = vm;
+    const pendingRef = useRef<string | null>(null);
+    const commitDelete = useCallback(() => {
+        if (undoTimer.current) { window.clearTimeout(undoTimer.current); undoTimer.current = null; }
+        const text = pendingRef.current;
+        pendingRef.current = null;
+        if (text === null) return;
+        setPendingDelete(null);
+        const idx = latest.current.savedQuestions.findIndex((q) => q === text);
+        if (idx >= 0) latest.current.handleDeleteQuestion(idx);
+    }, []);
+    const undoDelete = () => {
+        if (undoTimer.current) { window.clearTimeout(undoTimer.current); undoTimer.current = null; }
+        pendingRef.current = null;
+        setPendingDelete(null);
+    };
+    const requestDelete = (text: string) => {
+        commitDelete();
+        pendingRef.current = text;
+        setPendingDelete(text);
+        undoTimer.current = window.setTimeout(commitDelete, 8000);
+    };
+    useEffect(() => {
+        const flush = () => { if (document.visibilityState === 'hidden') commitDelete(); };
+        window.addEventListener('pagehide', commitDelete);
+        document.addEventListener('visibilitychange', flush);
+        return () => {
+            window.removeEventListener('pagehide', commitDelete);
+            document.removeEventListener('visibilitychange', flush);
+            commitDelete();
+        };
+    }, [commitDelete]);
+    useEffect(() => {
+        if (!aiAfterCommit || pendingDelete !== null) return;
+        setAiAfterCommit(false);
+        void vm.handleRefreshAnalysis();
+    }, [aiAfterCommit, pendingDelete, vm.savedQuestions]); // eslint-disable-line react-hooks/exhaustive-deps
+    const runAi = () => {
+        setShowTags(false);
+        if (pendingDelete !== null) { commitDelete(); setAiAfterCommit(true); return; }
+        void vm.handleRefreshAnalysis();
+    };
+
+    const savedQuestions = vm.savedQuestions;
+    const hidden = (q: string) => pendingDelete !== null && same(q, pendingDelete);
+    const nextClinicQuestions = useMemo(() => vm.nextClinicQuestions.filter((q) => !hidden(q)), [vm.nextClinicQuestions, pendingDelete]); // eslint-disable-line react-hooks/exhaustive-deps
     const pending = useMemo(
-        () => savedQuestions.map((q, index) => ({ q, index })).filter(({ q }) => !nextClinicQuestions.some((n) => same(n, q))),
-        [savedQuestions, nextClinicQuestions],
+        () => savedQuestions.map((q, index) => ({ q, index }))
+            .filter(({ q }) => !hidden(q) && !vm.nextClinicQuestions.some((n) => same(n, q))),
+        [savedQuestions, vm.nextClinicQuestions, pendingDelete], // eslint-disable-line react-hooks/exhaustive-deps
     );
     const savedIndex = (q: string) => savedQuestions.findIndex((s) => same(s, q));
     // 參考的「建議本次討論」：AI 推薦題目與「尚未加入」中相同的題目。
@@ -58,7 +111,7 @@ export const SavedQuestionsView: React.FC<SavedQuestionsViewProps> = (props) => 
     }, [vm.analysisResult, pending]);
 
 
-    const empty = savedQuestions.length === 0;
+    const empty = savedQuestions.filter((q) => !hidden(q)).length === 0;
     return (
         <div className={`rx${vm.isLargeFont ? ' rx-lf' : ''} questions-scope question-page`} data-empty={empty}>
             <h1 className="sr-only">問題</h1>
@@ -74,7 +127,7 @@ export const SavedQuestionsView: React.FC<SavedQuestionsViewProps> = (props) => 
                         className="question-secondary"
                         data-verify="q-ai"
                         disabled={empty || vm.analysisLoading}
-                        onClick={() => { setShowTags(false); void vm.handleRefreshAnalysis(); }}
+                        onClick={runAi}
                     >
                         <Sun width={22} height={22} strokeWidth={1.8} aria-hidden />
                         <span>{vm.analysisLoading ? '正在整理⋯' : 'AI 幫我整理'}</span>
@@ -129,7 +182,7 @@ export const SavedQuestionsView: React.FC<SavedQuestionsViewProps> = (props) => 
                                         categoryTag={tags.get(q)}
                                         onMove={() => vm.toggleNextClinicQuestion(q)}
                                         onEdit={() => vm.startEditing(index, q)}
-                                        onDelete={() => confirmThen('刪除這條問題？', '刪除後無法復原。', '確認刪除', () => vm.handleDeleteQuestion(index))}
+                                        onDelete={() => confirmThen('刪除這條問題？', '刪除後可在提示中選擇復原。', '確認刪除', () => requestDelete(q))}
                                     />
                                 </div>
                             ))}
@@ -144,6 +197,14 @@ export const SavedQuestionsView: React.FC<SavedQuestionsViewProps> = (props) => 
                 </section>
             </div>
 
+            {pendingDelete !== null && (
+                <div className="question-undo-dock">
+                    <div role="status" className="question-undo">
+                        <span>已刪除問題</span>
+                        <button type="button" data-verify="q-undo" onClick={undoDelete}>復原</button>
+                    </div>
+                </div>
+            )}
             {doctorView && (
                 <DoctorView date={vm.nextClinicDate} questions={nextClinicQuestions} isLargeFont={vm.isLargeFont} onBack={() => setDoctorView(false)} />
             )}

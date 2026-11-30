@@ -15,7 +15,7 @@ export function CaregiverCard({vm, open, onToggle}: {vm: MeViewModel} & GroupPro
             : '未選擇';
 
     return (
-        <ProfileGroup id="caregiver" icon="support" tone="butter" title="家庭照顧支持" summary={summary} open={open} onToggle={onToggle}>
+        <ProfileGroup id="caregiver" icon="family" tone="butter" title="家庭照顧支持" summary={summary} open={open} onToggle={onToggle}>
             {/* 4. 家庭照顧支持 */}
             <div className="ds-pf-field" role="group" aria-labelledby="ds-pf-caregiver-label">
                 <span className="t-label" id="ds-pf-caregiver-label">家庭照顧支持：</span>

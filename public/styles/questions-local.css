@@ -62,3 +62,19 @@
 .rx .question-summary-list li:first-child { padding-top: 0; border-top: 0; }
 .rx .question-summary-list .question-card-action { min-width: 160px; }
 .rx .question-summary-loading { display: flex; align-items: center; gap: 10px; margin: 0; }
+
+/* 刪除後「復原」提示：參考 question-undo，貼在導覽列上方。 */
+.question-undo-dock {
+    position: fixed;
+    inset-inline: 0;
+    bottom: calc(var(--shell-nav-offset) + var(--shell-nav-h) + 10px);
+    z-index: 60;
+    max-width: var(--shell-column);
+    margin-inline: auto;
+    padding-inline: 18px 90px; /* clear of the floating mic */
+    pointer-events: none;
+}
+.question-undo-dock .question-undo { pointer-events: auto; }
+.rx .question-undo button { min-height: 48px; padding: 8px 12px; color: #fff; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; background: none; border: 0; }
+.rx.rx-lf .question-undo button { min-height: 56px; }
+.rx .question-summary .question-secondary { margin-top: 12px; }

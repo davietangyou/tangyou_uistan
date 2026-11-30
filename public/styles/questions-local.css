@@ -82,3 +82,18 @@
 /* 給醫生查看 is a full-screen layer: clear the notch and home indicator; its list scrolls on its own. */
 .rx .question-doctor-header { padding-top: calc(24px + var(--device-safe-top, env(safe-area-inset-top, 0px))); }
 .rx .question-doctor-scroll { overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; }
+
+/* O3: 給醫生查看 prints only the reading. The page underneath was hidden only
+   visually (covered by the fixed sheet) but still sat in the PDF's text layer,
+   so copy/search/screen-reader output of the PDF included the questions page.
+   Printing the sheet in flow also lets a long list run onto further pages. */
+@media print {
+    body:has(.question-doctor) #root { display: none !important; }
+    body:has(.question-doctor) #device-overlay-layer > :not(.question-doctor) { display: none !important; }
+    .rx.question-doctor {
+        position: static !important; inset: auto !important; transform: none !important;
+        width: auto !important; height: auto !important; max-height: none !important;
+        overflow: visible !important; background: white !important;
+    }
+    .rx.question-doctor .question-doctor-scroll { overflow: visible !important; height: auto !important; max-height: none !important; padding: 0 !important; }
+}

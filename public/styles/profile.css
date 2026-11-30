@@ -1179,3 +1179,19 @@ html:has(.ds-onboarding.is-setup) .ds-shell-canvas[data-scroll-root] {
 }
 .ds-pf-identity-bar { background: rgba(255, 255, 255, 0.72); }
 .ds-pf-identity > p:last-child { padding-right: 76px; }
+
+/* D1 — welcome, measured against the reference first-run screen
+   (.prototype-welcome): the content column is the screen less 24px a side
+   (max 354px), it starts 27.46dvh down, 開始使用 is 64px tall (28px line),
+   the page does not scroll, and there is no voice button. The 非醫療診斷
+   line (O3) sits at the foot of the screen, so the block above it lands
+   where the reference's does. */
+.ds-ob-welcome {
+    max-width: calc(354px + 48px);
+    padding-top: clamp(48px, 27.46dvh, 240px);
+}
+.ds-ob-welcome-start { line-height: 28px; }
+.ds-view-stage:has(.ds-onboarding.is-welcome) { padding-bottom: 0; }
+html:has(.ds-onboarding.is-welcome) { --ds-mic-on: 0; }
+html:has(.ds-onboarding.is-welcome) .ds-shell-mic { display: none !important; }
+.ds-ob-welcome > .ds-ob-welcome-disclaimer { margin-top: auto; }

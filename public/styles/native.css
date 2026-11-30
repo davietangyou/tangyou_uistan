@@ -375,8 +375,7 @@ label:has(> input:is([type="checkbox"], [type="radio"]):not(:disabled)) {
    (components/shell/leaveGhost.ts leaves an inert copy to animate.)
    ========================================================================== */
 .ds-leave-ghost { pointer-events: none !important; }
-.ds-profile-editor-layer.ds-leave-ghost,
-.ds-ref-page-layer.ds-leave-ghost {
+.ds-profile-editor-layer.ds-leave-ghost {
     animation: ds-layer-out var(--ds-duration) var(--ds-ease-exit) both !important;
 }
 @keyframes ds-layer-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateX(16px); } }
@@ -441,3 +440,22 @@ label:has(> input:is([type="checkbox"], [type="radio"]):not(:disabled)) {
     .home-ai-hero:active, .rx .home-ai-hero:active { transform: none; }
     :is(.ds-subpage-back, .ds-btn-secondary, .ds-btn-danger, .question-undo button):active { scale: none; }
 }
+
+/* D4 — page motion as measured frame by frame on the reference (d4/framesum):
+   我的藥物 page: no entrance and no exit (reference swaps it in one frame); 關於 leaves in one frame (PageLayer has no exit copy). Inside 我的藥物 the screen stack moves like the
+   reference AnimatePresence: pushed screen in x16 + fade 240ms over the covered screen leaving x16 +
+   fade 200ms; on back the top screen leaves over the revealed one, which stays put. */
+.rx.ds-ref-page-layer.ds-med-page { animation: none; }
+/* 關於: the reference paints its page background on the first frame (the 我的 list is gone at once)
+   and only the content comes in x16 + fade; the whole layer fading let the list show through. */
+.rx.ds-ref-page-layer:not(.ds-med-page) { animation: none; }
+.rx.ds-ref-page-layer:not(.ds-med-page) > .ds-ref-page-scroll { animation: ds-profile-editor-in .24s cubic-bezier(.2, .8, .2, 1) both; }
+@media (prefers-reduced-motion: reduce) { .rx.ds-ref-page-layer:not(.ds-med-page) > .ds-ref-page-scroll { animation: none; } }
+.rx.ds-med-page > .ds-ref-page-scroll { position: relative; z-index: 1; }
+.rx.ds-med-page > .ds-med-push { animation: ds-profile-editor-in .24s cubic-bezier(.2, .8, .2, 1) both; }
+.rx.ds-med-page > .ds-leave-ghost {
+    position: absolute; inset: 0; z-index: 0;
+    animation: ds-layer-out var(--ds-duration) var(--ds-ease-exit) both;
+}
+.rx.ds-med-page > .ds-leave-ghost.is-over { z-index: 2; }
+@media (prefers-reduced-motion: reduce) { .rx.ds-med-page > .ds-med-push { animation: none; } }

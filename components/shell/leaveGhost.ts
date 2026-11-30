@@ -8,7 +8,7 @@ import { useCallback } from 'react';
  * left in place with `ds-leave-ghost is-leaving`, CSS plays the exit, and the
  * copy removes itself. No state or behaviour changes; reduced motion skips it.
  */
-export function leaveGhost(node: HTMLElement, parent: Node | null, ms = 200): void {
+export function leaveGhost(node: HTMLElement, parent: Node | null, ms = 200, opts: { before?: boolean; className?: string } = {}): void {
     if (!parent || typeof window === 'undefined') return;
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
     const scrolled: Array<[number, number, number]> = [];
@@ -16,6 +16,7 @@ export function leaveGhost(node: HTMLElement, parent: Node | null, ms = 200): vo
     all.forEach((el, i) => { if (el.scrollTop || el.scrollLeft) scrolled.push([i, el.scrollTop, el.scrollLeft]); });
     const ghost = node.cloneNode(true) as HTMLElement;
     ghost.classList.add('ds-leave-ghost', 'is-leaving');
+    if (opts.className) ghost.classList.add(opts.className);
     ghost.setAttribute('aria-hidden', 'true');
     ghost.removeAttribute('role');
     ghost.removeAttribute('aria-modal');
@@ -30,7 +31,8 @@ export function leaveGhost(node: HTMLElement, parent: Node | null, ms = 200): vo
         el.removeAttribute('name');
         el.removeAttribute('form');
     }
-    parent.appendChild(ghost);
+    if (opts.before && node.parentNode === parent) parent.insertBefore(ghost, node);
+    else parent.appendChild(ghost);
     if (scrolled.length) {
         const copies = ghost.querySelectorAll<HTMLElement>('*');
         for (const [i, top, left] of scrolled) { const c = copies[i]; if (c) { c.scrollTop = top; c.scrollLeft = left; } }

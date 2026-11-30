@@ -9,7 +9,6 @@ import {overlayRoot} from '../../../components/shell/overlayRoot';
 import { RxLargeFont } from '../../GlucoseView/parts/DeviceModal';
 import { backFromSubPage, dropSubPage, pushSubPage } from '../../../components/shell/subPageHistory';
 import { ViewPaneContext } from '../../../components/shell/viewPane';
-import { useLeaveGhost } from '../../../components/shell/leaveGhost';
 
 export interface PageLayerApi { back: () => void }
 
@@ -23,8 +22,8 @@ export function PageLayer({ onClose, className, label, children }: {
     const large = useContext(RxLargeFont);
     const pane = useContext(ViewPaneContext);
     const root = useRef<HTMLDivElement>(null);
-    const ghost = useLeaveGhost<HTMLDivElement>();
-    const setRoot = useCallback((node: HTMLDivElement | null) => { root.current = node; return ghost(node); }, [ghost]);
+    // D4: no exit copy — the reference's page surfaces (關於, 我的藥物) leave in one frame on back.
+    const setRoot = useCallback((node: HTMLDivElement | null) => { root.current = node; }, []);
     const closeRef = useRef(onClose);
     closeRef.current = onClose;
 

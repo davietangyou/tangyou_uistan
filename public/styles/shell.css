@@ -320,7 +320,7 @@ html:not([data-subpages]):not([data-keyboard]):not(:has(.ds-sheet-scrim:not(.ds-
     user-select: none;
     -webkit-user-select: none;
     -webkit-tap-highlight-color: transparent;
-    transition: background-color .12s, color .12s, bottom var(--ds-duration) var(--ds-ease), scale .16s cubic-bezier(.2, .8, .2, 1);
+    transition: background-color .12s, color .12s, scale .16s cubic-bezier(.2, .8, .2, 1);
 }
 .ds-shell-mic[data-dragging] { transition: none; cursor: grabbing; }
 
@@ -645,7 +645,9 @@ html[data-keyboard]:not(:has(.ds-shell-mic-listening, .ds-shell-mic-processing))
     pointer-events: none;
 }
 .ds-shell-mic {
-    transition: background-color var(--ds-duration) var(--ds-ease), color var(--ds-duration) var(--ds-ease), bottom var(--ds-duration) var(--ds-ease), scale var(--ds-duration-fast) var(--ds-ease), opacity var(--ds-duration-fast) var(--ds-ease), visibility 0s;
+    /* D4: no `bottom` transition — the reference voice button takes its new place in one frame when
+       a page opens or closes (ours glided ~200ms after the page had already gone). */
+    transition: background-color var(--ds-duration) var(--ds-ease), color var(--ds-duration) var(--ds-ease), scale var(--ds-duration-fast) var(--ds-ease), opacity var(--ds-duration-fast) var(--ds-ease), visibility 0s;
 }
 
 /* R2-7: on a sub-page with a pinned action bar the voice button is the bar's

@@ -4,7 +4,8 @@
  * plus the medications name string; names come from the same HA list or free text, and 拍照辨識 is the same request.
  * Trust hold: no manual 服用備註 / 規格 fields and no reminders (see summary-for-davie).
  */
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import { leaveGhost } from '../../../components/shell/leaveGhost';
 import { Camera, ChevronDown, ChevronLeft, ChevronRight, Clock3, Loader2, Pill, Plus, Trash2 } from 'lucide-react';
 import type { UserProfile } from '../../../utils/types';
 import { HK_HA_MEDICATION_GROUPS } from '../../../utils/constants';
@@ -113,7 +114,17 @@ function NamePicker({ value, onConfirm, large }: { value: string; onConfirm: (na
 }
 
 export function MedicationPage({ profile, setProfile, large, onClose }: { profile: UserProfile; setProfile: (p: UserProfile) => void; large: boolean; onClose: () => void }) {
-    const [screen, setScreen] = useState<Screen>({ kind: 'overview' });
+    const [screen, setScreenNow] = useState<Screen>({ kind: 'overview' });
+    // D4: the reference's medication page stack (AnimatePresence of page surfaces): a pushed screen
+    // enters x16 + fade 240ms while the one it covers leaves x16 + fade 200ms underneath; on back the
+    // top screen leaves the same way over the revealed one, which does not move.
+    const screenEl = useRef<HTMLDivElement>(null);
+    const setScreen = (next: Screen) => {
+        const node = screenEl.current;
+        const forward = next.kind !== 'overview';
+        if (node?.parentNode && next.kind !== screen.kind) leaveGhost(node, node.parentNode, 200, { before: forward, className: forward ? 'is-under' : 'is-over' });
+        setScreenNow(next);
+    };
     const [collapsed, setCollapsed] = useState(false);
     const [name, setName] = useState('');
     const [nameError, setNameError] = useState('');
@@ -137,7 +148,7 @@ export function MedicationPage({ profile, setProfile, large, onClose }: { profil
         <PageLayer onClose={onClose} label="我的藥物" className="ds-med-page">
             {({ back }) => {
                 if (screen.kind === 'add') return (
-                    <div className="ds-ref-page-scroll">
+                    <div className="ds-ref-page-scroll ds-med-push" ref={screenEl} key="add">
                         <div className="care-page medication-workflow med-wizard-page med-basic-edit-page">
                             <header className="med-wizard-header">
                                 <button type="button" className="med-back-button" onClick={toOverview} data-verify="page-back">
@@ -176,7 +187,7 @@ export function MedicationPage({ profile, setProfile, large, onClose }: { profil
                     const med = meds[screen.index];
                     const idx = screen.index;
                     return (
-                        <div className="ds-ref-page-scroll">
+                        <div className="ds-ref-page-scroll ds-med-push" ref={screenEl} key="details">
                             <div className="care-page medication-workflow med-details-page">
                                 <PageHeader title="藥物詳情" intro="查看這款藥物的資料。" onBack={toOverview} />
                                 <section className="med-detail-hero">
@@ -204,7 +215,7 @@ export function MedicationPage({ profile, setProfile, large, onClose }: { profil
                     );
                 }
                 return (
-                    <div className="ds-ref-page-scroll">
+                    <div className="ds-ref-page-scroll" ref={screenEl} key="overview">
                         <div className="care-page medication-workflow med-overview-page">
                             <PageHeader title="我的藥物" intro="記錄正在使用的藥物，方便覆診時向醫生說明。" onBack={back} />
                             <button type="button" className="med-add-button" onClick={() => { setName(''); setNameError(''); scan.setScanFeedback(null); setScreen({ kind: 'add' }); }} data-verify="med-add">

@@ -57,26 +57,8 @@ svg {
     -webkit-touch-callout: none;
 }
 
-/* 3. Press feedback: a short dim + slight shrink while a finger is down.
-   The individual `scale` property composes with any existing transform.
-   The floating mic keeps its own :active style. */
-button:not(:disabled):not(.ds-shell-mic):not(.ds-subpage-back):active,
-[role="button"]:not([aria-disabled="true"]):active {
-    scale: 0.97;
-    filter: brightness(0.96);
-}
-
-/* Tabs in the nav dim instead of shrinking (the slider must not wobble). */
-.ds-shell-tab:active {
-    scale: none !important;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    button:not(:disabled):active,
-    [role="button"]:not([aria-disabled="true"]):active {
-        scale: none;
-    }
-}
+/* 3. Press feedback: see the D4 press map at the end of this file (reference values,
+   only on the controls the reference gives a press). */
 
 /* 5. In-app alert / confirm: moved to components.css (S3 centred dialog recipe). */
 
@@ -109,19 +91,6 @@ html {
    change, reveal, exit · 240ms (--ds-duration-slow) arrivals (tab, sub-page,
    sheet). Every rule below is switched off under prefers-reduced-motion.
    ============================================================================= */
-
-/* Press: the dim + shrink lands at once (finger down), eases back in 120ms
-   (finger up) — controls without their own transition list get it here. */
-button,
-[role="button"] {
-    transition-property: scale, filter;
-    transition-duration: var(--ds-duration-fast);
-    transition-timing-function: var(--ds-ease);
-}
-button:not(:disabled):not(.ds-shell-mic):not(.ds-subpage-back):active,
-[role="button"]:not([aria-disabled="true"]):active {
-    transition-duration: 0ms;
-}
 
 /* Reveal: whatever an expanded disclosure shows settles in (fade + 4px rise). */
 [aria-expanded="true"]:not([aria-haspopup]) + * {
@@ -389,25 +358,10 @@ html[data-keyboard] .ds-sheet.ds-sheet-card:not(:has(> .ds-sheet-footer)) { padd
      the 3% of a button.
    ========================================================================== */
 label:has(> input:is([type="checkbox"], [type="radio"]):not(:disabled)) {
-    transition-property: scale, filter;
-    transition-duration: var(--ds-duration-fast);
-    transition-timing-function: var(--ds-ease);
     -webkit-user-select: none;
     user-select: none;
 }
-label:has(> input:is([type="checkbox"], [type="radio"]):not(:disabled)):active {
-    scale: 0.97;
-    filter: brightness(0.96);
-    transition-duration: 0ms;
-}
-button:not(:disabled):not(.ds-shell-mic):not(.ds-subpage-back):is([class*="card"], [class*="-row"], .med-add-button):active {
-    scale: 0.98;
-}
-@media (prefers-reduced-motion: reduce) {
-    label:has(> input:is([type="checkbox"], [type="radio"])) { transition: none !important; }
-    label:has(> input:is([type="checkbox"], [type="radio"]):not(:disabled)):active,
-    button:not(:disabled):not(.ds-shell-mic):not(.ds-subpage-back):is([class*="card"], [class*="-row"], .med-add-button):active { scale: none; }
-}
+
 
 /* =============================================================================
    D2 — exits, as the reference (framer-motion exit + backdrop 120ms):
@@ -452,3 +406,38 @@ button:not(:disabled):not(.ds-shell-mic):not(.ds-subpage-back):is([class*="card"
    .floating-voice-button:focus-visible  → 3px solid #386047, offset 3px */
 .ds-shell-tab:focus-visible { outline: 3px solid #373531 !important; outline-offset: 3px !important; }
 .ds-shell-mic:focus-visible { outline: 3px solid #386047 !important; outline-offset: 3px !important; }
+
+/* =============================================================================
+   D4 — press map, measured from the reference (CSS.forcePseudoState :active on
+   every visible control, d4/press-ref.json). The reference gives a press to these
+   only; list rows (我的 directory, 我的藥物 cards, 關於 rows), question cards,
+   care buttons, choice tiles and the tab bar do not move under the finger.
+   Replaces our earlier blanket rule (every button .97 + dim, wide rows .98).
+   Record screens keep the reference's own Tailwind active: classes (datetime bar
+   .99, 飲食/運動/症狀 .97, save .97, dialog buttons .96, chart buttons .95).
+   ============================================================================= */
+/* .home-ai-hero: transform 120ms reference ease, .98 while pressed (80ms in). */
+.rx .home-ai-hero, .home-ai-hero { transition: transform 120ms var(--ds-ease); }
+.rx .home-ai-hero:active, .home-ai-hero:active { transform: scale(.98); transition-duration: 80ms; }
+/* .chat-topic → our 問 AI topic cards: .98, transform 150ms. */
+.ds-consult-shortcut { transition: transform 150ms ease, box-shadow 150ms ease; }
+/* .chat-header-action → 開啟新對話: a 5% ink tint, no movement. */
+.ds-consult-newchat.ds-control:active { background-color: #292e2c0d !important; }
+/* Round back buttons where the reference has one (record pages, 關於 sub-pages): .94, 150ms
+   ease-out. The 我的藥物 and 基本資料… editor back buttons have none in the reference. */
+:is(.ds-subpage-back, .ds-ref-subheader-back) {
+    transition: transform 150ms cubic-bezier(0, 0, .2, 1), scale 150ms cubic-bezier(0, 0, .2, 1);
+}
+.ds-subpage-back:active { scale: .94; } /* .ds-ref-subheader-back: transform .94 in me2-local.css */
+/* Generic Button, secondary + danger (dialogs, 重置本機資料): .96 enabled, 150ms ease-out. */
+:is(.ds-btn-secondary, .ds-btn-danger, .ds-ref-danger) {
+    transition: transform 150ms cubic-bezier(0, 0, .2, 1), scale 150ms cubic-bezier(0, 0, .2, 1), background-color 150ms cubic-bezier(0, 0, .2, 1);
+}
+:is(.ds-btn-secondary, .ds-btn-danger):not(:disabled):active { scale: .96; }
+/* Toast 復原 link: .96. */
+.question-undo button { transition: transform 150ms cubic-bezier(0, 0, .2, 1), scale 150ms cubic-bezier(0, 0, .2, 1); }
+.question-undo button:active { scale: .96; }
+@media (prefers-reduced-motion: reduce) {
+    .home-ai-hero:active, .rx .home-ai-hero:active { transform: none; }
+    :is(.ds-subpage-back, .ds-btn-secondary, .ds-btn-danger, .question-undo button):active { scale: none; }
+}

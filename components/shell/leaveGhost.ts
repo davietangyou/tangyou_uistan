@@ -24,6 +24,12 @@ export function leaveGhost(node: HTMLElement, parent: Node | null, ms = 200): vo
         el.removeAttribute('id');
         el.removeAttribute('data-verify');
     }
+    // Cloned radios that keep their group name join the live group and uncheck the
+    // real choice (性別 / 公斤 showed nothing selected); the copy belongs to no group or form.
+    for (const el of Array.from(ghost.querySelectorAll<HTMLElement>('input, select, textarea, button'))) {
+        el.removeAttribute('name');
+        el.removeAttribute('form');
+    }
     parent.appendChild(ghost);
     if (scrolled.length) {
         const copies = ghost.querySelectorAll<HTMLElement>('*');
@@ -37,6 +43,9 @@ export function useLeaveGhost<T extends HTMLElement>(enabled = true, ms = 200) {
     return useCallback((node: T | null) => {
         if (!node || !enabled) return;
         const parent = node.parentNode;
-        return () => leaveGhost(node, node.parentNode ?? parent, ms);
+        const born = performance.now();
+        // A layer that unmounts while its own 240ms entrance is still running is being
+        // re-mounted (the portal moving into the pane layer on first open), not closed.
+        return () => { if (performance.now() - born >= 300) leaveGhost(node, node.parentNode ?? parent, ms); };
     }, [enabled, ms]);
 }

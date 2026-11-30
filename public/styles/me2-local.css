@@ -1,0 +1,64 @@
+/* Hand edits for 我的 (overview, 我的藥物, 關於). me2-ref.css / profile-ref.css are generated. */
+
+/* Pages over 我的: a fixed layer on the app column (the reference swaps its page surface). */
+.rx.ds-ref-page-layer {
+    position: fixed;
+    inset: 0 auto 0 50%;
+    translate: -50% 0;
+    width: min(100vw, var(--shell-column, 520px));
+    z-index: 45;
+    background: var(--color-app-bg, #f5f6f6);
+    color: var(--color-ink, #373531);
+    animation: ds-profile-editor-in .24s cubic-bezier(.2,.8,.2,1) both;
+}
+@media (prefers-reduced-motion: reduce) { .rx.ds-ref-page-layer { animation: none; } }
+html[data-keyboard] .rx.ds-ref-page-layer { bottom: var(--ds-kb-inset, 0px); }
+.rx .ds-ref-page-scroll {
+    height: 100%;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+    padding-top: env(safe-area-inset-top, 0px);
+}
+.rx.ds-med-page .care-page { min-height: 100%; margin-inline: auto; }
+.rx .hidden { display: none; }
+
+/* Reference SubPageHeader (關於): sticky, round 52px back button, card title. */
+.rx .ds-ref-subheader { position: sticky; top: 0; z-index: 10; background: color-mix(in oklab, var(--color-app-bg, #f5f6f6) 95%, transparent); backdrop-filter: blur(4px); }
+.rx .ds-ref-subheader-row { margin-inline: auto; display: flex; max-width: 520px; align-items: center; gap: 12px; padding: 12px 20px; }
+.rx .ds-ref-subheader-back {
+    display: flex; flex-shrink: 0; align-items: center; justify-content: center;
+    width: 52px; height: 52px; border-radius: 9999px; background: var(--color-surface, #fff); color: var(--color-ink, #373531);
+    box-shadow: 0 2px 8px rgba(55, 53, 49, .08); transition: transform .15s ease-out;
+}
+.rx .ds-ref-subheader-back:active { transform: scale(.94); }
+.rx.rx-lf .ds-ref-subheader-back { width: 56px; height: 56px; }
+.rx .ds-ref-subheader-title { min-width: 0; flex: 1; margin: 0; font-size: 20px; font-weight: 600; line-height: 1.5; color: var(--color-ink, #373531); }
+.rx.rx-lf .ds-ref-subheader-title { font-size: 24px; line-height: 32px; }
+
+/* 重置本機資料: the reference DangerButton. */
+.rx .ds-ref-danger {
+    display: inline-flex; width: 100%; align-items: center; justify-content: center; gap: 8px;
+    min-height: 56px; padding: 0 20px; border-radius: 16px; border: 1px solid color-mix(in oklab, #9f1239 30%, transparent);
+    background: #fdecec; color: #9f1239; font-weight: 600; font-size: inherit;
+    transition: transform .15s ease-out, background-color .15s ease-out;
+}
+.rx .ds-ref-danger:active { transform: scale(.96); }
+
+/* 我的藥物 extras (no reference counterpart): photo add block and empty line. */
+.rx .ds-med-scan { display: grid; gap: 10px; }
+.rx .ds-med-scan .care-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 56px; width: 100%; }
+.rx .ds-med-empty { margin: 4px 4px 0; }
+.rx .ds-pf-spin { animation: ds-spin 1s linear infinite; }
+@keyframes ds-spin { to { transform: rotate(360deg); } }
+
+/* 我的 overview: the reference's own 18px gutter and 8px top (cancel the shell's page padding). */
+.rx.ds-me { margin-inline: calc(-1 * var(--ds-page-pad)); margin-top: -10px; font-family: var(--font-sans); }
+
+/* Touch floors (48px, 56px in large type) where the reference goes smaller: med back buttons (51/46px) and 收起/展開 (44px). */
+.rx .med-details-page .med-back-button { width: 48px; height: 48px; min-height: 48px; }
+.rx .med-overview-page .med-list-toggle { min-height: 48px; }
+.rx.rx-lf.ds-med-page .med-back-button, .rx.rx-lf .medication-workflow .med-back-button { width: 56px; height: 56px; min-height: 56px; }
+.rx.rx-lf .med-overview-page .med-list-toggle { min-height: 56px; }
+.rx .medication-workflow.med-details-page .med-secondary-zone > button { min-height: 48px; }
+.rx.rx-lf .medication-workflow.med-details-page .med-secondary-zone > button { min-height: 56px; }

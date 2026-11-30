@@ -18,7 +18,8 @@
 @import url('./native.css'); /* Stage 12 native-app feel: safe areas, touch, press feedback, transitions; must load last. */
 @import url('./consult-ref.css'); /* 問 AI aligned to the reference app (layout and style only). */
 @import url('./questions-ref.css'); /* 問題 tab aligned to the reference app (generated, scoped under .rx). */
+@import url('./me2-ref.css'); /* 我的藥物 / 關於 / saved mark from the reference app (generated, scoped under .rx). */
 @import url('./questions-local.css'); /* 問題 tab hand edits: shell fit, large type, touch floors. */
-@import url('./me-ref.css'); /* 我的 aligned to the reference app (visual only). */
 @import url('./profile-ref.css'); /* Profile editors / first-run setup from the reference app (generated, scoped under .rx). */
 @import url('./profile-local.css'); /* Profile editors: fixed layer, keyboard, touch floors. */
+@import url('./me2-local.css'); /* 我的 pages: layer, sub-page header, reset button. */

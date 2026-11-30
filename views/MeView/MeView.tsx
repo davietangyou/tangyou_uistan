@@ -1,80 +1,143 @@
-import React, {useRef, useState} from 'react';
-import type {UserProfile} from '../../utils/types';
-import {ProfileEditorContext} from '../ProfileShared/formParts';
-import type {MeViewProps} from './types';
-import {useMeViewModel} from './useMeViewModel';
-import {PersonalInfoCard} from './PersonalInfoCard';
-import {DiabetesCard} from './DiabetesCard';
-import {ConditionsCard} from './ConditionsCard';
-import {CaregiverCard} from './CaregiverCard';
-import {LifestyleCard} from './LifestyleCard';
-import {SaveBar} from './SaveBar';
-import {ResetBar} from './ResetBar';
-import {IdentityCard} from './IdentityCard';
+/**
+ * 我的 — the reference MeView: identity card with completion (已完成 n / 5, 已齊全 / 進行中), five section rows that
+ * open the shared profile editors (each saves on its own 儲存, toast 已成功保存修改 and the 已儲存 mark), 我的藥物,
+ * 關於糖友導航, the 繼續首次資料設定 card while setup was left for later, and 重置本機資料.
+ * The old 保存修改 bar is gone: every section saves itself.
+ */
+import React, { useContext, useEffect, useState } from 'react';
+import { AlertTriangle, Check, ChevronRight, Info, Pill, Trash2, User, UserRound, Users, Utensils } from 'lucide-react';
+import type { UserProfile } from '../../utils/types';
+import { View } from '../../utils/types';
+import { clearAllStorage, loadProfileUi, loadSetupState, persistProfileUi, persistSetupState, type ProfileUi } from '../../domain';
+import { appConfirm, flashToast } from '../../components/ui';
+import { ViewActiveContext } from '../../components/shell/viewPane';
+import { RxLargeFont } from '../GlucoseView/parts/DeviceModal';
+import { BasicInfoEditor, CareEditor, ConditionsEditor, DiabetesEditor, DietExerciseEditor } from '../ProfileEditors';
+import type { MeViewProps } from './types';
+import { isComplete, sectionSummary, type SectionId } from './profileOverview';
+import { MedicationPage } from './pages/MedicationPage';
+import { AboutPage } from './pages/AboutPage';
+import { onOpenMePage, takePendingMePage } from './pages/meNav';
 
-export type ProfileGroupId = 'personal' | 'diabetes' | 'conditions' | 'caregiver' | 'lifestyle';
-export interface GroupProps {
-    open: boolean;
-    onToggle: () => void;
+const SECTIONS: { id: SectionId; title: string; icon: typeof User; tint: string; verify: string }[] = [
+    { id: 'basic', title: '基本資料', icon: UserRound, tint: 'profile-tint-green', verify: 'me-open-personal' },
+    { id: 'diabetes', title: '糖尿病相關', icon: Pill, tint: 'profile-tint-blue', verify: 'me-open-diabetes' },
+    { id: 'conditions', title: '長期疾病', icon: AlertTriangle, tint: 'profile-tint-yellow', verify: 'me-open-conditions' },
+    { id: 'care', title: '家庭照顧支持', icon: Users, tint: 'profile-tint-purple', verify: 'me-open-caregiver' },
+    { id: 'diet', title: '飲食與運動', icon: Utensils, tint: 'profile-tint-green', verify: 'me-open-lifestyle' },
+];
+const EDITORS = { basic: BasicInfoEditor, diabetes: DiabetesEditor, conditions: ConditionsEditor, care: CareEditor, diet: DietExerciseEditor };
+
+function SavedFeedback() {
+    return <span role="status" className="saved-feedback" data-status="saved"><Check width={18} height={18} aria-hidden="true" />已儲存</span>;
 }
 
-export const MeView: React.FC<MeViewProps> = (props) => {
-    const vm = useMeViewModel(props);
-    // 分組（只影響顯示，不影響資料）。S4 起每組是目錄行，點入以子頁編輯；預設都不打開。
-    const [openGroups, setOpenGroups] = useState<Record<ProfileGroupId, boolean>>({
-        personal: false,
-        diabetes: false,
-        conditions: false,
-        caregiver: false,
-        lifestyle: false,
-    });
-    // D-b2：進入編輯器時記下當時的檔案；「取消」把它放回去（欄位仍即時寫入）。
-    const snapshots = useRef<Partial<Record<ProfileGroupId, UserProfile>>>({});
-    const group = (id: ProfileGroupId): GroupProps => ({
-        open: openGroups[id],
-        onToggle: () => {
-            if (!openGroups[id]) snapshots.current[id] = vm.profile;
-            setOpenGroups((g) => ({...g, [id]: !g[id]}));
-        },
-    });
-    const editor = {
-        cancel: (id: string) => {
-            const snap = snapshots.current[id as ProfileGroupId];
-            if (snap) vm.setProfile(snap);
-            setOpenGroups((g) => ({...g, [id]: false}));
-        },
-        cancelDisabled: vm.isScanningMed,
+export const MeView: React.FC<MeViewProps> = ({ profile, setProfile, setView, isLargeFont = false }) => {
+    const active = useContext(ViewActiveContext);
+    const [editing, setEditing] = useState<SectionId | null>(null);
+    const [savedSection, setSavedSection] = useState<SectionId | null>(null);
+    const [page, setPage] = useState<'medication' | 'about' | null>(() => takePendingMePage());
+    const [ui, setUi] = useState<ProfileUi>(() => loadProfileUi());
+    const [setupLater, setSetupLater] = useState(() => loadSetupState()?.status === 'later');
+
+    // Kept-alive tab: re-read the UI-only keys each time 我的 is shown (首次設定 may have written them meanwhile).
+    useEffect(() => {
+        if (!active) return;
+        setUi(loadProfileUi());
+        setSetupLater(loadSetupState()?.status === 'later');
+    }, [active]);
+    useEffect(() => onOpenMePage((p) => { setEditing(null); setPage(p); }), []);
+
+    const doneCount = SECTIONS.filter((s) => isComplete(profile, ui, s.id)).length;
+    const allDone = doneCount === SECTIONS.length;
+
+    const save = (next: UserProfile, uiPatch?: Partial<ProfileUi>) => {
+        setProfile(next);
+        if (uiPatch) { const merged = { ...ui, ...uiPatch }; persistProfileUi(merged); setUi(merged); }
+        setSavedSection(editing);
+        setEditing(null);
+        flashToast('已成功保存修改');
+    };
+    const Editor = editing ? EDITORS[editing] : null;
+
+    const resumeSetup = () => {
+        const s = loadSetupState();
+        persistSetupState({ step: s?.step ?? 0, status: 'active' });
+        setView(View.Onboarding);
+    };
+    const reset = () => {
+        void appConfirm('此操作會清除所有個人檔案、健康紀錄及對話紀錄，無法復原。', { title: '重置系統所有資料？', confirmLabel: '確認重置', tone: 'danger' }).then((ok) => {
+            if (ok) { clearAllStorage(); window.location.reload(); }
+        });
     };
 
     return (
-        <div className="ds-root ds-profile">
-            {/* 頂部標題 */}
-            <header className="ds-pf-header">
-                <h2 className="t-h1 ds-page-lead">我的</h2>
-                <p className="t-body t-ink-2">
-                    隨時查看與直接修改您的健康資料，所有變更即時保存，為 AI 提供準確的分析基礎。
-                </p>
-            </header>
-
-            <IdentityCard profile={vm.profile} />
-
-            <ProfileEditorContext.Provider value={editor}>
-                <div className="ds-card ds-pf-directory">
-                    <PersonalInfoCard vm={vm} {...group('personal')} />
-
-                    <DiabetesCard vm={vm} {...group('diabetes')} />
-
-                    <ConditionsCard vm={vm} {...group('conditions')} />
-
-                    <CaregiverCard vm={vm} {...group('caregiver')} />
-
-                    <LifestyleCard vm={vm} {...group('lifestyle')} />
+        <RxLargeFont.Provider value={isLargeFont}>
+            <div className={`rx${isLargeFont ? ' rx-lf' : ''} ds-root ds-me profile-scope profile-overview`}>
+                <div className="profile-overview-content">
+                    <div className="profile-first-screen">
+                        <h1 className="sr-only">個人檔案</h1>
+                        <section className="profile-identity" aria-label="個人資料摘要">
+                            <div className="profile-person">
+                                <span className="profile-avatar" aria-hidden="true"><User width={34} height={34} strokeWidth={1.8} /></span>
+                                <div className="min-w-0">
+                                    <div className="profile-name">{(profile.name || '').trim() || '朋友'}</div>
+                                    <p className="profile-help">已完成 {doneCount} / {SECTIONS.length}</p>
+                                </div>
+                            </div>
+                            <span className="profile-completion-status" data-verify="me-completion">{allDone ? '已齊全' : '進行中'}</span>
+                            <div className="profile-progress-track" role="progressbar" aria-label="個人檔案完成度" aria-valuenow={doneCount} aria-valuemin={0} aria-valuemax={SECTIONS.length}>
+                                <div style={{ width: `${(doneCount / SECTIONS.length) * 100}%` }} />
+                            </div>
+                        </section>
+                        <div className="profile-directory profile-primary-directory" aria-label="健康資料">
+                            {SECTIONS.map(({ id, title, icon: Icon, tint, verify }) => (
+                                <button key={id} type="button" data-verify={verify} onClick={() => { setSavedSection(null); setEditing(id); }}
+                                    className={`profile-directory-row${savedSection === id ? ' ui-local-update' : ''}`}>
+                                    <span className={`profile-directory-icon ${tint}`} aria-hidden="true"><Icon width={28} height={28} /></span>
+                                    <span className="profile-directory-copy">
+                                        <span className="profile-label">{title}</span>
+                                        <span className="profile-help">{sectionSummary(profile, ui, id)}</span>
+                                    </span>
+                                    <span className="profile-directory-end">
+                                        {savedSection === id && <SavedFeedback />}
+                                        <ChevronRight width={22} height={22} aria-hidden="true" />
+                                    </span>
+                                </button>
+                            ))}
+                            <button type="button" className="profile-directory-row" data-verify="me-open-medication" onClick={() => setPage('medication')}>
+                                <span className="profile-directory-icon profile-tint-purple" aria-hidden="true"><Pill width={28} height={28} strokeWidth={1.8} /></span>
+                                <span className="profile-directory-copy">
+                                    <span className="profile-label">我的藥物</span>
+                                    <span className="profile-help">{(profile.medicationDetails || []).length ? `已登記 ${(profile.medicationDetails || []).length} 種藥物` : '管理藥物清單'}</span>
+                                </span>
+                                <span className="profile-directory-end"><ChevronRight width={22} height={22} aria-hidden="true" /></span>
+                            </button>
+                        </div>
+                    </div>
+                    <div className="profile-more-content">
+                        <div className="profile-directory" aria-label="應用程式資訊">
+                            <button type="button" className="profile-directory-row" data-verify="me-open-about" onClick={() => setPage('about')}>
+                                <span className="profile-directory-icon profile-tint-blue" aria-hidden="true"><Info width={28} height={28} strokeWidth={1.8} /></span>
+                                <span className="profile-directory-copy"><span className="profile-label">關於糖友導航</span></span>
+                                <span className="profile-directory-end"><ChevronRight width={22} height={22} aria-hidden="true" /></span>
+                            </button>
+                        </div>
+                        {setupLater && (
+                            <section className="profile-section profile-resume-card">
+                                <h2 className="profile-section-title">首次資料設定未完成</h2>
+                                <button type="button" onClick={resumeSetup} className="profile-setup-later" data-verify="me-resume-setup">繼續首次資料設定</button>
+                            </section>
+                        )}
+                        <button type="button" className="ds-ref-danger" onClick={reset} data-verify="me-reset">
+                            <Trash2 width={22} height={22} aria-hidden="true" />重置本機資料
+                        </button>
+                    </div>
                 </div>
-            </ProfileEditorContext.Provider>
-
-            <SaveBar vm={vm} />
-
-            <ResetBar vm={vm} />
-        </div>
+                {Editor && <Editor key={editing} profile={profile} ui={ui} onBack={() => setEditing(null)} onSave={(next, uiPatch) => save(next, uiPatch)} />}
+                {page === 'medication' && <MedicationPage profile={profile} setProfile={setProfile} large={isLargeFont} onClose={() => setPage(null)} />}
+                {page === 'about' && <AboutPage onClose={() => setPage(null)} />}
+            </div>
+        </RxLargeFont.Provider>
     );
 };

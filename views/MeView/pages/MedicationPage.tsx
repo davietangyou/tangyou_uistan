@@ -1,0 +1,237 @@
+/**
+ * 我的藥物 — the reference MedicationView's overview, 新增藥物 (藥物資料) and 藥物詳情 screens over our existing
+ * medication list. Writes exactly what the old 糖尿病相關信息 card wrote: medicationDetails [{name, dosage, usage}]
+ * plus the medications name string; names come from the same HA list or free text, and 拍照辨識 is the same request.
+ * Trust hold: no manual 服用備註 / 規格 fields and no reminders (see summary-for-davie).
+ */
+import { useMemo, useState } from 'react';
+import { Camera, ChevronDown, ChevronLeft, ChevronRight, Clock3, Loader2, Pill, Plus, Trash2 } from 'lucide-react';
+import type { UserProfile } from '../../../utils/types';
+import { HK_HA_MEDICATION_GROUPS } from '../../../utils/constants';
+import { confirmThen, flashToast } from '../../../components/ui';
+import { DeviceModal } from '../../GlucoseView/parts/DeviceModal';
+import { VirtualWheelColumn } from '../../GlucoseView/parts/RecordDateTimePicker';
+import { PageLayer, useNestedBack } from './PageLayer';
+import { useMedicationScan } from './useMedicationScan';
+
+type Med = NonNullable<UserProfile['medicationDetails']>[number];
+type Screen = { kind: 'overview' } | { kind: 'add' } | { kind: 'details'; index: number };
+
+const CATALOG = HK_HA_MEDICATION_GROUPS.flatMap((g) => g.meds.map((m) => ({ name: m.name, label: m.label })));
+const WHEEL_ITEMS = [{ id: '-1', label: '請選擇藥物' }, ...CATALOG.map((m, i) => ({ id: String(i), label: m.label }))];
+
+function withMeds(profile: UserProfile, meds: Med[]): UserProfile {
+    return { ...profile, medicationDetails: meds, medications: meds.map((m) => m.name).join('、') };
+}
+
+function Badge({ tone = 'peach' }: { tone?: 'peach' | 'sage' | 'lilac' }) {
+    return <span className={`med-icon-badge med-icon-${tone}`} aria-hidden="true"><Pill width={24} height={24} strokeWidth={1.8} /></span>;
+}
+
+function PageHeader({ title, intro, onBack }: { title: string; intro: string; onBack: () => void }) {
+    return (
+        <header className="med-page-header">
+            <button type="button" className="med-back-button" onClick={onBack} data-verify="page-back">
+                <ChevronLeft width={25} height={25} aria-hidden="true" /><span>返回</span>
+            </button>
+            <div className="med-page-heading">
+                <h1 tabIndex={-1}>{title}</h1>
+                <p>{intro}</p>
+            </div>
+        </header>
+    );
+}
+
+function NamePicker({ value, onConfirm, large }: { value: string; onConfirm: (name: string) => void; large: boolean }) {
+    const [open, setOpen] = useState(false);
+    const [manual, setManual] = useState(false);
+    const [candidate, setCandidate] = useState('-1');
+    const [custom, setCustom] = useState('');
+    const [error, setError] = useState('');
+    const openSheet = () => {
+        const i = CATALOG.findIndex((m) => m.name === value);
+        setCandidate(String(i));
+        setManual(!!value && i === -1);
+        setCustom(value);
+        setError('');
+        setOpen(true);
+    };
+    const done = () => {
+        const name = manual ? custom.trim() : CATALOG[Number(candidate)]?.name || '';
+        if (!name) { setError(manual ? '請填寫藥物名稱。' : '請先選擇藥物，或自行輸入。'); return; }
+        onConfirm(name);
+        setOpen(false);
+    };
+    return (
+        <>
+            <div className="care-field">
+                <span id="med-name-label">藥物名稱</span>
+                <button type="button" className="med-unit-trigger med-name-trigger" aria-labelledby="med-name-label med-name-value" aria-haspopup="dialog" aria-expanded={open} onClick={openSheet} data-verify="med-name">
+                    <span id="med-name-value" className={!value ? 'med-name-placeholder' : undefined}>{CATALOG.find((m) => m.name === value)?.label || value || '輸入藥物名稱'}</span>
+                    <ChevronDown width={21} height={21} aria-hidden="true" />
+                </button>
+            </div>
+            <DeviceModal open={open} onClose={() => setOpen(false)} label="med-name-title" className="med-name-sheet medication-picker-theme">
+                <div className="med-name-content">
+                    <div className="med-name-header">
+                        <button type="button" onClick={() => setOpen(false)}>取消</button>
+                        <h2 id="med-name-title">{manual ? '自行輸入藥物' : '選擇藥物'}</h2>
+                        <button type="button" onClick={done} data-verify="med-name-done">完成</button>
+                    </div>
+                    {manual ? (
+                        <div className="care-field med-name-custom">
+                            <span>藥物名稱</span>
+                            <div className="med-name-input-row">
+                                <input aria-label="藥物名稱" value={custom} maxLength={200} autoComplete="off" placeholder="輸入藥物名稱" aria-invalid={!!error}
+                                    onChange={(e) => { setCustom(e.target.value); setError(''); }} data-verify="med-name-input" />
+                            </div>
+                            {error && <span role="alert" className="med-name-error">{error}</span>}
+                        </div>
+                    ) : (
+                        <div className="med-name-wheel">
+                            <VirtualWheelColumn items={WHEEL_ITEMS} selectedId={candidate} onSelect={setCandidate} instanceKey={0} label="藥物名單" itemHeight={large ? 132 : 100} visibleItems={3} />
+                        </div>
+                    )}
+                    {!manual && error && <p role="alert" className="med-name-error">{error}</p>}
+                    <button type="button" className={`med-name-mode${manual ? '' : ' med-name-manual-entry'}`} onClick={() => { setManual(!manual); setError(''); }} data-verify="med-name-mode">
+                        {manual ? '返回藥物名單' : '找不到藥物？自行輸入'}
+                    </button>
+                </div>
+            </DeviceModal>
+        </>
+    );
+}
+
+export function MedicationPage({ profile, setProfile, large, onClose }: { profile: UserProfile; setProfile: (p: UserProfile) => void; large: boolean; onClose: () => void }) {
+    const [screen, setScreen] = useState<Screen>({ kind: 'overview' });
+    const [collapsed, setCollapsed] = useState(false);
+    const [name, setName] = useState('');
+    const [nameError, setNameError] = useState('');
+    const meds = useMemo(() => profile.medicationDetails || [], [profile.medicationDetails]);
+    const scan = useMedicationScan(profile, setProfile);
+    const toOverview = useNestedBack(screen.kind !== 'overview', () => setScreen({ kind: 'overview' }));
+
+    const save = () => {
+        const n = name.trim();
+        if (!n) { setNameError('請填寫藥物名稱。'); return; }
+        if (meds.some((m) => m.name === n)) flashToast('這款藥物已在清單中。');
+        else { setProfile(withMeds(profile, [...meds, { name: n, dosage: '', usage: '' }])); flashToast('已儲存藥物資料。'); }
+        setScreen({ kind: 'overview' });
+    };
+
+    const scanInput = (
+        <input type="file" accept="image/*" capture="environment" ref={scan.fileInputRef} className="hidden" onChange={scan.handleMedPhotoUpload} />
+    );
+
+    return (
+        <PageLayer onClose={onClose} label="我的藥物" className="ds-med-page">
+            {({ back }) => {
+                if (screen.kind === 'add') return (
+                    <div className="ds-ref-page-scroll">
+                        <div className="care-page medication-workflow med-wizard-page med-basic-edit-page">
+                            <header className="med-wizard-header">
+                                <button type="button" className="med-back-button" onClick={toOverview} data-verify="page-back">
+                                    <ChevronLeft width={25} height={25} aria-hidden="true" /><span>返回</span>
+                                </button>
+                                <div><p>新增藥物</p><h1 tabIndex={-1}>藥物資料</h1></div>
+                            </header>
+                            <section className="med-wizard-context">
+                                <span aria-hidden="true"><Pill width={24} height={24} strokeWidth={1.8} /></span>
+                                <div><strong>{name ? (CATALOG.find((m) => m.name === name)?.label || name) : '尚未命名的藥物'}</strong><small>選擇或填寫藥名即可儲存</small></div>
+                            </section>
+                            <form noValidate className="med-basic-edit-form" onSubmit={(e) => { e.preventDefault(); save(); }}>
+                                <section className="med-wizard-card">
+                                    <NamePicker value={name} onConfirm={(n) => { setName(n); setNameError(''); }} large={large} />
+                                    {nameError && <p role="alert" className="med-name-error">{nameError}</p>}
+                                    <div className="care-field ds-med-scan">
+                                        <span>或拍照加入</span>
+                                        <p className="care-muted">拍攝醫院藥袋或藥盒標籤，AI 會辨識藥物名稱並加入清單，請核對結果。</p>
+                                        {scanInput}
+                                        <button type="button" className="care-secondary" disabled={scan.isScanningMed} onClick={() => scan.fileInputRef.current?.click()} data-verify="med-scan">
+                                            {scan.isScanningMed ? <><Loader2 className="ds-pf-spin" width={21} height={21} aria-hidden="true" /><span>AI 正在辨識藥袋上的藥物資訊...</span></>
+                                                : <><Camera width={21} height={21} aria-hidden="true" /><span>拍照 / 上傳藥物照片</span></>}
+                                        </button>
+                                        {scan.scanFeedback && <p className={scan.scanFeedback.type === 'success' ? 'care-muted' : 'care-warning'} role="status">{scan.scanFeedback.message}</p>}
+                                    </div>
+                                </section>
+                                <footer className="med-wizard-actions">
+                                    <button type="button" className="med-wizard-secondary" onClick={toOverview}>取消</button>
+                                    <button type="submit" className="med-wizard-primary" data-verify="med-save">儲存藥物</button>
+                                </footer>
+                            </form>
+                        </div>
+                    </div>
+                );
+                if (screen.kind === 'details' && meds[screen.index]) {
+                    const med = meds[screen.index];
+                    const idx = screen.index;
+                    return (
+                        <div className="ds-ref-page-scroll">
+                            <div className="care-page medication-workflow med-details-page">
+                                <PageHeader title="藥物詳情" intro="查看這款藥物的資料。" onBack={toOverview} />
+                                <section className="med-detail-hero">
+                                    <div className="med-detail-identity">
+                                        <Badge />
+                                        <div>
+                                            <p className="care-eyebrow">已登記藥物</p>
+                                            <h2>{med.name}</h2>
+                                            {med.dosage && <p>{med.dosage}</p>}
+                                        </div>
+                                    </div>
+                                    {med.usage && <p className="med-detail-advice"><Clock3 size={21} strokeWidth={1.8} aria-hidden="true" /><span>{med.usage}</span></p>}
+                                </section>
+                                <section className="med-secondary-zone" aria-label="其他藥物操作">
+                                    <button type="button" className="care-danger" data-verify="med-delete" onClick={() => confirmThen(`刪除「${med.name}」？`, '刪除後要重新輸入或拍照辨識。', '刪除', () => {
+                                        setProfile(withMeds(profile, meds.filter((_, i) => i !== idx)));
+                                        setScreen({ kind: 'overview' });
+                                        flashToast('已刪除藥物。');
+                                    })}>
+                                        <span className="med-action-label"><Trash2 width={21} height={21} aria-hidden="true" />刪除藥物</span>
+                                    </button>
+                                </section>
+                            </div>
+                        </div>
+                    );
+                }
+                return (
+                    <div className="ds-ref-page-scroll">
+                        <div className="care-page medication-workflow med-overview-page">
+                            <PageHeader title="我的藥物" intro="記錄正在使用的藥物，方便覆診時向醫生說明。" onBack={back} />
+                            <button type="button" className="med-add-button" onClick={() => { setName(''); setNameError(''); scan.setScanFeedback(null); setScreen({ kind: 'add' }); }} data-verify="med-add">
+                                <span className="med-add-symbol" aria-hidden="true"><Plus width={28} height={28} /></span>
+                                <span>新增藥物</span>
+                                <ChevronRight className="med-add-chevron" width={22} height={22} aria-hidden="true" />
+                            </button>
+                            {meds.length > 0 ? (
+                                <section className="med-list-section">
+                                    <div className="med-list-heading">
+                                        <div><h2>我的藥物<span> · {meds.length} 項</span></h2></div>
+                                        {meds.length > 1 && (
+                                            <button type="button" className="med-list-toggle" aria-expanded={!collapsed} aria-controls="medication-overview-list" onClick={() => setCollapsed(!collapsed)}>
+                                                <span>{collapsed ? '展開' : '收起'}</span><ChevronDown width={20} height={20} aria-hidden="true" />
+                                            </button>
+                                        )}
+                                    </div>
+                                    <div id="medication-overview-list" className="medication-card-list" data-collapsed={collapsed} data-multiple={meds.length > 1}>
+                                        {meds.map((m, i) => (
+                                            <button type="button" key={`${m.name}-${i}`} className="care-medication-card med-overview-card" onClick={() => setScreen({ kind: 'details', index: i })} data-verify="med-card">
+                                                <Badge />
+                                                <span className="med-overview-copy">
+                                                    <strong>{m.name}</strong>
+                                                    <span>{m.usage || '已登記藥物資料'}</span>
+                                                </span>
+                                                <span className="med-card-destination"><span>查看詳情</span><ChevronRight width={20} height={20} aria-hidden="true" /></span>
+                                            </button>
+                                        ))}
+                                    </div>
+                                </section>
+                            ) : (
+                                <p className="care-muted ds-med-empty">尚未登記任何藥物。按「新增藥物」選擇或拍照加入。</p>
+                            )}
+                        </div>
+                    </div>
+                );
+            }}
+        </PageLayer>
+    );
+}

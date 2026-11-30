@@ -1,6 +1,7 @@
 import {Pill} from 'lucide-react';
 import {View} from '../../utils/types';
 import type {HomeViewModel} from './useHomeViewModel';
+import {openMePage} from '../MeView/pages/meNav';
 
 /**
  * 今日服藥 — read-only summary (owner decision 2026-11-28), drawn as the
@@ -39,7 +40,7 @@ export function TodayMedicationCard({vm}: {vm: HomeViewModel}) {
                 {unit && <small>{unit}</small>}
             </p>
             <p className="home-summary-hint">{hint}</p>
-            <button type="button" className="home-summary-action" onClick={() => setView(View.Me)}>
+            <button type="button" className="home-summary-action" data-verify="home-meds-open" onClick={() => { openMePage('medication'); setView(View.Me); }}>
                 {medications.length ? '查看全部' : '管理藥物'}
             </button>
         </section>

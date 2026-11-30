@@ -367,7 +367,7 @@ html[data-subpages] .ds-shell-mic {
 
 /* Profile editors and 首次設定 (reference): the voice button sits in the corner, 16px up, over the end of
    the full-width 稍後填寫 / 儲存 bar, as the reference app places it. */
-html:has(.ds-profile-editor-layer) .ds-shell-mic {
+html:has(.ds-profile-editor-layer, .ds-ref-page-layer) .ds-shell-mic {
     bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
 }
 

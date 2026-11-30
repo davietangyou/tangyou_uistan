@@ -1,14 +1,12 @@
+/**
+ * 拍照辨識藥物 — moved unchanged from useMeViewModel (S-stage 我的): same request (recognizeMedicationsFromImage),
+ * same merge into medicationDetails / medications, same messages. Only its place on screen changed (我的藥物).
+ */
 import {useRef, useState} from 'react';
-import type {UserProfile} from '../../utils/types';
-import type {MeViewProps} from './types';
-import {recognizeMedicationsFromImage} from '../../services/geminiService';
-import {calculateBmi, calculateExerciseFromHabits, profileWithHeight, profileWithWeight, profileWithWeightUnit, updateConditionDetail} from '../../domain';
+import type {UserProfile} from '../../../utils/types';
+import {recognizeMedicationsFromImage} from '../../../services/geminiService';
 
-export function useMeViewModel({ profile, setProfile, setView, isLargeFont = false }: MeViewProps) {
-    // 自訂藥物輸入狀態
-    const [customMedName, setCustomMedName] = useState<string>('');
-    // 保存成功提示狀態
-    const [saveSuccess, setSaveSuccess] = useState<boolean>(false);
+export function useMedicationScan(profile: UserProfile, setProfile: (p: UserProfile) => void) {
     // 拍照辨識藥物狀態
     const [isScanningMed, setIsScanningMed] = useState<boolean>(false);
     const [scanFeedback, setScanFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
@@ -94,65 +92,5 @@ export function useMeViewModel({ profile, setProfile, setView, isLargeFont = fal
         }
     };
 
-    // 計算 BMI
-
-    const handleHeightChange = (val: string) => {
-        setProfile(profileWithHeight(profile, val));
-    };
-
-    const handleWeightChange = (val: string) => {
-        setProfile(profileWithWeight(profile, val));
-    };
-
-    const handleWeightUnitChange = (unit: 'kg' | 'lb') => {
-        setProfile(profileWithWeightUnit(profile, unit));
-    };
-
-    const handleUpdateConditionDetail = (conditionId: string, field: 'years' | 'specificName', value: string) => {
-        setProfile(updateConditionDetail(profile, conditionId, field, value));
-    };
-
-    const toggleConditionLocal = (id: string) => {
-        let current = [...(profile.conditions || [])];
-        if (id === 'NONE') {
-            current = ['NONE'];
-        } else {
-            current = current.filter(c => c !== 'NONE');
-            if (current.includes(id)) {
-                current = current.filter(c => c !== id);
-            } else {
-                current.push(id);
-            }
-        }
-        setProfile({ ...profile, conditions: current });
-    };
-
-    const hasOtherCondition = (profile.conditions || []).includes('OT');
-
-    return {
-        profile,
-        setProfile,
-        setView,
-        isLargeFont,
-        customMedName,
-        setCustomMedName,
-        saveSuccess,
-        setSaveSuccess,
-        isScanningMed,
-        setIsScanningMed,
-        scanFeedback,
-        setScanFeedback,
-        fileInputRef,
-        handleMedPhotoUpload,
-        handleHeightChange,
-        handleWeightChange,
-        handleWeightUnitChange,
-        handleUpdateConditionDetail,
-        toggleConditionLocal,
-        hasOtherCondition,
-        calculateBmi,
-        calculateExerciseFromHabits
-    };
+    return {isScanningMed, scanFeedback, setScanFeedback, fileInputRef, handleMedPhotoUpload};
 }
-
-export type MeViewModel = ReturnType<typeof useMeViewModel>;

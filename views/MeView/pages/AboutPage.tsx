@@ -76,6 +76,7 @@ export function AboutPage({ onClose }: { onClose: () => void }) {
                                 </div>
                                 <dl className="profile-section about-metadata">
                                     <div><dt>版本</dt><dd>{APP_VERSION}</dd></div>
+                                    <div><dt>開發者團隊</dt><dd></dd></div>
                                 </dl>
                                 {/* O3: the locked disclaimer, visible here (the shell footer is hidden on every tab). */}
                                 <Disclaimer className="about-disclaimer" />

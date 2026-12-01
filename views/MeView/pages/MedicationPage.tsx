@@ -2,12 +2,14 @@
  * 我的藥物 — the reference MedicationView's overview, 新增藥物 (藥物資料) and 藥物詳情 screens over our existing
  * medication list. Writes exactly what the old 糖尿病相關信息 card wrote: medicationDetails [{name, dosage, usage}]
  * plus the medications name string; names come from the same HA list or free text, and 拍照辨識 is the same request.
- * Trust hold: no manual 服用備註 / 規格 fields and no reminders (see summary-for-davie).
+ * Trust hold: no manual 服用備註 / 規格 fields (see summary-for-davie).
+ * Reminder chips on the cards are display-only, read from dia_reminders_v2; no scheduler and no writes.
  */
 import { useMemo, useRef, useState } from 'react';
 import { leaveGhost } from '../../../components/shell/leaveGhost';
 import { Camera, ChevronDown, ChevronLeft, ChevronRight, Clock3, Loader2, Pill, Plus, Trash2 } from 'lucide-react';
-import type { UserProfile } from '../../../utils/types';
+import type { MedicationReminder, UserProfile } from '../../../utils/types';
+import { loadReminders } from '../../../domain';
 import { HK_HA_MEDICATION_GROUPS } from '../../../utils/constants';
 import { confirmThen, flashToast } from '../../../components/ui';
 import { DeviceModal } from '../../GlucoseView/parts/DeviceModal';
@@ -23,6 +25,25 @@ const WHEEL_ITEMS = [{ id: '-1', label: '請選擇藥物' }, ...CATALOG.map((m, 
 
 function withMeds(profile: UserProfile, meds: Med[]): UserProfile {
     return { ...profile, medicationDetails: meds, medications: meds.map((m) => m.name).join('、') };
+}
+
+/** Display-only: times already stored for this medicine name, if any. Does not write. */
+function timesFor(name: string, reminders: MedicationReminder[]): string[] {
+    return reminders
+        .filter((r) => r.name === name && typeof r.time === 'string' && r.time)
+        .map((r) => r.time)
+        .sort((a, b) => a.localeCompare(b));
+}
+
+function ReminderBadge({ name, reminders }: { name: string; reminders: MedicationReminder[] }) {
+    const times = timesFor(name, reminders);
+    const set = times.length > 0;
+    const label = set ? ('每天 · ' + times.join('、')) : '未設定提醒';
+    return (
+        <span className="med-chip-row">
+            <span className={`med-summary-chip ${set ? 'is-active' : 'is-neutral'}`}>{label}</span>
+        </span>
+    );
 }
 
 /** The reference capsule (icons.tsx PillIcon), used on the 藥物詳情 hero. */
@@ -129,6 +150,11 @@ export function MedicationPage({ profile, setProfile, large, onClose }: { profil
     const [name, setName] = useState('');
     const [nameError, setNameError] = useState('');
     const meds = useMemo(() => profile.medicationDetails || [], [profile.medicationDetails]);
+    const reminders = useMemo(
+        () => loadReminders<MedicationReminder>([])
+            .filter((r) => r && typeof r.time === 'string' && typeof r.name === 'string'),
+        [],
+    );
     const scan = useMedicationScan(profile, setProfile);
     const toOverview = useNestedBack(screen.kind !== 'overview', () => setScreen({ kind: 'overview' }));
 
@@ -199,6 +225,7 @@ export function MedicationPage({ profile, setProfile, large, onClose }: { profil
                                             {med.dosage && <p>{med.dosage}</p>}
                                         </div>
                                     </div>
+                                    <ReminderBadge name={med.name} reminders={reminders} />
                                     {med.usage && <p className="med-detail-advice"><Clock3 size={21} strokeWidth={1.8} aria-hidden="true" /><span>{med.usage}</span></p>}
                                 </section>
                                 <section className="med-secondary-zone" aria-label="其他藥物操作">
@@ -240,6 +267,7 @@ export function MedicationPage({ profile, setProfile, large, onClose }: { profil
                                                 <span className="med-overview-copy">
                                                     <strong>{m.name}</strong>
                                                     <span>{m.usage || '已登記藥物資料'}</span>
+                                                    <ReminderBadge name={m.name} reminders={reminders} />
                                                 </span>
                                                 <span className="med-card-destination"><span>查看詳情</span><ChevronRight width={20} height={20} aria-hidden="true" /></span>
                                             </button>

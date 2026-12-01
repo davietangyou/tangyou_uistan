@@ -105,3 +105,10 @@ html[data-keyboard] .rx.ds-ref-page-layer { bottom: var(--ds-kb-inset, 0px); }
     background: var(--med-field-green);
     color: #171c23;
 }
+
+/* D11: reference uses .is-neutral (dark ink on #efeeeb) for 未設定提醒. */
+.rx .med-summary-chip.is-neutral,
+.rx.med-summary-chip.is-neutral {
+    color: #171c23;
+    background: #efeeeb;
+}

@@ -3,6 +3,11 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Check, Mic, Square, Trash2 } from 'lucide-react';
 import { BottomSheet } from '../../components/ui';
 
+const VOICE_OPENING = '正在開啟語音輸入，如瀏覽器詢問，請允許使用麥克風。';
+const VOICE_LISTENING = '正在聆聽，請說出您想問的問題⋯';
+/** 語音結束後收起「正在開啟／正在聆聽」，保留結果或錯誤提示。 */
+const clearPendingVoiceNote = (note: string | null) => (note === VOICE_OPENING || note === VOICE_LISTENING ? null : note);
+
 export function QuestionEditorSheet({
     open,
     title,
@@ -51,6 +56,7 @@ export function QuestionEditorSheet({
         } catch { /* ignore */ }
         recognitionRef.current = null;
         setListening(false);
+        setVoiceNote(clearPendingVoiceNote);
     };
 
     useEffect(() => {
@@ -96,7 +102,7 @@ export function QuestionEditorSheet({
             recognition.interimResults = false;
             recognition.onstart = () => {
                 setListening(true);
-                setVoiceNote('正在聆聽，請說出您想問的問題⋯');
+                setVoiceNote(VOICE_LISTENING);
             };
             recognition.onresult = (event: any) => {
                 const transcript = event?.results?.[0]?.[0]?.transcript?.trim();
@@ -107,16 +113,23 @@ export function QuestionEditorSheet({
                     setVoiceNote('已將語音轉成文字，可核對或修改後儲存。');
                 }
             };
-            recognition.onerror = () => {
+            recognition.onerror = (event: any) => {
                 setListening(false);
-                setVoiceNote('未能辨識語音，請再試一次或直接打字。');
+                const denied = event?.error === 'not-allowed' || event?.error === 'service-not-allowed';
+                setVoiceNote(denied
+                    ? '未獲允許使用麥克風，請直接打字。'
+                    : '未能辨識語音，請再試一次或直接打字。');
             };
             recognition.onend = () => {
                 recognitionRef.current = null;
                 setListening(false);
+                setVoiceNote(clearPendingVoiceNote);
             };
             recognitionRef.current = recognition;
             recognition.start();
+            // 按下即見「停止」與提示：等待麥克風權限期間也不會像沒反應（onstart 再換成「正在聆聽」）
+            setListening(true);
+            setVoiceNote(VOICE_OPENING);
         } catch {
             setListening(false);
             setVoiceNote('暫未能啟動語音輸入，請直接打字。');

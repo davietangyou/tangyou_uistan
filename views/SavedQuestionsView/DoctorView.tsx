@@ -3,11 +3,12 @@
  * 專注顯示近期關鍵數據（最新 HbA1c、近 30 天血糖範圍與低血糖次數）與「覆診問題清單」，
  * 方便長者直接遞手機給醫生查閱，並支援本機列印及分享。
  */
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronLeft } from 'lucide-react';
 import type { GlucoseRecord, HbA1cRecord } from '../../utils/types';
 import { overlayRoot } from '../../components/shell/overlayRoot';
+import { Toast } from '../../components/ui';
 
 const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 const HYPO_THRESHOLD = 4.0;
@@ -124,6 +125,14 @@ export function DoctorView({
         return { latestHbA1c, glucose30, latestOldGlucose };
     }, [glucoseRecords, hba1cRecords]);
 
+    // 分享結果提示放在本頁之內（本頁疊在全域提示之上，全域提示會被遮住）
+    const [shareNote, setShareNote] = useState<{ tone: 'success' | 'warn'; text: string } | null>(null);
+    useEffect(() => {
+        if (!shareNote) return;
+        const t = window.setTimeout(() => setShareNote(null), 4200);
+        return () => window.clearTimeout(t);
+    }, [shareNote]);
+
     const share = async () => {
         const lines: string[] = [
             '【近期關鍵數據】',
@@ -140,10 +149,21 @@ export function DoctorView({
                 : ['暫未加入覆診問題']),
         ];
         const text = lines.join('\n');
+        if (navigator.share) {
+            try {
+                await navigator.share({ title: '給醫生查看', text });
+                return;
+            } catch (e) {
+                if ((e as { name?: string })?.name === 'AbortError') return; /* 使用者取消分享 */
+                // 系統分享不可用（例如未獲允許）：改為複製摘要
+            }
+        }
         try {
-            if (navigator.share) await navigator.share({ title: '給醫生查看', text });
-            else await navigator.clipboard.writeText(text);
-        } catch { /* 使用者取消分享 */ }
+            await navigator.clipboard.writeText(text);
+            setShareNote({ tone: 'success', text: '已複製摘要，可貼上傳給醫生或家人。' });
+        } catch {
+            setShareNote({ tone: 'warn', text: '未能分享或複製摘要，請直接把這一頁給醫生查看。' });
+        }
     };
 
     return createPortal(
@@ -248,6 +268,7 @@ export function DoctorView({
                     <span>分享</span>
                 </button>
             </footer>
+            {shareNote && <Toast tone={shareNote.tone} className="print:hidden">{shareNote.text}</Toast>}
         </div>,
         overlayRoot(),
     );

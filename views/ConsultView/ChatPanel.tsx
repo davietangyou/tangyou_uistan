@@ -94,7 +94,7 @@ export function ChatPanel({vm}: {vm: ConsultViewModel}) {
                         <div className="ds-consult-loading" role="status" aria-live="polite">
                             <p className="t-body-strong ds-consult-loading-text">
                                 <Icon name="loading" className="ds-consult-spin" />
-                                <span>正在為您查詢控糖指引與醫學建議，請稍候...</span>
+                                <span>正在為您整理個人控糖建議，請稍候</span>
                             </p>
                             <div className="ds-consult-skeleton" aria-hidden="true">
                                 <span></span>

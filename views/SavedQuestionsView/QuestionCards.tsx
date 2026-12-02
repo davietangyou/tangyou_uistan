@@ -45,7 +45,7 @@ export function ClinicQuestionCard({
                     data-verify="q-move-out"
                     data-verify-id={String(index)}
                 >
-                    <span>移出</span>
+                    <span>移出清單</span>
                 </button>
             </div>
         </li>

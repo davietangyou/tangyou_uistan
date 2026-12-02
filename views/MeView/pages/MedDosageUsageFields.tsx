@@ -34,12 +34,37 @@ function composeUsage(freq: string, timing: string, extra: string): string {
     return [freq, timing, extra].filter(Boolean).join('・');
 }
 
+/** A dosage that is only a unit (e.g. 「mg」 left after tapping a unit key): the number was never typed. 「半粒」 is a whole value. */
+export function isUnitOnlyDosage(dosage: string): boolean {
+    return /^(mg|粒|單位|ml)$/i.test(dosage.trim());
+}
+
+/**
+ * Fill-in merge for re-adding a medication already on the list: the parts the user picked this time
+ * (frequency, timing, free text) replace those parts only; the parts left empty keep the stored ones.
+ * Returns null when the stored text is not in the tag-composed shape (free text, e.g. from a photo
+ * scan), so it is never split and rejoined silently; the caller then keeps it as it is.
+ */
+export function mergeUsage(stored: string, next: string): string | null {
+    const prev = stored.trim();
+    const incoming = next.trim();
+    if (!prev) return incoming;
+    if (!incoming) return prev;
+    const old = parseUsageParts(prev);
+    const normalizedPrev = prev.replace(/[・·、,，\s]+/g, '・').replace(/^・+|・+$/g, '');
+    if (composeUsage(old.freq, old.timing, old.extra) !== normalizedPrev) return null;
+    const add = parseUsageParts(incoming);
+    return composeUsage(add.freq || old.freq, add.timing || old.timing, add.extra || old.extra);
+}
+
 export interface MedDosageUsageFieldsProps {
     dosage: string;
     onDosageChange: (value: string) => void;
     usage: string;
     onUsageChange: (value: string) => void;
     idPrefix: string;
+    /** Shown under the dosage keys (e.g. a unit without its number). */
+    dosageError?: string;
 }
 
 /**
@@ -52,6 +77,7 @@ export function MedDosageUsageFields({
     usage,
     onUsageChange,
     idPrefix,
+    dosageError,
 }: MedDosageUsageFieldsProps) {
     const dosageInputRef = useRef<HTMLInputElement>(null);
     const { freq: selectedFreq, timing: selectedTiming, extra: usageExtra } = parseUsageParts(usage);
@@ -138,6 +164,8 @@ export function MedDosageUsageFields({
                     autoComplete="off"
                     placeholder="例：500mg、1粒、10單位"
                     data-verify="med-dosage-input"
+                    aria-invalid={dosageError ? true : undefined}
+                    aria-describedby={dosageError ? `${idPrefix}-dosage-err` : undefined}
                     onChange={(e) => onDosageChange(e.target.value)}
                 />
                 <div className="ds-med-chip-row" role="group" aria-label="常用劑量單位快速鍵">
@@ -157,6 +185,7 @@ export function MedDosageUsageFields({
                         );
                     })}
                 </div>
+                {dosageError && <p role="alert" id={`${idPrefix}-dosage-err`} className="med-name-error">{dosageError}</p>}
             </div>
 
             {/* 服用方式／頻率（選填） */}

@@ -14,13 +14,15 @@ import { DeviceModal } from '../../GlucoseView/parts/DeviceModal';
 import { VirtualWheelColumn } from '../../GlucoseView/parts/RecordDateTimePicker';
 import { PageLayer, useNestedBack } from './PageLayer';
 import { useMedicationScan } from './useMedicationScan';
-import { MedDosageUsageFields } from './MedDosageUsageFields';
+import { isUnitOnlyDosage, MedDosageUsageFields, mergeUsage } from './MedDosageUsageFields';
 
 type Med = NonNullable<UserProfile['medicationDetails']>[number];
 type Screen = { kind: 'overview' } | { kind: 'add' } | { kind: 'details'; index: number };
 
 const CATALOG = HK_HA_MEDICATION_GROUPS.flatMap((g) => g.meds.map((m) => ({ name: m.name, label: m.label })));
 const WHEEL_ITEMS = [{ id: '-1', label: '請選擇藥物' }, ...CATALOG.map((m, i) => ({ id: String(i), label: m.label }))];
+
+const DOSAGE_NUMBER_HINT = '請在單位前補上數字（例如 500mg），或清空劑量。';
 
 function withMeds(profile: UserProfile, meds: Med[]): UserProfile {
     return { ...profile, medicationDetails: meds, medications: meds.map((m) => m.name).join('、') };
@@ -133,12 +135,14 @@ export function MedicationPage({ profile, setProfile, large, onClose }: { profil
     const [dosage, setDosage] = useState('');
     const [usage, setUsage] = useState('');
     const [nameError, setNameError] = useState('');
+    const [dosageError, setDosageError] = useState('');
 
     // Edit (details) form state
     const [editName, setEditName] = useState('');
     const [editDosage, setEditDosage] = useState('');
     const [editUsage, setEditUsage] = useState('');
     const [editError, setEditError] = useState('');
+    const [editDosageError, setEditDosageError] = useState('');
 
     const meds = useMemo(() => profile.medicationDetails || [], [profile.medicationDetails]);
     const scan = useMedicationScan(profile, setProfile);
@@ -149,6 +153,7 @@ export function MedicationPage({ profile, setProfile, large, onClose }: { profil
         setDosage('');
         setUsage('');
         setNameError('');
+        setDosageError('');
         scan.setScanFeedback(null);
         setScreen({ kind: 'add' });
     };
@@ -160,6 +165,7 @@ export function MedicationPage({ profile, setProfile, large, onClose }: { profil
         setEditDosage(target.dosage || '');
         setEditUsage(target.usage || '');
         setEditError('');
+        setEditDosageError('');
         setScreen({ kind: 'details', index });
     };
 
@@ -168,18 +174,25 @@ export function MedicationPage({ profile, setProfile, large, onClose }: { profil
         const d = dosage.trim();
         const u = usage.trim();
         if (!n) { setNameError('請填寫藥物名稱。'); return; }
+        if (isUnitOnlyDosage(d)) { setDosageError(DOSAGE_NUMBER_HINT); return; }
         const existingIdx = meds.findIndex((m) => m.name.toLowerCase() === n.toLowerCase());
         if (existingIdx >= 0) {
-            if (d || u) {
-                const updated = meds.map((m, i) => i === existingIdx ? {
-                    ...m,
-                    dosage: d || m.dosage || '',
-                    usage: u || m.usage || '',
-                } : m);
+            const current = meds[existingIdx];
+            // 合併更新：只換這次新填的部分，沒有填的部分保留原有紀錄。
+            const mergedUsage = mergeUsage(current.usage || '', u);
+            const nextDosage = d || current.dosage || '';
+            const nextUsage = mergedUsage ?? (current.usage || '');
+            const changed = nextDosage !== (current.dosage || '') || nextUsage !== (current.usage || '');
+            if (changed) {
+                const updated = meds.map((m, i) => i === existingIdx ? { ...m, dosage: nextDosage, usage: nextUsage } : m);
                 setProfile(withMeds(profile, updated));
-                flashToast('已更新該藥物的劑量與用法。');
+            }
+            if (u && mergedUsage === null) {
+                flashToast(changed
+                    ? '已更新劑量。原有服用方式未改動，如需修改請到「藥物詳情」。'
+                    : '這款藥物已在清單中。原有服用方式未改動，如需修改請到「藥物詳情」。');
             } else {
-                flashToast('這款藥物已在清單中。');
+                flashToast(changed ? '已更新該藥物的劑量與用法。' : '這款藥物已在清單中。');
             }
         } else {
             setProfile(withMeds(profile, [...meds, { name: n, dosage: d, usage: u }]));
@@ -193,6 +206,7 @@ export function MedicationPage({ profile, setProfile, large, onClose }: { profil
         const d = editDosage.trim();
         const u = editUsage.trim();
         if (!n) { setEditError('請填寫藥物名稱。'); return; }
+        if (isUnitOnlyDosage(d)) { setEditDosageError(DOSAGE_NUMBER_HINT); return; }
         const duplicateIdx = meds.findIndex((m, i) => i !== idx && m.name.toLowerCase() === n.toLowerCase());
         if (duplicateIdx >= 0) {
             setEditError('清單中已有同名藥物，請先核對。');
@@ -237,7 +251,8 @@ export function MedicationPage({ profile, setProfile, large, onClose }: { profil
                                     <MedDosageUsageFields
                                         idPrefix="med-add"
                                         dosage={dosage}
-                                        onDosageChange={setDosage}
+                                        onDosageChange={(v) => { setDosage(v); setDosageError(''); }}
+                                        dosageError={dosageError}
                                         usage={usage}
                                         onUsageChange={setUsage}
                                     />
@@ -295,7 +310,8 @@ export function MedicationPage({ profile, setProfile, large, onClose }: { profil
                                         <MedDosageUsageFields
                                             idPrefix="med-edit"
                                             dosage={editDosage}
-                                            onDosageChange={setEditDosage}
+                                            onDosageChange={(v) => { setEditDosage(v); setEditDosageError(''); }}
+                                            dosageError={editDosageError}
                                             usage={editUsage}
                                             onUsageChange={setEditUsage}
                                         />

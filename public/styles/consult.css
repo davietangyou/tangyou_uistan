@@ -619,6 +619,11 @@
   --t-lh: var(--t-label-lh);
 }
 
+/* 已轉換話題的舊偏好問卷：只供查看 */
+.ds-consult-pref.is-stale .ds-consult-opt {
+  cursor: default;
+}
+
 .ds-consult-primary:disabled,
 .ds-consult-primary.is-idle {
   background: var(--c-surface-muted);

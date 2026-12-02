@@ -1,7 +1,7 @@
 import type {ConsultViewModel} from './useConsultViewModel';
 import type {ChatMessage, PreferenceQuestion, PreferenceOption} from '../../utils/types';
 import {Icon, type UiIconName} from '../../components/ui';
-import {buildPreferenceSubmitMessage, countPreferenceAnswers} from './consultText';
+import {buildPreferenceSubmitMessage, countPreferenceAnswers, PREFERENCE_SUBMITTED_MARKER} from './consultText';
 
 /** Display-only line icon for a preference value category. */
 const VALUE_CATEGORY_ICONS: Record<string, UiIconName> = {
@@ -17,12 +17,14 @@ const VALUE_CATEGORY_ICONS: Record<string, UiIconName> = {
 
 /** Node 3 value-preference cards with the "other" field and the submit row. */
 export function PreferenceCard({vm, msg, index}: {vm: ConsultViewModel; msg: ChatMessage; index: number}) {
-    const {handleSendChatMessage, isOtherSelected, otherCustomText, selectedPreferenceOptions, setIsOtherSelected, setOtherCustomText, setSelectedPreferenceOptions} = vm;
+    const {chatMessages, handleSendChatMessage, isOtherSelected, otherCustomText, selectedPreferenceOptions, setIsOtherSelected, setOtherCustomText, setSelectedPreferenceOptions} = vm;
+    // 之後已轉問別的問題：這份問卷只供查看，免得把舊偏好送進新話題（提交偏好後的回覆、失敗後重新提交不受影響）。
+    const isStale = chatMessages.slice(index + 1).some((m) => m.role === 'user' && !(m.content || '').includes(PREFERENCE_SUBMITTED_MARKER));
     return (
         <>
             {/* Node 3: 偏好釐清卡片 (Value Preference Cards - 基於文獻與 PDA 標準維度) */}
             {msg.activeNode === 3 && msg.preferenceQuestions && msg.preferenceQuestions.length > 0 && (
-                <div className="ds-consult-sec ds-consult-pref">
+                <div className={`ds-consult-sec ds-consult-pref${isStale ? ' is-stale' : ''}`}>
                     {msg.preferenceQuestions.map((pq: PreferenceQuestion) => {
                         const msgId = msg.id || index.toString();
                         const pqSelections = selectedPreferenceOptions[msgId]?.[pq.id] || {};
@@ -34,9 +36,11 @@ export function PreferenceCard({vm, msg, index}: {vm: ConsultViewModel; msg: Cha
                             <div key={pq.id} className="ds-consult-pref-q">
                                 <div className="ds-consult-pref-q-head">
                                     <p className="t-label ds-consult-pref-q-text">{pq.questionText}</p>
-                                    <p className="t-caption ds-consult-pref-hint">
-                                        點擊卡片即可直接選取您最看重的考量（可多選）
-                                    </p>
+                                    {!isStale && (
+                                        <p className="t-caption ds-consult-pref-hint">
+                                            點擊卡片即可直接選取您最看重的考量（可多選）
+                                        </p>
+                                    )}
                                     {hasSelection && (
                                         <span className="ds-consult-pref-count t-caption">
                                             <Icon name="check" size={16} />
@@ -53,6 +57,7 @@ export function PreferenceCard({vm, msg, index}: {vm: ConsultViewModel; msg: Cha
                                                 type="button"
                                                 key={optIdx}
                                                 aria-pressed={isSelected}
+                                                disabled={isStale}
                                                 data-verify="pref-option"
                                                 data-verify-id={opt.valueCategory}
                                                 onClick={() => {
@@ -94,6 +99,7 @@ export function PreferenceCard({vm, msg, index}: {vm: ConsultViewModel; msg: Cha
                                     <button
                                         type="button"
                                         aria-pressed={otherActive}
+                                        disabled={isStale}
                                         onClick={() => {
                                             setIsOtherSelected(prev => ({
                                                 ...prev,
@@ -133,6 +139,7 @@ export function PreferenceCard({vm, msg, index}: {vm: ConsultViewModel; msg: Cha
                                                 }));
                                             }}
                                             rows={2}
+                                            disabled={isStale}
                                             placeholder="例如：擔心與其他慢性病藥物相互作用、希望知道能否配合夜班作息等..."
                                             className="ds-consult-field t-body ds-control"
                                         />
@@ -145,7 +152,9 @@ export function PreferenceCard({vm, msg, index}: {vm: ConsultViewModel; msg: Cha
                     {/* Submit Button Container */}
                     <div className="ds-consult-pref-submit-row">
                         <p className="t-caption ds-consult-pref-hint">
-                            選擇您最在意的 1～2 項考量後點擊確認，AI 將為您量身盤點方案利弊對比。
+                            {isStale
+                                ? '話題已轉換，這份偏好問卷只供查看。'
+                                : '選擇您最在意的 1～2 項考量後點擊確認，AI 將為您量身盤點方案利弊對比。'}
                         </p>
                         <button
                             type="button"
@@ -161,7 +170,7 @@ export function PreferenceCard({vm, msg, index}: {vm: ConsultViewModel; msg: Cha
                                 if (combinedMessage === null) return;
                                 handleSendChatMessage(combinedMessage);
                             }}
-                            disabled={(() => {
+                            disabled={isStale || (() => {
                                 const msgId = msg.id || index.toString();
                                 return countPreferenceAnswers(
                                     msg.preferenceQuestions,

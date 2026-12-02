@@ -1,22 +1,53 @@
-/** 家庭照顧支持 — reference CareEditor; stored in hasCaregiverSupport / hasNoCaregiverSupport as before. */
+/** 家庭照顧支持 — living arrangement (in dia_profile_ui) + daily care need (in hasCaregiverSupport / hasNoCaregiverSupport). */
 import { useState } from 'react';
+import type { LivingArrangement } from '../../domain';
 import { EditorShell, type EditorIntent } from './EditorShell';
-import { ChoiceRows, FormSectionCard } from './controls';
+import { ChoiceRows, Field, FormSectionCard } from './controls';
 import type { EditorProps } from './types';
 
-export function CareEditor({ profile, onBack, onSave }: EditorProps) {
-    const [choice, setChoice] = useState<string | null>(profile.hasCaregiverSupport ? 'caregiver' : profile.hasNoCaregiverSupport ? 'alone' : null);
+export const LIVING_ARRANGEMENT_OPTIONS: { id: LivingArrangement; label: string }[] = [
+    { id: 'with_others', label: '與家人/其他人同住' },
+    { id: 'care_home', label: '居於安老院舍／護老院' },
+    { id: 'alone', label: '獨居' },
+];
+
+export function CareEditor({ profile, ui, onBack, onSave }: EditorProps) {
+    const [living, setLiving] = useState<LivingArrangement | null>(ui.livingArrangement ?? null);
+    const [needsCare, setNeedsCare] = useState<string | null>(
+        profile.hasCaregiverSupport ? 'caregiver' : profile.hasNoCaregiverSupport ? 'alone' : null,
+    );
     const save = (intent: EditorIntent = 'save') => onSave(
-        choice ? { ...profile, hasCaregiverSupport: choice === 'caregiver', hasNoCaregiverSupport: choice === 'alone' } : profile,
-        undefined, intent,
+        needsCare
+            ? { ...profile, hasCaregiverSupport: needsCare === 'caregiver', hasNoCaregiverSupport: needsCare === 'alone' }
+            : profile,
+        living ? { livingArrangement: living } : undefined,
+        intent,
     );
     return (
         <EditorShell title="家庭照顧支持" onBack={onBack} onSave={save}>
             <FormSectionCard>
-                <p className="profile-help">日常生活中，您的照顧支持情況是？此資料協助我們給出更貼合的健康提示。</p>
-                <ChoiceRows ariaLabel="家庭照顧支持" value={choice} onChange={setChoice}
-                    options={[{ id: 'caregiver', label: '有家人 / 照顧者協助', verify: 'pf-care-yes' }, { id: 'alone', label: '獨自照顧自己', verify: 'pf-care-no' }]} />
+                <Field label="你現在與其他人同住嗎？">
+                    <ChoiceRows
+                        ariaLabel="你現在與其他人同住嗎？"
+                        value={living}
+                        onChange={(v) => setLiving(v as LivingArrangement)}
+                        options={LIVING_ARRANGEMENT_OPTIONS}
+                    />
+                </Field>
+                <Field label="你日常生活需要其他人照顧你嗎？">
+                    <ChoiceRows
+                        ariaLabel="你日常生活需要其他人照顧你嗎？"
+                        layout="segments"
+                        value={needsCare}
+                        onChange={setNeedsCare}
+                        options={[
+                            { id: 'caregiver', label: '需要', verify: 'pf-care-yes' },
+                            { id: 'alone', label: '不需要', verify: 'pf-care-no' },
+                        ]}
+                    />
+                </Field>
             </FormSectionCard>
         </EditorShell>
     );
 }
+

@@ -83,7 +83,7 @@ function Records({glucoseRecords, setGlucoseRecords, hba1cRecords, setHba1cRecor
             setGlucoseRecords(updateGlucose(glucoseRef.current, entry.id, input));
             setFocus({kind: 'glucose', id: entry.id});
             close();
-            setToast('已成功保存修改');
+            setToast('已成功儲存修改');
         } else {
             const next = addGlucose(glucoseRef.current, input);
             setGlucoseRecords(next);
@@ -107,7 +107,7 @@ function Records({glucoseRecords, setGlucoseRecords, hba1cRecords, setHba1cRecor
     };
 
     const title = entry?.kind === 'hba1c'
-        ? (entry.id ? '編輯糖化紀錄' : '記錄糖化')
+        ? (entry.id ? '編輯糖化紀錄' : '記錄糖化血色素')
         : entry?.mode === 'edit' ? '編輯血糖紀錄' : '記錄血糖';
 
     return (
@@ -128,7 +128,7 @@ function Records({glucoseRecords, setGlucoseRecords, hba1cRecords, setHba1cRecor
                 {/* Same wrappers as the reference RecordView / HbA1cRecordView (its CSS keys on them); the header is SubPage's. */}
                 <div className={`${rx} ${entry?.kind === 'hba1c' ? 'hba1c-entry' : 'record-entry record-entry-page'} min-h-full bg-app-bg`}>
                     {(entry?.kind === 'hba1c' ? false : (keepForm || entry?.kind === 'glucose')) && (
-                        <div className="mx-auto max-w-[520px] px-[18px] pb-[max(24px,env(safe-area-inset-bottom))]">
+                        <div className="mx-auto max-w-[520px] px-[18px] pb-[max(8px,env(safe-area-inset-bottom))]">
                             {entry?.kind === 'glucose' && entry.mode === 'edit' && !editing
                                 ? <RecordMissing onBack={close} />
                                 : <GlucoseForm mode={entry?.kind === 'glucose' && entry.mode === 'edit' ? 'edit' : 'add'} initial={editing} revision={entryKey} onSubmit={submitGlucose} onDelete={entry?.kind === 'glucose' && entry.mode === 'edit' ? deleteEditing : undefined} />}

@@ -5,20 +5,23 @@
  */
 import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
-import { COMMON_CONDITIONS, OTHER_CONDITIONS } from '../../utils/constants';
+import { COMMON_CONDITIONS, DIABETES_COMPLICATION_IDS, OTHER_CONDITIONS } from '../../utils/constants';
 import { updateConditionDetail } from '../../domain';
 import { EditorShell, type EditorIntent } from './EditorShell';
 import { ChipMultiSelect, Field, FormSectionCard, TextInput } from './controls';
 import type { EditorProps } from './types';
 
-const label = (id: string) => [...COMMON_CONDITIONS, ...OTHER_CONDITIONS].find((c) => c.id === id)?.label || id;
+const LEGACY_CONDITION_LABELS: Record<string, string> = { RD: '氣管／肺病' };
+const label = (id: string) => [...COMMON_CONDITIONS, ...OTHER_CONDITIONS].find((c) => c.id === id)?.label || LEGACY_CONDITION_LABELS[id] || id;
+const isDiabetesOwnId = (id: string) => id === 'DM' || DIABETES_COMPLICATION_IDS.includes(id);
 
 export function ConditionsEditor({ profile, ui, onBack, onSave }: EditorProps) {
     const stored = profile.conditions || [];
-    const keepDm = stored.includes('DM');
-    // 「沒有長期疾病」 with 糖尿病 kept is stored as ['DM'] (as before); the tick itself lives in dia_profile_ui.
-    const [none, setNone] = useState(stored.includes('NONE') || (keepDm && stored.length === 1 && !!ui.noOtherConditions));
-    const [conds, setConds] = useState(stored.filter((c) => c !== 'NONE' && c !== 'DM'));
+    const keepDiabetes = stored.filter(isDiabetesOwnId);
+    const storedNonDiabetes = stored.filter((c) => c !== 'NONE' && !isDiabetesOwnId(c));
+    // 「沒有長期疾病」 with 糖尿病 / 併發症 kept stores them unchanged; the tick itself lives in dia_profile_ui.
+    const [none, setNone] = useState(stored.includes('NONE') || (storedNonDiabetes.length === 0 && !!ui.noOtherConditions));
+    const [conds, setConds] = useState(storedNonDiabetes);
     const [details, setDetails] = useState<Record<string, { years?: string; specificName?: string }>>(() => ({
         ...(profile.conditionDetails || {}),
         ...(profile.hypertensionYears ? { HT: { ...(profile.conditionDetails?.HT || {}), years: profile.conditionDetails?.HT?.years || profile.hypertensionYears } } : {}),
@@ -34,7 +37,7 @@ export function ConditionsEditor({ profile, ui, onBack, onSave }: EditorProps) {
         const chosen = none ? [] : conds;
         let next = {
             ...profile,
-            conditions: none ? (keepDm ? ['DM'] : ['NONE']) : [...(keepDm ? ['DM'] : []), ...chosen],
+            conditions: none ? (keepDiabetes.length ? keepDiabetes : ['NONE']) : [...keepDiabetes, ...chosen],
         };
         // Write only changed details, through the existing function (it also keeps hypertensionYears / otherConditions in step).
         for (const id of chosen) {
@@ -48,20 +51,24 @@ export function ConditionsEditor({ profile, ui, onBack, onSave }: EditorProps) {
     };
 
     const opts = (list: { id: string; label: string }[]) => list.filter((c) => c.id !== 'DM').map((c) => ({ id: c.id, label: c.label, verify: `pf-cond-${c.id}` }));
+    const otherOptions = [
+        ...opts(OTHER_CONDITIONS),
+        ...(conds.includes('RD') ? [{ id: 'RD', label: '氣管／肺病（舊選項，可取消）', verify: 'pf-cond-RD' }] : []),
+    ];
     return (
         <EditorShell title="長期疾病" onBack={onBack} onSave={save}>
-            <p className="profile-help">除糖尿病以外，您是否有其他長期疾病？可多選。</p>
+            <p className="profile-help">除糖尿病以外，您是否有其他需長期覆診／服藥，或持續 6 個月以上的疾病？（可多選）</p>
             <ChipMultiSelect ariaLabel="沒有長期疾病" options={[{ id: 'NONE', label: '沒有長期疾病', verify: 'pf-cond-NONE' }]} selected={none ? ['NONE'] : []} onToggle={toggleNone} />
             <FormSectionCard>
-                <Field label="常見疾病">
-                    <ChipMultiSelect ariaLabel="常見長期疾病" options={opts(COMMON_CONDITIONS)} selected={conds} onToggle={toggle} />
+                <Field label="三高及心腦血管疾病">
+                    <ChipMultiSelect ariaLabel="三高及心腦血管疾病" options={opts(COMMON_CONDITIONS)} selected={conds} onToggle={toggle} />
                 </Field>
-                <Field label="其他疾病">
-                    <ChipMultiSelect ariaLabel="其他長期疾病" options={opts(OTHER_CONDITIONS)} selected={conds} onToggle={toggle} />
+                <Field label="其他長期疾病">
+                    <ChipMultiSelect ariaLabel="其他長期疾病" options={otherOptions} selected={conds} onToggle={toggle} />
                 </Field>
                 {conds.includes('OT') && (
                     <Field label="其他名稱" hint="如上面沒有列出，可自行填寫。">
-                        <TextInput value={otherNote} onChange={(e) => setOtherNote(e.target.value)} placeholder="例如：慢性阻塞性肺病" />
+                        <TextInput value={otherNote} onChange={(e) => setOtherNote(e.target.value)} placeholder="例如：骨質疏鬆、前列腺增生" />
                     </Field>
                 )}
             </FormSectionCard>

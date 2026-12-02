@@ -1,44 +1,127 @@
 /* Hand edits for the reference profile editors / first-run setup (profile-ref.css is generated). */
-.rx.profile-scope, .rx .profile-scope {
-    --ui-blue: #d7eaf0; --ui-purple: #e8def1; --ui-yellow: #f7e8a7; --ui-brand: #dce8cc; --ui-muted: #596153; --ui-surface: #fff;
+.rx.profile-scope,
+.rx .profile-scope {
+  --ui-blue: #d7eaf0;
+  --ui-purple: #e8def1;
+  --ui-yellow: #f7e8a7;
+  --ui-brand: #dce8cc;
+  --ui-muted: #596153;
+  --ui-surface: #fff;
 }
 /* The reference editor fills its app frame; ours is a fixed layer over the app column. */
 .rx.profile-editor.ds-profile-editor-layer {
-    position: fixed;
-    inset: 0 auto 0 50%;
-    translate: -50% 0;
-    width: min(var(--device-vw, 100vw), var(--shell-column, 520px));
-    height: auto;
-    z-index: 45;
-    background: var(--profile-bg, #f7f9f5);
-    animation: ds-profile-editor-in .24s cubic-bezier(.2,.8,.2,1) both;
+  position: fixed;
+  inset: 0 auto 0 50%;
+  translate: -50% 0;
+  width: min(var(--device-vw, 100vw), var(--shell-column, 520px));
+  height: auto;
+  z-index: 45;
+  background: var(--profile-bg, #f7f9f5);
+  animation: ds-profile-editor-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
-@keyframes ds-profile-editor-in { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .rx.profile-editor.ds-profile-editor-layer { animation: none; } }
+@keyframes ds-profile-editor-in {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rx.profile-editor.ds-profile-editor-layer {
+    animation: none;
+  }
+}
 /* Keyboard open: the layer ends at the keyboard and the save bar stops floating (reference compact viewport). */
-html[data-keyboard] .rx.profile-editor.ds-profile-editor-layer { bottom: var(--ds-kb-inset, 0px); }
-html[data-keyboard] .rx.profile-editor .profile-save-bar { position: static; }
-html[data-keyboard] .rx.profile-editor .profile-setup-progress { display: none; }
+html[data-keyboard] .rx.profile-editor.ds-profile-editor-layer {
+  bottom: var(--ds-kb-inset, 0px);
+}
+html[data-keyboard] .rx.profile-editor .profile-save-bar {
+  position: static;
+}
+html[data-keyboard] .rx.profile-editor .profile-setup-progress {
+  display: none;
+}
 /* The setup view itself has nothing behind the layer. */
-.ds-onboarding.is-setup { min-height: 100%; }
+.ds-onboarding.is-setup {
+  min-height: 100%;
+}
 /* Touch floors: the reference sizes already give 56px+ controls (min-height on .profile-input/.profile-choice/
    .profile-save etc.), so only the back button gets an explicit 48 / 56px floor here. */
-.rx.profile-editor .profile-back { min-width: 48px; min-height: 48px; }
-.rx.rx-lf.profile-editor .profile-back { min-width: 56px; min-height: 56px; }
+.rx.profile-editor .profile-back {
+  min-width: 48px;
+  min-height: 48px;
+}
+.rx.rx-lf.profile-editor .profile-back {
+  min-width: 56px;
+  min-height: 56px;
+}
 /* O3: the 56px large-type touch floor no longer grows the header row past the 51px title line (it pushed the setup header ~5px below the reference): the extra height is an invisible band. */
-.rx.rx-lf.profile-editor .profile-header-row > .profile-back { margin-block: -2.5px; }
+.rx.rx-lf.profile-editor .profile-header-row > .profile-back {
+  margin-block: -2.5px;
+}
 /* Fields at 16px+ so iOS does not zoom. */
-.rx.profile-editor :is(input, textarea) { font-size: max(16px, 1em); }
+.rx.profile-editor :is(input, textarea) {
+  font-size: max(16px, 1em);
+}
 /* 飲食與運動 panel headers: the reference grows the tap area with a ::before; here the button itself grows into the
    panel padding (same look, measured 57px+ normal / 63px+ large so the touch floor holds). */
-.rx.profile-editor .lifestyle-toggle { margin-block: -12px; padding-block: 12px; }
-.rx.profile-editor .lifestyle-toggle::before { content: none; }
+.rx.profile-editor .lifestyle-toggle {
+  margin-block: -12px;
+  padding-block: 12px;
+}
+.rx.profile-editor .lifestyle-toggle::before {
+  content: none;
+}
+.rx.profile-editor
+  .lifestyle-activity
+  .lifestyle-toggle[aria-expanded="true"]
+  > svg {
+  display: block;
+}
 /* Large type: condition chips stay at the 56px touch floor (reference large chips measure 54px). */
-.rx.rx-lf.profile-editor .profile-chip { min-height: 56px; }
+.rx.rx-lf.profile-editor .profile-chip {
+  min-height: 56px;
+}
 /* D1: the 性別 focus anchor (validation focus target) sat in the field's flex
    column and added a second 8px gap: 身高 was 8px lower than the reference.
    Out of flow it keeps its place for focus but takes no room. */
-.rx .profile-focus-anchor { position: absolute; width: 1px; height: 1px; overflow: hidden; outline: none; }
+.rx .profile-focus-anchor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  outline: none;
+}
 /* D1 scroll containment: reaching the end of an editor no longer hands the
    swipe to the page underneath (it scrolled the 我的 page / setup behind). */
-.rx .profile-editor-scroll { overscroll-behavior: contain; }
+.rx .profile-editor-scroll {
+  overscroll-behavior: contain;
+}
+/* Compact vertical rhythm so section editors fit with minimal or no scroll. */
+.rx .profile-editor-header {
+  padding: calc(var(--device-safe-top, env(safe-area-inset-top, 0px)) + 10px)
+    16px 8px;
+}
+.rx .profile-setup-progress {
+  margin-bottom: 10px;
+  gap: 6px;
+}
+.rx .profile-editor-content {
+  gap: 10px;
+  padding: 8px 16px 12px;
+}
+.rx .profile-section {
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 22px;
+}
+.rx .profile-chip-list {
+  gap: 8px;
+}
+.rx .profile-save-bar {
+  padding: 8px 16px calc(env(safe-area-inset-bottom, 0px) + 12px);
+  gap: 8px;
+}

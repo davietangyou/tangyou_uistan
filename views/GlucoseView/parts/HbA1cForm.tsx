@@ -7,7 +7,7 @@ import React, { useState } from "react";
 import { AlertTriangle as AlertIcon, Check as CheckIcon, Droplet as DropletIcon } from "lucide-react";
 import { appConfirm } from "../../../components/ui";
 import { RecordMissing } from "./RecordMissing";
-import { HBA1C_GAUGE_MAX, HBA1C_STATUS, hba1cStatus, localDate, validateHbA1c } from "../data/hba1c";
+import { HBA1C_GAUGE_MAX, HBA1C_GUIDELINE_NOTE, HBA1C_STATUS, hba1cStatus, localDate, validateHbA1c } from "../data/hba1c";
 import { SecondaryButton } from "./buttons";
 import { RecordDateTimePicker } from "./RecordDateTimePicker";
 import { SemicircleValueGauge } from "./SemicircleValueGauge";
@@ -77,29 +77,25 @@ export function HbA1cForm({
         );
     }
     const statusClass =
-        status === "excellent"
+        status === "ideal"
             ? "text-positive"
-            : status === "ideal"
-              ? "text-positive"
-              : status === "elevated"
-                ? "text-warning"
-                : "text-danger";
+            : status === "low" || status === "acceptable"
+              ? "text-warning"
+              : "text-danger";
     const valueColor =
-        status === "excellent"
+        status === "ideal"
             ? "var(--color-positive)"
-            : status === "ideal"
-              ? "var(--color-positive)"
-              : status === "elevated"
-                ? "var(--color-warning)"
-                : status === "high"
-                  ? "var(--color-danger)"
-                  : "var(--color-text-primary)";
+            : status === "low" || status === "acceptable"
+              ? "var(--color-warning)"
+              : status === "high"
+                ? "var(--color-danger)"
+                : "var(--color-text-primary)";
     return (
         <>
             <form
                 noValidate
                 onSubmit={submit}
-                className="mx-auto flex max-w-[520px] flex-col gap-5 px-[18px] pb-[max(24px,env(safe-area-inset-bottom))]"
+                className="mx-auto flex max-w-[520px] flex-col gap-3 px-[18px] pb-[max(12px,env(safe-area-inset-bottom))]"
             >
                 <RecordDateTimePicker
                     measurementStyle
@@ -122,12 +118,12 @@ export function HbA1cForm({
                         {errors.date}
                     </p>
                 )}
-                <section className="hba1c-input-card flex flex-col gap-4 rounded-[28px] bg-surface p-5">
+                <section className="hba1c-input-card flex flex-col gap-2 rounded-[24px] bg-surface p-3.5">
                     <div className="flex items-center gap-3">
                         <span className="hba1c-icon flex h-7 w-7 flex-shrink-0 items-center justify-center text-ink">
                             <DropletIcon width={28} height={28} />
                         </span>
-                        <span className="hm-cardtitle text-ink">輸入糖化</span>
+                        <span className="hm-cardtitle text-ink">輸入糖化血色素</span>
                     </div>
                     <SemicircleValueGauge
                         value={value}
@@ -136,7 +132,7 @@ export function HbA1cForm({
                         maximum={HBA1C_GAUGE_MAX}
                         inputMaximum={100}
                         unit="%"
-                        ariaLabel="輸入糖化值（%）"
+                        ariaLabel="輸入糖化血色素值（%）"
                         verify="hba1c-value"
                         arcColor={meta?.arc ?? "var(--color-primary)"}
                         valueColor={valueColor}
@@ -151,13 +147,13 @@ export function HbA1cForm({
                         feedback={
                             <div id="hba1c-value-feedback" className="hba1c-feedback" aria-live="polite">
                                 {errors.value ? (
-                                    <div role="alert" className="mt-4 flex items-center gap-1.5 text-danger">
+                                    <div role="alert" className="mt-2 flex items-center gap-1.5 text-danger">
                                         <AlertIcon width={20} height={20} />
                                         <span className="hm-body font-semibold">{errors.value}</span>
                                     </div>
                                 ) : meta ? (
-                                    <div className={`mt-4 flex items-center gap-1.5 ${statusClass}`}>
-                                        {status === "ideal" || status === "excellent" ? (
+                                    <div className={`mt-2 flex items-center gap-1.5 ${statusClass}`}>
+                                        {status === "ideal" || status === "acceptable" ? (
                                             <CheckIcon width={20} height={20} />
                                         ) : (
                                             <AlertIcon width={20} height={20} />
@@ -171,19 +167,20 @@ export function HbA1cForm({
                             </div>
                         }
                     />
+                    <p className="hba1c-guideline-note">{HBA1C_GUIDELINE_NOTE}</p>
                 </section>
                 {storageError && (
                     <p role="alert" className="hba1c-error">
                         {storageError}
                     </p>
                 )}
-                <div className="flex flex-col gap-5">
+                <div className="flex flex-col gap-3">
                     <button
                         type="submit"
                         data-verify="hba1c-save"
                         data-voice-avoid
                         disabled={!value.trim()}
-                        className={`hba1c-save flex min-h-[64px] w-full items-center justify-center rounded-[24px] hm-btn transition-transform duration-150 ease-out ${value.trim() ? "bg-action text-white active:scale-[0.97]" : "cursor-not-allowed bg-disabled text-ink-soft"}`}
+                        className={`hba1c-save flex min-h-[56px] w-full items-center justify-center rounded-[20px] hm-btn transition-transform duration-150 ease-out ${value.trim() ? "bg-action text-white active:scale-[0.97]" : "cursor-not-allowed bg-disabled text-ink-soft"}`}
                     >
                         {editing ? "儲存修改" : "儲存糖化紀錄"}
                     </button>

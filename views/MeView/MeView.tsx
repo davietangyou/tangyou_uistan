@@ -17,7 +17,6 @@ import type { MeViewProps } from './types';
 import { isComplete, sectionSummary, type SectionId } from './profileOverview';
 import { MedicationPage } from './pages/MedicationPage';
 import { AboutPage } from './pages/AboutPage';
-import { onOpenMePage, takePendingMePage } from './pages/meNav';
 
 const SECTIONS: { id: SectionId; title: string; icon: typeof User; tint: string; verify: string }[] = [
     { id: 'basic', title: '基本資料', icon: UserRound, tint: 'profile-tint-green', verify: 'me-open-personal' },
@@ -36,7 +35,7 @@ export const MeView: React.FC<MeViewProps> = ({ profile, setProfile, setView, is
     const active = useContext(ViewActiveContext);
     const [editing, setEditing] = useState<SectionId | null>(null);
     const [savedSection, setSavedSection] = useState<SectionId | null>(null);
-    const [page, setPage] = useState<'medication' | 'about' | null>(() => takePendingMePage());
+    const [page, setPage] = useState<'medication' | 'about' | null>(null);
     const [ui, setUi] = useState<ProfileUi>(() => loadProfileUi());
     const [setupLater, setSetupLater] = useState(() => loadSetupState()?.status === 'later');
 
@@ -46,7 +45,6 @@ export const MeView: React.FC<MeViewProps> = ({ profile, setProfile, setView, is
         setUi(loadProfileUi());
         setSetupLater(loadSetupState()?.status === 'later');
     }, [active]);
-    useEffect(() => onOpenMePage((p) => { setEditing(null); setPage(p); }), []);
 
     const doneCount = SECTIONS.filter((s) => isComplete(profile, ui, s.id)).length;
     const allDone = doneCount === SECTIONS.length;
@@ -56,7 +54,7 @@ export const MeView: React.FC<MeViewProps> = ({ profile, setProfile, setView, is
         if (uiPatch) { const merged = { ...ui, ...uiPatch }; persistProfileUi(merged); setUi(merged); }
         setSavedSection(editing);
         setEditing(null);
-        flashToast('已成功保存修改');
+        flashToast('已成功儲存修改');
     };
     const Editor = editing ? EDITORS[editing] : null;
 
@@ -76,7 +74,7 @@ export const MeView: React.FC<MeViewProps> = ({ profile, setProfile, setView, is
             <div className={`rx${isLargeFont ? ' rx-lf' : ''} ds-root ds-me profile-scope profile-overview`}>
                 <div className="profile-overview-content">
                     <div className="profile-first-screen">
-                        <h1 className="sr-only">個人檔案</h1>
+                        <h1 className="sr-only">我的資料</h1>
                         <section className="profile-identity" aria-label="個人資料摘要">
                             <div className="profile-person">
                                 <span className="profile-avatar" aria-hidden="true"><User width={34} height={34} strokeWidth={1.8} /></span>
@@ -109,7 +107,13 @@ export const MeView: React.FC<MeViewProps> = ({ profile, setProfile, setView, is
                                 <span className="profile-directory-icon profile-tint-purple" aria-hidden="true"><Pill width={28} height={28} strokeWidth={1.8} /></span>
                                 <span className="profile-directory-copy">
                                     <span className="profile-label">我的藥物</span>
-                                    <span className="profile-help">管理藥物與提醒</span>
+                                    <span className="profile-help">
+                                        {(() => {
+                                            const count = profile.medicationDetails?.length
+                                                || (profile.medications ? profile.medications.split(/[、,，;；]/).map((s) => s.trim()).filter(Boolean).length : 0);
+                                            return count > 0 ? `已記錄 ${count} 種藥物` : '尚未記錄';
+                                        })()}
+                                    </span>
                                 </span>
                                 <span className="profile-directory-end"><ChevronRight width={22} height={22} aria-hidden="true" /></span>
                             </button>
@@ -129,9 +133,15 @@ export const MeView: React.FC<MeViewProps> = ({ profile, setProfile, setView, is
                                 <button type="button" onClick={resumeSetup} className="profile-setup-later" data-verify="me-resume-setup">繼續首次資料設定</button>
                             </section>
                         )}
-                        <button type="button" className="ds-ref-danger" onClick={reset} data-verify="me-reset">
-                            <Trash2 width={22} height={22} aria-hidden="true" />重置本機資料
-                        </button>
+                        <section className="profile-danger-zone" aria-label="資料管理與重置">
+                            <p className="profile-danger-note">
+                                資料管理 · 重置會永久清除本機所有個人檔案、健康紀錄及對話，無法復原。
+                            </p>
+                            <button type="button" className="ds-ref-danger" onClick={reset} data-verify="me-reset">
+                                <Trash2 width={22} height={22} aria-hidden="true" />
+                                <span>重置本機資料</span>
+                            </button>
+                        </section>
                     </div>
                 </div>
                 {Editor && <Editor key={editing} profile={profile} ui={ui} onBack={() => setEditing(null)} onSave={(next, uiPatch) => save(next, uiPatch)} />}

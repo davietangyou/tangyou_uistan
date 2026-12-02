@@ -2,16 +2,16 @@ import React, { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } f
 import { CalendarDays as CalendarIcon, ChevronDown as ChevronDownIcon, Expand, Plus } from "lucide-react";
 import { appConfirm } from "../../../components/ui";
 import { RecordEmpty } from "./RecordEmpty";
-import { buildHealthScheduleRange, calendarRangeDays, DAY_PARTS, shiftCalendarDate } from "../data/healthSchedule";
+import { buildHealthScheduleRange, calendarRangeDays, DAY_PARTS, groupScheduleRows, shiftCalendarDate } from "../data/healthSchedule";
 import { dateRangeError } from "../data/dateRange";
 import { HealthLogPrint } from "./HealthLogPrint";
 import { DeviceModal } from "./DeviceModal";
-import { localDate } from "../data/hba1c";
+import { HBA1C_GUIDELINE_NOTE, localDate } from "../data/hba1c";
 import { GLUCOSE_STATS_RANGES, glucoseRecordsInCalendarRange, glucoseRecordsInStatsRange, glucoseTrendAxis } from "../data/glucoseTrend";
 import { buildHbA1cTrendModel } from "../data/hba1cTrend";
 import { RecordRangePicker } from "./RecordRangePicker";
 import { groupHealthLog } from "../data/healthLog";
-import { glucoseStatus, slotLabelFor } from "../data/constants";
+import { GLUCOSE_GUIDELINE_NOTE, glucoseStatus, slotLabelFor } from "../data/constants";
 import { RangeTrendChart } from "./RangeTrendChart";
 import { FullscreenChart } from "./FullscreenChart";
 import { SymptomRecordTab } from "./SymptomRecordTab";
@@ -95,7 +95,7 @@ function PrimarySegmentedTabs({ value, onChange, focus }: { value: string; onCha
     const opts = [
         {
             id: "analysis",
-            label: "血糖與糖化",
+            label: "控糖指標",
         },
         {
             id: "symptom",
@@ -331,7 +331,7 @@ export function RecordsOverview({
                                         },
                                         {
                                             id: "hba1c",
-                                            label: "糖化",
+                                            label: "糖化血色素",
                                         },
                                     ].map((option) => (
                                         <button
@@ -378,11 +378,7 @@ export function RecordsOverview({
                                                         <strong>{latestInRange.value.toFixed(1)}</strong>
                                                         <span>mmol/L</span>
                                                     </div>
-                                                    <p>
-                                                        {recordDateLabel(latestInRange.timestamp)} {fmtTime(latestInRange.timestamp)}
-                                                        <br />
-                                                        {slotLabelFor(latestInRange.timeType, latestInRange.mealTag)}
-                                                    </p>
+                                                    <p>{recordDateLabel(latestInRange.timestamp)}</p>
                                                     <button
                                                         type="button"
                                                         className="record-expand"
@@ -428,29 +424,26 @@ export function RecordsOverview({
                                                         aria-expanded={statsMenuOpen}
                                                         onClick={() => setStatsMenuOpen(true)}
                                                     >
-                                                        {statsRangeLabel}統計
+                                                        {rangeStats ? `${statsRangeLabel}統計（共 ${rangeStats.count} 次）` : `${statsRangeLabel}統計`}
                                                         <ChevronDownIcon width={18} height={18} />
                                                     </button>
                                                     {rangeStats ? (
                                                         <>
-                                                            <div className="record-stat-columns">
+                                                            <div className="record-stat-columns record-stat-columns-glucose">
                                                                 <div>
                                                                     <span>平均血糖</span>
                                                                     <strong>{rangeStats.avg.toFixed(1)}</strong>
                                                                 </div>
                                                                 <div>
-                                                                    <span>紀錄數量</span>
-                                                                    <strong>{rangeStats.count} 筆</strong>
-                                                                </div>
-                                                                <div>
-                                                                    <span>達標率</span>
-                                                                    <strong>{rangeStats.rate}%</strong>
+                                                                    <span>最高／最低</span>
+                                                                    <strong>{rangeStats.max.toFixed(1)} / {rangeStats.min.toFixed(1)}</strong>
                                                                 </div>
                                                             </div>
                                                         </>
                                                     ) : (
                                                         <p>{statsRangeLabel}未有血糖紀錄</p>
                                                     )}
+                                                    <p className="hba1c-guideline-note">{GLUCOSE_GUIDELINE_NOTE}</p>
                                                 </div>
                                             </>
                                         ) : (
@@ -464,6 +457,7 @@ export function RecordsOverview({
                                                         </button>
                                                     </div>
                                                 )}
+                                                <p className="hba1c-guideline-note">{GLUCOSE_GUIDELINE_NOTE}</p>
                                             </>
                                         )
                                     ) : hba1cRecords.length ? (
@@ -473,15 +467,11 @@ export function RecordsOverview({
                                                     <strong>{hba1cRecords[0].value}</strong>
                                                     <span>%</span>
                                                 </div>
-                                                <p>
-                                                    {hba1cRecords[0].date.replaceAll("-", "/")}
-                                                    <br />
-                                                    {hba1cRecords[0].time || "時間未記錄"}
-                                                </p>
+                                                <p>{hba1cRecords[0].date.replaceAll("-", "/")}</p>
                                                 <button
                                                     type="button"
                                                     className="record-expand"
-                                                    aria-label="全屏查看糖化趨勢"
+                                                    aria-label="全屏查看糖化血色素趨勢"
                                                     onClick={() => setFullscreen("hba1c")}
                                                 >
                                                     <Expand width={22} height={22} />
@@ -505,7 +495,7 @@ export function RecordsOverview({
                                                 formatY={(value) => `${value}`}
                                                 formatX={fmtMd}
                                                 formatValue={(value) => `${value}%`}
-                                                ariaLabel={`實測 HbA1c 趨勢，共 ${hba1cRecords.length} 筆紀錄`}
+                                                ariaLabel={`實測 HbA1c 趨勢，共 ${hba1cRecords.length} 次紀錄`}
                                             />
                                             <div className="record-summary-stats">
                                                 <h2>兩次實測比較</h2>
@@ -520,25 +510,32 @@ export function RecordsOverview({
                                                     </div>
                                                     <div>
                                                         <span>實測紀錄</span>
-                                                        <strong>{hba1cRecords.length} 筆</strong>
+                                                        <strong>{hba1cRecords.length} 次</strong>
                                                     </div>
                                                 </div>
+                                                <p className="hba1c-guideline-note">{HBA1C_GUIDELINE_NOTE}</p>
                                             </div>
                                         </>
                                     ) : (
-                                        <RecordEmpty kind="糖化" />
+                                        <>
+                                            <RecordEmpty kind="糖化" />
+                                            <p className="hba1c-guideline-note">{HBA1C_GUIDELINE_NOTE}</p>
+                                        </>
                                     )}
                                 </div>
                             </section>
                             <div className="record-add-actions">
-                                <button type="button" onClick={onRecord} aria-label="記錄血糖" data-verify="rec-open-bg">
-                                    <Plus width={20} height={20} />
-                                    記錄血糖
-                                </button>
-                                <button type="button" onClick={onRecordHbA1c} aria-label="記錄糖化" data-verify="rec-open-hba1c">
-                                    <Plus width={20} height={20} />
-                                    記錄糖化
-                                </button>
+                                {measure === "glucose" ? (
+                                    <button type="button" onClick={onRecord} aria-label="記錄血糖" data-verify="rec-open-bg">
+                                        <Plus width={20} height={20} />
+                                        記錄血糖
+                                    </button>
+                                ) : (
+                                    <button type="button" onClick={onRecordHbA1c} aria-label="記錄糖化血色素" data-verify="rec-open-hba1c">
+                                        <Plus width={20} height={20} />
+                                        記錄糖化血色素
+                                    </button>
+                                )}
                             </div>
                         </div>
                     ) : tab === "symptom" ? (
@@ -629,7 +626,7 @@ export function RecordsOverview({
                         formatY={(value) => `${value}%`}
                         formatX={fmtMd}
                         formatValue={(value) => `${value}%`}
-                        ariaLabel={`全屏糖化趨勢，共 ${hba1cTrend.points.length} 筆實測紀錄`}
+                        ariaLabel={`全屏糖化趨勢，共 ${hba1cTrend.points.length} 次實測紀錄`}
                         stretch
                     />
                 </FullscreenChart>
@@ -655,6 +652,7 @@ function LogList({ focus, groups, onOpenHbA1c, onOpenRecord, onDeleteRecord, onT
     const dateTriggerRef = useRef(null);
     const [selection, setSelection] = useState(null);
     const [tableScrolled, setTableScrolled] = useState(false);
+    const [expandedGaps, setExpandedGaps] = useState<Record<string, boolean>>({});
 
     const detailRef = useRef(null);
     const previousFilter = useRef(symptomFilter);
@@ -668,18 +666,32 @@ function LogList({ focus, groups, onOpenHbA1c, onOpenRecord, onDeleteRecord, onT
         setPage(0);
         setDatePickerOpen(false);
         setSelection(null);
+        setExpandedGaps({});
     }, [symptomFilter, groups, today]);
     const rangeGroups = useMemo(() => groups.filter((group) => group.date >= range.start && group.date <= range.end), [groups, range]);
     const totalDays = calendarRangeDays(range.start, range.end);
     const pageEnd = shiftCalendarDate(range.end, -31 * page);
     const pageStart = [range.start, shiftCalendarDate(pageEnd, -30)].sort().at(-1);
     const days = useMemo(() => buildHealthScheduleRange(rangeGroups, pageStart, pageEnd), [rangeGroups, pageStart, pageEnd]);
+    const scheduleRows = useMemo(() => groupScheduleRows(days), [days]);
+    const toggleGap = (gapId: string) => {
+        setExpandedGaps((prev) => ({
+            ...prev,
+            [gapId]: !prev[gapId],
+        }));
+    };
+    const formatGapRange = (startDate: string, endDate: string) => {
+        const sameYear = startDate.slice(0, 4) === endDate.slice(0, 4);
+        const fmt = (d: string) => (sameYear ? d.slice(5).replace("-", "/") : d.replaceAll("-", "/"));
+        return `${fmt(startDate)} – ${fmt(endDate)}`;
+    };
     const selectedDay = days.find((day) => day.date === selection?.date);
     const detailItems =
         selectedDay && selection ? (selection.part === "more" ? selectedDay.more : selectedDay.readings[selection.part]) : [];
     const movePage = (next) => {
         setPage(Math.max(0, next));
         setSelection(null);
+        setExpandedGaps({});
     };
     const applyRange = () => {
         const error = dateRangeError(draftRange.start, draftRange.end);
@@ -695,6 +707,7 @@ function LogList({ focus, groups, onOpenHbA1c, onOpenRecord, onDeleteRecord, onT
         });
         setPage(0);
         setSelection(null);
+        setExpandedGaps({});
         setDatePickerOpen(false);
     };
     const openDatePicker = () => {
@@ -859,95 +872,136 @@ function LogList({ focus, groups, onOpenHbA1c, onOpenRecord, onDeleteRecord, onT
                                     {part.label}
                                 </th>
                             ))}
-                            <th scope="col">更多紀錄</th>
+                            <th scope="col">糖化血色素／症狀</th>
                         </tr>
                     </thead>
                     <tbody>
-                        {days.map((day) => (
-                            <tr key={day.date}>
-                                <th scope="row">
-                                    <time dateTime={day.date}>
-                                        <span>{day.date.slice(0, 4)}</span>
-                                        <strong>{day.date.slice(5).replace("-", "/")}</strong>
-                                    </time>
-                                    <span>{fmtDateHeader(new Date(day.date + "T12:00:00").getTime()).split(" ")[1]}</span>
-                                </th>
-                                {DAY_PARTS.map((part) => {
-                                    const entries = day.readings[part.id];
-                                    const latest = entries[0];
-                                    const meta = latest ? STATUS_META[glucoseStatus(latest.value, latest.timeType)] : null;
-                                    return (
-                                        <td key={part.id}>
-                                            {latest && meta ? (
-                                                <button
-                                                    type="button"
-                                                    className="schedule-reading"
-                                                    aria-label={`${day.date} ${part.label}血糖 ${latest.value.toFixed(1)}，${meta.label}，共 ${entries.length} 筆，查看紀錄`}
-                                                    aria-expanded={selection?.date === day.date && selection.part === part.id}
-                                                    data-verify={
-                                                        focus?.kind === "glucose" &&
-                                                        entries.some((entry) => entry.id === focus.id) &&
-                                                        !(selection?.date === day.date && selection.part === part.id)
-                                                            ? "rec-expand-glucose"
-                                                            : undefined
-                                                    }
-                                                    aria-controls="schedule-detail"
-                                                    onClick={() => select(day.date, part.id)}
-                                                >
-                                                    <strong
-                                                        style={{
-                                                            color: meta.value,
-                                                        }}
+                        {scheduleRows.map((row) => {
+                            const renderDayRow = (day, rowClassName?: string) => (
+                                <tr key={day.date} className={rowClassName}>
+                                    <th scope="row">
+                                        <time dateTime={day.date}>
+                                            <span>{day.date.slice(0, 4)}</span>
+                                            <strong>{day.date.slice(5).replace("-", "/")}</strong>
+                                        </time>
+                                        <span>{fmtDateHeader(new Date(day.date + "T12:00:00").getTime()).split(" ")[1]}</span>
+                                    </th>
+                                    {DAY_PARTS.map((part) => {
+                                        const entries = day.readings[part.id];
+                                        const latest = entries[0];
+                                        const meta = latest ? STATUS_META[glucoseStatus(latest.value, latest.timeType)] : null;
+                                        return (
+                                            <td key={part.id}>
+                                                {latest && meta ? (
+                                                    <button
+                                                        type="button"
+                                                        className="schedule-reading"
+                                                        aria-label={`${day.date} ${part.label}血糖 ${latest.value.toFixed(1)}，${meta.label}，共 ${entries.length} 次，查看紀錄`}
+                                                        aria-expanded={selection?.date === day.date && selection.part === part.id}
+                                                        data-verify={
+                                                            focus?.kind === "glucose" &&
+                                                            entries.some((entry) => entry.id === focus.id) &&
+                                                            !(selection?.date === day.date && selection.part === part.id)
+                                                                ? "rec-expand-glucose"
+                                                                : undefined
+                                                        }
+                                                        aria-controls="schedule-detail"
+                                                        onClick={() => select(day.date, part.id)}
                                                     >
-                                                        {latest.value.toFixed(1)}
-                                                    </strong>
-                                                    <span>{latest.time}</span>
-                                                    <span
-                                                        className="schedule-status"
-                                                        style={{
-                                                            color: meta.labelColor,
-                                                        }}
-                                                    >
-                                                        {meta.label}
+                                                        <strong
+                                                            style={{
+                                                                color: meta.value,
+                                                            }}
+                                                        >
+                                                            {latest.value.toFixed(1)}
+                                                        </strong>
+                                                        <span>{latest.time}</span>
+                                                        <span
+                                                            className="schedule-status"
+                                                            style={{
+                                                                color: meta.labelColor,
+                                                            }}
+                                                        >
+                                                            {meta.label}
+                                                        </span>
+                                                    </button>
+                                                ) : (
+                                                    <span className="schedule-missing" aria-label={symptomFilter ? "無符合紀錄" : "未有紀錄"}>
+                                                        —
                                                     </span>
-                                                    {entries.length > 1 && <span>共 {entries.length} 筆</span>}
-                                                </button>
-                                            ) : (
-                                                <span className="schedule-missing" aria-label={symptomFilter ? "無符合紀錄" : "未有紀錄"}>
-                                                    —
+                                                )}
+                                            </td>
+                                        );
+                                    })}
+                                    <td>
+                                        {day.more.length ? (
+                                            <button
+                                                type="button"
+                                                className="schedule-more"
+                                                aria-expanded={selection?.date === day.date && selection.part === "more"}
+                                                data-verify={
+                                                    focus?.kind === "hba1c" &&
+                                                    day.more.some((entry) => entry.kind === "hba1c" && entry.id === focus.id) &&
+                                                    !(selection?.date === day.date && selection.part === "more")
+                                                        ? "rec-expand-hba1c"
+                                                        : undefined
+                                                }
+                                                aria-controls="schedule-detail"
+                                                onClick={() => select(day.date, "more")}
+                                            >
+                                                {day.hba1cValues.length > 0 && (
+                                                    <span className="schedule-hba1c">糖化 {day.hba1cValues.join("、")}</span>
+                                                )}
+                                                {day.symptomNames.length > 0 && (
+                                                    <span className="schedule-symptom">
+                                                        {day.symptomNames.slice(0, 2).join("、")}
+                                                        {day.symptomNames.length > 2 ? ` 等${day.symptomNames.length}項` : ""}
+                                                    </span>
+                                                )}
+                                                <span>{selection?.date === day.date && selection.part === "more" ? "收起" : "展開"}紀錄</span>
+                                            </button>
+                                        ) : (
+                                            <span className="schedule-missing" aria-label={symptomFilter ? "無符合紀錄" : "未有紀錄"}>
+                                                —
+                                            </span>
+                                        )}
+                                    </td>
+                                </tr>
+                            );
+                            if (row.kind === "day") {
+                                return renderDayRow(row.day);
+                            }
+                            const isExpanded = !!expandedGaps[row.id];
+                            return (
+                                <React.Fragment key={row.id}>
+                                    <tr className="schedule-gap-row" data-expanded={isExpanded || undefined}>
+                                        <td colSpan={DAY_PARTS.length + 2} className="schedule-gap-cell">
+                                            <button
+                                                type="button"
+                                                className="schedule-gap-toggle"
+                                                aria-expanded={isExpanded}
+                                                onClick={() => toggleGap(row.id)}
+                                            >
+                                                <span className="schedule-gap-summary">
+                                                    {formatGapRange(row.startDate, row.endDate)} · 連續 {row.days.length} 天
+                                                    {symptomFilter ? "無符合紀錄" : "未有紀錄"}
                                                 </span>
-                                            )}
+                                                <span className="schedule-gap-action">
+                                                    {isExpanded ? "收起" : "展開"}
+                                                    <ChevronDownIcon
+                                                        width={16}
+                                                        height={16}
+                                                        aria-hidden="true"
+                                                        className={isExpanded ? "schedule-gap-chevron is-open" : "schedule-gap-chevron"}
+                                                    />
+                                                </span>
+                                            </button>
                                         </td>
-                                    );
-                                })}
-                                <td>
-                                    {day.more.length ? (
-                                        <button
-                                            type="button"
-                                            className="schedule-more"
-                                            aria-expanded={selection?.date === day.date && selection.part === "more"}
-                                            data-verify={
-                                                focus?.kind === "hba1c" &&
-                                                day.more.some((entry) => entry.kind === "hba1c" && entry.id === focus.id) &&
-                                                !(selection?.date === day.date && selection.part === "more")
-                                                    ? "rec-expand-hba1c"
-                                                    : undefined
-                                            }
-                                            aria-controls="schedule-detail"
-                                            onClick={() => select(day.date, "more")}
-                                        >
-                                            {day.hba1cCount > 0 && <span className="schedule-hba1c">糖化 {day.hba1cCount} 筆</span>}
-                                            {day.symptomCount > 0 && <span className="schedule-symptom">症狀 {day.symptomCount} 筆</span>}
-                                            <span>{selection?.date === day.date && selection.part === "more" ? "收起" : "展開"}紀錄</span>
-                                        </button>
-                                    ) : (
-                                        <span className="schedule-missing" aria-label={symptomFilter ? "無符合紀錄" : "未有紀錄"}>
-                                            —
-                                        </span>
-                                    )}
-                                </td>
-                            </tr>
-                        ))}
+                                    </tr>
+                                    {isExpanded && row.days.map((day) => renderDayRow(day, "schedule-gap-expanded-day"))}
+                                </React.Fragment>
+                            );
+                        })}
                     </tbody>
                 </table>
             </div>
@@ -956,7 +1010,7 @@ function LogList({ focus, groups, onOpenHbA1c, onOpenRecord, onDeleteRecord, onT
                     <header data-voice-avoid>
                         <h2>
                             {selection.date.replaceAll("-", "/")} ·{" "}
-                            {selection.part === "more" ? "更多紀錄" : `${DAY_PARTS.find((part) => part.id === selection.part)?.label}血糖`}
+                            {selection.part === "more" ? "糖化血色素／症狀" : `${DAY_PARTS.find((part) => part.id === selection.part)?.label}血糖`}
                         </h2>
                     </header>
                     {detailItems.length === 0 && <p className="schedule-notice">此項目已沒有紀錄。</p>}

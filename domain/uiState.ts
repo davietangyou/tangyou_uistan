@@ -52,10 +52,14 @@ export function persistSetupState(state: SetupState): void {
 
 /** Answers the reference profile asks for that dia_profile has no field for. Kept here so they
  *  can never reach a 問 AI request; used only to show 我的 summaries / completion and to refill editors. */
+export type LivingArrangement = 'with_others' | 'care_home' | 'alone';
+
 export interface ProfileUi {
     usesDiabetesMeds?: 'yes' | 'no' | 'unknown';
     insulinUnknown?: boolean;
+    diabetesComplicationsStatus?: 'yes' | 'no' | 'unknown';
     noOtherConditions?: boolean;
+    livingArrangement?: LivingArrangement;
 }
 
 export function loadProfileUi(): ProfileUi {

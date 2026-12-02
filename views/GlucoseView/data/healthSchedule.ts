@@ -2,19 +2,24 @@ import { localDate } from "./hba1c";
 import { dateRangeError } from "./dateRange";
 export const DAY_PARTS = [
     {
-        id: "morning",
-        label: "早上",
-        hours: "00:00–11:59",
+        id: "fasting",
+        label: "起床空腹",
+        hours: "空腹",
     },
     {
-        id: "afternoon",
-        label: "下午",
-        hours: "12:00–17:59",
+        id: "preMeal",
+        label: "午／晚餐前",
+        hours: "餐前",
     },
     {
-        id: "evening",
-        label: "晚上",
-        hours: "18:00–23:59",
+        id: "postMeal",
+        label: "餐後 2 小時",
+        hours: "餐後",
+    },
+    {
+        id: "bedtimeOther",
+        label: "睡前／其他",
+        hours: "睡前／其他時段",
     },
 ];
 export function shiftCalendarDate(date, days) {
@@ -29,9 +34,11 @@ export function schedulePageForDate(today, date) {
     };
     return Math.max(0, Math.floor((ordinal(today) - ordinal(date)) / 7));
 }
-export function dayPartForTime(time) {
-    const hour = Number(time.slice(0, 2));
-    return hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening";
+export function clinicalPartForTimeType(timeType?: string): "fasting" | "preMeal" | "postMeal" | "bedtimeOther" {
+    if (timeType === "fasting" || timeType === "空腹") return "fasting";
+    if (timeType === "preMeal" || timeType === "餐前") return "preMeal";
+    if (timeType === "postMeal" || timeType === "餐後2小時") return "postMeal";
+    return "bedtimeOther";
 }
 export function buildHealthSchedule(groups, today, page) {
     const end = shiftCalendarDate(today, -7 * Math.max(0, Math.floor(page)));
@@ -56,18 +63,70 @@ export function buildHealthScheduleRange(groups, start, end) {
                     `${a.kind}:${a.id}`.localeCompare(`${b.kind}:${b.id}`),
             );
             const readings = {
-                morning: [],
-                afternoon: [],
-                evening: [],
+                fasting: [],
+                preMeal: [],
+                postMeal: [],
+                bedtimeOther: [],
             };
-            for (const item of items) if (item.kind === "glucose" && item.value > 0) readings[dayPartForTime(item.time)].push(item);
+            for (const item of items) {
+                if (item.kind === "glucose" && item.value > 0) {
+                    readings[clinicalPartForTimeType(item.timeType)].push(item);
+                }
+            }
+            const hba1cItems = items.filter((item) => item.kind === "hba1c");
+            const symptomItems = items.filter((item) => item.kind === "glucose" && item.symptoms.length > 0);
+            const hba1cValues = hba1cItems.map((item) => `${item.value}%`);
+            const symptomNames = [...new Set<string>(symptomItems.flatMap((item) => item.symptoms))];
             return {
                 date,
                 readings,
                 more: items.filter((item) => item.kind === "hba1c" || item.symptoms.length > 0),
-                hba1cCount: items.filter((item) => item.kind === "hba1c").length,
-                symptomCount: items.filter((item) => item.kind === "glucose" && item.symptoms.length > 0).length,
+                hba1cCount: hba1cItems.length,
+                symptomCount: symptomItems.length,
+                hba1cValues,
+                symptomNames,
             };
         },
     );
 }
+export function isScheduleDayEmpty(day) {
+    if (day.more.length > 0) return false;
+    return DAY_PARTS.every((part) => (day.readings[part.id]?.length ?? 0) === 0);
+}
+export function groupScheduleRows(days) {
+    const rows = [];
+    let emptyRun = [];
+    const flush = () => {
+        if (emptyRun.length >= 2) {
+            const endDate = emptyRun[0].date;
+            const startDate = emptyRun[emptyRun.length - 1].date;
+            rows.push({
+                kind: "gap",
+                id: `${startDate}..${endDate}`,
+                startDate,
+                endDate,
+                days: emptyRun,
+            });
+        } else if (emptyRun.length === 1) {
+            rows.push({
+                kind: "day",
+                day: emptyRun[0],
+            });
+        }
+        emptyRun = [];
+    };
+    for (const day of days) {
+        if (isScheduleDayEmpty(day)) {
+            emptyRun.push(day);
+        } else {
+            flush();
+            rows.push({
+                kind: "day",
+                day,
+            });
+        }
+    }
+    flush();
+    return rows;
+}
+

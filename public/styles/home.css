@@ -3,44 +3,396 @@
 
 /* Page: no app header row, the reference's own 18px gutter. */
 .ds-home-rx {
-    margin-inline: calc(-1 * var(--ds-page-pad));
-    font-family: var(--font-sans);
-    font-size: 18px;
-    line-height: 28px;
-    font-weight: 500;
+  margin-inline: calc(-1 * var(--ds-page-pad));
+  font-family: var(--font-sans);
+  font-size: 18px;
+  line-height: 28px;
+  font-weight: 500;
 }
-.rx.rx-lf.ds-home-rx { font-size: 18px; line-height: 28px; }
-.ds-home-rx .home-ai-hero { --home-ai-art: url("../art/home-ask.webp"); }
-.ds-home-rx .appointment-card { --home-appointment-art: url("../art/home-clinic.webp"); }
+.rx.rx-lf.ds-home-rx {
+  font-size: 18px;
+  line-height: 28px;
+}
+.ds-home-rx .home-ai-hero {
+  --home-ai-art: url("../art/home-ask.webp");
+}
+.ds-home-rx .appointment-card {
+  --home-appointment-art: url("../art/home-clinic.webp");
+}
 
 /* Floating voice button on the home route, as the reference (.is-home-route). */
 body:has(.ds-home-rx) .ds-shell-mic {
-    color: #302e2b;
-    box-shadow: 0 8px 26px #2b352933;
+  color: #302e2b;
+  box-shadow: 0 8px 26px #2b352933;
 }
 
 /* 覆診資料 editor sheet (kept from our app: date / time / location). */
-.ds-home-clinic-edit { display: flex; flex-direction: column; gap: 14px; width: 100%; padding-top: 4px; }
+.ds-home-clinic-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  padding-top: 4px;
+}
 
-/* Large type: our 56px touch floor (the reference keeps 48px). Transparent
-   border bands + negative margins grow the hit area without moving layout;
-   painted borders become inset rings. */
-.rx.rx-lf.ds-home-rx :is(.home-font-button, .home-summary-action, .appointment-actions > .care-secondary) {
-    border-color: transparent;
-    border-style: solid;
-    border-width: 4px 0;
-    margin-block: -4px;
-    min-height: 56px;
-    background-clip: padding-box;
+/* Large type: preserve comfortable touch hit targets without inflating compact card heights. */
+.rx.rx-lf.ds-home-rx
+  :is(
+    .home-font-button,
+    .home-summary-action,
+    .appointment-actions > .care-secondary
+  ) {
+  border-color: transparent;
+  border-style: solid;
+  border-width: 4px 0;
+  margin-block: -4px;
+  min-height: 54px;
+  background-clip: padding-box;
 }
 .rx.rx-lf.ds-home-rx .appointment-card .appointment-actions > .care-secondary {
-    padding-inline: 5px;
-    box-shadow: inset 0 0 0 1px #dce1d8;
+  padding-inline: 8px;
+  box-shadow: inset 0 0 0 1px rgba(91, 76, 107, 0.16);
+}
+.rx.rx-lf.ds-home-rx .home-glucose-card .home-summary-action {
+  box-shadow: inset 0 0 0 1px rgba(68, 99, 65, 0.16);
 }
 .rx.rx-lf.ds-home-rx .home-avatar {
-    width: 56px;
-    height: 56px;
-    margin: -4px;
-    border: 4px solid transparent;
-    background-clip: padding-box;
+  width: 56px;
+  height: 56px;
+  margin: -4px;
+  border: 4px solid transparent;
+  background-clip: padding-box;
+}
+
+/* Home single-screen harmonious layout: 1 prominent Hero (問問 AI) + 2 refined secondary cards */
+.ds-home-rx .home-content {
+  gap: 11px;
+  padding: 6px 16px 10px;
+}
+.rx.rx-lf.ds-home-rx .home-content {
+  gap: 12px;
+}
+@media (max-width: 599px) {
+  .ds-home-rx .home-content {
+    padding-top: calc(env(safe-area-inset-top) + 6px);
+  }
+}
+.ds-home-rx .home-header {
+  min-height: 48px;
+}
+.ds-home-rx .home-font-button {
+  margin-left: auto;
+  align-self: flex-start;
+}
+@container (width < 350px) {
+  .ds-home-rx .home-header {
+    flex-wrap: nowrap;
+  }
+  .ds-home-rx .home-identity {
+    flex-basis: auto;
+  }
+  .ds-home-rx .home-font-button {
+    margin-left: auto;
+  }
+}
+
+/* 1. Primary Hero: 問問 AI — generous presence, clear CTA pill, larger illustration */
+.ds-home-rx .home-ai-hero {
+  min-height: 152px;
+  padding: 18px 14px 18px 20px;
+  border-radius: 26px;
+  gap: 12px;
+  background: linear-gradient(135deg, #d7ecf3 0%, #c8e3ec 100%);
+  border: 1px solid rgba(47, 97, 120, 0.1);
+  box-shadow: 0 4px 14px rgba(47, 97, 120, 0.08);
+  transition:
+    transform 140ms ease,
+    box-shadow 140ms ease;
+}
+.ds-home-rx .home-ai-hero:active {
+  transform: scale(0.988);
+}
+.ds-home-rx .home-ai-copy {
+  gap: 6px;
+}
+.ds-home-rx .home-ai-copy strong {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #283032;
+}
+.ds-home-rx .home-ai-description {
+  font-size: 16px;
+  line-height: 1.4;
+  color: #465a60;
+}
+.ds-home-rx .home-ai-cta {
+  align-self: flex-start;
+  margin-top: 8px;
+  min-height: 40px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #243e49;
+  font-size: 16px;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(47, 97, 120, 0.1);
+}
+.ds-home-rx .home-ai-art {
+  width: 116px;
+  height: 116px;
+  background-size: 244px 212px;
+  background-position: -132px -44px;
+  mask-image:
+    linear-gradient(to right, transparent, #000 14px),
+    linear-gradient(to bottom, #000 86%, transparent);
+  -webkit-mask-image:
+    linear-gradient(to right, transparent, #000 14px),
+    linear-gradient(to bottom, #000 86%, transparent);
+}
+.rx.rx-lf.ds-home-rx .home-ai-hero {
+  min-height: 168px;
+  padding: 20px 14px 20px 20px;
+}
+.rx.rx-lf.ds-home-rx .home-ai-copy strong {
+  font-size: 32px;
+}
+.rx.rx-lf.ds-home-rx .home-ai-description {
+  font-size: 19px;
+}
+.rx.rx-lf.ds-home-rx .home-ai-cta {
+  min-height: 44px;
+  padding: 7px 18px;
+  font-size: 19px;
+}
+.rx.rx-lf.ds-home-rx .home-ai-art {
+  width: 124px;
+  height: 124px;
+  background-size: 260px 226px;
+  background-position: -140px -46px;
+}
+
+/* 2. Secondary Card: 下次覆診 — compact lilac card, subordinate hierarchy */
+.ds-home-rx .appointment-summary {
+  padding: 13px 15px;
+  gap: 8px;
+  border-radius: 22px;
+  background: #ede5f7;
+  border: 1px solid rgba(91, 76, 107, 0.08);
+}
+.ds-home-rx .appointment-summary::before {
+  width: 92px;
+  height: 76px;
+  background-size: 168px 116px;
+  background-position: right -6px top -14px;
+  opacity: 0.56;
+}
+.ds-home-rx .appointment-summary .appointment-heading-and-date {
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding-right: 72px;
+  gap: 3px;
+}
+.ds-home-rx .care-card.appointment-summary .appointment-heading h2 {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #4f4160;
+}
+.ds-home-rx .appointment-summary .appointment-date {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #342f3a;
+}
+.ds-home-rx .appointment-inline-status {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.ds-home-rx .appointment-inline-status[data-tone="today"] {
+  background: rgba(255, 255, 255, 0.72);
+  color: #2d593c;
+}
+.ds-home-rx .appointment-inline-status[data-tone="past"] {
+  background: rgba(255, 241, 214, 0.9);
+  color: #8a4b00;
+}
+.ds-home-rx .appointment-meta-line {
+  margin: -2px 0 0;
+  font-size: 14px;
+  line-height: 1.35;
+  color: #5f566a;
+}
+.ds-home-rx .appointment-summary .appointment-actions {
+  gap: 8px;
+  margin-top: 2px;
+}
+.ds-home-rx .appointment-summary .appointment-actions .care-secondary {
+  min-height: 42px;
+  padding: 6px 10px;
+  border-radius: 14px;
+  border: 1px solid rgba(91, 76, 107, 0.14);
+  background: rgba(255, 255, 255, 0.92);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #373531;
+}
+.rx.rx-lf.ds-home-rx .appointment-summary {
+  padding: 13px 15px;
+  gap: 8px;
+}
+.rx.rx-lf.ds-home-rx .appointment-summary .appointment-heading-and-date {
+  min-height: 0;
+  padding-right: 76px;
+}
+.rx.rx-lf.ds-home-rx .care-card.appointment-summary .appointment-heading h2 {
+  font-size: 19px;
+  line-height: 1.35;
+}
+.rx.rx-lf.ds-home-rx .appointment-summary .appointment-date {
+  font-size: 21px;
+  line-height: 1.35;
+}
+.rx.rx-lf.ds-home-rx .appointment-inline-status {
+  font-size: 15px;
+}
+.rx.rx-lf.ds-home-rx .appointment-meta-line {
+  font-size: 16px;
+  line-height: 1.35;
+}
+.rx.rx-lf.ds-home-rx .appointment-summary .appointment-actions .care-secondary {
+  font-size: 17px;
+  line-height: 1.3;
+}
+
+/* 3. Secondary Card: 最新血糖 — compact soft sage card with balanced horizontal body */
+.ds-home-rx .home-glucose-card {
+  min-height: 0;
+  padding: 13px 15px;
+  gap: 8px;
+  border-radius: 22px;
+  background: #e5efdf;
+  border: 1px solid rgba(68, 99, 65, 0.08);
+}
+.ds-home-rx .home-glucose-card h2 {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #3a5438;
+  gap: 7px;
+}
+.ds-home-rx .home-glucose-card .home-summary-icon {
+  width: 26px;
+  height: 26px;
+  color: #446341;
+}
+.ds-home-rx .home-glucose-card .home-summary-icon svg {
+  width: 16px;
+  height: 16px;
+}
+.ds-home-rx .home-glucose-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ds-home-rx .home-glucose-reading {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.ds-home-rx .home-summary-value {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: #2f332e;
+}
+.ds-home-rx .home-summary-value small {
+  font-size: 13px;
+  font-weight: 500;
+  color: #536350;
+}
+.ds-home-rx .home-summary-hint {
+  font-size: 13px;
+  line-height: 1.35;
+  color: #536350;
+}
+.ds-home-rx .home-glucose-card .home-summary-action {
+  flex: 0 0 auto;
+  width: auto;
+  min-height: 42px;
+  padding: 6px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(68, 99, 65, 0.14);
+  background: rgba(255, 255, 255, 0.94);
+  color: #2f472d;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.ds-home-rx .home-glucose-status {
+  margin-left: auto;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.76);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.ds-home-rx .home-glucose-status[data-status="ideal"] {
+  color: #256239;
+}
+.ds-home-rx .home-glucose-status[data-status="high"] {
+  color: #a82838;
+}
+.ds-home-rx .home-glucose-status[data-status="low"] {
+  color: #8a4b00;
+}
+
+.rx.rx-lf.ds-home-rx .home-glucose-card {
+  min-height: 0;
+  padding: 13px 15px;
+  gap: 8px;
+}
+.rx.rx-lf.ds-home-rx .home-glucose-card h2 {
+  font-size: 19px;
+  line-height: 1.35;
+}
+.rx.rx-lf.ds-home-rx .home-glucose-status {
+  font-size: 15px;
+}
+.rx.rx-lf.ds-home-rx .home-summary-value {
+  font-size: 30px;
+}
+.rx.rx-lf.ds-home-rx .home-summary-value small {
+  font-size: 15px;
+}
+.rx.rx-lf.ds-home-rx .home-summary-hint {
+  font-size: 15px;
+}
+.rx.rx-lf.ds-home-rx .home-glucose-card .home-summary-action {
+  font-size: 17px;
+  padding: 6px 14px;
+}
+@container (width < 320px) {
+  .ds-home-rx .home-glucose-body {
+    flex-wrap: wrap;
+  }
+  .ds-home-rx .home-glucose-card .home-summary-action {
+    width: 100%;
+  }
 }

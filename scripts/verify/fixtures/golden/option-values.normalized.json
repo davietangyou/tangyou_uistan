@@ -158,14 +158,7 @@
       "PRIVATE": "私家診所 / 家庭醫生",
       "SOPC": "醫管局專科門診"
     },
-    "clinicTypeIds": [
-      "GOPC",
-      "SOPC",
-      "DHC",
-      "PRIVATE",
-      "NONE",
-      "OTHER"
-    ],
+    "clinicTypeIds": ["GOPC", "SOPC", "DHC", "PRIVATE", "NONE", "OTHER"],
     "conditions": {
       "common": [
         {
@@ -353,11 +346,7 @@
         "label": "其他運動 / 暫無特定項目"
       }
     ],
-    "genders": [
-      "男",
-      "女",
-      "其他"
-    ],
+    "genders": ["男", "女", "其他"],
     "medications": [
       {
         "category": "Biguanides (雙胍類)",
@@ -650,10 +639,6 @@
         "value": "OTHER"
       }
     ],
-    "onboardingGenders": [
-      "男",
-      "女",
-      "其他"
-    ]
+    "onboardingGenders": ["男", "女", "其他"]
   }
 }

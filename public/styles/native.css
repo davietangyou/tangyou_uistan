@@ -7,27 +7,29 @@
 /* 1. Safe areas (index.html sets viewport-fit=cover, so env() is live).
    In a normal browser tab every inset is 0 and nothing moves. */
 .ds-shell-canvas {
-    padding-left: env(safe-area-inset-left, 0px);
-    padding-right: env(safe-area-inset-right, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
 }
 
 .ds-shell-header {
-    padding-top: calc(12px + var(--device-safe-top, env(safe-area-inset-top, 0px)));
+  padding-top: calc(
+    12px + var(--device-safe-top, env(safe-area-inset-top, 0px))
+  );
 }
 
 /* 2. No web feel: no grey tap flash, no double-tap zoom (pinch zoom still
    works: touch-action manipulation keeps pan + pinch), no rubber-band bounce
    or pull-to-refresh on the page itself. */
 html {
-    -webkit-tap-highlight-color: transparent;
-    touch-action: manipulation;
-    overscroll-behavior-y: none;
-    -webkit-text-size-adjust: 100%;
-    text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  overscroll-behavior-y: none;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
-    overscroll-behavior-y: none;
+  overscroll-behavior-y: none;
 }
 
 /* UI chrome is not selectable and shows no long-press callout. Inputs,
@@ -39,22 +41,22 @@ button,
 .ds-shell-nav,
 .ds-shell-mic,
 .ds-shell-footer {
-    -webkit-user-select: none;
-    user-select: none;
-    -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 
 input,
 textarea,
 [contenteditable="true"] {
-    -webkit-user-select: text;
-    user-select: text;
-    -webkit-touch-callout: default;
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
 }
 
 img,
 svg {
-    -webkit-touch-callout: none;
+  -webkit-touch-callout: none;
 }
 
 /* 3. Press feedback: see the D4 press map at the end of this file (reference values,
@@ -66,23 +68,31 @@ svg {
    the content (S2: main tabs have no title bar). Each tab fades in — a level
    move, so no direction. */
 html {
-    scroll-padding-top: calc(16px + var(--device-safe-top, env(safe-area-inset-top, 0px)));
-    scroll-padding-bottom: calc(var(--shell-nav-offset, 12px) + var(--shell-nav-h, 76px) + 16px);
+  scroll-padding-top: calc(
+    16px + var(--device-safe-top, env(safe-area-inset-top, 0px))
+  );
+  scroll-padding-bottom: calc(
+    var(--shell-nav-offset, 12px) + var(--shell-nav-h, 76px) + 16px
+  );
 }
 
 .ds-view-stage > * {
-    animation: ds-view-in var(--ds-duration-slow) var(--ds-ease) both;
+  animation: ds-view-in var(--ds-duration-slow) var(--ds-ease) both;
 }
 
 @keyframes ds-view-in {
-    from { opacity: 0; }
-    to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .ds-view-stage > * {
-        animation: none;
-    }
+  .ds-view-stage > * {
+    animation: none;
+  }
 }
 
 /* =============================================================================
@@ -94,17 +104,27 @@ html {
 
 /* Reveal: whatever an expanded disclosure shows settles in (fade + 4px rise). */
 [aria-expanded="true"]:not([aria-haspopup]) + * {
-    animation: ds-reveal var(--ds-duration) var(--ds-ease) both;
+  animation: ds-reveal var(--ds-duration) var(--ds-ease) both;
 }
 @keyframes ds-reveal {
-    from { opacity: 0; transform: translateY(-4px); }
-    to { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    button,
-    [role="button"] { transition: none !important; }
-    [aria-expanded="true"]:not([aria-haspopup]) + * { animation: none; }
+  button,
+  [role="button"] {
+    transition: none !important;
+  }
+  [aria-expanded="true"]:not([aria-haspopup]) + * {
+    animation: none;
+  }
 }
 
 /* R2-10: the document never scrolls. On iPhone Safari a scrolling document
@@ -117,9 +137,9 @@ html {
    content moving, as in a native list), but it never chains to the page. */
 html,
 body {
-    height: 100%;
-    overflow: hidden;
-    overscroll-behavior: none;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
 }
 
 /* iOS keyboard fix (2026-11-28): iPhone Safari scrolls the document to show a
@@ -128,29 +148,29 @@ body {
    the reference app does) leaves the document nothing to scroll; nothing
    else moves, the canvas was already the only scroller. */
 body {
-    position: fixed;
-    inset: 0;
-    width: 100%;
+  position: fixed;
+  inset: 0;
+  width: 100%;
 }
 
 #root {
-    height: 100%;
+  height: 100%;
 }
 
 .ds-shell-canvas[data-scroll-root] {
-    position: fixed;
-    inset: 0;
-    min-height: 0;
-    overflow-x: hidden;
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-    overscroll-behavior-y: contain;
+  position: fixed;
+  inset: 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
 }
 
 /* 100vh on iPhone is the tall viewport (bars hidden): as a min-height it left
    every short page a bar's height of scroll. Fill the scroller instead. */
 .ds-shell-canvas[data-scroll-root] > .ds-shell-column {
-    min-height: 100%;
+  min-height: 100%;
 }
 
 /* While a sub-page, sheet, memo or dialog covers the page, a drag that
@@ -162,15 +182,16 @@ body {
    eases to it (240ms), so its bottom, and the composer pinned there, move
    with the keyboard. Top stays at 0 (Safari's pan is not chased). */
 html[data-kb-canvas] .ds-shell-canvas[data-scroll-root] {
-    bottom: auto;
-    height: var(--ds-canvas-h, 100%);
-    min-height: 0;
-    transition: height var(--ds-kb-motion, 0ms) var(--ds-kb-ease, ease);
+  bottom: auto;
+  height: var(--ds-canvas-h, 100%);
+  min-height: 0;
+  transition: height var(--ds-kb-motion, 0ms) var(--ds-kb-ease, ease);
 }
 
 html[data-subpages] .ds-shell-canvas[data-scroll-root],
-html:has(.ds-sheet-scrim, .ds-consult-memo-backdrop, .ds-app-dialog-backdrop) .ds-shell-canvas[data-scroll-root] {
-    overflow-y: hidden;
+html:has(.ds-sheet-scrim, .ds-consult-memo-backdrop, .ds-app-dialog-backdrop)
+  .ds-shell-canvas[data-scroll-root] {
+  overflow-y: hidden;
 }
 
 /* =============================================================================
@@ -180,9 +201,13 @@ html:has(.ds-sheet-scrim, .ds-consult-memo-backdrop, .ds-app-dialog-backdrop) .d
    Backwards fill: once arrived the page keeps no animated style, so fixed
    sub-pages and sheets inside it stay sized to the screen. Reduced motion: none.
    ============================================================================= */
-html[data-tab-dir] .ds-view-stage > * { animation-fill-mode: backwards; }
+html[data-tab-dir] .ds-view-stage > * {
+  animation-fill-mode: backwards;
+}
 @media (prefers-reduced-motion: reduce) {
-    html[data-tab-dir] .ds-view-stage > * { animation: none; }
+  html[data-tab-dir] .ds-view-stage > * {
+    animation: none;
+  }
 }
 
 /* =============================================================================
@@ -191,14 +216,20 @@ html[data-tab-dir] .ds-view-stage > * { animation-fill-mode: backwards; }
    on 問題紀錄 / 我的 the absolutely placed font capsule ignored the top
    inset. Both now start below it. Normal browsers: inset 0, nothing moves.
    ============================================================================= */
-.ds-home { padding-top: var(--device-safe-top, env(safe-area-inset-top, 0px)); }
-.ds-shell-header-compact .ds-shell-font-toggle { top: calc(18px + var(--device-safe-top, env(safe-area-inset-top, 0px))); }
+.ds-home {
+  padding-top: var(--device-safe-top, env(safe-area-inset-top, 0px));
+}
+.ds-shell-header-compact .ds-shell-font-toggle {
+  top: calc(18px + var(--device-safe-top, env(safe-area-inset-top, 0px)));
+}
 
 /* Consolidation — one easing: scrims fade on the same curve as the sheet or
    dialog they sit under (was a stray ease-out). */
 .ds-app-dialog-backdrop,
 .ds-sheet-scrim,
-.ds-consult-memo-backdrop { animation-timing-function: var(--ds-ease); }
+.ds-consult-memo-backdrop {
+  animation-timing-function: var(--ds-ease);
+}
 
 /* =============================================================================
    Keyboard, round 4 (2026-11-28): sub-pages, sheets and dialogs rest on the
@@ -213,65 +244,94 @@ html[data-tab-dir] .ds-view-stage > * { animation-fill-mode: backwards; }
 .ds-subpage,
 .ds-sheet-scrim,
 .ds-consult-memo-backdrop {
-    padding-bottom: var(--ds-kb-inset, 0px);
-    transition: padding-bottom var(--ds-kb-motion, 0ms) var(--ds-kb-ease, ease);
+  padding-bottom: var(--ds-kb-inset, 0px);
+  transition: padding-bottom var(--ds-kb-motion, 0ms) var(--ds-kb-ease, ease);
 }
 .ds-app-dialog-backdrop {
-    padding-bottom: calc(16px + var(--ds-kb-inset, 0px));
-    transition: padding-bottom var(--ds-kb-motion, 0ms) var(--ds-kb-ease, ease);
+  padding-bottom: calc(16px + var(--ds-kb-inset, 0px));
+  transition: padding-bottom var(--ds-kb-motion, 0ms) var(--ds-kb-ease, ease);
 }
 html[data-keyboard] .ds-subpage,
 html[data-keyboard] .ds-sheet-scrim,
 html[data-keyboard] .ds-consult-memo-backdrop {
-    bottom: 0;
+  bottom: 0;
 }
 .ds-sheet {
-    max-height: min(calc(var(--device-vh, 100vh) * .88), calc(var(--device-vh, 100vh) - 32px - var(--device-safe-top, env(safe-area-inset-top, 0px))), calc(100% - 16px));
-    /* A copy of the surface below the sheet: while the keyboard and the
+  max-height: min(
+    calc(var(--device-vh, 100vh) * 0.88),
+    calc(
+      var(--device-vh, 100vh) - 32px -
+        var(--device-safe-top, env(safe-area-inset-top, 0px))
+    ),
+    calc(100% - 16px)
+  );
+  /* A copy of the surface below the sheet: while the keyboard and the
        sheet glide together, the strip between them is sheet, not scrim. */
-    box-shadow: var(--ds-e2), 0 var(--ds-kb-inset, 0px) 0 0 var(--c-surface);
+  box-shadow:
+    var(--ds-e2),
+    0 var(--ds-kb-inset, 0px) 0 0 var(--c-surface);
 }
 .ds-consult-memo-dialog {
-    max-height: min(calc(var(--device-vh, 100vh) * .9), calc(var(--device-vh, 100vh) - 24px - var(--device-safe-top, env(safe-area-inset-top, 0px))), calc(100% - 16px));
-    box-shadow: var(--ds-e2), 0 var(--ds-kb-inset, 0px) 0 0 var(--c-surface);
+  max-height: min(
+    calc(var(--device-vh, 100vh) * 0.9),
+    calc(
+      var(--device-vh, 100vh) - 24px -
+        var(--device-safe-top, env(safe-area-inset-top, 0px))
+    ),
+    calc(100% - 16px)
+  );
+  box-shadow:
+    var(--ds-e2),
+    0 var(--ds-kb-inset, 0px) 0 0 var(--c-surface);
 }
 .ds-app-dialog {
-    max-height: min(calc(var(--device-vh, 100vh) - 48px), 100%);
+  max-height: min(calc(var(--device-vh, 100vh) - 48px), 100%);
 }
 html[data-keyboard] .ds-sheet,
 html[data-keyboard] .ds-consult-memo-dialog {
-    max-height: min(calc(var(--device-vh, 100vh) * .88), calc(100% - 16px), calc(var(--ds-kb-visible, var(--device-vh, 100vh)) - 16px));
+  max-height: min(
+    calc(var(--device-vh, 100vh) * 0.88),
+    calc(100% - 16px),
+    calc(var(--ds-kb-visible, var(--device-vh, 100vh)) - 16px)
+  );
 }
 html[data-keyboard] .ds-app-dialog {
-    max-height: min(100%, calc(var(--ds-kb-visible, var(--device-vh, 100vh)) - 32px));
+  max-height: min(
+    100%,
+    calc(var(--ds-kb-visible, var(--device-vh, 100vh)) - 32px)
+  );
 }
 
 .ds-subpage-footer,
 .ds-sheet-footer,
 .ds-ob-actions,
 .ds-ob-setup-bar {
-    transition: padding-bottom var(--ds-kb-motion, 0ms) var(--ds-kb-ease, ease);
+  transition: padding-bottom var(--ds-kb-motion, 0ms) var(--ds-kb-ease, ease);
 }
 html[data-keyboard] .ds-subpage-footer,
 html[data-keyboard] .ds-sheet-footer,
 html[data-keyboard] .ds-ob-actions {
-    padding-bottom: 12px;
+  padding-bottom: 12px;
 }
 html[data-keyboard] .ds-ob-setup-bar {
-    padding-bottom: 12px;
+  padding-bottom: 12px;
 }
 html[data-keyboard] .ds-sheet:not(:has(> .ds-sheet-footer)) {
-    padding-bottom: calc(var(--ds-mic-on, 1) * (var(--shell-mic) + 12px) + 12px);
+  padding-bottom: calc(var(--ds-mic-on, 1) * (var(--shell-mic) + 12px) + 12px);
 }
 html[data-keyboard] .ds-consult-memo-dialog {
-    border-bottom-width: calc(var(--ds-mic-on, 1) * (var(--shell-mic) + 12px) + 12px);
+  border-bottom-width: calc(
+    var(--ds-mic-on, 1) * (var(--shell-mic) + 12px) + 12px
+  );
 }
 /* The voice button rides on the keyboard too, without the home-indicator room. */
 html[data-keyboard] .ds-shell-mic {
-    bottom: calc(var(--ds-kb-inset, 0px) + 12px) !important;
+  bottom: calc(var(--ds-kb-inset, 0px) + 12px) !important;
 }
 html[data-keyboard][data-subpages]:has(.ds-subpage-footer) .ds-shell-mic {
-    bottom: calc(var(--ds-kb-inset, 0px) + 12px + (var(--touch-min) - var(--shell-mic)) / 2) !important;
+  bottom: calc(
+    var(--ds-kb-inset, 0px) + 12px + (var(--touch-min) - var(--shell-mic)) / 2
+  ) !important;
 }
 
 /* =============================================================================
@@ -285,29 +345,62 @@ html[data-keyboard][data-subpages]:has(.ds-subpage-footer) .ds-shell-mic {
    the 血糖 / 糖化 gauge inputs (reference look).
    ========================================================================== */
 :root {
-    --ds-field-focus: #94A991;
+  --ds-field-focus: #94a991;
 }
-:is(input:not([type=checkbox], [type=radio], [type=range], [type=button], [type=submit], [type=reset], [type=file], [type=color], [type=image], [type=hidden]), textarea, select):is(:focus, :focus-visible) {
-    outline: none;
-    border-color: var(--ds-field-focus);
+:is(
+  input:not(
+    [type="checkbox"],
+    [type="radio"],
+    [type="range"],
+    [type="button"],
+    [type="submit"],
+    [type="reset"],
+    [type="file"],
+    [type="color"],
+    [type="image"],
+    [type="hidden"]
+  ),
+  textarea,
+  select
+):is(:focus, :focus-visible) {
+  outline: none;
+  border-color: var(--ds-field-focus);
 }
 .ds-consult-field:focus {
-    box-shadow: none;
+  box-shadow: none;
 }
 .ds-consult-composer:focus-within {
-    outline: none;
+  outline: none;
 }
 .ds-consult-composer:focus-within .ds-consult-capsule {
-    border-color: var(--ds-field-focus);
-    box-shadow: 0 4px 16px rgba(51, 72, 56, 0.06);
+  border-color: var(--ds-field-focus);
+  box-shadow: 0 4px 16px rgba(51, 72, 56, 0.06);
 }
-html[data-focus-keys] :is(input:not([type=checkbox], [type=radio], [type=range], [type=button], [type=submit], [type=reset], [type=file], [type=color], [type=image], [type=hidden]), textarea, select):not(.ds-consult-input):focus {
-    border-color: var(--c-focus);
-    box-shadow: inset 0 0 0 1px var(--c-focus);
+html[data-focus-keys]
+  :is(
+    input:not(
+      [type="checkbox"],
+      [type="radio"],
+      [type="range"],
+      [type="button"],
+      [type="submit"],
+      [type="reset"],
+      [type="file"],
+      [type="color"],
+      [type="image"],
+      [type="hidden"]
+    ),
+    textarea,
+    select
+  ):not(.ds-consult-input):focus {
+  border-color: var(--c-focus);
+  box-shadow: inset 0 0 0 1px var(--c-focus);
 }
 html[data-focus-keys] .ds-consult-composer:focus-within .ds-consult-capsule {
-    border-color: var(--c-focus);
-    box-shadow: inset 0 0 0 1px var(--c-focus), 0 4px 16px rgba(51, 72, 56, 0.06);
+  border-color: var(--c-focus);
+  box-shadow:
+    inset 0 0 0 1px var(--c-focus),
+    0 4px 16px rgba(51, 72, 56, 0.06);
 }
 
 /* =============================================================================
@@ -320,33 +413,58 @@ html[data-focus-keys] .ds-consult-composer:focus-within .ds-consult-capsule {
    indicator up, and on the keyboard 12px above it.
    ========================================================================== */
 .ds-sheet-scrim.ds-sheet-scrim-card {
-    padding: calc(var(--device-safe-top, env(safe-area-inset-top, 0px)) + 12px) 12px
-        calc(var(--ds-mic-on, 1) * (var(--shell-mic) + var(--shell-nav-offset) + 20px)
-            + (1 - var(--ds-mic-on, 1)) * max(24px, env(safe-area-inset-bottom, 0px))
-            + var(--ds-kb-inset, 0px));
-    background: #20241d52;
+  padding: calc(var(--device-safe-top, env(safe-area-inset-top, 0px)) + 12px)
+    12px
+    calc(
+      var(--ds-mic-on, 1) *
+        (var(--shell-mic) + var(--shell-nav-offset) + 20px) +
+        (1 - var(--ds-mic-on, 1)) *
+        max(24px, env(safe-area-inset-bottom, 0px)) + var(--ds-kb-inset, 0px)
+    );
+  background: #20241d52;
 }
 html[data-keyboard] .ds-sheet-scrim.ds-sheet-scrim-card {
-    padding-bottom: calc(var(--ds-mic-on, 1) * (var(--shell-mic) + 24px) + 12px + var(--ds-kb-inset, 0px));
+  padding-bottom: calc(
+    var(--ds-mic-on, 1) * (var(--shell-mic) + 24px) + 12px +
+      var(--ds-kb-inset, 0px)
+  );
 }
-.ds-sheet-scrim.ds-sheet-scrim-card.is-center { align-items: center; }
+.ds-sheet-scrim.ds-sheet-scrim-card.is-center {
+  align-items: center;
+}
 .ds-sheet.ds-sheet-card,
 html[data-keyboard] .ds-sheet.ds-sheet-card {
-    width: 100%;
-    max-width: 440px;
-    max-height: 100%;
-    border-radius: 26px;
-    background: #fff;
-    box-shadow: none;
+  width: 100%;
+  max-width: 440px;
+  max-height: 100%;
+  border-radius: 26px;
+  background: #fff;
+  box-shadow: none;
 }
 .ds-sheet.ds-sheet-card:not(:has(> .ds-sheet-footer)),
-html[data-keyboard] .ds-sheet.ds-sheet-card:not(:has(> .ds-sheet-footer)) { padding: 0; }
-.ds-sheet.ds-sheet-card > .ds-sheet-body { padding: 20px; }
-.ds-sheet.ds-sheet-card.clinic-editor-sheet > .ds-sheet-body { padding: 0; }
+html[data-keyboard] .ds-sheet.ds-sheet-card:not(:has(> .ds-sheet-footer)) {
+  padding: 0;
+}
+.ds-sheet.ds-sheet-card > .ds-sheet-body {
+  padding: 20px;
+}
+.ds-sheet.ds-sheet-card.clinic-editor-sheet > .ds-sheet-body {
+  padding: 0;
+}
 /* 覆診資料 card: the form is the card (reference form.care-card, 18px). */
-.ds-sheet.clinic-editor-sheet .appointment-editor form.care-card { display: flex; flex-direction: column; background: #fff; box-shadow: none; }
-.ds-sheet.clinic-editor-sheet .care-field input:focus-visible { outline: 3px solid var(--c-focus, #2f6f4f); outline-offset: 2px; }
-.ds-sheet.clinic-editor-sheet .care-actions > button { flex: none; }
+.ds-sheet.clinic-editor-sheet .appointment-editor form.care-card {
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  box-shadow: none;
+}
+.ds-sheet.clinic-editor-sheet .care-field input:focus-visible {
+  outline: 3px solid var(--c-focus, #2f6f4f);
+  outline-offset: 2px;
+}
+.ds-sheet.clinic-editor-sheet .care-actions > button {
+  flex: none;
+}
 
 /* =============================================================================
    D1 — press feedback, completed.
@@ -358,10 +476,9 @@ html[data-keyboard] .ds-sheet.ds-sheet-card:not(:has(> .ds-sheet-footer)) { padd
      the 3% of a button.
    ========================================================================== */
 label:has(> input:is([type="checkbox"], [type="radio"]):not(:disabled)) {
-    -webkit-user-select: none;
-    user-select: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
-
 
 /* =============================================================================
    D2 — exits, as the reference (framer-motion exit + backdrop 120ms):
@@ -374,37 +491,70 @@ label:has(> input:is([type="checkbox"], [type="radio"]):not(:disabled)) {
      panel on them keeps its own 200ms exit: the dim no longer lingers.
    (components/shell/leaveGhost.ts leaves an inert copy to animate.)
    ========================================================================== */
-.ds-leave-ghost { pointer-events: none !important; }
-.ds-profile-editor-layer.ds-leave-ghost {
-    animation: ds-layer-out var(--ds-duration) var(--ds-ease-exit) both !important;
+.ds-leave-ghost {
+  pointer-events: none !important;
 }
-@keyframes ds-layer-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateX(16px); } }
+.ds-profile-editor-layer.ds-leave-ghost {
+  animation: ds-layer-out var(--ds-duration) var(--ds-ease-exit) both !important;
+}
+@keyframes ds-layer-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
 .ds-app-dialog-backdrop.ds-leave-ghost {
-    animation: ds-scrim-clear var(--ds-duration-fast) ease-out both;
+  animation: ds-scrim-clear var(--ds-duration-fast) ease-out both;
 }
 .ds-app-dialog-backdrop.ds-leave-ghost > .ds-app-dialog {
-    animation: ds-lift-off var(--ds-duration) var(--ds-ease-exit) both;
+  animation: ds-lift-off var(--ds-duration) var(--ds-ease-exit) both;
 }
 .ds-sheet-scrim.is-leaving {
-    animation: ds-scrim-clear var(--ds-duration-fast) ease-out both;
+  animation: ds-scrim-clear var(--ds-duration-fast) ease-out both;
 }
-@keyframes ds-scrim-clear { to { background-color: transparent; } }
+@keyframes ds-scrim-clear {
+  to {
+    background-color: transparent;
+  }
+}
 /* · The 飲食 / 運動 / 症狀 sheet (the reference's one swipe-to-dismiss sheet)
      leaves by dropping its full height, as the reference (exit y: 100%),
      instead of the 24px lift-off the other sheets use. */
 .ds-sheet.record-tag-sheet.is-leaving {
-    animation: ds-sheet-drop var(--ds-duration) var(--ds-ease-exit) both;
+  animation: ds-sheet-drop var(--ds-duration) var(--ds-ease-exit) both;
 }
-@keyframes ds-sheet-drop { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(100%); } }
+@keyframes ds-sheet-drop {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-    .ds-sheet-scrim.is-leaving, .ds-sheet.record-tag-sheet.is-leaving { animation: none; }
+  .ds-sheet-scrim.is-leaving,
+  .ds-sheet.record-tag-sheet.is-leaving {
+    animation: none;
+  }
 }
 
 /* D2 — keyboard focus rings on the shell controls, reference values:
    .app-bottom-nav button:focus-visible  → 3px solid #373531, offset 3px (ink, not green)
    .floating-voice-button:focus-visible  → 3px solid #386047, offset 3px */
-.ds-shell-tab:focus-visible { outline: 3px solid #373531 !important; outline-offset: 3px !important; }
-.ds-shell-mic:focus-visible { outline: 3px solid #386047 !important; outline-offset: 3px !important; }
+.ds-shell-tab:focus-visible {
+  outline: 3px solid #373531 !important;
+  outline-offset: 3px !important;
+}
+.ds-shell-mic:focus-visible {
+  outline: 3px solid #386047 !important;
+  outline-offset: 3px !important;
+}
 
 /* =============================================================================
    D4 — press map, measured from the reference (CSS.forcePseudoState :active on
@@ -416,51 +566,116 @@ label:has(> input:is([type="checkbox"], [type="radio"]):not(:disabled)) {
    .99, 飲食/運動/症狀 .97, save .97, dialog buttons .96, chart buttons .95).
    ============================================================================= */
 /* .home-ai-hero: transform 120ms reference ease, .98 while pressed (80ms in). */
-.rx .home-ai-hero, .home-ai-hero { transition: transform 120ms var(--ds-ease); }
-.rx .home-ai-hero:active, .home-ai-hero:active { transform: scale(.98); transition-duration: 80ms; }
+.rx .home-ai-hero,
+.home-ai-hero {
+  transition: transform 120ms var(--ds-ease);
+}
+.rx .home-ai-hero:active,
+.home-ai-hero:active {
+  transform: scale(0.98);
+  transition-duration: 80ms;
+}
 /* .chat-topic → our 問 AI topic cards: .98, transform 150ms. */
-.ds-consult-shortcut { transition: transform 150ms ease, box-shadow 150ms ease; }
+.ds-consult-shortcut {
+  transition:
+    transform 150ms ease,
+    box-shadow 150ms ease;
+}
 /* .chat-header-action → 開啟新對話: a 5% ink tint, no movement. */
-.ds-consult-newchat.ds-control:active { background-color: #292e2c0d !important; }
+.ds-consult-newchat.ds-control:active {
+  background-color: #292e2c0d !important;
+}
 /* Round back buttons where the reference has one (record pages, 關於 sub-pages): .94, 150ms
    ease-out. The 我的藥物 and 基本資料… editor back buttons have none in the reference. */
 :is(.ds-subpage-back, .ds-ref-subheader-back) {
-    transition: transform 150ms cubic-bezier(0, 0, .2, 1), scale 150ms cubic-bezier(0, 0, .2, 1);
+  transition:
+    transform 150ms cubic-bezier(0, 0, 0.2, 1),
+    scale 150ms cubic-bezier(0, 0, 0.2, 1);
 }
-.ds-subpage-back:active { scale: .94; } /* .ds-ref-subheader-back: transform .94 in me2-local.css */
+.ds-subpage-back:active {
+  scale: 0.94;
+} /* .ds-ref-subheader-back: transform .94 in me2-local.css */
 /* Generic Button, secondary + danger (dialogs, 重置本機資料): .96 enabled, 150ms ease-out. */
 :is(.ds-btn-secondary, .ds-btn-danger, .ds-ref-danger) {
-    transition: transform 150ms cubic-bezier(0, 0, .2, 1), scale 150ms cubic-bezier(0, 0, .2, 1), background-color 150ms cubic-bezier(0, 0, .2, 1);
+  transition:
+    transform 150ms cubic-bezier(0, 0, 0.2, 1),
+    scale 150ms cubic-bezier(0, 0, 0.2, 1),
+    background-color 150ms cubic-bezier(0, 0, 0.2, 1);
 }
-:is(.ds-btn-secondary, .ds-btn-danger):not(:disabled):active { scale: .96; }
+:is(.ds-btn-secondary, .ds-btn-danger):not(:disabled):active {
+  scale: 0.96;
+}
 /* Toast 復原 link: .96. */
-.question-undo button { transition: transform 150ms cubic-bezier(0, 0, .2, 1), scale 150ms cubic-bezier(0, 0, .2, 1); }
-.question-undo button:active { scale: .96; }
+.question-undo button {
+  transition:
+    transform 150ms cubic-bezier(0, 0, 0.2, 1),
+    scale 150ms cubic-bezier(0, 0, 0.2, 1);
+}
+.question-undo button:active {
+  scale: 0.96;
+}
 @media (prefers-reduced-motion: reduce) {
-    .home-ai-hero:active, .rx .home-ai-hero:active { transform: none; }
-    :is(.ds-subpage-back, .ds-btn-secondary, .ds-btn-danger, .question-undo button):active { scale: none; }
+  .home-ai-hero:active,
+  .rx .home-ai-hero:active {
+    transform: none;
+  }
+  :is(
+    .ds-subpage-back,
+    .ds-btn-secondary,
+    .ds-btn-danger,
+    .question-undo button
+  ):active {
+    scale: none;
+  }
 }
 
 /* D4 — page motion as measured frame by frame on the reference (d4/framesum):
    我的藥物 page: no entrance and no exit (reference swaps it in one frame); 關於 leaves in one frame (PageLayer has no exit copy). Inside 我的藥物 the screen stack moves like the
    reference AnimatePresence: pushed screen in x16 + fade 240ms over the covered screen leaving x16 +
    fade 200ms; on back the top screen leaves over the revealed one, which stays put. */
-.rx.ds-ref-page-layer.ds-med-page { animation: none; }
+.rx.ds-ref-page-layer.ds-med-page {
+  animation: none;
+}
 /* 關於: the reference paints its page background on the first frame (the 我的 list is gone at once)
    and only the content comes in x16 + fade; the whole layer fading let the list show through. */
-.rx.ds-ref-page-layer:not(.ds-med-page) { animation: none; }
-.rx.ds-ref-page-layer:not(.ds-med-page) > .ds-ref-page-scroll { animation: ds-profile-editor-in .24s cubic-bezier(.2, .8, .2, 1) both; }
-@media (prefers-reduced-motion: reduce) { .rx.ds-ref-page-layer:not(.ds-med-page) > .ds-ref-page-scroll { animation: none; } }
-.rx.ds-med-page > .ds-ref-page-scroll { position: relative; z-index: 1; }
-.rx.ds-med-page > .ds-med-push { animation: ds-profile-editor-in .24s cubic-bezier(.2, .8, .2, 1) both; }
-.rx.ds-med-page > .ds-leave-ghost {
-    position: absolute; inset: 0; z-index: 0;
-    animation: ds-layer-out var(--ds-duration) var(--ds-ease-exit) both;
+.rx.ds-ref-page-layer:not(.ds-med-page) {
+  animation: none;
 }
-.rx.ds-med-page > .ds-leave-ghost.is-over { z-index: 2; }
-@media (prefers-reduced-motion: reduce) { .rx.ds-med-page > .ds-med-push { animation: none; } }
+.rx.ds-ref-page-layer:not(.ds-med-page) > .ds-ref-page-scroll {
+  animation: ds-profile-editor-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rx.ds-ref-page-layer:not(.ds-med-page) > .ds-ref-page-scroll {
+    animation: none;
+  }
+}
+.rx.ds-med-page > .ds-ref-page-scroll {
+  position: relative;
+  z-index: 1;
+}
+.rx.ds-med-page > .ds-med-push {
+  animation: ds-profile-editor-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.rx.ds-med-page > .ds-leave-ghost {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  animation: ds-layer-out var(--ds-duration) var(--ds-ease-exit) both;
+}
+.rx.ds-med-page > .ds-leave-ghost.is-over {
+  z-index: 2;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rx.ds-med-page > .ds-med-push {
+    animation: none;
+  }
+}
 
 /* D4: record entry pages (記錄血糖 / 記錄糖化, the only SubPage users) swap in
    and out in one frame in the reference; no slide, no fade. */
-.ds-subpage { animation: none; }
-html[data-nav-snap] .ds-shell-nav { transition: none; }
+.ds-subpage {
+  animation: none;
+}
+html[data-nav-snap] .ds-shell-nav {
+  transition: none;
+}

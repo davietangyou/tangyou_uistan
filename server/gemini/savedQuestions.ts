@@ -17,17 +17,17 @@ export async function analyzeSavedQuestionsServer(questions: string[]): Promise<
 }> {
     if (!questions || questions.length === 0) {
         return {
-            summary: "老友記，您暫時未有保存任何問題。在問診或與 AI 對話時，如果見到想問醫生的問題，可以點擊「保存」，AI 會在這裡幫您按經常問的 3-5 個類別整理總結！",
+            summary: "老友記，您暫時未有儲存任何問題。在問診或與 AI 對話時，如果見到想問醫生的問題，可以點擊「儲存」，AI 會在這裡幫您按經常問的 3-5 個類別整理總結！",
             recommendedQuestions: []
         };
     }
 
     const prompt = `
-    請分析以下由糖尿病長者（老友記）保存的問題清單：
+    請分析以下由糖尿病長者（老友記）儲存的問題清單：
     ${JSON.stringify(questions)}
     
     請進行清晰、結構化的整理：
-    1. 【經常保存的 3-5 類別問題總結】：統計並歸納出長者最關心的 3 至 5 個核心類別話題（例如：用藥與副作用、飲食份量與技巧、日常血糖波動、低血糖預防、足部與併發症檢查等），並按出現頻率排序，簡短說明每個類別的主要關注點。
+    1. 【經常儲存的 3-5 類別問題總結】：統計並歸納出長者最關心的 3 至 5 個核心類別話題（例如：用藥與副作用、飲食份量與技巧、日常血糖波動、低血糖預防、足部與併發症檢查等），並按出現頻率排序，簡短說明每個類別的主要關注點。
     2. 【整體 AI 總結摘要 (summary)】：用親切的香港廣東話口語（2-3 句），整體概述長者最關注的焦點。
     3. 【建議問診問題 (recommendedQuestions)】：根據上述 3-5 個類別重點，精準提煉出【剛好 3-5 個】最實用、切中要害、可直接向醫生開口發問的廣東話問題。
        - 格式要求：直接給出問題句子本身（question），並標註所屬類別標籤（categoryTag）。
@@ -47,7 +47,7 @@ export async function analyzeSavedQuestionsServer(questions: string[]): Promise<
         model: getTextModel(),
         contents: prompt,
         config: {
-            systemInstruction: "你是一位香港糖尿病就診溝通助理。你的任務是總結長者保存的問題，歸納出 3-5 個經常保存的類別問題，並根據重點精準給出 3-5 個建議就診提問句子。文字精簡、親切廣東話口語，不囉嗦。",
+            systemInstruction: "你是一位香港糖尿病就診溝通助理。你的任務是總結長者儲存的問題，歸納出 3-5 個經常儲存的類別問題，並根據重點精準給出 3-5 個建議就診提問句子。文字精簡、親切廣東話口語，不囉嗦。",
             responseMimeType: "application/json",
             responseSchema: {
                 type: Type.OBJECT,
@@ -86,7 +86,7 @@ export async function analyzeSavedQuestionsServer(questions: string[]): Promise<
     const parsed = JSON.parse(text.trim());
     const list = (parsed.recommendedQuestions || []).slice(0, 5);
     return {
-        summary: parsed.summary || "老友記，已按你最常保存嘅問題類別整理好總結與建議提問：",
+        summary: parsed.summary || "老友記，已按你最常儲存嘅問題類別整理好總結與建議提問：",
         categories: (parsed.categories || []).slice(0, 5),
         recommendedQuestions: list
     };

@@ -7,159 +7,261 @@
 
 /* Reference panels draw their own grabber and header. */
 .ds-sheet.rx-modal > .ds-sheet-grab,
-.ds-sheet.rx-modal > .ds-sheet-head { display: none; }
+.ds-sheet.rx-modal > .ds-sheet-head {
+  display: none;
+}
 .ds-sheet.rx-modal {
-    overflow: hidden;
-    border-radius: 28px 28px 0 0;
-    background: var(--ui-bg, #f7faf8);
-    color: var(--color-text-primary);
+  overflow: hidden;
+  border-radius: 28px 28px 0 0;
+  background: var(--ui-bg, #f7faf8);
+  color: var(--color-text-primary);
 }
-.ds-sheet.rx-modal > .ds-sheet-body { padding: 0; }
+.ds-sheet.rx-modal > .ds-sheet-body {
+  padding: 0;
+}
 .ds-sheet.rx-modal:not(:has(> .ds-sheet-footer)) {
-    padding-bottom: max(20px, env(safe-area-inset-bottom, 0px));
+  padding-bottom: max(20px, env(safe-area-inset-bottom, 0px));
 }
-.ds-sheet.rx-modal :is(button, input, textarea, select) { min-height: 48px; }
+.ds-sheet.rx-modal :is(button, input, textarea, select) {
+  min-height: 48px;
+}
 
 /* sheet: the reference panel may fill the screen up to a 16px top gap. */
-.ds-sheet.rx-modal.rx-sheet { max-height: calc(100% - var(--device-safe-top, 0px) - 16px); } /* F2: clear of the status band in the desktop frame (reference --app-safe-top); 0 on phones as before */
+.ds-sheet.rx-modal.rx-sheet {
+  max-height: calc(100% - var(--device-safe-top, 0px) - 16px);
+} /* F2: clear of the status band in the desktop frame (reference --app-safe-top); 0 on phones as before */
 /* Reference flex panels space their children with gap; ours sit one level
    down in .ds-sheet-body, so the body carries the same column + gap. */
-.ds-sheet.rx-modal:is(.record-measurement-picker, .record-tag-sheet, .record-symptom-entry) > .ds-sheet-body {
-    display: flex;
-    flex-direction: column;
-    gap: inherit;
-    min-height: 0;
+.ds-sheet.rx-modal:is(
+    .record-measurement-picker,
+    .record-tag-sheet,
+    .record-symptom-entry
+  )
+  > .ds-sheet-body {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+  min-height: 0;
 }
 
 /* center: small dialog (range pickers, date range). */
 .ds-sheet-scrim:has(> .rx-center) {
-    align-items: center;
-    padding: calc(var(--device-safe-top, env(safe-area-inset-top, 0px)) + 12px) 12px 20px;
+  align-items: center;
+  padding: calc(var(--device-safe-top, env(safe-area-inset-top, 0px)) + 12px)
+    12px 20px;
 }
-.ds-sheet-scrim:has(> .rx-center.record-range-picker) { padding-inline: 0; }
-.ds-sheet.rx-modal.rx-center.record-range-picker { width: 100%; }
+.ds-sheet-scrim:has(> .rx-center.record-range-picker) {
+  padding-inline: 0;
+}
+.ds-sheet.rx-modal.rx-center.record-range-picker {
+  width: 100%;
+}
 .ds-sheet.rx-modal.rx-center {
-    border-radius: 26px;
-    max-height: 100%;
-    padding-bottom: 0;
+  border-radius: 26px;
+  max-height: 100%;
+  padding-bottom: 0;
 }
 
 /* chart: full-screen chart. */
-.ds-sheet-scrim:has(> .rx-chart) { align-items: stretch; }
+.ds-sheet-scrim:has(> .rx-chart) {
+  align-items: stretch;
+}
 .ds-sheet.rx-modal.rx-chart {
-    width: min(var(--device-vw, 100vw), var(--shell-column, 32rem));
-    height: 100%;
-    max-height: 100%;
-    border-radius: 0;
-    padding: 0;
+  width: min(var(--device-vw, 100vw), var(--shell-column, 32rem));
+  height: 100%;
+  max-height: 100%;
+  border-radius: 0;
+  padding: 0;
 }
 
 /* Entry sub-pages (記錄血糖 / 記錄糖化): SubPage keeps the native header
    (back gesture, focus, keyboard) dressed as the reference RecordView header:
    60px row, 48px round white back button, 24/36 bold title, #f7f9f5 page. */
-.ds-subpage.rx-entry-page { background: #f7f9f5; }
-.ds-subpage.rx-entry-page .ds-subpage-scroller { padding-inline: 0; }
+.ds-subpage.rx-entry-page {
+  background: #f7f9f5;
+}
+.ds-subpage.rx-entry-page .ds-subpage-scroller {
+  padding-inline: 0;
+}
 .ds-subpage.rx-entry-page .ds-subpage-header {
-    margin: 0;
-    gap: 12px;
-    padding: calc(6px + var(--device-safe-top, env(safe-area-inset-top, 0px))) 18px 6px;
-    background: rgb(247 249 245 / 0.95);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
+  margin: 0;
+  gap: 12px;
+  padding: calc(6px + var(--device-safe-top, env(safe-area-inset-top, 0px)))
+    18px 6px;
+  background: rgb(247 249 245 / 0.95);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
 }
 .ds-subpage.rx-entry-page .ds-subpage-back {
-    width: 48px;
-    height: 48px;
-    min-width: 48px;
-    min-height: 48px;
-    margin: 0;
-    border-radius: 50%;
-    background: #fff;
-    color: #373531;
-    box-shadow: none;
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  min-height: 48px;
+  margin: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: #373531;
+  box-shadow: none;
 }
-.ds-subpage.rx-entry-page .ds-subpage-back svg { width: 24px; height: 24px; }
+.ds-subpage.rx-entry-page .ds-subpage-back svg {
+  width: 24px;
+  height: 24px;
+}
 .ds-subpage.rx-entry-page .ds-subpage-title {
-    font-family: "Noto Sans TC", "PingFang TC", system-ui, sans-serif;
-    font-size: 24px;
-    line-height: 36px;
-    font-weight: 700;
-    color: #373531;
+  font-family: "Noto Sans TC", "PingFang TC", system-ui, sans-serif;
+  font-size: 24px;
+  line-height: 36px;
+  font-weight: 700;
+  color: #373531;
 }
 /* Large type: the reference header is pt-6 / pb-5 in 22.5px rem (34 / 28px)
    around a 48px button and a 24/32 title. Our back button keeps the 56px
    floor as a transparent band, so the drawn button and the 110px row match. */
-.large-font .ds-subpage.rx-entry-page .ds-subpage-header { padding: calc(30px + var(--device-safe-top, env(safe-area-inset-top, 0px))) 14px 24px; gap: 8px; }
-.large-font .ds-subpage.rx-entry-page .ds-subpage-back {
-    width: 56px; height: 56px; min-width: 56px; min-height: 56px;
-    border: 4px solid transparent;
-    background-clip: padding-box;
-    /* reference large-type shadow, drawn from the 48px painted circle */
-    box-shadow: 0 2px 8px -4px rgba(55, 53, 49, 0.08);
+.large-font .ds-subpage.rx-entry-page .ds-subpage-header {
+  padding: calc(10px + var(--device-safe-top, env(safe-area-inset-top, 0px)))
+    14px 8px;
+  gap: 8px;
 }
-.large-font .ds-subpage.rx-entry-page .ds-subpage-title { font-size: 24px; line-height: 32px; }
-.ds-subpage.rx-entry-page .ds-subpage-body { padding-top: 0; }
+.large-font .ds-subpage.rx-entry-page .ds-subpage-back {
+  width: 56px;
+  height: 56px;
+  min-width: 56px;
+  min-height: 56px;
+  border: 4px solid transparent;
+  background-clip: padding-box;
+  /* reference large-type shadow, drawn from the 48px painted circle */
+  box-shadow: 0 2px 8px -4px rgba(55, 53, 49, 0.08);
+}
+.large-font .ds-subpage.rx-entry-page .ds-subpage-title {
+  font-size: 24px;
+  line-height: 32px;
+}
+.ds-subpage.rx-entry-page .ds-subpage-body {
+  padding-top: 0;
+}
 .rx.record-entry-page,
 .rx.hba1c-entry {
-    color: var(--color-text-primary);
-    font-size: 18px;
-    line-height: 28px;
-    padding-bottom: calc(var(--shell-mic, 60px) + 24px + env(safe-area-inset-bottom, 0px));
+  color: var(--color-text-primary);
+  font-size: 18px;
+  line-height: 28px;
+  padding-bottom: calc(
+    var(--shell-mic, 56px) + 12px + env(safe-area-inset-bottom, 0px)
+  );
 }
 
 /* Print: only the health-log sheet (portaled to body), A4 landscape. */
 .health-log-print {
-    display: none;
-    font-family: "Noto Sans TC", var(--font-sans, sans-serif);
-    color: #373531;
-    font-size: 12pt;
-    font-weight: 400;
-    line-height: 1.5;
+  display: none;
+  font-family: "Noto Sans TC", var(--font-sans, sans-serif);
+  color: #373531;
+  font-size: 12pt;
+  font-weight: 400;
+  line-height: 1.5;
 }
-.health-log-print h1 { font-size: 21pt; font-weight: 700; line-height: 1.5; margin: 0 0 12pt; }
-.health-log-print p { margin: 0; color: #596153; }
-.health-log-print table { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 12pt; }
+.health-log-print h1 {
+  font-size: 21pt;
+  font-weight: 700;
+  line-height: 1.5;
+  margin: 0 0 12pt;
+}
+.health-log-print p {
+  margin: 0;
+  color: #596153;
+}
+.health-log-print table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  margin-top: 12pt;
+}
 .health-log-print caption {
-    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
-    overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
-.health-log-print thead { display: table-header-group; }
-.health-log-print tr { break-inside: avoid; }
+.health-log-print thead {
+  display: table-header-group;
+}
+.health-log-print tr {
+  break-inside: avoid;
+}
 .health-log-print th,
 .health-log-print td {
-    width: 20%; padding: 9pt 9pt 9pt 0; border: 0; border-bottom: 0.75pt solid #d4ddd3;
-    text-align: left; vertical-align: top; overflow-wrap: anywhere;
+  width: 20%;
+  padding: 9pt 9pt 9pt 0;
+  border: 0;
+  border-bottom: 0.75pt solid #d4ddd3;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
 }
-.health-log-print th { padding-top: 0; padding-bottom: 0; border: 0; font-weight: 600; background: white; }
+.health-log-print th {
+  padding-top: 0;
+  padding-bottom: 0;
+  border: 0;
+  font-weight: 600;
+  background: white;
+}
 .health-log-print th:last-child,
-.health-log-print td:last-child { padding-right: 0; }
-.health-log-print tbody tr:nth-child(even) { background: #eef2ee; }
+.health-log-print td:last-child {
+  padding-right: 0;
+}
+.health-log-print tbody tr:nth-child(even) {
+  background: #eef2ee;
+}
 @media print {
-    @page health-log { size: A4 landscape; margin: 14mm; }
-    body:has(.rx [data-record-tab="log"]) {
-        display: block !important; height: auto !important; min-height: 0 !important;
-        overflow: visible !important; padding: 0 !important; margin: 0 !important;
-        background: white !important; color: #373531;
-        print-color-adjust: exact; -webkit-print-color-adjust: exact;
-    }
-    body:has(.rx [data-record-tab="log"])::before,
-    body:has(.rx [data-record-tab="log"])::after,
-    body:has(.rx [data-record-tab="log"]) > :not(.health-log-print) { display: none !important; }
-    body:has(.rx [data-record-tab="log"]) > .health-log-print { display: block; page: health-log; }
+  @page health-log {
+    size: A4 landscape;
+    margin: 14mm;
+  }
+  body:has(.rx [data-record-tab="log"]) {
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: white !important;
+    color: #373531;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  body:has(.rx [data-record-tab="log"])::before,
+  body:has(.rx [data-record-tab="log"])::after,
+  body:has(.rx [data-record-tab="log"]) > :not(.health-log-print) {
+    display: none !important;
+  }
+  body:has(.rx [data-record-tab="log"]) > .health-log-print {
+    display: block;
+    page: health-log;
+  }
 }
 
 /* Touch floor (our native rule: 48px, 56px with 放大字). The reference draws
    40px measure tabs and chips; the extra height is an invisible band (negative
    margin / transparent border), so the drawn size stays the reference's. */
-.ds-root.rx .record-measure-tabs > button { min-height: 48px; margin-block: -4px; }
-.ds-root.rx .symptom-overview-counts { row-gap: 0; margin-block: -4px; }
-.ds-root.rx .symptom-overview-counts > button {
-    min-height: 48px;
-    padding-block: 4px;
-    border-block: 4px solid transparent;
-    background-clip: padding-box;
+.ds-root.rx .record-measure-tabs > button {
+  min-height: 48px;
+  margin-block: -4px;
 }
-.ds-root.rx.rx-lf .glucose-scope :is(
+.ds-root.rx .symptom-overview-counts {
+  row-gap: 0;
+  margin-block: -4px;
+}
+.ds-root.rx .symptom-overview-counts > button {
+  min-height: 48px;
+  padding-block: 4px;
+  border-block: 4px solid transparent;
+  background-clip: padding-box;
+}
+.ds-root.rx.rx-lf
+  .glucose-scope
+  :is(
     .record-tabs > button,
     .record-measure-tabs > button,
     .symptom-overview-counts > button,
@@ -170,93 +272,165 @@
     .record-sage-action,
     .schedule-print,
     .symptom-overview-card header button
-) { min-height: 56px; }
+  ) {
+  min-height: 56px;
+}
 /* Large type: the reference keeps these at 48px (measure tabs 40px); the
    band to 56px is transparent border + negative margin, so layout and the
    drawn control stay the reference's. */
-.ds-root.rx.rx-lf .glucose-scope :is(
+.ds-root.rx.rx-lf
+  .glucose-scope
+  :is(
     .record-tabs > button,
     .record-chart-tools button,
     .record-stats-trigger,
     .record-expand,
     .symptom-overview-card header button
-) {
-    margin-block: -4px;
-    border-block: 4px solid transparent;
-    background-clip: padding-box;
+  ) {
+  margin-block: -4px;
+  border-block: 4px solid transparent;
+  background-clip: padding-box;
 }
 .ds-root.rx.rx-lf .glucose-scope .record-measure-tabs > button {
-    margin-block: -8px;
-    border-block: 8px solid transparent;
-    background-clip: padding-box;
+  margin-block: -8px;
+  border-block: 8px solid transparent;
+  background-clip: padding-box;
 }
 /* 記錄血糖 / 記錄糖化 / 記錄這次不適 draw 51px with a 1px #c8d7bc frame in the
    reference: the frame moves to an inset ring and the band to 56px is a
    transparent border, so neither the size nor the layout changes. */
-.ds-root.rx.rx-lf .glucose-scope :is(.record-add-actions > button, .record-sage-action) {
-    border-color: transparent;
-    border-width: 3px 0 2px; /* borders snap to whole px: 3 + 2 = the 5px band */
-    padding-inline: 7px;
-    margin-block: -3px -2px;
-    background-clip: padding-box;
-    box-shadow: inset 0 0 0 1px #c8d7bc;
+.ds-root.rx.rx-lf
+  .glucose-scope
+  :is(.record-add-actions > button, .record-sage-action) {
+  border-color: transparent;
+  border-width: 3px 0 2px; /* borders snap to whole px: 3 + 2 = the 5px band */
+  padding-inline: 7px;
+  margin-block: -3px -2px;
+  background-clip: padding-box;
+  box-shadow: inset 0 0 0 1px #c8d7bc;
 }
 /* Symptom count chips: 46px drawn, 8px apart in large type (reference). */
-.ds-root.rx.rx-lf .symptom-overview-counts { margin-block: -4px; }
+.ds-root.rx.rx-lf .symptom-overview-counts {
+  margin-block: -4px;
+}
 .ds-root.rx.rx-lf .symptom-overview-counts > button {
-    padding-block: 3px;
-    border-block-width: 5px;
-    margin-block: -1px;
+  padding-block: 3px;
+  border-block-width: 5px;
+  margin-block: -1px;
 }
 .ds-root.rx.rx-lf .glucose-scope .record-expand {
-    min-width: 56px;
-    margin-inline: -4px;
-    border-inline: 4px solid transparent;
+  min-width: 56px;
+  margin-inline: -4px;
+  border-inline: 4px solid transparent;
 }
 
 /* Page: the reference 紀錄 page has no app header row, an 18px gutter, the
    #f7f9f5 page colour and 18/28 medium body text. */
 .ds-shell-canvas:has(.ds-records-rx),
-.ds-shell-canvas:has(.ds-records-rx) .ds-shell-column { background: #f7f9f5; }
-.ds-records-rx {
-    margin-inline: calc(-1 * var(--ds-page-pad));
-    padding-top: var(--device-safe-top, env(safe-area-inset-top, 0px)); /* the header is absorbed here: keep the tabs clear of the notch */
-    font-family: var(--font-sans);
-    font-size: 18px;
-    line-height: 28px;
-    font-weight: 500;
+.ds-shell-canvas:has(.ds-records-rx) .ds-shell-column {
+  background: #f7f9f5;
 }
-.ds-sheet.rx-modal { font-family: var(--font-sans); font-size: 18px; line-height: 28px; font-weight: 500; }
+.ds-records-rx {
+  margin-inline: calc(-1 * var(--ds-page-pad));
+  padding-top: var(
+    --device-safe-top,
+    env(safe-area-inset-top, 0px)
+  ); /* the header is absorbed here: keep the tabs clear of the notch */
+  font-family: var(--font-sans);
+  font-size: 18px;
+  line-height: 28px;
+  font-weight: 500;
+}
+.ds-sheet.rx-modal {
+  font-family: var(--font-sans);
+  font-size: 18px;
+  line-height: 28px;
+  font-weight: 500;
+}
 
 /* Charts: reference base chart colours (the overview card overrides to green). */
 .rx .glucose-chart,
-.rx.glucose-chart { --chart-line: #386d85; --chart-label: var(--ui-muted); --chart-grid: #b5bdae; font-family: inherit; }
-.rx .glucose-chart text { font-weight: 400; }
-.rx .glucose-scope [class*="shadow-"] { box-shadow: none; }
+.rx.glucose-chart {
+  --chart-line: #386d85;
+  --chart-label: var(--ui-muted);
+  --chart-grid: #b5bdae;
+  font-family: inherit;
+}
+.rx .glucose-chart text {
+  font-weight: 400;
+}
+.rx .glucose-scope [class*="shadow-"] {
+  box-shadow: none;
+}
 
 /* Large type, as the reference: html.large-font sets the root to 22.5px, so
    every rem (Tailwind spacing, chart scale) grows ×1.40625 while body text
    stays 18/28 and the .large-font rules size the type. Here the root only
    grows while a 記錄 surface in large type is on screen (only one tab view is
    mounted at a time), so other tabs keep their tuned large-type layout. */
-html:has(.rx.rx-lf) { font-size: 22.5px; }
-.rx.rx-lf:is(.ds-records-rx, .record-entry-page, .rx-modal) { font-size: 18px; line-height: 28px; }
+html:has(.rx.rx-lf) {
+  font-size: 22.5px;
+}
+.rx.rx-lf:is(.ds-records-rx, .record-entry-page, .rx-modal) {
+  font-size: 18px;
+  line-height: 28px;
+}
 
 /* R1: 紀錄 delete confirms in the reference look (ConfirmDialog appearance="record" → .record-confirm*):
    402px panel, 26px radius, 22/33 title, 16/24 message, 56px outlined buttons; the same at large type. */
-.ds-app-dialog-backdrop.ds-app-dialog-record { padding: 18px; background: rgb(30 34 28 / 42%); }
+.ds-app-dialog-backdrop.ds-app-dialog-record {
+  padding: 18px;
+  background: rgb(30 34 28 / 42%);
+}
 .ds-app-dialog-record .ds-app-dialog {
-    max-width: 402px; padding: 20px; border-radius: 26px; background: #fff;
-    font-family: "Noto Sans TC", var(--font-sans); color: #373531;
+  max-width: 402px;
+  padding: 20px;
+  border-radius: 26px;
+  background: #fff;
+  font-family: "Noto Sans TC", var(--font-sans);
+  color: #373531;
 }
-.ds-app-dialog-record .ds-app-dialog-title { margin: 0; font-size: 22px; line-height: 33px; font-weight: 600; color: #373531; }
-.ds-app-dialog-record .ds-app-dialog-message { margin: 16px 0 0; font-size: 16px; line-height: 24px; color: #596153; }
-.ds-app-dialog-record .ds-app-dialog-actions { gap: 12px; margin-top: 20px; }
+.ds-app-dialog-record .ds-app-dialog-title {
+  margin: 0;
+  font-size: 22px;
+  line-height: 33px;
+  font-weight: 600;
+  color: #373531;
+}
+.ds-app-dialog-record .ds-app-dialog-message {
+  margin: 16px 0 0;
+  font-size: 16px;
+  line-height: 24px;
+  color: #596153;
+}
+.ds-app-dialog-record .ds-app-dialog-actions {
+  gap: 12px;
+  margin-top: 20px;
+}
 .ds-root.ds-app-dialog-record .ds-app-dialog-actions .ds-btn.ds-control {
-    min-height: 56px !important; border: 1px solid #dce1d8; border-radius: 16px; background: #fff; color: #373531;
-    font-size: 18px !important; line-height: 27px; font-weight: 600; box-shadow: none;
+  min-height: 56px !important;
+  border: 1px solid #dce1d8;
+  border-radius: 16px;
+  background: #fff;
+  color: #373531;
+  font-size: 18px !important;
+  line-height: 27px;
+  font-weight: 600;
+  box-shadow: none;
 }
-.ds-root.ds-app-dialog-record .ds-app-dialog-actions .ds-btn.ds-control.ds-btn-danger { border-color: #f5d5da; background: #fff0f2; color: #ae344b; }
+.ds-root.ds-app-dialog-record
+  .ds-app-dialog-actions
+  .ds-btn.ds-control.ds-btn-danger {
+  border-color: #f5d5da;
+  background: #fff0f2;
+  color: #ae344b;
+}
 /* Large type (reference .rx-lf values): title 29/40, message 22/34; buttons stay 18px / 56px. */
-html:has(.large-font) .ds-app-dialog-record .ds-app-dialog-title { font-size: 29px; line-height: 40px; }
-html:has(.large-font) .ds-app-dialog-record .ds-app-dialog-message { font-size: 22px; line-height: 34px; }
+html:has(.large-font) .ds-app-dialog-record .ds-app-dialog-title {
+  font-size: 29px;
+  line-height: 40px;
+}
+html:has(.large-font) .ds-app-dialog-record .ds-app-dialog-message {
+  font-size: 22px;
+  line-height: 34px;
+}

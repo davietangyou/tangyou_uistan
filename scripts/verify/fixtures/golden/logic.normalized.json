@@ -271,17 +271,9 @@
     }
   },
   "scenarioCases": {
-    "diet": [
-      "diet_management_questions"
-    ],
-    "general": [
-      "general_fallback"
-    ],
-    "insulin": [
-      "medication_side_effect_adherence"
-    ],
-    "meds": [
-      "medication_side_effect_adherence"
-    ]
+    "diet": ["diet_management_questions"],
+    "general": ["general_fallback"],
+    "insulin": ["medication_side_effect_adherence"],
+    "meds": ["medication_side_effect_adherence"]
   }
 }

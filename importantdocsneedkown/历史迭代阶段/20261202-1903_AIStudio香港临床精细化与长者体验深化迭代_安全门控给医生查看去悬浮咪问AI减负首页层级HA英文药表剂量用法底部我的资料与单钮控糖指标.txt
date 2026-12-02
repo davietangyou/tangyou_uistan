@@ -1,0 +1,261 @@
+================================================================================
+历史迭代阶段工作归档 · AI Studio 香港临床精细化与长者体验深化迭代
+================================================================================
+
+归档时间：2026-12-02 19:03（UTC+8，Asia/Shanghai）
+归档文件：importantdocsneedkown/历史迭代阶段/20261202-1903_AIStudio香港临床精细化与长者体验深化迭代_安全门控给医生查看去悬浮咪问AI减负首页层级HA英文药表剂量用法底部我的资料与单钮控糖指标.txt
+承接基线：20261201-0938_底层北极星信任与体验对照当前DiaGuideHK分支feat-align-reference-20261130自main-d6b0b5b经Hotfix-O1至O3-F2-R1-D1至D11_D12未出货后停止并对main快进合并至893dec4巡检已暂停.txt（main 快进合并至 893dec4 之后的导出工作树）
+运行环境：Google AI Studio Applet 工作区（容器路径 /app/applet，无 .git 目录）
+迭代时间窗：2026-12-02 12:50 至 2026-12-02 19:00（UTC+8；由容器文件 mtime 换算，导入基线时间为 2026-12-02 10:13 UTC+8）
+构建与校验状态：vite build（compile_applet）通过、tsc --noEmit（lint_applet）零错误、AI Studio 本地开发服务已重启生效；尚未在本地 Git 仓库生成 commit，尚未运行 npm run verify 浏览器回归与 Cloudflare 部署。
+
+
+--------------------------------------------------------------------------------
+一、阶段定位、起因与价值取舍
+--------------------------------------------------------------------------------
+
+上一阶段（20261201-0938）以「对照参考版完成 UI 对齐与底层体验防回归」为主线，收尾于 main 快进合并 893dec4 并暂停巡检。本阶段在承接该基线进入 AI Studio 工作区后，重心从「结构与视觉对齐」转向面向香港长者糖尿病患者的临床精细化、诊室实用性、防误触与阅读减负，以及个人用药信息向「问 AI」语境的贯通。
+
+本阶段的推进节奏以连续的临床体验审视与用户直接反馈驱动，涵盖六个连续波次（下文以波次 A 至波次 F 记述），累计新增 1 个源码文件、修改 57 个源码及样式文件（合计 58 个工作树变动文件），底层服务路由框架、构建工具链、部署配置与既有知识库文档保持零改动。
+
+由于本阶段基于真实临床使用场景与主人明确决策推进，部分在前序阶段（20261201-0938 第九节）作为「当时对照参考版边界」保留的做法在本阶段发生了有意识的演进，例如：
+- 药物管理不再仅停留在中英文混排的极简药名列表，而是依主人要求对齐香港医院管理局（HA）药物名册第 6.1 节，改用与 HA 药袋一致的纯英文药名，并补入「选填、点选为主」的剂量与服用方式／频率，同步接入「问 AI」的个人上下文。
+- 其他慢性疾病中的「氣管／肺病（如哮喘、慢性阻塞性肺病）」拆分为「哮喘」与「慢性阻塞性肺病」两个独立条目，同时对旧档案中可能残留的 RD 编码保留显示与安全约束回退。
+- 底部导航第五格由「我的」明确更名为「我的資料」，控糖指标页按钮区由双按钮并排改为按当前标签单按钮呈现。
+
+上述演进均以降低香港长者认知与操作负担、贴合香港医管局实际就医语境为出发点，相关前后对照见本文第六节。
+
+
+--------------------------------------------------------------------------------
+二、按时间顺序的六个迭代波次总览（UTC+8）
+--------------------------------------------------------------------------------
+
+1. 波次 A（12:50 – 15:17）：个人档案细化、香港临床指引标准校准与控糖记录基础完善
+   围绕香港《糖尿病參考概覽》与香港卫生署华裔成人 BMI 标准，校准糖化血色素（HbA1c）分层阈值、血糖时段与参考范围、居住与日常照护安排、糖尿病并发症独立归口（糖尿病眼底病变、肾病、神经病变、足部病变）及饮食运动折叠面板。
+
+2. 波次 B（15:25 – 15:36）：AI 安全门控分层细分与对比意图路由精准化
+   将 server/taxonomy/safetyGate.ts 扩展为 6 类临床安全场景并加入急性实时信号 vs 既往／科普询问的语境判别，使真正急症继续硬拦截（blockLLM: true）而科普／回顾提问可在附带 CAUTION 安全提示卡的前提下由模型正常解答；同步精化 server/gemini/routing.ts 中的对比查询识别与快／深模型分流。
+
+3. 波次 C（16:02 – 16:56）：「问题」页与「给医生查看」诊室交接升级、香港繁中用语统一、去悬浮麦克风与删除防误触
+   将「给医生查看」升级为包含最新 HbA1c、近 30 天指尖血糖统计（范围、均值、空腹／餐后拆解及 < 4.0 mmol/L 低血糖次数）与编号覆诊问题清单的单页诊室摘要；全局移除 App.tsx 右下角悬浮白色麦克风圆球，改为输入框旁就地语音按钮；将问题删除动作隔离至编辑抽屉底部危险区并配合二次确认与 8 秒复原条；全站混用的「保存」统一为香港常用「儲存」，顶部品牌副标保留中英双语「糖友導航 · DiaGuide HK」。
+
+4. 波次 D（17:03 – 17:21）：「问 AI」顶部减负与阅读密度收紧、「已储存问题」直达跳转、首页三卡视觉层级重整
+   撤除「问 AI」页顶部固定的「随手记覆诊问题」条以释放首屏与对话高度，收紧标准字号与大字模式下的卡片、对比表与追问区纵向间距并将「重點速覽」前置于「方案利弊考量」之上；将「其他已儲存問題」统一简称为「已儲存問題」，支持在「问 AI」保存提示条点击「查看清單」后自动切至问题页、展开并滚动至「已儲存問題」；首页重构三板块比例，放大「問問 AI」主视觉入口并让「下次覆診」与「最新血糖」更紧凑协调。
+
+5. 波次 E（17:26 – 17:36）：「我的药物」补齐选填剂量与服用方式、对齐香港 HA 药物名册（纯英文）并打通「问 AI」
+   在新增药物与药物详情内联编辑中加入「劑量（選填）」（附 mg、粒、半粒、單位、ml 快速单位键且不自动伪造数字）及「服用方式／頻率（選填）」（每日一次／两次／三次／需要时 + 餐前／餐后／随餐／睡前点选组合并支持自由补充）；将 HK_HA_MEDICATION_GROUPS 全面对齐香港 HA 药物名册第 6.1 节并采用纯英文药名（11 组共 41 项），同步更新拍照识药提示词及 server/gemini/profileContext.ts 的个人用药摘要与用药时机解读指引。
+
+6. 波次 F（17:45 – 19:00）：底部导航「我的資料」更名与五格排版微调、控糖指标单按钮化、哮喘与慢阻肺拆分
+   将底部导航「我的」统一改为「我的資料」并针对标准／大字／窄屏（<=430px、<=390px、<=359px）微调五格字号、字距、内边距与手机外边距，全站相关提示与关于页文案同步更新；在「紀錄」页控糖指标卡改为按当前标签只显示单一匹配按钮（「血糖」仅示「+ 記錄血糖」、「糖化血色素」仅示「+ 記錄糖化血色素」）；将其他疾病中的「氣管／肺病」拆分为「哮喘」（ASTHMA）与「慢性阻塞性肺病」（COPD），保持旧 RD 编码向下兼容。
+
+
+--------------------------------------------------------------------------------
+三、各主题改动详述与设计取舍
+--------------------------------------------------------------------------------
+
+（一）个人档案、香港临床指引标准与控糖记录校准
+1. 糖化血色素（HbA1c）与血糖参考标准（views/GlucoseView/data/hba1c.ts、HbA1cForm.tsx、constants.ts、healthSchedule.ts、services/knowledgeBase.ts）
+   - 参考香港《糖尿病參考概覽》，在 HbA1c 页面与数据层标明「一般成人 < 7.0%，長者或伴多種長期病者 7.0–8.5%」，采用四段分级（HBA1C_STATUS）：低于 6.0% 提示留意低血糖风险（low）、低于 7.0% 为理想（ideal）、7.0% 至 8.5% 为尚可接受（acceptable）、高于 8.5% 为偏高（high）。
+   - 血糖参考范围标明「空腹／餐前 4.0–7.0、餐後 4.0–10.0 mmol/L」，时段规范为「起床空腹」「午／晚餐前」「餐後 2 小時」「睡前」「其他時段」，饮食／运动／症状标签采用香港繁体中文用语，同时保留旧简体标签的读取映射以兼容历史记录。
+2. 个人档案结构与香港华裔 BMI 说明（BasicInfoEditor.tsx、CareEditor.tsx、DiabetesEditor.tsx、DietExerciseEditor.tsx、labels.ts、domain/uiState.ts、profile-local.css）
+   - 基本资料页引入香港卫生署华裔成人 BMI 分类标准说明（BMI_REFERENCE_SOURCE），当用户年龄 >= 65 岁时附带长者保肌与防过度减重提醒（BMI_ELDERLY_NOTE）。
+   - 照护安排页区分居住状况（「與家人/其他人同住」「居於安老院舍／護老院」「獨居」，写入 dia_profile_ui.livingArrangement）与日常照护需求（「需要」「不需要」）。
+   - 糖尿病史页纳管并发症状态（「有」「沒有」「不清楚」）与多选并发症条目（DM_EYE、DM_KIDNEY、DM_NEURO、DM_FOOT）。
+   - 饮食与运动页收整为「平時怎樣吃」「平時有沒有運動」两组折叠面板，允许补充常吃食物与更多活动。
+
+（二）AI 安全门控分层细分与对比意图路由精准化
+1. 安全门控（server/taxonomy/safetyGate.ts、server/taxonomy/types.ts、utils/types.ts）
+   - 覆盖 6 类临床高风险场景：mental_health（自伤／危机情绪）、cardio_stroke（区分急性中风「談笑用兵」与胸痛呼吸困难）、dka_hhs（酮酸中毒／高渗高血糖）、acute_hypoglycemia（低血糖 15/15 急救法则）、foot_wound（糖尿病足伤口感染风险）、high_risk_unwell（高危不适）。
+   - 引入细粒度语境判定（hasActiveNowSignal、hasCriticalAcuteEvent、isPastOrIntermittentInquiry、isEducationalSafetyInquiry、isMentalHealthKnowledgeOrMedQuery，以及忽略百分比 % / HbA1c 的 extractCriticalGlucoseFromText），使当下急性危机继续触发硬拦截（blockLLM: true），而回顾性经历、用药知识或一般安全科普提问可进入主模型回答，同时挂载 CAUTION 快速安全提示卡，减少临床误拦截。
+2. 对比路由与 Prompt（server/gemini/routing.ts、chat.ts、prompts.ts）
+   - 细化 isExplicitComparisonQuery，准确识别药物类别总览／对比、指尖血糖 vs 连续血糖监测（CGM）及明确的 A vs B 对比诉求，避免中文日常副词「比較」（如「最近比較累」）误触发对比模式。
+   - 配合 hasPersonalDecisionIntent 与 selectChatModelRoute 维持快／深模型合理分流。
+
+（三）「问题」页与「给医生查看」诊室交接、去悬浮麦克风与防误触
+1. 诊室一页交接摘要（views/SavedQuestionsView/DoctorView.tsx、views/HomeView/ClinicCard.tsx、QuestionSummary.tsx）
+   - 「給醫生查看」页整合患者最新 HbA1c、近 30 天指尖血糖核心统计（记录次数、范围、平均值、空腹与餐后分项、低于 4.0 mmol/L 低血糖次数）以及编号化的「覆診問題清單」，支持打印与复制分享，便于长者在诊室直接递给医生阅读。
+   - 「問題」页顶部精简覆诊卡配以明确的「給醫生查看（摘要與清單）」入口。
+2. 问题数据模型、防误触与语音入口收敛（domain/questions.ts、domain/index.ts、useSavedQuestionsViewModel.ts、types.ts、QuestionCards.tsx、QuestionEditorSheet.tsx、questions-local.css、App.tsx）
+   - 补充以问题文本为键的编辑／删除逻辑（editQuestionByText、deleteQuestionByText）与切换下次覆诊标记（toggleNextClinicQuestionOnProfile），保留问题归档至 savedDoctorQuestions。
+   - 从 App.tsx 全局移除右下角悬浮白色圆球麦克风（FloatingVoice），避免在页面滑动与按钮操作时遮挡内容；在 QuestionEditorSheet.tsx 文本区旁提供固定行内语音输入按钮，与「問 AI」「症狀紀錄」的就地语音入口保持一致。
+   - 将高破坏性的「刪除這條問題」操作移离卡片主操作行，收纳到编辑抽屉底部的独立危险区，配合二次确认对话框与 8 秒复原提示条，显著降低大字模式下的误删概率。
+3. 港式用语统一与品牌标示（server/gemini/savedQuestions.ts、GlucoseView.tsx、GlucoseForm.tsx、components/Layout.tsx、GreetingCard.tsx）
+   - 将多处残余的「保存」统一为香港繁体惯用的「儲存」，并将后台工程腔等待文案（「多智能體糖尿病健康建議即將送達」）替换为平实的用户语言（「正在為您整理個人控糖建議，請稍候」）。
+   - 顶部品牌 eyebrow 保持中英双语：「糖友導航 · DiaGuide HK」。
+
+（四）「问 AI」阅读减负、跨页直达「已储存问题」与首页三卡重整
+1. 「问 AI」减负与信息排序（ChatPanel.tsx、FollowUps.tsx、ConsultView.tsx、AnswerDetails.tsx、QuickMemoModal.tsx、consult-ref.css）
+   - 移除「問 AI」顶部常驻的「隨手記覆診問題」条，增加对话区可视面积。
+   - 统一收紧标准与大字模式下欢迎双列网格、输入框、对话气泡、结构化卡片、对比表格、覆诊参考问题折叠区、继续追问按钮及免责声明的垂直留白，并调整「重點速覽」位于「方案利弊考量」之前，减少阅读长答时的上下滑动量。
+2. 命名统一与保存后直达（SavedQuestionsView.tsx、AnswerDetails.tsx、QuickMemoModal.tsx）
+   - 全站将「其他已儲存問題」简称为「已儲存問題」。
+   - 在「問 AI」中保存问题后点击 Toast 上的「查看清單」，通过 sessionStorage 标记（ds:focus-other-saved-questions）与自定义事件切换到问题页，自动展开「已儲存問題」折叠区并平滑滚动至对应位置。
+3. 首页三板块层级重整（views/HomeView/LatestGlucoseCard.tsx、public/styles/home.css）
+   - 依用户反馈重构首页视觉重心：适度放大「問問 AI」主卡（更突出的视觉空间与行动按钮），相对收紧「下次覆診」与「最新血糖」卡片尺寸（最新血糖采用读数与「記錄血糖」按钮横向排布），在标准字号与大字模式下均保持协调比例。
+
+（五）「我的药物」选填剂量与服用方式、香港 HA 纯英文名册对齐及 AI 语义打通
+1. 选填剂量与服用方式／频率（新增 views/MeView/pages/MedDosageUsageFields.tsx，修改 MedicationPage.tsx、public/styles/me2-local.css）
+   - 在「新增藥物」与「藥物詳情」内联编辑中提供两项选填输入，以点选为主以减轻长者打字负担：
+     * 劑量（選填）：简短输入框（提示「例：500mg、1粒、10單位」），下方附「mg」「粒」「半粒」「單位」「ml」常用单位快捷按钮。点击单位键时仅在已有输入基础上附加／替换单位或补入「半粒」，不自动捏造未输入的数字。
+     * 服用方式／頻率（選填）：提供香港药袋常见用语标签——频率（「每日一次」「每日兩次」「每日三次」「需要時」）与时机（「餐前」「餐後」「隨餐」「睡前」），点选即自动组合为自然短语，亦支持自由补充编辑。
+   - 药物总览卡片在药名下方展示已填写的「劑量 · 服用方式」摘要。
+2. 对齐香港医管局（HA）药物名册第 6.1 节且采用纯英文药名（utils/constants.ts、server/gemini/recognizeMeds.ts）
+   - HK_HA_MEDICATION_GROUPS 重整为 11 组、共 41 项香港 HA 常用降糖药、胰岛素及低血糖急救药，全部采用与 HA 药袋一致的纯英文名称（便于长者直接对照药袋核对，亦兼顾通用名与常见商品名括号标注）：
+     * 补齐 Glibenclamide，拆分注射与口服 GLP-1（Semaglutide (Ozempic) 与 Semaglutide Oral (Rybelsus)），补齐 HA 常用中效／长效／预混胰岛素（Protaphane、Basaglar、Humulin 70/30、Humalog Mix 25、Humalog Mix 50、Ryzodeg 70/30）及急救针 Glucagon (GlucaGen)。
+     * 移除香港 HA 非常用或已停产条目（Canagliflozin、Insulin Detemir (Levemir)）。
+   - server/gemini/recognizeMeds.ts 的拍照识药提示词同步改为优先返回香港 HA 药袋标准英文药名。
+3. 用药剂量与服药时机打通「问 AI」（server/gemini/profileContext.ts）
+   - formatUserProfileSummary 完整纳入 profile.medicationDetails（药名、剂量、服用方式／时机）。
+   - buildProfileConstraints 新增【用藥劑量與服藥時機解讀指引】，使 AI 在回答时可结合实际用药进行针对性解说（例如磺脲类 Gliclazide 留意餐前服用与低血糖风险、Metformin 餐后或随餐服用有助于减轻胃部不适、晚间基础胰岛素与晨起空腹血糖的对应关系），同时维持不替患者自行调整剂量的临床安全边界。
+
+（六）底部导航「我的資料」、控糖指标单按钮化与呼吸系统疾病拆分
+1. 底部导航与全站文案统一（components/Navigation.tsx、public/styles/shell.css、views/MeView/MeView.tsx、aboutContent.ts、SetupFlow.tsx）
+   - 底部五格导航第五格由「我的」改为「我的資料」。
+   - 为避免四字标签在手机窄屏及大字模式下换行或挤压，同步微调五格导航字号（标准 14px、大字 16px、<=390px 大字 15px、<=359px 标准 13px / 大字 14px）、字距（-0.02em 至 -0.035em）、标签左右内边距（4px 1px）及底部导航栏手机外边距（默认 14px、<=430px 为 10px、<=359px 为 6px）。
+   - 新手设定引导页、我的页与关于页中的相关文案同步更新为「我的資料」。
+2. 控糖指标页单按钮化（views/GlucoseView/parts/RecordsOverview.tsx、public/styles/polish.css）
+   - 在「紀錄」页控糖指标区，将原本同时显示的两个新增按钮改为按当前指标标签条件渲染：「血糖」标签下仅显示「+ 記錄血糖」，「糖化血色素」标签下仅显示「+ 記錄糖化血色素」。
+   - polish.css 覆盖 .ds-records-rx.rx .record-overview .record-add-actions 为单列全宽布局（grid-template-columns: 1fr），恢复单按钮 18px 清晰字号与宽松内边距。
+3. 呼吸系统慢性病拆分与旧数据兼容（utils/constants.ts、server/gemini/profileContext.ts、views/ProfileEditors/ConditionsEditor.tsx、views/MeView/profileOverview.ts）
+   - OTHER_CONDITIONS 中原合并项 RD（「氣管／肺病（如哮喘、慢性阻塞性肺病）」）拆分为两个独立选项：ASTHMA（「哮喘」）与 COPD（「慢性阻塞性肺病」）。
+   - 为保护既有本地档案平滑过渡，在 profileContext.ts 的 CONDITION_LABEL_MAP 与运动安全约束判定（同时检查 RD / ASTHMA / COPD）、ConditionsEditor.tsx 及 profileOverview.ts 中保留旧编码 RD →「氣管／肺病」的显示与约束回退。
+
+
+--------------------------------------------------------------------------------
+四、逐文件变动清单（共 58 个文件：新增 1、修改 57）与零改动范围
+--------------------------------------------------------------------------------
+
+（一）新增文件（1 个）
+1. views/MeView/pages/MedDosageUsageFields.tsx
+
+（二）修改文件（57 个，按模块归类）
+
+1. 应用壳层、导航与通用常量／类型（6 个）
+   - App.tsx
+   - components/Layout.tsx
+   - components/Navigation.tsx
+   - utils/constants.ts
+   - utils/types.ts
+   - services/knowledgeBase.ts
+
+2. 领域状态与问题数据模型（3 个）
+   - domain/index.ts
+   - domain/questions.ts
+   - domain/uiState.ts
+
+3. 服务端 AI 安全门控、路由、语境与识药（8 个）
+   - server/taxonomy/types.ts
+   - server/taxonomy/safetyGate.ts
+   - server/gemini/chat.ts
+   - server/gemini/prompts.ts
+   - server/gemini/routing.ts
+   - server/gemini/profileContext.ts
+   - server/gemini/recognizeMeds.ts
+   - server/gemini/savedQuestions.ts
+
+4. 首页视图（3 个）
+   - views/HomeView/GreetingCard.tsx
+   - views/HomeView/ClinicCard.tsx
+   - views/HomeView/LatestGlucoseCard.tsx
+
+5. 「问 AI」咨询视图（5 个）
+   - views/ConsultView/ConsultView.tsx
+   - views/ConsultView/ChatPanel.tsx
+   - views/ConsultView/AnswerDetails.tsx
+   - views/ConsultView/FollowUps.tsx
+   - views/ConsultView/QuickMemoModal.tsx
+
+6. 控糖记录视图与数据层（7 个）
+   - views/GlucoseView/GlucoseView.tsx
+   - views/GlucoseView/parts/RecordsOverview.tsx
+   - views/GlucoseView/parts/GlucoseForm.tsx
+   - views/GlucoseView/parts/HbA1cForm.tsx
+   - views/GlucoseView/data/constants.ts
+   - views/GlucoseView/data/hba1c.ts
+   - views/GlucoseView/data/healthSchedule.ts
+
+7. 「问题」页与「给医生查看」视图（7 个）
+   - views/SavedQuestionsView/SavedQuestionsView.tsx
+   - views/SavedQuestionsView/useSavedQuestionsViewModel.ts
+   - views/SavedQuestionsView/types.ts
+   - views/SavedQuestionsView/DoctorView.tsx
+   - views/SavedQuestionsView/QuestionCards.tsx
+   - views/SavedQuestionsView/QuestionEditorSheet.tsx
+   - views/SavedQuestionsView/QuestionSummary.tsx
+
+8. 「我的资料」、药物与个人档案编辑器（11 个）
+   - views/MeView/MeView.tsx
+   - views/MeView/profileOverview.ts
+   - views/MeView/pages/MedicationPage.tsx
+   - views/MeView/pages/aboutContent.ts
+   - views/ProfileEditors/SetupFlow.tsx
+   - views/ProfileEditors/BasicInfoEditor.tsx
+   - views/ProfileEditors/DiabetesEditor.tsx
+   - views/ProfileEditors/ConditionsEditor.tsx
+   - views/ProfileEditors/CareEditor.tsx
+   - views/ProfileEditors/DietExerciseEditor.tsx
+   - views/ProfileEditors/labels.ts
+
+9. 公共样式表（7 个）
+   - public/styles/shell.css
+   - public/styles/home.css
+   - public/styles/consult-ref.css
+   - public/styles/questions-local.css
+   - public/styles/profile-local.css
+   - public/styles/me2-local.css
+   - public/styles/polish.css
+
+（核对：新增 1 + 修改 6 + 3 + 8 + 3 + 5 + 7 + 7 + 11 + 7 = 58 个文件，与容器磁盘 mtime 清单完全一致。）
+
+（三）明确保持零改动的核心边界
+- 后端 HTTP 入口与基础胶水：server.ts、server/app.ts、server/env.ts、server/http/geminiRoutes.ts、server/http/geminiError.ts、services/geminiService.ts、server/gemini/dailyTip.ts。
+- 构建与部署基础设施：package.json、vite.config.ts、wrangler.jsonc、cloudflare/、tsconfig.json。
+- 回归脚本与视觉金样基线：scripts/verify/ 全目录（含 golden 截图基线，尚未随本阶段新 UI 更新）。
+- 既有知识库文档基石：importantdocsneedkown/00_文档总索引与信息治理规范.txt、产品与医学价值北极星.txt、任何代码迭代变动者须知.txt、本项目剥离UI后用于UI重构的核心业务明细.txt、以及 历史迭代阶段/ 下既有 16 份历史归档文档均未做任何改动。
+
+
+--------------------------------------------------------------------------------
+五、验证结果与当前交付态
+--------------------------------------------------------------------------------
+
+1. 静态类型检查（lint_applet / tsc --noEmit）：通过，0 个错误。
+2. 生产构建检查（compile_applet / vite build）：通过，打包无报错。
+3. 运行时服务重启（restart_dev_server）：在全部 58 个文件落地后已重启 AI Studio 开发服务，前端界面与 server/gemini/*、server/taxonomy/* 服务端逻辑均已加载最新代码。
+4. 尚未执行的验证项（受限于 AI Studio 容器环境）：
+   - 尚未执行仓库根目录下的 Playwright 自动化对比脚本（npm run verify / scripts/verify/*）。
+   - 尚未在真实 iOS Safari / Android Chrome 设备及 Cloudflare Workers 预发／正式环境执行端到端验证。
+   - 尚未针对新 AI 安全门控与用药上下文提示词做批量实测样本回归。
+
+
+--------------------------------------------------------------------------------
+六、与前序阶段（20261201-0938）边界的演进对照及回灌衔接信息
+--------------------------------------------------------------------------------
+
+对照上一阶段归档（20261201-0938 第九节）所记录的约束，本阶段之后的状态变化如下：
+- 仍然保持不变的约定：不引入复杂图表库；不私自改动部署配置与后端代理结构；不改写历史已归档文档；坚持香港繁体中文与长者大字可读性优先；AI 保持只做科普解说与准备覆诊问题、不替代医生调药的安全底线。
+- 已依主人本阶段决策更新的设计点：
+  1. 药物列表由早先中英文混排的简化列表更新为香港 HA 药物名册第 6.1 节纯英文名册（41 项），并新增选填且点选为主的剂量与服用方式／频率字段，同时透传至「问 AI」上下文。
+  2. 「我的」底部导航标签更新为「我的資料」，并同步调整五格紧凑排版参数。
+  3. 「紀錄」页控糖指标区由双快捷按钮更新为随当前指标标签切换的单一匹配按钮。
+  4. 其他疾病项中的「氣管／肺病」拆分为「哮喘」与「慢性阻塞性肺病」（保留旧 RD 编码兼容回退）。
+  5. 全局右下角悬浮语音圆球已移除，语音输入收敛至具体编辑与对话输入区内部。
+  6. 「问 AI」顶部「随手记覆诊问题」条已移除，首页三卡视觉权重已向「問問 AI」适度倾斜。
+
+当本工作区成果导出并回灌至本地 Git 仓库时，客观存在的衔接点包括：
+- 按仓库纯净性实践（importantdocsneedkown/仓库纯净性与AI迭代成果回灌实践.txt），回灌时仅合入源码、样式与本文档的真实 diff，避免带入 AI Studio 侧无关锁文件或临时产物（如容器中存在一份导入时间 02:13 UTC 的 bun.lock，非本阶段源码改动）。
+- 因本阶段调整了首页三卡比例、底部导航文字与外边距、「问 AI」布局密度、控糖指标单按钮、问题页与我的药物界面，以及 server/gemini/* 与 server/taxonomy/* 逻辑，回灌本地仓库后若运行 scripts/verify，视觉与文案断言预期会出现对应差异，需按新视觉态审视后再决定重基线。
+
+
+--------------------------------------------------------------------------------
+七、时间核对与未能核实项说明
+--------------------------------------------------------------------------------
+
+1. 时间来源说明：
+   - 归档时间戳 20261202-1903 取自容器系统命令 TZ=Asia/Shanghai date（2026-12-02 19:03 CST）。
+   - 各波次时间段（12:50 – 19:00 UTC+8）与 58 个文件的变更清单，均由容器文件系统相对于导入基线文件 vite.config.ts（2026-12-02 02:13 UTC / 10:13 UTC+8）的 mtime 核对换算得出。
+2. 未能核实项（诚实边界）：
+   - 本 AI Studio 运行容器不含 .git 目录（执行 git status 返回 not a git repository），因此本阶段不存在本地 Git 分支名、commit SHA 或 git diff --stat 摘要。
+   - 未能核实各单次交互在容器启动前的远端仓库提交明细，仅可确认当前工作树承接自 20261201-0938 归档所对应的代码基线。
+   - 未能核实真实 Gemini API 在生产流量下针对新用药剂量／时机提示词与新 6 类安全门控规则的线上响应表现，亦未生成新的 Cloudflare 部署版本 ID。
+3. 信息治理边界确认：
+   - 本次收尾仅在 importantdocsneedkown/历史迭代阶段/ 下新增本归档文件，未修改 00_文档总索引与信息治理规范.txt 及任何既有基石文档或历史归档文件。

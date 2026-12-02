@@ -2,67 +2,260 @@
 
 /* Pages over 我的: a fixed layer on the app column (the reference swaps its page surface). */
 .rx.ds-ref-page-layer {
-    position: fixed;
-    inset: 0 auto 0 50%;
-    translate: -50% 0;
-    width: min(var(--device-vw, 100vw), var(--shell-column, 520px));
-    z-index: 45;
-    background: var(--color-app-bg, #f5f6f6);
-    color: var(--color-ink, #373531);
-    animation: ds-profile-editor-in .24s cubic-bezier(.2,.8,.2,1) both;
+  position: fixed;
+  inset: 0 auto 0 50%;
+  translate: -50% 0;
+  width: min(var(--device-vw, 100vw), var(--shell-column, 520px));
+  z-index: 45;
+  background: var(--color-app-bg, #f5f6f6);
+  color: var(--color-ink, #373531);
+  animation: ds-profile-editor-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
-@media (prefers-reduced-motion: reduce) { .rx.ds-ref-page-layer { animation: none; } }
-html[data-keyboard] .rx.ds-ref-page-layer { bottom: var(--ds-kb-inset, 0px); }
+@media (prefers-reduced-motion: reduce) {
+  .rx.ds-ref-page-layer {
+    animation: none;
+  }
+}
+html[data-keyboard] .rx.ds-ref-page-layer {
+  bottom: var(--ds-kb-inset, 0px);
+}
 .rx .ds-ref-page-scroll {
-    height: 100%;
-    overflow-y: auto;
-    overscroll-behavior-y: contain;
-    -webkit-overflow-scrolling: touch;
-    padding-top: var(--device-safe-top, env(safe-area-inset-top, 0px));
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  padding-top: var(--device-safe-top, env(safe-area-inset-top, 0px));
 }
-.rx.ds-med-page .care-page { min-height: 100%; margin-inline: auto; }
-.rx .hidden { display: none; }
+.rx.ds-med-page .care-page {
+  min-height: 100%;
+  margin-inline: auto;
+}
+.rx .hidden {
+  display: none;
+}
 
 /* Reference SubPageHeader (關於): sticky, round 52px back button, card title. */
-.rx .ds-ref-subheader { position: sticky; top: 0; z-index: 10; background: color-mix(in oklab, var(--color-app-bg, #f5f6f6) 95%, transparent); backdrop-filter: blur(4px); }
-.rx .ds-ref-subheader-row { margin-inline: auto; display: flex; max-width: 520px; align-items: center; gap: 12px; padding: 12px 20px; }
-.rx .ds-ref-subheader-back {
-    display: flex; flex-shrink: 0; align-items: center; justify-content: center;
-    width: 52px; height: 52px; border-radius: 9999px; background: var(--color-surface, #fff); color: var(--color-ink, #373531);
-    box-shadow: 0 2px 8px rgba(55, 53, 49, .08); transition: transform .15s ease-out;
+.rx .ds-ref-subheader {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: color-mix(
+    in oklab,
+    var(--color-app-bg, #f5f6f6) 95%,
+    transparent
+  );
+  backdrop-filter: blur(4px);
 }
-.rx .ds-ref-subheader-back:active { transform: scale(.94); }
-.rx.rx-lf .ds-ref-subheader-back { width: 56px; height: 56px; }
-.rx .ds-ref-subheader-title { min-width: 0; flex: 1; margin: 0; font-size: 20px; font-weight: 600; line-height: 1.5; color: var(--color-ink, #373531); }
-.rx.rx-lf .ds-ref-subheader-title { font-size: 24px; line-height: 32px; }
+.rx .ds-ref-subheader-row {
+  margin-inline: auto;
+  display: flex;
+  max-width: 520px;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 20px;
+}
+.rx .ds-ref-subheader-back {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 9999px;
+  background: var(--color-surface, #fff);
+  color: var(--color-ink, #373531);
+  box-shadow: 0 2px 8px rgba(55, 53, 49, 0.08);
+  transition: transform 0.15s ease-out;
+}
+.rx .ds-ref-subheader-back:active {
+  transform: scale(0.94);
+}
+.rx.rx-lf .ds-ref-subheader-back {
+  width: 56px;
+  height: 56px;
+}
+.rx .ds-ref-subheader-title {
+  min-width: 0;
+  flex: 1;
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--color-ink, #373531);
+}
+.rx.rx-lf .ds-ref-subheader-title {
+  font-size: 24px;
+  line-height: 32px;
+}
 
 /* 重置本機資料: the reference DangerButton. */
 .rx .ds-ref-danger {
-    display: inline-flex; width: 100%; align-items: center; justify-content: center; gap: 8px;
-    min-height: 56px; padding: 0 20px; border-radius: 16px; border: 1px solid color-mix(in oklab, #9f1239 30%, transparent);
-    background: #fdecec; color: #9f1239; font-weight: 600; font-size: inherit;
-    transition: transform .15s ease-out, background-color .15s ease-out;
+  display: inline-flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 0 20px;
+  border-radius: 16px;
+  border: 1px solid color-mix(in oklab, #9f1239 30%, transparent);
+  background: #fdecec;
+  color: #9f1239;
+  font-weight: 600;
+  font-size: inherit;
+  transition:
+    transform 0.15s ease-out,
+    background-color 0.15s ease-out;
 }
-.rx .ds-ref-danger:active { transform: scale(.96); }
+.rx .ds-ref-danger:active {
+  transform: scale(0.96);
+}
 
 /* 我的藥物 extras (no reference counterpart): photo add block and empty line. */
-.rx .ds-med-scan { display: grid; gap: 10px; }
-.rx .ds-med-scan .care-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 56px; width: 100%; }
-.rx .ds-med-empty { margin: 4px 4px 0; }
-.rx .ds-pf-spin { animation: ds-spin 1s linear infinite; }
-@keyframes ds-spin { to { transform: rotate(360deg); } }
+.rx .ds-med-scan {
+  display: grid;
+  gap: 10px;
+}
+.rx .ds-med-scan .care-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 56px;
+  width: 100%;
+}
+.rx .ds-med-empty {
+  margin: 4px 4px 0;
+}
+.rx .ds-pf-spin {
+  animation: ds-spin 1s linear infinite;
+}
+@keyframes ds-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
 
-/* 我的 overview: the reference's own 18px gutter and 8px top (cancel the shell's page padding). */
-.rx.ds-me { margin-inline: calc(-1 * var(--ds-page-pad)); margin-top: -10px; font-family: var(--font-sans); }
+/* 我的 overview: compact single-screen spacing while keeping 48px / 56px touch floors. */
+.rx.ds-me {
+  margin-inline: calc(-1 * var(--ds-page-pad));
+  margin-top: -4px;
+  font-family: var(--font-sans);
+}
+.rx .profile-overview > .profile-overview-content {
+  padding: 4px 16px 8px;
+  gap: 8px;
+}
+.rx .profile-first-screen,
+.rx .profile-more-content {
+  gap: 8px;
+}
+.rx .profile-overview .profile-identity {
+  padding: 10px 12px;
+  gap: 6px;
+  border-radius: 22px;
+}
+.rx .profile-overview .profile-avatar {
+  width: 44px;
+  height: 44px;
+}
+.rx .profile-overview .profile-directory {
+  padding: 2px 14px;
+  border-radius: 22px;
+}
+.rx .profile-overview .profile-directory-row,
+.rx .profile-overview .profile-directory-row + .profile-directory-row {
+  min-height: 50px;
+  padding: 4px 0;
+}
+.rx.rx-lf .profile-overview .profile-directory-row,
+.rx.rx-lf .profile-overview .profile-directory-row + .profile-directory-row {
+  min-height: 56px;
+}
+.rx .profile-overview .profile-directory-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+}
+.rx .profile-overview .profile-directory-icon svg {
+  width: 20px;
+  height: 20px;
+}
+.rx .profile-danger-zone {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 22px;
+  padding: 16px;
+  border-radius: 20px;
+  background: #fdf6f6;
+  border: 1px dashed #e9c2c9;
+}
+.rx .profile-danger-note {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #7d3646;
+}
+.rx .ds-ref-danger {
+  min-height: 50px;
+  margin-top: 2px;
+}
+.rx.rx-lf .profile-danger-zone {
+  margin-top: 30px;
+  padding: 18px;
+  gap: 14px;
+}
+.rx.rx-lf .profile-danger-note {
+  font-size: 17px;
+  line-height: 1.55;
+}
+.rx.rx-lf .ds-ref-danger {
+  min-height: 58px;
+}
+.rx .med-overview-page {
+  padding: 8px 16px calc(76px + env(safe-area-inset-bottom, 0px));
+}
+.rx .med-overview-page .med-page-header {
+  gap: 8px;
+  margin-bottom: 0;
+}
+.rx .med-overview-page .med-add-button {
+  min-height: 60px;
+  padding: 10px 16px;
+}
+.rx .medication-workflow .med-overview-card {
+  min-height: 96px;
+  padding: 14px;
+}
 
 /* Touch floors (48px, 56px in large type) where the reference goes smaller: med back buttons (51/46px) and 收起/展開 (44px). */
-.rx .med-details-page .med-back-button { width: 48px; height: 48px; min-height: 48px; }
-.rx .med-overview-page .med-list-toggle { min-height: 48px; }
-.rx.rx-lf.ds-med-page .med-back-button, .rx.rx-lf .medication-workflow .med-back-button { width: 56px; height: 56px; min-height: 56px; }
-.rx.rx-lf .med-overview-page .med-list-toggle { min-height: 56px; }
-.rx .medication-workflow.med-details-page .med-secondary-zone > button { min-height: 48px; }
-.rx.rx-lf .medication-workflow.med-details-page .med-secondary-zone > button { min-height: 56px; }
-.rx .profile-name[data-empty] { color: var(--color-ink-soft, #686c66); }
+.rx .med-details-page .med-back-button {
+  width: 48px;
+  height: 48px;
+  min-height: 48px;
+}
+.rx .med-overview-page .med-list-toggle {
+  min-height: 48px;
+}
+.rx.rx-lf.ds-med-page .med-back-button,
+.rx.rx-lf .medication-workflow .med-back-button {
+  width: 56px;
+  height: 56px;
+  min-height: 56px;
+}
+.rx.rx-lf .med-overview-page .med-list-toggle {
+  min-height: 56px;
+}
+.rx .medication-workflow.med-details-page .med-secondary-zone > button {
+  min-height: 48px;
+}
+.rx.rx-lf .medication-workflow.med-details-page .med-secondary-zone > button {
+  min-height: 56px;
+}
+.rx .profile-name[data-empty] {
+  color: var(--color-ink-soft, #686c66);
+}
 
 /* O3: large-type chevron. The reference's generic narrow-container rule
    (@container max-width 22rem: the row's end column drops under the text)
@@ -70,24 +263,36 @@ html[data-keyboard] .rx.ds-ref-page-layer { bottom: var(--ds-kb-inset, 0px); }
    a lone chevron on its own line. Keep the chevron (and 已儲存) in the
    right-hand column, centred on the row, as at normal text. */
 @container (max-width: 22rem) {
-    .rx .profile-overview .profile-directory-row,
-    .rx.profile-overview .profile-directory-row {
-        grid-template-columns: 40px minmax(0, 1fr) auto;
-    }
-    .rx .profile-overview .profile-more-content > .profile-directory .profile-directory-row,
-    .rx.profile-overview .profile-more-content > .profile-directory .profile-directory-row {
-        grid-template-columns: 26px minmax(0, 1fr) auto;
-    }
-    .rx .profile-overview .profile-directory-end,
-    .rx.profile-overview .profile-directory-end {
-        grid-column: auto;
-        flex-direction: row;
-        justify-content: flex-end;
-        align-items: center;
-    }
-    /* With the chevron back on the text line the row no longer grows on its own: keep the touch floors. */
-    .rx.rx-lf.profile-overview .profile-directory-row,
-    .rx.rx-lf.profile-overview .profile-more-content > .profile-directory .profile-directory-row { min-height: 56px; }
+  .rx .profile-overview .profile-directory-row,
+  .rx.profile-overview .profile-directory-row {
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+  }
+  .rx
+    .profile-overview
+    .profile-more-content
+    > .profile-directory
+    .profile-directory-row,
+  .rx.profile-overview
+    .profile-more-content
+    > .profile-directory
+    .profile-directory-row {
+    grid-template-columns: 26px minmax(0, 1fr) auto;
+  }
+  .rx .profile-overview .profile-directory-end,
+  .rx.profile-overview .profile-directory-end {
+    grid-column: auto;
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
+  }
+  /* With the chevron back on the text line the row no longer grows on its own: keep the touch floors. */
+  .rx.rx-lf.profile-overview .profile-directory-row,
+  .rx.rx-lf.profile-overview
+    .profile-more-content
+    > .profile-directory
+    .profile-directory-row {
+    min-height: 56px;
+  }
 }
 
 /* D1: cascade order. In the reference bundle the medication-workflow card
@@ -95,20 +300,227 @@ html[data-keyboard] .rx.ds-ref-page-layer { bottom: var(--ds-kb-inset, 0px); }
    generic white .med-overview-card rule; split into home-ref.css (loaded
    first) and me2-ref.css it lost, so 我的藥物 cards showed white. Restated
    here, after me2-ref.css, with the reference's values. */
-.rx .medication-workflow :is(.care-card, .med-form-card, .med-detail-hero, .med-module-link, .med-overview-card, .med-inventory-hero, .med-wizard-card, .med-wizard-context, .med-basic-form, .med-permission-panel, .med-add-button),
-.rx.medication-workflow :is(.care-card, .med-form-card, .med-detail-hero, .med-module-link, .med-overview-card, .med-inventory-hero, .med-wizard-card, .med-wizard-context, .med-basic-form, .med-permission-panel, .med-add-button) {
-    background: var(--med-card-green);
-    color: var(--med-ink);
+.rx
+  .medication-workflow
+  :is(
+    .care-card,
+    .med-form-card,
+    .med-detail-hero,
+    .med-module-link,
+    .med-overview-card,
+    .med-inventory-hero,
+    .med-wizard-card,
+    .med-wizard-context,
+    .med-basic-form,
+    .med-permission-panel,
+    .med-add-button
+  ),
+.rx.medication-workflow
+  :is(
+    .care-card,
+    .med-form-card,
+    .med-detail-hero,
+    .med-module-link,
+    .med-overview-card,
+    .med-inventory-hero,
+    .med-wizard-card,
+    .med-wizard-context,
+    .med-basic-form,
+    .med-permission-panel,
+    .med-add-button
+  ) {
+  background: var(--med-card-green);
+  color: var(--med-ink);
 }
-.rx .medication-workflow :is(.care-secondary, .med-photo-button, .med-package-button, .med-add-time, .med-summary-edit-actions button):not(:disabled),
-.rx.medication-workflow :is(.care-secondary, .med-photo-button, .med-package-button, .med-add-time, .med-summary-edit-actions button):not(:disabled) {
-    background: var(--med-field-green);
-    color: #171c23;
+.rx
+  .medication-workflow
+  :is(
+    .care-secondary,
+    .med-photo-button,
+    .med-package-button,
+    .med-add-time,
+    .med-summary-edit-actions button
+  ):not(:disabled),
+.rx.medication-workflow
+  :is(
+    .care-secondary,
+    .med-photo-button,
+    .med-package-button,
+    .med-add-time,
+    .med-summary-edit-actions button
+  ):not(:disabled) {
+  background: var(--med-field-green);
+  color: #171c23;
 }
 
-/* D11: reference uses .is-neutral (dark ink on #efeeeb) for 未設定提醒. */
-.rx .med-summary-chip.is-neutral,
-.rx.med-summary-chip.is-neutral {
-    color: #171c23;
-    background: #efeeeb;
+/* Optional dosage & usage/frequency tap-first controls (新增藥物 & 藥物詳情編輯) */
+.rx .ds-med-opt-field {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.rx .ds-med-field-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: var(--med-ink, #171c23);
+}
+.rx .ds-med-optional-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(56, 99, 65, 0.1);
+  color: #3d5c3b;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.rx.rx-lf .ds-med-optional-tag {
+  font-size: 15px;
+}
+.rx .ds-med-text-input {
+  width: 100%;
+  min-height: 50px;
+  padding: 11px 14px;
+  border: 1.5px solid #b6c2b0;
+  border-radius: 15px;
+  background: #ffffff;
+  color: #171c23;
+  font: inherit;
+  line-height: 1.45;
+}
+.rx .ds-med-text-input::placeholder {
+  color: #7c8578;
+}
+.rx .ds-med-text-input:focus {
+  outline: none;
+  border-color: #386341;
+  box-shadow: 0 0 0 3px rgba(56, 99, 65, 0.16);
+}
+.rx.rx-lf .ds-med-text-input {
+  min-height: 56px;
+  font-size: 20px;
+}
+.rx .ds-med-chip-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.rx .ds-med-chip-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.rx .ds-med-chip-group-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #5a6656;
+  line-height: 1.3;
+}
+.rx.rx-lf .ds-med-chip-group-label {
+  font-size: 16px;
+}
+.rx .ds-med-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.rx .ds-med-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 7px 14px;
+  border: 1.5px solid #c3d1bd;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #2f3b2e;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease,
+    transform 120ms ease;
+}
+.rx .ds-med-chip:active {
+  transform: scale(0.96);
+}
+.rx .ds-med-unit-chip {
+  min-width: 58px;
+  padding-inline: 13px;
+}
+.rx .ds-med-chip.is-selected {
+  background: #386341;
+  border-color: #386341;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(56, 99, 65, 0.22);
+}
+.rx.rx-lf .ds-med-chip {
+  min-height: 50px;
+  padding: 9px 16px;
+  font-size: 18px;
+  border-radius: 15px;
+}
+.rx.rx-lf .ds-med-unit-chip {
+  min-width: 68px;
+}
+
+/* Medication Details: compact hero + inline edit form + clearly separated danger zone */
+.rx .med-details-page .med-detail-hero {
+  min-height: 0;
+  padding: 16px 18px;
+  gap: 12px;
+}
+.rx .med-details-page .med-detail-identity .med-icon-badge {
+  flex: 0 0 60px;
+  width: 60px;
+  height: 60px;
+  margin-top: 0;
+}
+.rx .med-details-page .med-detail-identity .med-icon-badge svg {
+  width: 28px;
+  height: 28px;
+}
+.rx .ds-med-hero-dosage {
+  margin: 4px 0 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #355436;
+}
+.rx.rx-lf .ds-med-hero-dosage {
+  font-size: 19px;
+}
+.rx .ds-med-hero-empty {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #5b6857;
+}
+.rx.rx-lf .ds-med-hero-empty {
+  font-size: 17px;
+}
+.rx .ds-med-edit-form {
+  width: 100%;
+}
+.rx .ds-med-edit-save {
+  width: 100%;
+  min-height: 52px;
+  gap: 8px;
+  border-radius: 16px;
+  margin-top: 4px;
+}
+.rx.rx-lf .ds-med-edit-save {
+  min-height: 58px;
+  font-size: 19px;
+}
+.rx .med-details-page .med-secondary-zone {
+  margin-top: 8px;
+  padding-top: 16px;
 }

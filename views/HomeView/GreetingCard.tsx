@@ -11,7 +11,7 @@ export function GreetingCard({vm}: {vm: HomeViewModel}) {
                 <UserRound size={26} strokeWidth={1.8} aria-hidden />
             </button>
             <div className="home-identity">
-                <p className="home-brand">DiaGuide HK</p>
+                <p className="home-brand">糖友導航 · DiaGuide HK</p>
                 <h1 className="home-greeting">{greeting}</h1>
             </div>
             {setIsLargeFont && (
@@ -26,8 +26,6 @@ export function GreetingCard({vm}: {vm: HomeViewModel}) {
                     Aa {isLargeFont ? '放大' : '標準'}
                 </button>
             )}
-            {/* The reference keeps this corner for its floating voice button. */}
-            <span className="home-voice-space" aria-hidden="true" />
         </header>
     );
 }

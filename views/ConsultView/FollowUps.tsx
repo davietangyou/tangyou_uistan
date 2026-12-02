@@ -15,9 +15,9 @@ export function FollowUps({vm}: {vm: ConsultViewModel}) {
                 if (lastFollowUps.length > 0 && !chatLoading) {
                     return (
                         <div className="ds-consult-followups">
-                            <p className="ds-consult-sec-title t-label">
-                                <Icon name="insight" />
-                                <span>推薦的下一步深入追問（點擊即可快捷提問）：</span>
+                            <p className="ds-consult-followup-heading t-caption">
+                                <Icon name="insight" size={15} />
+                                <span>繼續追問</span>
                             </p>
                             <div className="ds-consult-followup-list">
                                 {lastFollowUps.map((q: string, idx: number) => (
@@ -28,8 +28,8 @@ export function FollowUps({vm}: {vm: ConsultViewModel}) {
                                         data-verify="followup"
                                         className="ds-consult-followup ds-control"
                                     >
-                                        <Icon name="consult" />
-                                        <span className="t-body-strong">{q}</span>
+                                        <Icon name="consult" size={16} />
+                                        <span className="ds-consult-followup-text">{q}</span>
                                     </button>
                                 ))}
                             </div>

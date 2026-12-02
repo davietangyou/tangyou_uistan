@@ -4,134 +4,573 @@
 
 /* Page colour: the reference chat page is #f7faf8. */
 .ds-shell-canvas:has(.ds-consult),
-.ds-shell-canvas:has(.ds-consult) .ds-shell-column { background: #f7faf8; }
-.ds-consult .ds-consult-composer { background: #f7faf8; }
+.ds-shell-canvas:has(.ds-consult) .ds-shell-column {
+  background: #f7faf8;
+}
+.ds-consult .ds-consult-composer {
+  background: #f7faf8;
+}
 
-/* 隨手記 bar: reference chat-question-entry — sage fill, 18px radius,
-   14px inset, white 32px count disc. */
+/* 隨手記 bar: compact sage pill above welcome */
 .ds-consult .ds-consult-memo {
-    min-height: 52px;
-    padding: 0 14px;
-    border-radius: 18px;
-    background: #dce8cc;
-    color: #373531;
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: 18px;
+  background: #dce8cc;
+  color: #373531;
 }
 .ds-consult .ds-consult-memo-count {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 32px;
-    height: 32px;
-    padding: 0 6px;
-    border-radius: 50%;
-    background: #fff;
-    color: #373531;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 6px;
+  border-radius: 50%;
+  background: #fff;
+  color: #373531;
 }
 
-/* Topic cards: reference chat-topic — 128px tall, 12px inset. */
-.ds-consult .ds-consult-shortcut { min-height: 128px; padding: 12px; }
-.ds-consult .ds-consult-shortcut:last-child:nth-child(odd) { min-height: 0; }
-.ds-consult .ds-consult-shortcut-list { gap: 12px; }
+/* Topic cards: compact 2-column grid to keep welcome screen single-screen */
+.ds-consult .ds-consult-shortcut-list {
+  grid-auto-rows: auto;
+  gap: 8px;
+}
+.ds-consult .ds-consult-shortcut {
+  min-height: 76px;
+  padding: 9px 11px;
+  border-radius: 18px;
+  justify-content: flex-start;
+  gap: 3px;
+}
+.ds-consult .ds-consult-shortcut:last-child:nth-child(odd) {
+  min-height: 54px;
+  padding: 8px 38px 8px 11px;
+}
+.large-font .ds-consult .ds-consult-shortcut {
+  min-height: 86px;
+  padding: 10px 12px;
+}
+.large-font .ds-consult .ds-consult-shortcut:last-child:nth-child(odd) {
+  min-height: 62px;
+}
 
-/* Composer: reference chat-entry — a 76px white pill, 38px radius, 10px
-   inset, no outline or shadow at rest (focus ring kept for keyboard users). */
-.ds-consult .ds-consult-composer { padding-inline: 0; margin-inline: -2px; }
+/* Composer: slim pill above the nav (keeps >=44px / 48px touch targets) */
+.ds-consult .ds-consult-composer {
+  padding: 4px 0 4px;
+  margin-inline: 0;
+}
 .ds-consult .ds-consult-capsule {
-    align-items: center;
-    gap: 6px;
-    min-height: 76px;
-    padding: 10px;
-    border-color: transparent;
-    border-radius: 38px;
-    box-shadow: none;
+  align-items: center;
+  gap: 4px;
+  min-height: 48px;
+  padding: 3px 6px;
+  border-color: #dce1d8;
+  border-radius: 26px;
+  box-shadow: 0 2px 10px rgba(51, 72, 56, 0.06);
 }
-.ds-consult .ds-consult-capsule .ds-consult-upload { color: #373531; }
-.ds-consult .ds-consult-memo { line-height: 27px; }
+.ds-consult .ds-consult-capsule .ds-consult-upload,
+.ds-consult .ds-consult-capsule .ds-consult-voice,
+.ds-consult .ds-consult-capsule .ds-consult-send {
+  width: 44px;
+  min-width: 44px;
+  min-height: 44px;
+}
+.ds-consult .ds-consult-capsule .ds-consult-input {
+  min-height: 44px;
+  padding: 9px 4px;
+  line-height: 1.4;
+}
+.large-font .ds-consult .ds-consult-capsule {
+  min-height: 54px;
+}
+.large-font .ds-consult .ds-consult-capsule .ds-consult-upload.ds-control,
+.large-font .ds-consult .ds-consult-capsule .ds-consult-voice.ds-control,
+.large-font .ds-consult .ds-consult-capsule .ds-consult-send.ds-control {
+  width: 48px;
+  min-width: 48px;
+  min-height: 48px !important;
+}
+.large-font .ds-consult .ds-consult-capsule .ds-consult-input.ds-control {
+  min-height: 48px !important;
+  font-size: 19px !important;
+}
+.ds-consult .ds-consult-capsule .ds-consult-upload {
+  color: #373531;
+}
+.ds-consult .ds-consult-memo {
+  line-height: 24px;
+}
 
 /* Send: as the reference, the send disc only appears once there is something
    to send (an empty field shows field + mic only); sage when ready. */
-.ds-consult .ds-consult-capsule:has(.ds-consult-input:placeholder-shown) .ds-consult-send.is-idle { display: none; }
-.ds-consult .ds-consult-send:not(.is-idle) { background: #dce8cc; color: #373531; }
+.ds-consult
+  .ds-consult-capsule:has(.ds-consult-input:placeholder-shown)
+  .ds-consult-send.is-idle {
+  display: none;
+}
+.ds-consult .ds-consult-send:not(.is-idle) {
+  background: #dce8cc;
+  color: #373531;
+}
 
-/* Header row: the reference chat header (20px top / 18px side / 12px bottom,
-   space-between, 52px white discs with a 1px #dce1d8 rim). Left is 放大字 (Aa),
-   right is 開始新對話. No history / hamburger. */
+/* Header row: slim circular actions (44px normal, 48px large-font) */
+.ds-consult {
+  gap: 6px;
+}
+.large-font .ds-consult {
+  gap: 8px;
+}
 .ds-consult-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: calc(20px + env(safe-area-inset-top, 0px)) var(--ds-page-pad, 18px) 12px;
-    margin-inline: calc(-1 * var(--ds-page-pad, 18px));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: calc(4px + env(safe-area-inset-top, 0px)) var(--ds-page-pad, 18px)
+    2px;
+  margin-inline: calc(-1 * var(--ds-page-pad, 18px));
 }
 .ds-consult-header-action {
-    flex: none;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 52px;
-    min-width: 52px;
-    height: 52px;
-    min-height: 52px;
-    padding: 0;
-    border: 1px solid #dce1d8;
-    border-radius: 26px;
-    background: #fff;
-    color: #373531;
-    box-shadow: none;
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid #dce1d8;
+  border-radius: 22px;
+  background: #fff;
+  color: #373531;
+  box-shadow: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
-.ds-consult-header-action svg { width: 22px; height: 22px; }
+.ds-consult-header-action svg {
+  width: 20px;
+  height: 20px;
+}
 .ds-consult-header-aa {
-    font-family: var(--font-sans, "Noto Sans TC", sans-serif);
-    font-size: 16px;
-    font-weight: 600;
-    letter-spacing: 0;
-    line-height: 1;
+  font-family: var(--font-sans, "Noto Sans TC", sans-serif);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1;
 }
-.ds-consult-header-action:active { background: #292e2c0d; }
-.large-font .ds-consult-header-action {
-    width: 60px;
-    min-width: 60px;
-    height: 60px;
-    min-height: 60px;
-    border-radius: 30px;
+.ds-consult-header-action:active {
+  background: #292e2c0d;
 }
-
-/* Cross-tab pass: welcome block on the reference grid — 18px gutters (354px
-   content), title 6px below the 隨手記 row's 12px gap, 72px art at the right,
-   topic cards 171px with icon → title → description 4px apart. */
-.ds-consult .ds-consult-panel { margin-inline: -2px; }
-.ds-consult .ds-consult-welcome { margin-top: -24px; }
-.ds-consult .ds-consult-guide { min-height: 76px; padding: 6px 76px 0 0; justify-content: flex-start; }
-.ds-consult .ds-consult-guide-desc { margin-top: 4px; }
-.ds-consult .ds-consult-guide-orb { top: 2px; right: 0; width: 72px; height: 72px; }
-.ds-consult .ds-consult-shortcut-label { margin-top: 0; }
-.ds-consult .ds-consult-shortcut { justify-content: flex-start; gap: 4px; }
-.ds-consult .ds-consult-shortcut:not(:last-child:nth-child(odd)) .ds-consult-shortcut-mark { margin: 0; }
-.large-font .ds-consult-header { padding-bottom: 14px; }
-.large-font .ds-consult .ds-consult-welcome { margin-top: -32px; }
-.large-font .ds-consult .ds-consult-guide { min-height: 88px; padding-top: 10px; }
-.large-font .ds-consult .ds-consult-shortcut-label { line-height: 27px; }
-.large-font .ds-consult .ds-consult-guide-orb { top: 8px; }
-/* Chevron: reference chat-topic arrow, 15px from the top and 12px from the right edge. */
-.ds-consult .ds-consult-shortcut:not(:last-child:nth-child(odd)) .ds-consult-shortcut-go { top: 15px; right: 12px; width: 18px; height: 18px; transform: none; }
-
-/* Header 開始新對話 shares .ds-consult-newchat; keep the 52px disc, not the old pill. */
+.large-font .ds-consult-header-action.ds-control {
+  width: 48px;
+  min-width: 48px;
+  height: 48px;
+  min-height: 48px !important;
+  border-radius: 24px;
+}
 .ds-consult-header .ds-consult-newchat {
-    width: 52px;
-    min-width: 52px;
-    height: 52px;
-    min-height: 52px;
-    padding: 0;
-    border-radius: 26px;
-    white-space: normal;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 22px;
+  white-space: normal;
 }
-.large-font .ds-consult-header .ds-consult-newchat {
-    width: 60px;
-    min-width: 60px;
-    height: 60px;
-    min-height: 60px;
-    border-radius: 30px;
+.large-font .ds-consult-header .ds-consult-newchat.ds-control {
+  width: 48px;
+  min-width: 48px;
+  height: 48px;
+  min-height: 48px !important;
+  border-radius: 24px;
+}
+
+/* =============================================================================
+   Conversation viewport density — show substantially more chat information per
+   screen with wider reading measure and tighter vertical rhythm.
+   ============================================================================= */
+.ds-consult .ds-consult-panel {
+  gap: 10px;
+  margin-inline: -8px;
+}
+.large-font .ds-consult .ds-consult-panel {
+  gap: 12px;
+}
+.ds-consult .ds-consult-thread.is-welcome {
+  display: contents;
+}
+
+/* Welcome block */
+.ds-consult .ds-consult-welcome {
+  margin-top: 0;
+  gap: 8px;
+}
+.ds-consult .ds-consult-guide {
+  min-height: 48px;
+  padding: 0 64px 0 2px;
+  justify-content: flex-start;
+}
+.ds-consult .ds-consult-guide-title {
+  font-size: 22px;
+  line-height: 30px;
+}
+.ds-consult .ds-consult-guide-desc {
+  margin-top: 2px;
+  font-size: 15px;
+  line-height: 21px;
+}
+.ds-consult .ds-consult-guide-orb {
+  top: -4px;
+  right: 0;
+  width: 56px;
+  height: 56px;
+}
+.ds-consult .ds-consult-shortcut-label {
+  margin-top: 0;
+  font-size: 17px;
+  line-height: 23px;
+}
+.ds-consult .ds-consult-shortcut-desc {
+  font-size: 14px;
+  line-height: 19px;
+}
+.ds-consult
+  .ds-consult-shortcut:not(:last-child:nth-child(odd))
+  .ds-consult-shortcut-mark {
+  margin: 0 0 2px;
+}
+.ds-consult
+  .ds-consult-shortcut:not(:last-child:nth-child(odd))
+  .ds-consult-shortcut-go {
+  top: 10px;
+  right: 10px;
+  width: 17px;
+  height: 17px;
+  transform: none;
+}
+.large-font .ds-consult-header {
+  padding-bottom: 2px;
+}
+.large-font .ds-consult .ds-consult-welcome {
+  margin-top: 0;
+  gap: 8px;
+}
+.large-font .ds-consult .ds-consult-guide {
+  min-height: 56px;
+  padding-top: 2px;
+}
+.large-font .ds-consult .ds-consult-guide-title {
+  font-size: 25px;
+  line-height: 1.3;
+}
+.large-font .ds-consult .ds-consult-guide-desc {
+  font-size: 17px;
+  line-height: 1.35;
+}
+.large-font .ds-consult .ds-consult-shortcut-label {
+  font-size: 20px;
+  line-height: 1.3;
+}
+.large-font .ds-consult .ds-consult-shortcut-desc {
+  font-size: 16px;
+  line-height: 1.3;
+}
+.large-font .ds-consult .ds-consult-guide-orb {
+  top: 0;
+}
+
+/* Active thread & message rhythm */
+.ds-consult .ds-consult-thread {
+  gap: 10px;
+}
+.large-font .ds-consult .ds-consult-thread {
+  gap: 12px;
+}
+.ds-consult .ds-consult-msg {
+  gap: 4px;
+}
+.ds-consult .ds-consult-sender {
+  gap: 6px;
+  padding: 0 2px;
+  font-size: 13px;
+  line-height: 1.25;
+}
+.large-font .ds-consult .ds-consult-sender {
+  font-size: 14px;
+  line-height: 1.25;
+}
+.ds-consult .ds-consult-sender-mark {
+  width: 18px;
+  height: 18px;
+}
+
+/* User bubble */
+.ds-consult .ds-consult-bubble {
+  max-width: 92%;
+  padding: 9px 13px;
+  border-radius: 18px 6px 18px 18px;
+  font-size: 16px;
+  line-height: 1.45;
+}
+.large-font .ds-consult .ds-consult-bubble {
+  padding: 10px 14px;
+  font-size: 19px;
+  line-height: 1.45;
+}
+
+/* AI integrated answer card: compact sections, crisp hierarchy */
+.ds-consult .ds-consult-card {
+  border-radius: 6px 18px 18px 18px;
+  border: 1px solid #e4e8e0;
+}
+.ds-consult .ds-consult-sec {
+  padding: 11px 13px;
+}
+.large-font .ds-consult .ds-consult-sec {
+  padding: 12px 14px;
+}
+.ds-consult .ds-consult-sec-title {
+  gap: 6px;
+  margin-bottom: 7px !important;
+  font-size: 16px;
+  line-height: 1.3;
+}
+.large-font .ds-consult .ds-consult-sec-title {
+  margin-bottom: 8px !important;
+  font-size: 18px;
+  line-height: 1.3;
+}
+.ds-consult .ds-consult-card .t-body,
+.ds-consult .ds-consult-card .t-body-strong {
+  font-size: 16px;
+  line-height: 1.45;
+}
+.large-font .ds-consult .ds-consult-card .t-body,
+.large-font .ds-consult .ds-consult-card .t-body-strong {
+  font-size: 19px;
+  line-height: 1.45;
+}
+.ds-consult .ds-consult-md p {
+  margin: 0 0 0.4em;
+}
+.ds-consult .ds-consult-md ul,
+.ds-consult .ds-consult-md ol {
+  margin: 0 0 0.4em;
+  padding-left: 1.2em;
+}
+.ds-consult .ds-consult-md li {
+  margin: 0.12em 0;
+}
+
+/* Key takeaways (重點速覽) */
+.ds-consult .ds-consult-num {
+  width: 22px;
+  height: 22px;
+  font-size: 13px;
+}
+.large-font .ds-consult .ds-consult-num {
+  width: 24px;
+  height: 24px;
+  font-size: 14px;
+}
+.ds-consult .ds-consult-brief-list {
+  gap: 7px;
+}
+.ds-consult .ds-consult-brief-list li {
+  gap: 8px;
+}
+.ds-consult .ds-consult-brief-list .ds-consult-num {
+  margin-top: 2px;
+}
+
+/* Structured comparison cards */
+.ds-consult .ds-consult-compare-list {
+  gap: 8px;
+}
+.ds-consult .ds-consult-compare-item {
+  gap: 6px;
+  padding: 9px 10px;
+  border-radius: 13px;
+}
+.ds-consult .ds-consult-compare-name {
+  gap: 8px;
+}
+.ds-consult .ds-consult-compare-name .t-label {
+  font-size: 16px;
+  line-height: 1.3;
+}
+.large-font .ds-consult .ds-consult-compare-name .t-label {
+  font-size: 19px;
+  line-height: 1.3;
+}
+.ds-consult .ds-consult-compare-cols {
+  gap: 6px;
+}
+.ds-consult .ds-consult-pros,
+.ds-consult .ds-consult-cons {
+  gap: 4px;
+  padding: 7px 10px;
+  border-radius: 10px;
+}
+.ds-consult .ds-consult-bullets {
+  gap: 4px;
+}
+.ds-consult .ds-consult-bullets li {
+  gap: 7px;
+}
+.ds-consult .ds-consult-bullet-dot {
+  width: 6px;
+  height: 6px;
+  margin-top: 9px;
+}
+.large-font .ds-consult .ds-consult-bullet-dot {
+  margin-top: 11px;
+}
+
+/* Preference cards (Node 3) */
+.ds-consult .ds-consult-pref {
+  gap: 10px;
+}
+.ds-consult .ds-consult-pref-q {
+  gap: 8px;
+  padding: 10px 12px;
+}
+.ds-consult .ds-consult-pref-opts {
+  gap: 6px;
+}
+.ds-consult .ds-consult-opt {
+  min-height: 44px;
+  padding: 8px 10px;
+  gap: 8px;
+  border-radius: 12px;
+}
+.ds-consult .ds-consult-opt[aria-pressed="true"] {
+  padding: 7.5px 9.5px;
+}
+.ds-consult .ds-consult-pref-submit-row {
+  gap: 8px;
+}
+
+/* Collapsible disclosures (詳細說明 & 覆診參考問題) */
+.ds-consult .ds-consult-disclosure {
+  min-height: 44px;
+  padding: 8px 13px;
+  gap: 8px;
+}
+.large-font .ds-consult .ds-consult-disclosure.ds-control {
+  min-height: 48px !important;
+  padding: 9px 14px;
+}
+.ds-consult .ds-consult-disclosure-label .t-label {
+  font-size: 16px;
+  line-height: 1.3;
+}
+.large-font .ds-consult .ds-consult-disclosure-label .t-label {
+  font-size: 18px;
+  line-height: 1.3;
+}
+.ds-consult .ds-consult-disclosure-state {
+  font-size: 14px;
+  line-height: 1.25;
+}
+.large-font .ds-consult .ds-consult-disclosure-state {
+  font-size: 16px;
+}
+.ds-consult .ds-consult-count {
+  padding: 2px 9px;
+}
+.ds-consult .ds-consult-fold-body {
+  padding: 2px 13px 12px;
+}
+.large-font .ds-consult .ds-consult-fold-body {
+  padding: 2px 14px 12px;
+}
+.ds-consult .ds-consult-doctor {
+  gap: 8px;
+}
+.ds-consult .ds-consult-doctor-q {
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: 12px;
+}
+.ds-consult .ds-consult-save {
+  min-height: 40px;
+  padding: 0 14px;
+  font-size: 15px;
+}
+.large-font .ds-consult .ds-consult-save.ds-control {
+  min-height: 44px !important;
+  font-size: 17px !important;
+}
+
+/* Loading card */
+.ds-consult .ds-consult-loading {
+  gap: 8px;
+  padding: 12px 14px;
+}
+
+/* Follow-up suggestions: compact scannable rows */
+.ds-consult .ds-consult-followups {
+  gap: 6px;
+}
+.ds-consult .ds-consult-followup-heading {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--c-ink-3);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+  padding: 0 2px;
+}
+.large-font .ds-consult .ds-consult-followup-heading {
+  font-size: 15px;
+}
+.ds-consult .ds-consult-followup-heading svg {
+  color: var(--c-sage-700);
+  flex: 0 0 auto;
+}
+.ds-consult .ds-consult-followup-list {
+  gap: 6px;
+}
+.ds-consult .ds-consult-followup {
+  min-height: 42px;
+  padding: 8px 12px;
+  gap: 8px;
+  border-radius: 12px;
+  border-width: 1px;
+}
+.large-font .ds-consult .ds-consult-followup.ds-control {
+  min-height: 46px !important;
+  padding: 9px 13px;
+  font-size: 18px !important;
+}
+.ds-consult .ds-consult-followup-text {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--c-ink);
+}
+.large-font .ds-consult .ds-consult-followup-text {
+  font-size: 18px;
+  line-height: 1.35;
+}
+
+/* Quiet compact disclaimer */
+.ds-consult .ds-consult-disclaimer {
+  gap: 6px;
+  padding: 0 2px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--c-ink-3);
+}
+.large-font .ds-consult .ds-consult-disclaimer {
+  font-size: 14px;
+  line-height: 1.4;
+}
+.ds-consult .ds-consult-disclaimer svg {
+  width: 15px;
+  height: 15px;
+  margin-top: 2px;
 }

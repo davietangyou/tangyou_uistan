@@ -25,7 +25,7 @@ export const DIET_HABIT_LABELS: Option[] = [
     { id: 'REFINED_CARB', label: '常吃白飯、粉麵或麵包' },
     { id: 'SUGARY_DRINK', label: '常喝奶茶、汽水等甜飲品' },
     { id: 'MIDNIGHT_SNACK', label: '習慣吃宵夜或睡前小食' },
-    { id: 'HOME_COOK', label: '多在家煮，三餐定時定量' },
+    { id: 'HOME_COOK', label: '多數在家煮' },
 ];
 
 /** exerciseTypes ids are the same in both apps. */

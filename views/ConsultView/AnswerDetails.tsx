@@ -67,8 +67,8 @@ export function AnswerDetails({vm, msg, index}: {vm: ConsultViewModel; msg: Chat
                         className="ds-consult-disclosure ds-control"
                     >
                         <span className="ds-consult-disclosure-label">
-                            <Icon name="savedQuestions" />
-                            <span className="t-label">想同醫生商討？點擊查看參考問題</span>
+                            <Icon name="savedQuestions" size={18} />
+                            <span className="t-label">覆診參考問題</span>
                         </span>
                         <span className="ds-consult-disclosure-state t-caption">
                             <span className="ds-consult-count">{msg.detailedVersion.suggestedDiscussionPoints.length} 題</span>
@@ -78,9 +78,6 @@ export function AnswerDetails({vm, msg, index}: {vm: ConsultViewModel; msg: Chat
 
                     {expandedDiscussionPoints[msg.id || index.toString()] && (
                         <div className="ds-consult-fold-body ds-consult-doctor">
-                            <p className="t-caption ds-consult-doctor-hint">
-                                點擊「+ 保存到備忘」，問題將自動加入您的專屬「問題紀錄」清單：
-                            </p>
                             {msg.detailedVersion.suggestedDiscussionPoints.map((q: string, qIdx: number) => {
                                 const isSaved = chatSavedQs[msg.id + "-det-" + qIdx] || false;
                                 return (
@@ -94,13 +91,13 @@ export function AnswerDetails({vm, msg, index}: {vm: ConsultViewModel; msg: Chat
                                                 if (isSaved) return;
                                                 saveDoctorQuestions([q]);
                                                 setChatSavedQs(prev => ({ ...prev, [msg.id + "-det-" + qIdx]: true }));
-                                                showToast("已存入「問題紀錄」清單 🔖");
+                                                showToast("已儲存至「已儲存問題」");
                                             }}
                                             aria-disabled={isSaved || undefined}
                                             className={`ds-consult-save ds-control${isSaved ? ' is-saved' : ''}`}
                                         >
                                             <Icon name={isSaved ? 'check' : 'add'} size={18} />
-                                            <span>{isSaved ? "已保存" : "保存到備忘"}</span>
+                                            <span>{isSaved ? "已儲存" : "儲存"}</span>
                                         </button>
                                     </div>
                                 );

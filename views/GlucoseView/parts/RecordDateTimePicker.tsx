@@ -413,7 +413,7 @@ export function RecordDateTimePicker({
                         取消
                     </button>
                     <span id="record-time-picker-title" className="hm-cardtitle text-ink">
-                        {mode === "date" ? "選擇日期" : "選擇時間"}
+                        {mode === "date" ? "選擇日期" : slots.length > 0 ? "選擇時段與時間" : "選擇時間"}
                     </span>
                     <button
                         type="button"
@@ -439,10 +439,33 @@ export function RecordDateTimePicker({
                         確定
                     </button>
                 </div>
+                {slots.length > 0 && (
+                    <div className="record-slot-section">
+                        <span className="record-slot-heading" id="record-slot-heading">
+                            測量時段
+                        </span>
+                        <div className="record-slot-grid" data-count={slots.length} role="group" aria-labelledby="record-slot-heading">
+                            {slots.map((slot) => {
+                                const selected = draftSlot === slot.id;
+                                return (
+                                    <button
+                                        key={slot.id}
+                                        type="button"
+                                        aria-pressed={selected}
+                                        className="record-slot-option"
+                                        onClick={() => setDraftSlot(slot.id)}
+                                    >
+                                        {slot.label}
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    </div>
+                )}
                 <div className="flex items-center px-4 pb-safe">
                     {mode !== "time" && (
                         <VirtualWheelColumn
-                            itemHeight={measurementStyle ? 56 : 50}
+                            itemHeight={measurementStyle ? (slots.length > 0 ? 48 : 56) : 50}
                             rowGap={measurementStyle ? 8 : 0}
                             instanceKey={instanceKey}
                             label="日期"
@@ -454,7 +477,7 @@ export function RecordDateTimePicker({
                     {mode !== "date" && (
                         <>
                             <VirtualWheelColumn
-                                itemHeight={measurementStyle ? 56 : 50}
+                                itemHeight={measurementStyle ? (slots.length > 0 ? 48 : 56) : 50}
                                 rowGap={measurementStyle ? 8 : 0}
                                 instanceKey={instanceKey}
                                 label="小時"
@@ -484,14 +507,14 @@ export function RecordDateTimePicker({
                             <div
                                 className="hm-body flex-none font-bold text-ink"
                                 style={{
-                                    height: measurementStyle ? 272 : VISIBLE_ITEMS * ITEM_HEIGHT,
-                                    lineHeight: `${measurementStyle ? 272 : VISIBLE_ITEMS * ITEM_HEIGHT}px`,
+                                    height: measurementStyle ? (slots.length > 0 ? 232 : 272) : VISIBLE_ITEMS * ITEM_HEIGHT,
+                                    lineHeight: `${measurementStyle ? (slots.length > 0 ? 232 : 272) : VISIBLE_ITEMS * ITEM_HEIGHT}px`,
                                 }}
                             >
                                 :
                             </div>
                             <VirtualWheelColumn
-                                itemHeight={measurementStyle ? 56 : 50}
+                                itemHeight={measurementStyle ? (slots.length > 0 ? 48 : 56) : 50}
                                 rowGap={measurementStyle ? 8 : 0}
                                 instanceKey={instanceKey}
                                 label="分鐘"
@@ -519,17 +542,6 @@ export function RecordDateTimePicker({
                                 }}
                             />
                         </>
-                    )}
-                    {slots.length > 0 && (
-                        <VirtualWheelColumn
-                            itemHeight={measurementStyle ? 56 : 50}
-                            rowGap={measurementStyle ? 8 : 0}
-                            instanceKey={instanceKey}
-                            label="時段"
-                            items={slots}
-                            selectedId={draftSlot}
-                            onSelect={setDraftSlot}
-                        />
                     )}
                 </div>
                 <div

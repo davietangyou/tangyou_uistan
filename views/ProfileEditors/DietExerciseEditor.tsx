@@ -38,7 +38,8 @@ export function lifestyleComplete(p: UserProfile) {
 
 export function DietExerciseEditor({ profile, onBack, onSave }: EditorProps) {
     const [draft, setDraft] = useState<UserProfile>(profile);
-    const [open, setOpen] = useState<'diet' | 'activity' | null>('diet');
+    const [dietOpen, setDietOpen] = useState(true);
+    const [activityOpen, setActivityOpen] = useState(true);
     const patch = (next: Partial<UserProfile>) => setDraft((p) => ({ ...p, ...next }));
     const toggle = (key: 'dietHabits' | 'exerciseTypes', id: string) =>
         setDraft((p) => { const cur = p[key] || []; return { ...p, [key]: cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id] }; });
@@ -65,25 +66,20 @@ export function DietExerciseEditor({ profile, onBack, onSave }: EditorProps) {
         onSave(next, undefined, intent);
     };
 
-    const recap = noActivity
-        ? activitySummary(draft)
-        : `每週活動：${name(EXERCISE_DAYS, draft.exerciseDaysPerWeek)}${draft.exerciseMinutesPerSession ? `・每次${name(EXERCISE_MINUTES, draft.exerciseMinutesPerSession)}` : ''}`;
-    const scrollTop = () => document.querySelector('.profile-editor-scroll')?.scrollTo({ top: 0 });
-
     return (
         <EditorShell title="飲食與運動" onBack={onBack} onSave={save}>
             <div className="lifestyle-editor">
                 <p className="profile-help lifestyle-intro">簡單記下日常習慣，之後也可以修改。</p>
                 <section className="lifestyle-section lifestyle-diet">
                     <h2>
-                        <button type="button" className="lifestyle-toggle" aria-expanded={open === 'diet'} aria-controls="lifestyle-diet-panel" onClick={() => setOpen(open === 'diet' ? null : 'diet')}>
+                        <button type="button" className="lifestyle-toggle" aria-expanded={dietOpen} aria-controls="lifestyle-diet-panel" onClick={() => setDietOpen((v) => !v)}>
                             <Utensils width={24} height={24} aria-hidden="true" />
                             <span>平時怎樣吃</span>
                             <ChevronDown width={20} height={20} aria-hidden="true" />
                         </button>
                     </h2>
-                    {open !== 'diet' && <p className="lifestyle-summary">{(draft.dietHabits || []).length ? dietSummary(draft) : '未填寫'}</p>}
-                    <div id="lifestyle-diet-panel" hidden={open !== 'diet'} className="lifestyle-panel">
+                    {!dietOpen && <p className="lifestyle-summary">{(draft.dietHabits || []).length ? dietSummary(draft) : '未填寫'}</p>}
+                    <div id="lifestyle-diet-panel" hidden={!dietOpen} className="lifestyle-panel">
                         <Field label="哪些較像您的習慣？可多選">
                             <CardMultiSelect ariaLabel="飲食習慣" options={DIET_HABIT_LABELS} selected={draft.dietHabits || []} onToggle={(id) => toggle('dietHabits', id)} />
                         </Field>
@@ -96,21 +92,20 @@ export function DietExerciseEditor({ profile, onBack, onSave }: EditorProps) {
                                 <TextArea value={draft.favoriteFoods || ''} onChange={(e) => patch({ favoriteFoods: e.target.value })} placeholder="例如：蒸魚、雲吞麵、奶茶" />
                             </Field>
                         </details>
-                        <button type="button" className="lifestyle-next" onClick={() => { setOpen('activity'); scrollTop(); }}>接著看看活動習慣</button>
                     </div>
                 </section>
                 <section className="lifestyle-section lifestyle-activity">
                     <h2>
-                        <button type="button" className="lifestyle-toggle" aria-expanded={open === 'activity'} aria-controls="lifestyle-activity-panel" onClick={() => setOpen(open === 'activity' ? null : 'activity')}>
+                        <button type="button" className="lifestyle-toggle" aria-expanded={activityOpen} aria-controls="lifestyle-activity-panel" onClick={() => setActivityOpen((v) => !v)}>
                             <Activity width={24} height={24} aria-hidden="true" />
                             <span>平時有沒有運動</span>
                             <ChevronDown width={20} height={20} aria-hidden="true" />
                         </button>
                     </h2>
-                    {open !== 'activity' && <p className="lifestyle-summary">{!draft.exerciseDaysPerWeek ? '未填寫' : activitySummary(draft)}</p>}
-                    <div id="lifestyle-activity-panel" hidden={open !== 'activity'} className="lifestyle-panel">
-                        <Field label="每週活動幾天？">
-                            <ChoiceRows ariaLabel="每週活動幾天" layout="segments" options={EXERCISE_DAYS} value={draft.exerciseDaysPerWeek} onChange={(v) => setDraft((p) => ({ ...p, exerciseDaysPerWeek: v, exerciseMinutesPerSession: v === '0' ? '0' : (p.exerciseMinutesPerSession && p.exerciseMinutesPerSession !== '0' ? p.exerciseMinutesPerSession : '30'), exerciseIntensity: v === '0' ? undefined : p.exerciseIntensity || 'MODERATE' }))} />
+                    {!activityOpen && <p className="lifestyle-summary">{!draft.exerciseDaysPerWeek ? '未填寫' : activitySummary(draft)}</p>}
+                    <div id="lifestyle-activity-panel" hidden={!activityOpen} className="lifestyle-panel">
+                        <Field label="每週運動幾天？">
+                            <ChoiceRows ariaLabel="每週運動幾天" layout="segments" options={EXERCISE_DAYS} value={draft.exerciseDaysPerWeek} onChange={(v) => setDraft((p) => ({ ...p, exerciseDaysPerWeek: v, exerciseMinutesPerSession: v === '0' ? '0' : (p.exerciseMinutesPerSession && p.exerciseMinutesPerSession !== '0' ? p.exerciseMinutesPerSession : '30'), exerciseIntensity: v === '0' ? undefined : p.exerciseIntensity || 'MODERATE' }))} />
                         </Field>
                         {draft.exerciseDaysPerWeek === '0' && <p className="profile-help">已記下，暫時不用填寫下面的活動詳情。</p>}
                         {!noActivity && (
@@ -139,7 +134,6 @@ export function DietExerciseEditor({ profile, onBack, onSave }: EditorProps) {
                                 </details>
                             </>
                         )}
-                        <p className="lifestyle-recap">{recap}</p>
                     </div>
                 </section>
             </div>

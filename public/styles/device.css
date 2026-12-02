@@ -9,142 +9,152 @@
    dialogs), so they pin to the frame, not the window. */
 #device-shell,
 #device-overlay-layer {
-    display: contents;
+  display: contents;
 }
 
 @media (min-width: 600px) and (min-height: 750px) and (hover: hover) and (pointer: fine) {
-    html {
-        /* The frame's screen stands in for the viewport: rules that sized
+  html {
+    /* The frame's screen stands in for the viewport: rules that sized
            themselves on 100vw / 100vh / the notch read these instead
            (var(--device-vw, 100vw) etc.; unset on phones, so unchanged there).
            48px status-bar band under the Dynamic Island, as the reference
            (--app-safe-top: 48px, main margin-top 48px). */
-        --device-vw: min(402px, calc(46dvh - 23.92px));
-        --device-vh: min(874px, calc(100dvh - 52px));
-        --device-safe-top: 48px;
-    }
-    .rx {
-        --app-safe-top: 48px;
-    }
-    /* The page scroller starts under the status band (reference: main
+    --device-vw: min(402px, calc(46dvh - 23.92px));
+    --device-vh: min(874px, calc(100dvh - 52px));
+    --device-safe-top: 48px;
+  }
+  .rx {
+    --app-safe-top: 48px;
+  }
+  /* The page scroller starts under the status band (reference: main
        margin-top 48px), so page content never runs under the island and
        in-page headers need no inset of their own. Sub-pages, sheets and
        dialogs cover the whole screen and keep the 48px inset. */
-    .ds-shell-canvas[data-scroll-root] {
-        top: var(--device-safe-top);
-    }
-    .ds-shell-column {
-        --device-safe-top: 0px;
-    }
-    .ds-subpage-layer,
-    .ds-toast {
-        --device-safe-top: 48px;
-    }
-    body {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 16px;
-        box-sizing: border-box;
-        overflow: hidden;
-        background: linear-gradient(180deg, #deeaff 0%, #ffffff 52%);
-    }
-    #device-shell {
-        display: block;
-        position: relative;
-        inset: auto;
-        flex: none;
-        width: var(--device-vw);
-        height: var(--device-vh);
-        box-sizing: content-box;
-        overflow: clip;
-        isolation: isolate;
-        transform: translateZ(0);
-        border: 10px solid #111317;
-        outline: 2px solid #73777f;
-        border-radius: 56px;
-        box-shadow: 0 1px 0 #aeb1b7 inset, 0 34px 90px rgb(15 23 42 / 28%), 0 8px 24px rgb(15 23 42 / 18%);
-    }
-    #device-shell > #root {
-        position: relative;
-        width: 100%;
-        height: 100%;
-        overflow: clip;
-        border-radius: 46px;
-        background: var(--c-canvas, #f5f6f6);
-    }
-    #device-overlay-layer {
-        display: block;
-        position: absolute;
-        inset: 0;
-        z-index: 400;
-        overflow: clip;
-        border-radius: 46px;
-        pointer-events: none;
-        transform: translateZ(0);
-    }
-    #device-overlay-layer > * {
-        pointer-events: auto;
-    }
-    /* Reference (index-records.css, same query): entry-page headers get more
+  .ds-shell-canvas[data-scroll-root] {
+    top: var(--device-safe-top);
+  }
+  .ds-shell-column {
+    --device-safe-top: 0px;
+  }
+  .ds-subpage-layer,
+  .ds-toast {
+    --device-safe-top: 48px;
+  }
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    box-sizing: border-box;
+    overflow: hidden;
+    background: linear-gradient(180deg, #deeaff 0%, #ffffff 52%);
+  }
+  #device-shell {
+    display: block;
+    position: relative;
+    inset: auto;
+    flex: none;
+    width: var(--device-vw);
+    height: var(--device-vh);
+    box-sizing: content-box;
+    overflow: clip;
+    isolation: isolate;
+    transform: translateZ(0);
+    border: 10px solid #111317;
+    outline: 2px solid #73777f;
+    border-radius: 56px;
+    box-shadow:
+      0 1px 0 #aeb1b7 inset,
+      0 34px 90px rgb(15 23 42 / 28%),
+      0 8px 24px rgb(15 23 42 / 18%);
+  }
+  #device-shell > #root {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: clip;
+    border-radius: 46px;
+    background: var(--c-canvas, #f5f6f6);
+  }
+  #device-overlay-layer {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 400;
+    overflow: clip;
+    border-radius: 46px;
+    pointer-events: none;
+    transform: translateZ(0);
+  }
+  #device-overlay-layer > * {
+    pointer-events: auto;
+  }
+  /* Reference (index-records.css, same query): entry-page headers get more
        room under the island at normal text. */
-    html:not(:has(.large-font)) .ds-subpage.rx-entry-page .ds-subpage-header {
-        padding-top: calc(20px + var(--device-safe-top));
-        padding-bottom: 18px;
-    }
-    /* Dynamic Island and home indicator, drawn over the screen. */
-    #device-shell::before {
-        content: "";
-        position: absolute;
-        z-index: 1000;
-        top: 12px;
-        left: 50%;
-        width: 116px;
-        height: 34px;
-        border-radius: 999px;
-        background: radial-gradient(circle at 86% 50%, #17202a 0 4px, #050608 5px 8px, transparent 9px), #050608;
-        box-shadow: 0 1px 2px rgb(255 255 255 / 10%) inset;
-        transform: translateX(-50%);
-        pointer-events: none;
-    }
-    #device-shell::after {
-        content: "";
-        position: absolute;
-        z-index: 1000;
-        bottom: 7px;
-        left: 50%;
-        width: 128px;
-        height: 5px;
-        border-radius: 999px;
-        background: rgb(18 19 21 / 72%);
-        transform: translateX(-50%);
-        pointer-events: none;
-    }
+  html:not(:has(.large-font)) .ds-subpage.rx-entry-page .ds-subpage-header {
+    padding-top: calc(8px + var(--device-safe-top));
+    padding-bottom: 8px;
+  }
+  /* Dynamic Island and home indicator, drawn over the screen. */
+  #device-shell::before {
+    content: "";
+    position: absolute;
+    z-index: 1000;
+    top: 12px;
+    left: 50%;
+    width: 116px;
+    height: 34px;
+    border-radius: 999px;
+    background:
+      radial-gradient(
+        circle at 86% 50%,
+        #17202a 0 4px,
+        #050608 5px 8px,
+        transparent 9px
+      ),
+      #050608;
+    box-shadow: 0 1px 2px rgb(255 255 255 / 10%) inset;
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+  #device-shell::after {
+    content: "";
+    position: absolute;
+    z-index: 1000;
+    bottom: 7px;
+    left: 50%;
+    width: 128px;
+    height: 5px;
+    border-radius: 999px;
+    background: rgb(18 19 21 / 72%);
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
 }
 
 /* Printing (給醫生查看, 數據日誌): no frame on paper. Not display: contents, so
    the health-log print rule (body > :not(.health-log-print) hidden) still wins. */
 @media print {
-    body {
-        display: block;
-        padding: 0;
-        background: none;
-    }
-    #device-shell,
-    #device-shell > #root,
-    #device-overlay-layer {
-        position: static;
-        width: auto;
-        height: auto;
-        overflow: visible;
-        border: 0;
-        outline: 0;
-        border-radius: 0;
-        box-shadow: none;
-        transform: none;
-    }
-    #device-shell::before,
-    #device-shell::after {
-        display: none;
-    }
+  body {
+    display: block;
+    padding: 0;
+    background: none;
+  }
+  #device-shell,
+  #device-shell > #root,
+  #device-overlay-layer {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    border: 0;
+    outline: 0;
+    border-radius: 0;
+    box-shadow: none;
+    transform: none;
+  }
+  #device-shell::before,
+  #device-shell::after {
+    display: none;
+  }
 }

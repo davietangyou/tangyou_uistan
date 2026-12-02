@@ -1,29 +1,31 @@
 export const HBA1C_GAUGE_MAX = 15;
+export const HBA1C_GUIDELINE_NOTE =
+    "參考香港《糖尿病參考概覽》：一般成人目標多為 < 7.0%，長者或伴多種長期病者多為 7.0–8.5%，個別目標請以醫生建議為準。";
 export const HBA1C_STATUS = {
-    excellent: {
-        label: "非糖尿病/非常理想",
-        shortLabel: "非常理想",
-        color: "#166534",
-        arc: "#22C55E",
-        surface: "#DCFCE7",
+    low: {
+        label: "數值偏低（用藥／打針長者請留意低血糖風險）",
+        shortLabel: "數值偏低（留意低血糖風險）",
+        color: "#8A5100",
+        arc: "#F5A623",
+        surface: "#FFF0D6",
     },
     ideal: {
-        label: "控制良好",
-        shortLabel: "控制良好",
+        label: "控制理想",
+        shortLabel: "控制理想",
         color: "#206A3D",
         arc: "#52C07A",
         surface: "#E3F0E5",
     },
-    elevated: {
-        label: "尚可",
-        shortLabel: "尚可",
+    acceptable: {
+        label: "長者常見目標範圍／尚可",
+        shortLabel: "長者常見目標範圍／尚可",
         color: "#8A5100",
         arc: "#F5A623",
         surface: "#FFF0D6",
     },
     high: {
-        label: "偏高",
-        shortLabel: "偏高",
+        label: "偏高（建議覆診與醫生商討）",
+        shortLabel: "偏高（建議覆診與醫生商討）",
         color: "#AE3431",
         arc: "#E05A4E",
         surface: "#FBE9E7",
@@ -31,7 +33,10 @@ export const HBA1C_STATUS = {
 };
 export function hba1cStatus(value) {
     if (!Number.isFinite(value) || value <= 0 || value > 100) return null;
-    return value < 6 ? "excellent" : value < 7 ? "ideal" : value < 8 ? "elevated" : "high";
+    if (value < 6) return "low";
+    if (value < 7) return "ideal";
+    if (value <= 8.5) return "acceptable";
+    return "high";
 }
 export function validTime(value) {
     return /^([01]\d|2[0-3]):[0-5]\d$/.test(value);

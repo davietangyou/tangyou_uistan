@@ -10,6 +10,7 @@ import {
 import {
     DIET_TAGS,
     EXERCISE_TAGS,
+    GLUCOSE_GUIDELINE_NOTE,
     lifestyleTagsForEditing,
     glucoseStatus,
     slotById,
@@ -105,13 +106,13 @@ function OptionalRecordItem({ variant, icon, label, count, onClick }) {
             aria-haspopup="dialog"
             aria-label={selected ? `${label}，已選 ${count} 項` : label}
             className={[
-                "relative flex min-h-[120px] flex-col items-center justify-center gap-2.5 rounded-[24px] p-3 text-ink",
+                "relative flex min-h-[68px] flex-col items-center justify-center gap-1.5 rounded-[20px] p-2 text-ink",
                 "transition-[transform,filter] duration-150 ease-out hover:brightness-[0.98] active:scale-[0.97]",
                 OPT_SURFACE[variant],
                 selected ? "ring-2 ring-ink/25" : "",
             ].join(" ")}
         >
-            <span className="relative flex h-[52px] w-[52px] items-center justify-center rounded-full bg-surface text-ink shadow-[0_2px_8px_rgba(55,53,49,0.08)]">
+            <span className="relative flex h-10 w-10 items-center justify-center rounded-full bg-surface text-ink shadow-[0_2px_8px_rgba(55,53,49,0.08)]">
                 {icon}
                 {selected && (
                     <span
@@ -211,7 +212,7 @@ export function GlucoseForm({
                 ? "var(--color-positive)"
                 : "var(--color-text-primary)";
     return (
-        <div className="record-entry flex flex-col gap-5">
+        <div className="record-entry flex flex-col gap-3">
             <RecordDateTimePicker
                 measurementStyle
                 startAtNow={mode === "add"}
@@ -229,7 +230,7 @@ export function GlucoseForm({
                     if (next.slotId) setSlotId(next.slotId);
                 }}
             />
-            <section className="flex flex-col gap-4 record-input-card rounded-[28px] bg-surface p-5">
+            <section className="flex flex-col gap-2 record-input-card rounded-[24px] bg-surface p-3.5">
                 <div className="flex items-center gap-3">
                     <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center text-ink">
                         <DropletIcon width={28} height={28} />
@@ -257,7 +258,7 @@ export function GlucoseForm({
                     feedback={
                         <>
                             {liveStatus && !error && (
-                                <div className={`mt-4 flex items-center gap-1.5 ${statusStyle}`}>
+                                <div className={`mt-2 flex items-center gap-1.5 ${statusStyle}`}>
                                     {liveStatus === "ideal" ? <CheckIcon width={20} height={20} /> : <AlertIcon width={20} height={20} />}
                                     <span className="hm-body font-semibold">
                                         {STATUS_TEXT[liveStatus]}
@@ -267,7 +268,7 @@ export function GlucoseForm({
                                 </div>
                             )}
                             {error && (
-                                <div role="alert" className="mt-4 flex items-center gap-1.5 text-danger">
+                                <div role="alert" className="mt-2 flex items-center gap-1.5 text-danger">
                                     <AlertIcon width={20} height={20} />
                                     <span className="hm-body font-semibold">{error}</span>
                                 </div>
@@ -275,10 +276,11 @@ export function GlucoseForm({
                         </>
                     }
                 />
+                <p className="hba1c-guideline-note">{GLUCOSE_GUIDELINE_NOTE}</p>
             </section>
-            <section className="flex flex-col gap-5">
+            <section className="flex flex-col gap-2.5">
                 <span className="hm-cardtitle text-ink">記錄更多（可選）</span>
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-3 gap-2.5">
                     <OptionalRecordItem
                         variant="sun"
                         icon={<ForkKnifeIcon width={28} height={28} />}
@@ -302,7 +304,7 @@ export function GlucoseForm({
                     />
                 </div>
             </section>
-            <div className="flex flex-col gap-5">
+            <div className="flex flex-col gap-3">
                 <button
                     type="button"
                     disabled={!hasValue}
@@ -315,7 +317,7 @@ export function GlucoseForm({
                         hasValue ? "bg-action text-white active:scale-[0.97]" : "cursor-not-allowed bg-disabled text-ink-soft",
                     ].join(" ")}
                 >
-                    {mode === "edit" ? "保存修改" : "保存記錄"}
+                    {mode === "edit" ? "儲存修改" : "儲存紀錄"}
                 </button>
                 {mode === "edit" && onDelete && (
                     <SecondaryButton

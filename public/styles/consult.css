@@ -5,17 +5,17 @@
    ============================================================================= */
 
 .ds-consult {
-    display: flex;
-    flex-direction: column;
-    gap: var(--ds-card-gap);
-    position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-card-gap);
+  position: relative;
 }
 
 .ds-consult-panel {
-    display: flex;
-    flex-direction: column;
-    gap: var(--ds-section-gap);
-    padding-bottom: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-section-gap);
+  padding-bottom: 8px;
 }
 
 .ds-consult p,
@@ -23,1274 +23,1313 @@
 .ds-consult h4,
 .ds-consult ol,
 .ds-consult ul {
-    margin: 0;
+  margin: 0;
 }
 
 /* Shared control base inside Consult */
 .ds-consult button {
-    font-family: var(--ds-font);
-    touch-action: manipulation;
-    -webkit-tap-highlight-color: transparent;
+  font-family: var(--ds-font);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .ds-consult-spin {
-    animation: ds-consult-spin 1s linear infinite;
+  animation: ds-consult-spin 1s linear infinite;
 }
 
 @keyframes ds-consult-spin {
-    to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /* Whole-view loading (app-level `loading`) */
 .ds-consult-busy {
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    gap: 12px;
-    padding: 96px 8px;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 12px;
+  padding: 96px 8px;
 }
 
 .ds-consult-busy-icon {
-    color: var(--c-sage-700);
-    margin-bottom: 8px;
+  color: var(--c-sage-700);
+  margin-bottom: 8px;
 }
 
 /* Top bar: memo (questions category = lavender) + new chat */
 .ds-consult-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--ds-target-gap);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-target-gap);
 }
 
 .ds-consult-memo,
 .ds-consult-newchat {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    min-height: var(--touch-min);
-    padding: 0 16px;
-    border-radius: var(--ds-radius-pill);
-    font-size: var(--t-label);
-    font-weight: 600;
-    line-height: var(--t-label-lh);
-    letter-spacing: 0;
-    cursor: pointer;
-    --t-font: var(--t-label);
-    --t-weight: 600;
-    --t-lh: var(--t-label-lh);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--touch-min);
+  padding: 0 16px;
+  border-radius: var(--ds-radius-pill);
+  font-size: var(--t-label);
+  font-weight: 600;
+  line-height: var(--t-label-lh);
+  letter-spacing: 0;
+  cursor: pointer;
+  --t-font: var(--t-label);
+  --t-weight: 600;
+  --t-lh: var(--t-label-lh);
 }
 
 .ds-consult-memo {
-    border: 0;
-    background: var(--c-lavender-100);
-    color: var(--c-lavender);
+  border: 0;
+  background: var(--c-lavender-100);
+  color: var(--c-lavender);
 }
 
 .ds-consult-memo-count {
-    min-width: 28px;
-    padding: 0 8px;
-    border-radius: var(--ds-radius-pill);
-    background: var(--c-surface);
-    color: var(--c-lavender);
-    font-weight: 600;
-    text-align: center;
+  min-width: 28px;
+  padding: 0 8px;
+  border-radius: var(--ds-radius-pill);
+  background: var(--c-surface);
+  color: var(--c-lavender);
+  font-weight: 600;
+  text-align: center;
 }
 
 .ds-consult-newchat {
-    border: var(--ds-stroke) solid var(--c-stroke);
-    background: var(--c-surface);
-    color: var(--c-ink);
+  border: var(--ds-stroke) solid var(--c-stroke);
+  background: var(--c-surface);
+  color: var(--c-ink);
 }
 
 /* Toast (saved to question list): the shared Toast, success tone. */
 .ds-consult-toast {
-    width: min(calc(var(--device-vw, 100vw) - 32px), 30rem);
+  width: min(calc(var(--device-vw, 100vw) - 32px), 30rem);
 }
 
 .ds-consult-toast .t-body-strong {
-    color: inherit;
+  color: inherit;
 }
 
 .ds-consult-toast-action {
-    flex: 0 0 auto;
-    display: inline-flex;
-    align-items: center;
-    gap: 2px;
-    min-height: var(--touch-min);
-    padding: 0 12px;
-    border: 0;
-    border-radius: 12px;
-    background: var(--c-surface);
-    color: var(--c-glucose-target);
-    box-shadow: inset 0 0 0 1px rgba(37, 98, 57, 0.25);
-    font-size: var(--t-label);
-    font-weight: 600;
-    cursor: pointer;
-    white-space: nowrap;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: var(--touch-min);
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--c-surface);
+  color: var(--c-glucose-target);
+  box-shadow: inset 0 0 0 1px rgba(37, 98, 57, 0.25);
+  font-size: var(--t-label);
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
 }
 
 /* Thread */
 .ds-consult-thread {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 
 .ds-consult-msg {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
-    min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
 }
 
 .ds-consult-msg.is-user {
-    align-items: flex-end;
+  align-items: flex-end;
 }
 
 .ds-consult-sender {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 0 4px;
-    color: var(--c-ink-3);
-    font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px;
+  color: var(--c-ink-3);
+  font-weight: 600;
 }
 
 .ds-consult-sender-mark {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 22px;
-    height: 22px;
-    border-radius: 999px;
-    background: var(--c-sage-100);
-    color: var(--c-sage-700);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--c-sage-100);
+  color: var(--c-sage-700);
 }
 
 /* User bubble: calm sage, ink text */
 .ds-consult-bubble {
-    max-width: 88%;
-    padding: 12px 16px;
-    border-radius: 20px 6px 20px 20px;
-    background: var(--c-sage-100);
-    color: var(--c-ink);
-    overflow-wrap: anywhere;
+  max-width: 88%;
+  padding: 12px 16px;
+  border-radius: 20px 6px 20px 20px;
+  background: var(--c-sage-100);
+  color: var(--c-ink);
+  overflow-wrap: anywhere;
 }
 
 .ds-consult-bubble-photo {
-    margin-bottom: 12px;
-    overflow: hidden;
-    border-radius: 14px;
-    background: var(--c-surface);
+  margin-bottom: 12px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--c-surface);
 }
 
 .ds-consult-bubble-photo img {
-    display: block;
-    width: 100%;
-    max-height: 12rem;
-    object-fit: cover;
+  display: block;
+  width: 100%;
+  max-height: 12rem;
+  object-fit: cover;
 }
 
 .ds-consult-bubble-photo-cap {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 12px;
-    color: var(--c-ink-2);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  color: var(--c-ink-2);
 }
 
 .ds-consult-prefsent {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .ds-consult-prefsent-head {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    color: var(--c-sage-700);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--c-sage-700);
 }
 
 .ds-consult-prefsent-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .ds-consult-prefsent-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 12px;
-    border-radius: 12px;
-    background: var(--c-surface);
-    color: var(--c-ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--c-surface);
+  color: var(--c-ink);
 }
 
 .ds-consult-prefsent-stars {
-    padding: 0 8px;
-    border-radius: 6px;
-    background: var(--c-butter-100);
-    color: var(--c-butter);
+  padding: 0 8px;
+  border-radius: 6px;
+  background: var(--c-butter-100);
+  color: var(--c-butter);
 }
 
 /* Markdown body */
 .ds-consult-md p {
-    margin: 0 0 0.6em;
-    white-space: pre-line;
+  margin: 0 0 0.6em;
+  white-space: pre-line;
 }
 
 .ds-consult-md p:last-child {
-    margin-bottom: 0;
+  margin-bottom: 0;
 }
 
 .ds-consult-md ul,
 .ds-consult-md ol {
-    margin: 0 0 0.6em;
-    padding-left: 1.3em;
-    white-space: pre-line;
+  margin: 0 0 0.6em;
+  padding-left: 1.3em;
+  white-space: pre-line;
 }
 
-.ds-consult-md ul { list-style: disc; }
-.ds-consult-md ol { list-style: decimal; }
+.ds-consult-md ul {
+  list-style: disc;
+}
+.ds-consult-md ol {
+  list-style: decimal;
+}
 
 .ds-consult-md li {
-    margin: 0.2em 0;
-    white-space: pre-line;
+  margin: 0.2em 0;
+  white-space: pre-line;
 }
 
 .ds-consult-md strong {
-    font-weight: 600;
+  font-weight: 600;
 }
 
 .ds-consult-card .ds-consult-md strong {
-    padding: 0 4px;
-    border-radius: 4px;
-    background: var(--c-butter-100);
-    color: var(--c-ink);
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--c-butter-100);
+  color: var(--c-ink);
 }
 
 /* AI answer card */
 .ds-consult-card {
-    width: 100%;
-    overflow: hidden;
-    border-radius: 6px 20px 20px 20px;
-    border: var(--ds-e0-border);
-    background: var(--c-surface);
-    color: var(--c-ink);
-    box-shadow: var(--ds-e1);
-    overflow-wrap: anywhere;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 6px 20px 20px 20px;
+  border: var(--ds-e0-border);
+  background: var(--c-surface);
+  color: var(--c-ink);
+  box-shadow: var(--ds-e1);
+  overflow-wrap: anywhere;
 }
 
 .ds-consult-sec {
-    padding: 16px 16px;
+  padding: 16px 16px;
 }
 
 .large-font .ds-consult-sec {
-    padding: 16px 20px;
+  padding: 16px 20px;
 }
 
 .ds-consult-sec + .ds-consult-sec,
 .ds-consult-sec + .ds-consult-fold,
 .ds-consult-fold + .ds-consult-fold,
 .ds-consult-fold + .ds-consult-sec {
-    border-top: 1px solid var(--c-hairline);
+  border-top: 1px solid var(--c-hairline);
 }
 
 .ds-consult-sec-title {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 12px !important;
-    color: var(--c-ink);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px !important;
+  color: var(--c-ink);
 }
 
 .ds-consult-sec-title svg {
-    flex: 0 0 auto;
-    color: var(--c-sage-700);
+  flex: 0 0 auto;
+  color: var(--c-sage-700);
 }
 
 .ds-consult-num {
-    flex: 0 0 auto;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 26px;
-    height: 26px;
-    border-radius: 999px;
-    background: var(--c-action);
-    color: var(--c-white);
-    font-weight: 600;
-    line-height: 1;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--c-action);
+  color: var(--c-white);
+  font-weight: 600;
+  line-height: 1;
 }
 
 /* Safety card (colours from the Tailwind theme object in ChatPanel) */
 .ds-consult-safety {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    padding: 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 16px;
 }
 
 .large-font .ds-consult-safety {
-    padding: 16px 20px;
+  padding: 16px 20px;
 }
 
 .ds-consult-safety-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
 .ds-consult-safety-title {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
 }
 
 .ds-consult-safety-title .t-title {
-    word-break: normal;
-    overflow-wrap: anywhere;
+  word-break: normal;
+  overflow-wrap: anywhere;
 }
 
 .ds-consult-safety-icon {
-    font-size: 24px;
-    line-height: 1;
+  font-size: 24px;
+  line-height: 1;
 }
 
 .ds-consult-safety-badge {
-    padding: 4px 12px;
-    border-radius: 999px;
-    font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-weight: 600;
 }
 
 .ds-consult-safety-steps {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding: 12px;
-    border-radius: 14px;
-    border-width: 1px;
-    border-style: solid;
-    color: var(--c-ink);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 14px;
+  border-width: 1px;
+  border-style: solid;
+  color: var(--c-ink);
 }
 
 .ds-consult-safety-steps ol {
-    padding-left: 1.4em;
-    list-style: decimal;
-    font-weight: 600;
+  padding-left: 1.4em;
+  list-style: decimal;
+  font-weight: 600;
 }
 
 .ds-consult-safety-steps li + li {
-    margin-top: 4px;
+  margin-top: 4px;
 }
 
 .ds-consult-safety-contacts {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .ds-consult-safety-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 8px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
 }
 
 .ds-consult-safety-contact {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    padding: 12px 12px;
-    border-radius: 14px;
-    border-width: 1px;
-    border-style: solid;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 12px;
+  border-radius: 14px;
+  border-width: 1px;
+  border-style: solid;
 }
 
 .ds-consult-safety-contact-label {
-    font-weight: 600;
+  font-weight: 600;
 }
 
 .ds-consult-safety-number {
-    font-variant-numeric: tabular-nums;
-    letter-spacing: 0.06em;
-    word-break: keep-all;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  word-break: keep-all;
 }
 
 .ds-consult-safety-misdial {
-    font-weight: 600;
+  font-weight: 600;
 }
 
 /* Preference (value) cards: butter = "your values" */
 .ds-consult-pref {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    background: #FBF6EA;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: #fbf6ea;
 }
 
 .ds-consult-pref-q {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    padding: 16px;
-    border-radius: var(--ds-radius-inner);
-    background: var(--c-surface);
-    border: 1px solid rgba(122, 74, 12, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--ds-radius-inner);
+  background: var(--c-surface);
+  border: 1px solid rgba(122, 74, 12, 0.16);
 }
 
 .ds-consult-pref-q-head {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
 }
 
 .ds-consult-pref-q-text {
-    color: var(--c-ink);
+  color: var(--c-ink);
 }
 
 .ds-consult-pref-hint {
-    color: var(--c-butter);
-    font-weight: 600;
+  color: var(--c-butter);
+  font-weight: 600;
 }
 
 .ds-consult-pref-count {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    margin-top: 4px;
-    padding: 2px 12px;
-    border-radius: 999px;
-    background: var(--c-sage-100);
-    color: var(--c-sage-700);
-    font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  padding: 2px 12px;
+  border-radius: 999px;
+  background: var(--c-sage-100);
+  color: var(--c-sage-700);
+  font-weight: 600;
 }
 
 .ds-consult-pref-opts {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .ds-consult-opt {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    width: 100%;
-    min-height: var(--touch-min);
-    padding: 12px 12px;
-    border: var(--ds-stroke) solid var(--c-stroke);
-    border-radius: 14px;
-    background: var(--c-surface);
-    color: var(--c-ink);
-    text-align: left;
-    cursor: pointer;
-    user-select: none;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: 12px 12px;
+  border: var(--ds-stroke) solid var(--c-stroke);
+  border-radius: 14px;
+  background: var(--c-surface);
+  color: var(--c-ink);
+  text-align: left;
+  cursor: pointer;
+  user-select: none;
 }
 
 .ds-consult-opt[aria-pressed="true"] {
-    border: 2px solid var(--c-butter);
-    background: var(--c-butter-100);
-    padding: 11.5px 13.5px;
+  border: 2px solid var(--c-butter);
+  background: var(--c-butter-100);
+  padding: 11.5px 13.5px;
 }
 
 .ds-consult-opt-icon {
-    flex: 0 0 auto;
-    display: inline-flex;
-    color: var(--c-butter);
-    padding-top: 2px;
+  flex: 0 0 auto;
+  display: inline-flex;
+  color: var(--c-butter);
+  padding-top: 2px;
 }
 
 .ds-consult-opt-text {
-    flex: 1 1 auto;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .ds-consult-opt-desc {
-    color: var(--c-ink-2);
+  color: var(--c-ink-2);
 }
 
 .ds-consult-opt-check {
-    flex: 0 0 auto;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 26px;
-    height: 26px;
-    margin-top: 1px;
-    border-radius: 999px;
-    border: var(--ds-stroke) solid var(--c-stroke);
-    color: transparent;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  margin-top: 1px;
+  border-radius: 999px;
+  border: var(--ds-stroke) solid var(--c-stroke);
+  color: transparent;
 }
 
 .ds-consult-opt[aria-pressed="true"] .ds-consult-opt-check {
-    border-color: var(--c-butter);
-    background: var(--c-butter);
-    color: var(--c-white);
+  border-color: var(--c-butter);
+  background: var(--c-butter);
+  color: var(--c-white);
 }
 
 .ds-consult-pref-other {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .ds-consult-pref-other label {
-    color: var(--c-butter);
+  color: var(--c-butter);
 }
 
 .ds-consult-pref-submit-row {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 /* Native fields (other-consideration, quick memo) */
 .ds-consult-field {
-    display: block;
-    width: 100%;
-    padding: 12px 12px;
-    border: var(--ds-stroke) solid var(--c-stroke);
-    border-radius: 14px;
-    background: var(--c-surface);
-    color: var(--c-ink);
-    resize: none;
+  display: block;
+  width: 100%;
+  padding: 12px 12px;
+  border: var(--ds-stroke) solid var(--c-stroke);
+  border-radius: 14px;
+  background: var(--c-surface);
+  color: var(--c-ink);
+  resize: none;
 }
 
 .ds-consult-field::placeholder,
 .ds-consult-input::placeholder {
-    color: var(--c-ink-3);
-    opacity: 1;
+  color: var(--c-ink-3);
+  opacity: 1;
 }
 
 .ds-consult-field:focus {
-    outline: none;
-    border-color: var(--c-sage-700);
-    box-shadow: 0 0 0 3px rgba(56, 99, 65, 0.18);
+  outline: none;
+  border-color: var(--c-sage-700);
+  box-shadow: 0 0 0 3px rgba(56, 99, 65, 0.18);
 }
 
 .large-font .ds-consult-field.ds-control {
-    min-height: 96px !important;
+  min-height: 96px !important;
 }
 
 /* Primary (ink) full-width action used by preference submit and memo save */
 .ds-consult-primary {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    width: 100%;
-    min-height: var(--touch-min);
-    padding: 0 20px;
-    border: 0;
-    border-radius: var(--ds-radius-btn);
-    background: var(--c-action);
-    color: var(--c-white);
-    font-size: var(--t-label);
-    font-weight: 600;
-    line-height: var(--t-label-lh);
-    cursor: pointer;
-    --t-font: var(--t-label);
-    --t-weight: 600;
-    --t-lh: var(--t-label-lh);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: 0 20px;
+  border: 0;
+  border-radius: var(--ds-radius-btn);
+  background: var(--c-action);
+  color: var(--c-white);
+  font-size: var(--t-label);
+  font-weight: 600;
+  line-height: var(--t-label-lh);
+  cursor: pointer;
+  --t-font: var(--t-label);
+  --t-weight: 600;
+  --t-lh: var(--t-label-lh);
 }
 
 .ds-consult-primary:disabled,
 .ds-consult-primary.is-idle {
-    background: var(--c-surface-muted);
-    color: var(--c-ink-3);
-    cursor: not-allowed;
+  background: var(--c-surface-muted);
+  color: var(--c-ink-3);
+  cursor: not-allowed;
 }
 
 /* Comparison (never collapsed) */
 .ds-consult-compare {
-    background: #F8F9F4;
+  background: #f8f9f4;
 }
 
 .ds-consult-compare-list {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .ds-consult-compare-item {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    padding: 12px;
-    border-radius: var(--ds-radius-inner);
-    background: var(--c-surface);
-    border: var(--ds-e0-border);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  border-radius: var(--ds-radius-inner);
+  background: var(--c-surface);
+  border: var(--ds-e0-border);
 }
 
 .ds-consult-compare-name {
-    display: flex;
-    align-items: center;
-    gap: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
 .ds-consult-compare-cols {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 8px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
 }
 
 .ds-consult-pros,
 .ds-consult-cons {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding: 12px;
-    border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 12px;
 }
 
-.ds-consult-pros { background: var(--c-sage-100); }
-.ds-consult-pros > .t-body-strong { color: var(--c-sage-700); }
-.ds-consult-cons { background: var(--c-butter-100); }
-.ds-consult-cons > .t-body-strong { color: var(--c-butter); }
+.ds-consult-pros {
+  background: var(--c-sage-100);
+}
+.ds-consult-pros > .t-body-strong {
+  color: var(--c-sage-700);
+}
+.ds-consult-cons {
+  background: var(--c-butter-100);
+}
+.ds-consult-cons > .t-body-strong {
+  color: var(--c-butter);
+}
 
 .ds-consult-bullets {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .ds-consult-bullets li {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    color: var(--c-ink);
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  color: var(--c-ink);
 }
 
 .ds-consult-bullet-dot {
-    flex: 0 0 auto;
-    width: 8px;
-    height: 8px;
-    margin-top: calc((var(--t-body) * var(--t-body-lh) - 8px) / 2);
-    border-radius: 999px;
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  margin-top: calc((var(--t-body) * var(--t-body-lh) - 8px) / 2);
+  border-radius: 999px;
 }
 
-.ds-consult-bullets.is-pro .ds-consult-bullet-dot { background: var(--c-sage-700); }
-.ds-consult-bullets.is-con .ds-consult-bullet-dot { background: var(--c-butter); }
+.ds-consult-bullets.is-pro .ds-consult-bullet-dot {
+  background: var(--c-sage-700);
+}
+.ds-consult-bullets.is-con .ds-consult-bullet-dot {
+  background: var(--c-butter);
+}
 
 .ds-consult-bullet-text {
-    flex: 1 1 auto;
-    min-width: 0;
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 /* Key takeaways */
 .ds-consult-brief {
-    background: #EFF5E9;
+  background: #eff5e9;
 }
 
 .ds-consult-brief .ds-consult-sec-title {
-    color: var(--c-sage-700);
+  color: var(--c-sage-700);
 }
 
 .ds-consult-brief-list {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .ds-consult-brief-list li {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
 }
 
 .ds-consult-brief-list .ds-consult-num {
-    background: var(--c-sage-700);
-    margin-top: calc((var(--t-body) * var(--t-body-lh) - 24px) / 2);
+  background: var(--c-sage-700);
+  margin-top: calc((var(--t-body) * var(--t-body-lh) - 24px) / 2);
 }
 
 .ds-consult-brief-text {
-    flex: 1 1 auto;
-    min-width: 0;
-    white-space: pre-line;
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: pre-line;
 }
 
 .ds-consult-brief-text strong {
-    font-weight: 600;
+  font-weight: 600;
 }
 
 /* Disclosures: detailed explanation, doctor questions */
 .ds-consult-disclosure {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    width: 100%;
-    min-height: var(--touch-min);
-    padding: 12px 16px;
-    border: 0;
-    border-radius: 0;
-    background: var(--c-surface);
-    color: var(--c-ink);
-    text-align: left;
-    cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 0;
+  background: var(--c-surface);
+  color: var(--c-ink);
+  text-align: left;
+  cursor: pointer;
 }
 
 .ds-consult-disclosure-label {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
 }
 
 .ds-consult-disclosure-label svg {
-    flex: 0 0 auto;
-    color: var(--c-sage-700);
+  flex: 0 0 auto;
+  color: var(--c-sage-700);
 }
 
 .ds-consult-disclosure-state {
-    flex: 0 0 auto;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    color: var(--c-ink-2);
-    font-weight: 600;
-    white-space: nowrap;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--c-ink-2);
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .ds-consult-chevron {
-    transition: transform var(--ds-duration) var(--ds-ease);
+  transition: transform var(--ds-duration) var(--ds-ease);
 }
 
 .ds-consult-disclosure[aria-expanded="true"] .ds-consult-chevron {
-    transform: rotate(180deg);
+  transform: rotate(180deg);
 }
 
 .ds-consult-count {
-    padding: 2px 12px;
-    border-radius: 999px;
-    background: var(--c-lavender-100);
-    color: var(--c-lavender);
-    font-weight: 600;
+  padding: 2px 12px;
+  border-radius: 999px;
+  background: var(--c-lavender-100);
+  color: var(--c-lavender);
+  font-weight: 600;
 }
 
 .ds-consult-fold-body {
-    padding: 4px 16px 16px;
-    background: var(--c-surface);
-    color: var(--c-ink-2);
+  padding: 4px 16px 16px;
+  background: var(--c-surface);
+  color: var(--c-ink-2);
 }
 
 .ds-consult-doctor {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .ds-consult-doctor-hint {
-    color: var(--c-ink-2);
+  color: var(--c-ink-2);
 }
 
 .ds-consult-doctor-q {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 12px;
-    padding: 12px;
-    border-radius: 14px;
-    background: var(--c-lavender-100);
-    color: var(--c-ink);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--c-lavender-100);
+  color: var(--c-ink);
 }
 
 .ds-consult-save {
-    align-self: flex-end;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    min-height: var(--touch-min);
-    padding: 0 16px;
-    border: 0;
-    border-radius: var(--ds-radius-pill);
-    background: var(--c-surface);
-    color: var(--c-lavender);
-    font-size: var(--t-label);
-    font-weight: 600;
-    cursor: pointer;
-    --t-font: var(--t-label);
-    --t-weight: 600;
-    --t-lh: var(--t-label-lh);
+  align-self: flex-end;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--touch-min);
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--ds-radius-pill);
+  background: var(--c-surface);
+  color: var(--c-lavender);
+  font-size: var(--t-label);
+  font-weight: 600;
+  cursor: pointer;
+  --t-font: var(--t-label);
+  --t-weight: 600;
+  --t-lh: var(--t-label-lh);
 }
 
 .ds-consult-save.is-saved {
-    background: var(--c-sage-100);
-    color: var(--c-sage-700);
-    cursor: default;
+  background: var(--c-sage-100);
+  color: var(--c-sage-700);
+  cursor: default;
 }
 
 /* Loading */
 .ds-consult-loading {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    padding: 16px 16px;
-    border-radius: 6px 20px 20px 20px;
-    background: var(--c-surface);
-    border: var(--ds-e0-border);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 16px;
+  border-radius: 6px 20px 20px 20px;
+  background: var(--c-surface);
+  border: var(--ds-e0-border);
 }
 
 .ds-consult-loading-text {
-    display: flex;
-    align-items: flex-start;
-    gap: 8px;
-    color: var(--c-ink-2);
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--c-ink-2);
 }
 
 .ds-consult-loading-text svg {
-    flex: 0 0 auto;
-    margin-top: 2px;
-    color: var(--c-sage-700);
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: var(--c-sage-700);
 }
 
 .ds-consult-skeleton {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .ds-consult-skeleton span {
-    display: block;
-    height: 12px;
-    border-radius: 6px;
-    background: var(--c-surface-muted);
+  display: block;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--c-surface-muted);
 }
 
-.ds-consult-skeleton span:first-child { width: 80%; }
-.ds-consult-skeleton span:last-child { width: 55%; }
+.ds-consult-skeleton span:first-child {
+  width: 80%;
+}
+.ds-consult-skeleton span:last-child {
+  width: 55%;
+}
 
 /* Follow-ups */
 .ds-consult-followups {
-    display: flex;
-    flex-direction: column;
+  display: flex;
+  flex-direction: column;
 }
 
 .ds-consult-followup-list {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .ds-consult-followup {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    width: 100%;
-    min-height: var(--touch-min);
-    padding: 12px 16px;
-    border: 1.5px solid var(--c-sage-200);
-    border-radius: var(--ds-radius-inner);
-    background: var(--c-surface);
-    color: var(--c-ink);
-    text-align: left;
-    cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: 12px 16px;
+  border: 1.5px solid var(--c-sage-200);
+  border-radius: var(--ds-radius-inner);
+  background: var(--c-surface);
+  color: var(--c-ink);
+  text-align: left;
+  cursor: pointer;
 }
 
 .ds-consult-followup svg {
-    flex: 0 0 auto;
-    color: var(--c-sage-700);
+  flex: 0 0 auto;
+  color: var(--c-sage-700);
 }
 
 /* Composer: textarea first, tools below — nothing sits on the text */
 .ds-consult-composer {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    padding: 8px;
-    border-radius: var(--ds-radius-card);
-    border: var(--ds-stroke) solid var(--c-stroke);
-    background: var(--c-surface);
-    box-shadow: var(--ds-e1);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  border-radius: var(--ds-radius-card);
+  border: var(--ds-stroke) solid var(--c-stroke);
+  background: var(--c-surface);
+  box-shadow: var(--ds-e1);
 }
 
 .ds-consult-composer:focus-within {
-    border-color: var(--c-sage-700);
-    box-shadow: 0 0 0 3px rgba(56, 99, 65, 0.16);
+  border-color: var(--c-sage-700);
+  box-shadow: 0 0 0 3px rgba(56, 99, 65, 0.16);
 }
 
 .ds-consult-input {
-    display: block;
-    width: 100%;
-    min-height: 96px;
-    padding: 12px 12px 8px;
-    border: 0;
-    background: transparent;
-    color: var(--c-ink);
-    resize: none;
+  display: block;
+  width: 100%;
+  min-height: 96px;
+  padding: 12px 12px 8px;
+  border: 0;
+  background: transparent;
+  color: var(--c-ink);
+  resize: none;
 }
 
 .ds-consult-input:focus,
 .ds-consult-input:focus-visible {
-    outline: none;
+  outline: none;
 }
 
 .large-font .ds-consult-input.ds-control {
-    min-height: 112px !important;
+  min-height: 112px !important;
 }
 
 .ds-consult-tools {
-    display: flex;
-    align-items: center;
-    gap: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .ds-consult-tool {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    min-width: var(--touch-min);
-    min-height: var(--touch-min);
-    padding: 0 12px;
-    border: 0;
-    border-radius: var(--ds-radius-pill);
-    background: var(--c-surface-muted);
-    color: var(--c-ink);
-    font-size: var(--t-label);
-    font-weight: 600;
-    cursor: pointer;
-    --t-font: var(--t-label);
-    --t-weight: 600;
-    --t-lh: var(--t-label-lh);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: var(--touch-min);
+  min-height: var(--touch-min);
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--ds-radius-pill);
+  background: var(--c-surface-muted);
+  color: var(--c-ink);
+  font-size: var(--t-label);
+  font-weight: 600;
+  cursor: pointer;
+  --t-font: var(--t-label);
+  --t-weight: 600;
+  --t-lh: var(--t-label-lh);
 }
 
 .ds-consult-voice {
-    white-space: nowrap;
-    flex: 0 1 auto;
-    min-width: 0;
+  white-space: nowrap;
+  flex: 0 1 auto;
+  min-width: 0;
 }
 
 .ds-consult-voice.is-listening {
-    background: var(--c-glucose-low);
-    color: var(--c-white);
+  background: var(--c-glucose-low);
+  color: var(--c-white);
 }
 
 .ds-consult-send {
-    margin-left: auto;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    min-width: var(--touch-min);
-    min-height: var(--touch-min);
-    padding: 0 16px;
-    border: 0;
-    border-radius: var(--ds-radius-pill);
-    background: var(--c-action);
-    color: var(--c-white);
-    font-size: var(--t-label);
-    font-weight: 600;
-    cursor: pointer;
-    --t-font: var(--t-label);
-    --t-weight: 600;
-    --t-lh: var(--t-label-lh);
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: var(--touch-min);
+  min-height: var(--touch-min);
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--ds-radius-pill);
+  background: var(--c-action);
+  color: var(--c-white);
+  font-size: var(--t-label);
+  font-weight: 600;
+  cursor: pointer;
+  --t-font: var(--t-label);
+  --t-weight: 600;
+  --t-lh: var(--t-label-lh);
 }
 
 .ds-consult-send:disabled,
 .ds-consult-send.is-idle {
-    background: var(--c-surface-muted);
-    color: var(--c-ink-3);
-    cursor: not-allowed;
+  background: var(--c-surface-muted);
+  color: var(--c-ink-3);
+  cursor: not-allowed;
 }
 
 /* Attachment preview inside the composer */
 .ds-consult-attach {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 8px;
-    border-radius: var(--ds-radius-inner);
-    background: var(--c-sage-100);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  border-radius: var(--ds-radius-inner);
+  background: var(--c-sage-100);
 }
 
 .ds-consult-attach img {
-    flex: 0 0 auto;
-    width: 56px;
-    height: 56px;
-    object-fit: cover;
-    border-radius: 12px;
+  flex: 0 0 auto;
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 12px;
 }
 
 .ds-consult-attach-text {
-    flex: 1 1 auto;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    color: var(--c-ink);
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--c-ink);
 }
 
 .ds-consult-attach-text .t-caption {
-    color: var(--c-ink-2);
+  color: var(--c-ink-2);
 }
 
 /* Shortcuts */
 .ds-consult-shortcuts {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .ds-consult-shortcuts-title {
-    color: var(--c-ink-2);
+  color: var(--c-ink-2);
 }
 
 .ds-consult-shortcut-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--ds-target-gap);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-target-gap);
 }
 
 .ds-consult-shortcut {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    min-height: var(--touch-min);
-    padding: 0 16px;
-    border: 1px solid var(--c-hairline);
-    border-radius: var(--ds-radius-pill);
-    background: var(--c-surface);
-    color: var(--c-ink);
-    font-size: var(--t-label);
-    font-weight: 600;
-    cursor: pointer;
-    --t-font: var(--t-label);
-    --t-weight: 600;
-    --t-lh: var(--t-label-lh);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--touch-min);
+  padding: 0 16px;
+  border: 1px solid var(--c-hairline);
+  border-radius: var(--ds-radius-pill);
+  background: var(--c-surface);
+  color: var(--c-ink);
+  font-size: var(--t-label);
+  font-weight: 600;
+  cursor: pointer;
+  --t-font: var(--t-label);
+  --t-weight: 600;
+  --t-lh: var(--t-label-lh);
 }
 
 .ds-consult-shortcut svg {
-    flex: 0 0 auto;
-    color: var(--c-sage-700);
+  flex: 0 0 auto;
+  color: var(--c-sage-700);
 }
 
 /* Professional disclaimer: readable, quiet */
 .ds-consult-disclaimer {
-    display: flex;
-    align-items: flex-start;
-    gap: 8px;
-    padding: 12px 16px;
-    border-radius: var(--ds-radius-inner);
-    background: var(--c-surface-muted);
-    color: var(--c-ink-2);
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px 16px;
+  border-radius: var(--ds-radius-inner);
+  background: var(--c-surface-muted);
+  color: var(--c-ink-2);
 }
 
 .ds-consult-disclaimer svg {
-    flex: 0 0 auto;
-    margin-top: 2px;
-    color: var(--c-ink-3);
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: var(--c-ink-3);
 }
 
 /* Quick memo: a bottom sheet (S3) — jotting is a light, "beside your hand"
    task. Same DOM, ids and behaviour; only the presentation moved down. */
 .ds-consult-memo-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 50;
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    padding: 0;
-    background: var(--c-backdrop);
-    animation: ds-fade-in var(--ds-duration-fast) ease-out both;
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+  background: var(--c-backdrop);
+  animation: ds-fade-in var(--ds-duration-fast) ease-out both;
 }
 
 .ds-consult-memo-dialog {
-    position: relative;
-    width: min(var(--device-vw, 100vw), var(--shell-column, 32rem));
-    max-height: min(calc(var(--device-vh, 100vh) * .9), calc(var(--device-vh, 100vh) - 24px - var(--device-safe-top, env(safe-area-inset-top, 0px))));
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    padding: 28px 20px 20px;
-    /* A white band outside the scroll area, where the voice button lands:
+  position: relative;
+  width: min(var(--device-vw, 100vw), var(--shell-column, 32rem));
+  max-height: min(
+    calc(var(--device-vh, 100vh) * 0.9),
+    calc(
+      var(--device-vh, 100vh) - 24px -
+        var(--device-safe-top, env(safe-area-inset-top, 0px))
+    )
+  );
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 28px 20px 20px;
+  /* A white band outside the scroll area, where the voice button lands:
        content scrolls above it and is never under the button. */
-    border-bottom: calc(var(--ds-mic-on, 1) * (var(--shell-mic) + var(--shell-nav-offset)) + 16px + (1 - var(--ds-mic-on, 1)) * env(safe-area-inset-bottom, 0px)) solid var(--c-surface);
-    border-radius: var(--ds-radius-sheet) var(--ds-radius-sheet) 0 0;
-    background: var(--c-surface);
-    color: var(--c-ink);
-    box-shadow: var(--ds-e2);
-    outline: none;
-    animation: ds-land var(--ds-duration-slow) var(--ds-ease) both;
+  border-bottom: calc(
+      var(--ds-mic-on, 1) * (var(--shell-mic) + var(--shell-nav-offset)) +
+        16px + (1 - var(--ds-mic-on, 1)) * env(safe-area-inset-bottom, 0px)
+    )
+    solid var(--c-surface);
+  border-radius: var(--ds-radius-sheet) var(--ds-radius-sheet) 0 0;
+  background: var(--c-surface);
+  color: var(--c-ink);
+  box-shadow: var(--ds-e2);
+  outline: none;
+  animation: ds-land var(--ds-duration-slow) var(--ds-ease) both;
 }
 
 /* The grabber: the sheet's "I came from below" mark. */
 .ds-consult-memo-dialog::before {
-    content: "";
-    position: absolute;
-    top: 10px;
-    left: 50%;
-    width: 40px;
-    height: 5px;
-    border-radius: 999px;
-    background: var(--c-hairline);
-    transform: translateX(-50%);
+  content: "";
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  width: 40px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--c-hairline);
+  transform: translateX(-50%);
 }
 
 .ds-consult-memo-head {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
 }
 
 .ds-consult-memo-mark {
-    flex: 0 0 auto;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    background: var(--c-lilac-100);
-    color: var(--c-lilac-700);
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--c-lilac-100);
+  color: var(--c-lilac-700);
 }
 
 .ds-consult-memo-titles {
-    flex: 1 1 auto;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .ds-consult-memo-titles .t-title {
-    word-break: normal;
-    overflow-wrap: anywhere;
+  word-break: normal;
+  overflow-wrap: anywhere;
 }
 
 .ds-consult-memo-presets {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .ds-consult-memo-preset {
-    display: flex;
-    align-items: flex-start;
-    gap: 8px;
-    width: 100%;
-    min-height: var(--touch-min);
-    padding: 12px 12px;
-    border: 1px solid var(--c-hairline);
-    border-radius: 14px;
-    background: var(--c-surface);
-    color: var(--c-ink);
-    text-align: left;
-    cursor: pointer;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: 12px 12px;
+  border: 1px solid var(--c-hairline);
+  border-radius: 14px;
+  background: var(--c-surface);
+  color: var(--c-ink);
+  text-align: left;
+  cursor: pointer;
 }
 
 .ds-consult-memo-preset svg {
-    flex: 0 0 auto;
-    margin-top: 4px;
-    color: var(--c-lavender);
+  flex: 0 0 auto;
+  margin-top: 4px;
+  color: var(--c-lavender);
 }
 
 .ds-consult-memo-input {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
 }
 
 .ds-consult-memo-actions {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .ds-consult-memo-secondary {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
 .ds-consult-memo-all {
-    color: var(--c-lavender);
-    padding: 0 8px;
+  color: var(--c-lavender);
+  padding: 0 8px;
 }
 
 @media (min-width: 380px) {
-    .ds-consult-safety-grid {
-        grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
-    }
+  .ds-consult-safety-grid {
+    grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  }
 }
 
 /* Narrow phones: the send button keeps its icon, drops the word. */
 @media (max-width: 359px) {
-    .ds-consult-send-label {
-        display: none;
-    }
-    .ds-consult-tools {
-        gap: 8px;
-    }
-    .ds-consult-voice {
-        padding: 0 12px;
-        gap: 4px;
-    }
-    .ds-consult-memo-mark {
-        display: none;
-    }
-    .ds-consult-attach {
-        display: grid;
-        grid-template-columns: 56px 1fr auto;
-        grid-template-areas: "img . remove" "text text text";
-        row-gap: 8px;
-    }
-    .ds-consult-primary {
-        padding: 0 12px;
-    }
-    .ds-consult-primary > svg {
-        display: none;
-    }
-    .ds-consult-attach img { grid-area: img; }
-    .ds-consult-attach-remove { grid-area: remove; }
-    .ds-consult-attach-text { grid-area: text; padding: 0 4px 4px; }
-    .ds-consult-send {
-        padding: 0;
-    }
-    .ds-consult-sec,
-    .large-font .ds-consult-sec,
-    .ds-consult-safety,
-    .large-font .ds-consult-safety {
-        padding: 12px;
-    }
-    .ds-consult-disclosure {
-        padding: 12px 12px;
-    }
-    .ds-consult-fold-body {
-        padding: 4px 12px 12px;
-    }
+  .ds-consult-send-label {
+    display: none;
+  }
+  .ds-consult-tools {
+    gap: 8px;
+  }
+  .ds-consult-voice {
+    padding: 0 12px;
+    gap: 4px;
+  }
+  .ds-consult-memo-mark {
+    display: none;
+  }
+  .ds-consult-attach {
+    display: grid;
+    grid-template-columns: 56px 1fr auto;
+    grid-template-areas: "img . remove" "text text text";
+    row-gap: 8px;
+  }
+  .ds-consult-primary {
+    padding: 0 12px;
+  }
+  .ds-consult-primary > svg {
+    display: none;
+  }
+  .ds-consult-attach img {
+    grid-area: img;
+  }
+  .ds-consult-attach-remove {
+    grid-area: remove;
+  }
+  .ds-consult-attach-text {
+    grid-area: text;
+    padding: 0 4px 4px;
+  }
+  .ds-consult-send {
+    padding: 0;
+  }
+  .ds-consult-sec,
+  .large-font .ds-consult-sec,
+  .ds-consult-safety,
+  .large-font .ds-consult-safety {
+    padding: 12px;
+  }
+  .ds-consult-disclosure {
+    padding: 12px 12px;
+  }
+  .ds-consult-fold-body {
+    padding: 4px 12px 12px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .ds-consult,
-    .ds-consult * {
-        animation: none !important;
-        transition: none !important;
-    }
+  .ds-consult,
+  .ds-consult * {
+    animation: none !important;
+    transition: none !important;
+  }
 }
 
 /* =============================================================================
@@ -1300,156 +1339,246 @@
    ============================================================================= */
 
 /* Top row: memo is the wide lilac bar (questions domain), new chat a round-ish pill. */
-.ds-consult-bar { flex-wrap: nowrap; }
-.ds-consult-memo {
-    flex: 1 1 auto;
-    min-width: 0;
-    justify-content: flex-start;
-    min-height: 52px;
-    border-radius: var(--ds-radius-control, 16px);
+.ds-consult-bar {
+  flex-wrap: nowrap;
 }
-.ds-consult-memo > span:not(.ds-consult-memo-count) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ds-consult-memo-count { margin-left: auto; }
+.ds-consult-memo {
+  flex: 1 1 auto;
+  min-width: 0;
+  justify-content: flex-start;
+  min-height: 52px;
+  border-radius: var(--ds-radius-control, 16px);
+}
+.ds-consult-memo > span:not(.ds-consult-memo-count) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ds-consult-memo-count {
+  margin-left: auto;
+}
 .ds-consult-newchat {
-    flex: 0 0 auto;
-    min-height: 52px;
-    border-radius: var(--ds-radius-control, 16px);
-    white-space: nowrap;
+  flex: 0 0 auto;
+  min-height: 52px;
+  border-radius: var(--ds-radius-control, 16px);
+  white-space: nowrap;
 }
 @media (max-width: 400px) {
-    .large-font .ds-consult-bar { flex-wrap: wrap; }
-    .large-font .ds-consult-memo { flex-basis: 100%; }
+  .large-font .ds-consult-bar {
+    flex-wrap: wrap;
+  }
+  .large-font .ds-consult-memo {
+    flex-basis: 100%;
+  }
 }
 
 /* Disclaimer leads the page: small caption, no box. */
 .ds-consult-disclaimer {
-    padding: 0 2px;
-    background: transparent;
-    font-size: var(--t-caption, 14px);
+  padding: 0 2px;
+  background: transparent;
+  font-size: var(--t-caption, 14px);
 }
 
 /* Topic cards: 2 columns, pastel by domain, label + line icon (labels locked, G18). */
 .ds-consult-shortcut-list {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
 }
 .ds-consult-shortcut {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 12px;
-    min-height: 104px;
-    padding: 12px 12px 16px;
-    border: 0;
-    border-radius: var(--ds-radius-card);
-    text-align: left;
-    color: var(--c-ink);
-    transition: transform var(--ds-duration-fast) var(--ds-ease);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 104px;
+  padding: 12px 12px 16px;
+  border: 0;
+  border-radius: var(--ds-radius-card);
+  text-align: left;
+  color: var(--c-ink);
+  transition: transform var(--ds-duration-fast) var(--ds-ease);
 }
-.ds-consult-shortcut:active { transform: scale(0.98); }
-.ds-consult-shortcut.is-sky { background: var(--c-sky-100); --tone: var(--c-sky-700); }
-.ds-consult-shortcut.is-lilac { background: var(--c-lilac-100); --tone: var(--c-lilac-700); }
-.ds-consult-shortcut.is-sage { background: var(--c-sage-100); --tone: var(--c-sage-700); }
-.ds-consult-shortcut.is-sun { background: var(--c-butter-100); --tone: var(--c-sun-700); }
+.ds-consult-shortcut:active {
+  transform: scale(0.98);
+}
+.ds-consult-shortcut.is-sky {
+  background: var(--c-sky-100);
+  --tone: var(--c-sky-700);
+}
+.ds-consult-shortcut.is-lilac {
+  background: var(--c-lilac-100);
+  --tone: var(--c-lilac-700);
+}
+.ds-consult-shortcut.is-sage {
+  background: var(--c-sage-100);
+  --tone: var(--c-sage-700);
+}
+.ds-consult-shortcut.is-sun {
+  background: var(--c-butter-100);
+  --tone: var(--c-sun-700);
+}
 .ds-consult-shortcut-mark {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.8);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.8);
 }
-.ds-consult-shortcut .ds-consult-shortcut-mark svg { color: var(--tone); }
+.ds-consult-shortcut .ds-consult-shortcut-mark svg {
+  color: var(--tone);
+}
 .ds-consult-shortcut-label {
-    font-size: var(--t-body-size, 18px);
-    font-weight: 700;
-    line-height: 1.3;
+  font-size: var(--t-body-size, 18px);
+  font-weight: 700;
+  line-height: 1.3;
 }
 .ds-consult-shortcut .ds-consult-shortcut-go {
-    position: absolute;
-    top: 22px;
-    right: 14px;
-    color: var(--c-ink-3);
+  position: absolute;
+  top: 22px;
+  right: 14px;
+  color: var(--c-ink-3);
 }
 /* An odd last card spans the row. */
 .ds-consult-shortcut:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-    flex-direction: row;
-    align-items: center;
-    min-height: 72px;
+  grid-column: 1 / -1;
+  flex-direction: row;
+  align-items: center;
+  min-height: 72px;
 }
-.ds-consult-shortcut:last-child:nth-child(odd) .ds-consult-shortcut-go { top: 50%; transform: translateY(-50%); }
+.ds-consult-shortcut:last-child:nth-child(odd) .ds-consult-shortcut-go {
+  top: 50%;
+  transform: translateY(-50%);
+}
 
 /* Composer: pinned above the bottom bar (R2-7: full width — 問 AI has no floating voice button). */
 .ds-consult-composer {
-    position: sticky;
-    bottom: calc(var(--shell-nav-offset) + var(--shell-nav-h) + var(--shell-gap));
-    z-index: 3;
-    margin-right: calc(var(--ds-mic-on, 1) * (var(--shell-mic) + 12px));
-    padding: 8px;
-    gap: 2px;
-    border-radius: 24px;
-    box-shadow: var(--ds-e2);
+  position: sticky;
+  bottom: calc(var(--shell-nav-offset) + var(--shell-nav-h) + var(--shell-gap));
+  z-index: 3;
+  margin-right: calc(var(--ds-mic-on, 1) * (var(--shell-mic) + 12px));
+  padding: 8px;
+  gap: 2px;
+  border-radius: 24px;
+  box-shadow: var(--ds-e2);
 }
-.ds-consult-input { min-height: 64px; padding: 8px 12px 4px; }
-.large-font .ds-consult-input.ds-control { min-height: 76px !important; }
-.ds-consult-tool { padding: 0 12px; }
+.ds-consult-input {
+  min-height: 64px;
+  padding: 8px 12px 4px;
+}
+.large-font .ds-consult-input.ds-control {
+  min-height: 76px !important;
+}
+.ds-consult-tool {
+  padding: 0 12px;
+}
 .ds-consult-send {
-    width: var(--touch-min);
-    padding: 0;
-    border-radius: 999px;
+  width: var(--touch-min);
+  padding: 0;
+  border-radius: 999px;
 }
 
 /* Safety levels on tokens (G13): four distinguishable levels, emoji + badge text kept. */
-.ds-consult-safety { border-bottom: 2px solid var(--lvl-line); background: var(--lvl-bg); color: var(--c-ink); }
-.ds-consult-safety .ds-consult-safety-title .t-title { color: var(--lvl-ink); }
-.ds-consult-safety-badge { background: var(--lvl-badge-bg); color: var(--lvl-badge-ink); }
-.ds-consult-safety-steps { background: rgba(255, 255, 255, 0.95); border-color: var(--lvl-edge); }
-.ds-consult-safety-steps > .t-body-strong { color: var(--lvl-ink); }
-.ds-consult-safety-contact { background: rgba(255, 255, 255, 0.7); border-color: var(--lvl-edge); color: var(--c-ink); }
-.ds-consult-safety-misdial { color: var(--lvl-ink); }
+.ds-consult-safety {
+  border-bottom: 2px solid var(--lvl-line);
+  background: var(--lvl-bg);
+  color: var(--c-ink);
+}
+.ds-consult-safety .ds-consult-safety-title .t-title {
+  color: var(--lvl-ink);
+}
+.ds-consult-safety-badge {
+  background: var(--lvl-badge-bg);
+  color: var(--lvl-badge-ink);
+}
+.ds-consult-safety-steps {
+  background: rgba(255, 255, 255, 0.95);
+  border-color: var(--lvl-edge);
+}
+.ds-consult-safety-steps > .t-body-strong {
+  color: var(--lvl-ink);
+}
+.ds-consult-safety-contact {
+  background: rgba(255, 255, 255, 0.7);
+  border-color: var(--lvl-edge);
+  color: var(--c-ink);
+}
+.ds-consult-safety-misdial {
+  color: var(--lvl-ink);
+}
 .ds-consult-safety.is-emergency {
-    --lvl-bg: var(--c-danger-bg); --lvl-line: var(--c-glucose-low); --lvl-edge: var(--c-danger-border);
-    --lvl-ink: var(--c-glucose-low); --lvl-badge-bg: var(--c-glucose-low); --lvl-badge-ink: #fff;
+  --lvl-bg: var(--c-danger-bg);
+  --lvl-line: var(--c-glucose-low);
+  --lvl-edge: var(--c-danger-border);
+  --lvl-ink: var(--c-glucose-low);
+  --lvl-badge-bg: var(--c-glucose-low);
+  --lvl-badge-ink: #fff;
 }
 .ds-consult-safety.is-urgent {
-    --lvl-bg: #FFF0E3; --lvl-line: #B5540F; --lvl-edge: #F3D2B4;
-    --lvl-ink: #8A3F0B; --lvl-badge-bg: #9A4A10; --lvl-badge-ink: #fff;
+  --lvl-bg: #fff0e3;
+  --lvl-line: #b5540f;
+  --lvl-edge: #f3d2b4;
+  --lvl-ink: #8a3f0b;
+  --lvl-badge-bg: #9a4a10;
+  --lvl-badge-ink: #fff;
 }
 .ds-consult-safety.is-caution {
-    --lvl-bg: var(--c-butter-100); --lvl-line: #D9B54A; --lvl-edge: #EFDDA0;
-    --lvl-ink: var(--c-sun-700); --lvl-badge-bg: var(--c-sun-100); --lvl-badge-ink: var(--c-sun-700);
+  --lvl-bg: var(--c-butter-100);
+  --lvl-line: #d9b54a;
+  --lvl-edge: #efdda0;
+  --lvl-ink: var(--c-sun-700);
+  --lvl-badge-bg: var(--c-sun-100);
+  --lvl-badge-ink: var(--c-sun-700);
 }
 .ds-consult-safety.is-mental {
-    --lvl-bg: #F3EEF9; --lvl-line: #9C8AB4; --lvl-edge: #DDD2EC;
-    --lvl-ink: var(--c-lilac-700); --lvl-badge-bg: var(--c-lilac-100); --lvl-badge-ink: var(--c-lilac-700);
+  --lvl-bg: #f3eef9;
+  --lvl-line: #9c8ab4;
+  --lvl-edge: #ddd2ec;
+  --lvl-ink: var(--c-lilac-700);
+  --lvl-badge-bg: var(--c-lilac-100);
+  --lvl-badge-ink: var(--c-lilac-700);
 }
-.ds-consult-shortcut:last-child:nth-child(odd) { justify-content: flex-start; padding-right: 44px; }
+.ds-consult-shortcut:last-child:nth-child(odd) {
+  justify-content: flex-start;
+  padding-right: 44px;
+}
 /* Attachment preview in the pinned composer: picture + remove on one line, text below. */
 .ds-consult-composer .ds-consult-attach {
-    display: grid;
-    grid-template-columns: 48px 1fr auto;
-    grid-template-areas: "img title remove" "text text text";
-    align-items: center;
-    column-gap: 12px;
-    row-gap: 4px;
+  display: grid;
+  grid-template-columns: 48px 1fr auto;
+  grid-template-areas: "img title remove" "text text text";
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 4px;
 }
 /* S5: on narrow phones the title gets its own full row (R2-7: the composer is
    full width now, so only below 360px). */
 @media (max-width: 359px) {
-    .ds-consult-composer .ds-consult-attach {
-        grid-template-areas: "img . remove" "title title title" "text text text";
-    }
+  .ds-consult-composer .ds-consult-attach {
+    grid-template-areas: "img . remove" "title title title" "text text text";
+  }
 }
-.ds-consult-composer .ds-consult-attach img { grid-area: img; width: 48px; height: 48px; }
-.ds-consult-composer .ds-consult-attach-remove { grid-area: remove; }
-.ds-consult-composer .ds-consult-attach-text { display: contents; }
-.ds-consult-composer .ds-consult-attach-text .t-body-strong { grid-area: title; }
-.ds-consult-composer .ds-consult-attach-text .t-caption { grid-area: text; padding: 0 2px 2px; }
+.ds-consult-composer .ds-consult-attach img {
+  grid-area: img;
+  width: 48px;
+  height: 48px;
+}
+.ds-consult-composer .ds-consult-attach-remove {
+  grid-area: remove;
+}
+.ds-consult-composer .ds-consult-attach-text {
+  display: contents;
+}
+.ds-consult-composer .ds-consult-attach-text .t-body-strong {
+  grid-area: title;
+}
+.ds-consult-composer .ds-consult-attach-text .t-caption {
+  grid-area: text;
+  padding: 0 2px 2px;
+}
 
 /* R2-7: the composer spans the column now that the floating voice button
    steps away on 問 AI, so 語音輸入 keeps its name even at 320px (the S5
@@ -1459,24 +1588,43 @@
    just above the keyboard (inset from Layout) instead of hovering where the
    nav used to be, or hiding underneath the keyboard. */
 html[data-keyboard] .ds-consult-composer {
-    bottom: calc(var(--ds-kb-inset, 0px) + 8px);
+  bottom: calc(var(--ds-kb-inset, 0px) + 8px);
 }
 
 /* R2-5: 再試一次 under the newest failed reply (same as 問題紀錄's AI 總結 error). */
-.ds-consult-retry { padding: 0 16px 16px; }
-.ds-consult-card > .ds-consult-retry:first-child { padding-top: 16px; }
+.ds-consult-retry {
+  padding: 0 16px 16px;
+}
+.ds-consult-card > .ds-consult-retry:first-child {
+  padding-top: 16px;
+}
 
 /* R2-6: 隨手記 — inspiration now follows the field and its save, set off by a hairline. */
 .ds-consult-memo-actions + .ds-consult-memo-presets {
-    padding-top: 16px;
-    border-top: 1px solid var(--c-hairline);
+  padding-top: 16px;
+  border-top: 1px solid var(--c-hairline);
 }
 
 /* R2-8: the long-wait note fades in under the loading line. */
-.ds-slow-note { animation: ds-slow-note-in var(--ds-duration-slow) var(--ds-ease) both; text-wrap: pretty; }
-@keyframes ds-slow-note-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .ds-slow-note { animation: none; } }
-
+.ds-slow-note {
+  animation: ds-slow-note-in var(--ds-duration-slow) var(--ds-ease) both;
+  text-wrap: pretty;
+}
+@keyframes ds-slow-note-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-slow-note {
+    animation: none;
+  }
+}
 
 /* =============================================================================
    Phase 2 — Ask-AI topic-card matrix + bottom capsule input.
@@ -1484,308 +1632,353 @@ html[data-keyboard] .ds-consult-composer {
    ============================================================================= */
 
 .ds-consult {
-    padding-bottom: calc(var(--shell-nav-offset) + var(--shell-nav-h) + var(--shell-gap));
+  padding-bottom: calc(
+    var(--shell-nav-offset) + var(--shell-nav-h) + var(--shell-gap)
+  );
 }
 
 .ds-consult-welcome {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    max-width: 520px;
-    margin: 0 auto;
-    width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 520px;
+  margin: 0 auto;
+  width: 100%;
 }
 
 .ds-consult-guide {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    min-height: 56px;
-    padding: 0 76px 0 2px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 56px;
+  padding: 0 76px 0 2px;
 }
 
 .ds-consult-guide-title {
-    margin: 0;
-    color: var(--c-ink);
-    font-size: 24px;
-    font-weight: 600;
-    line-height: 36px;
+  margin: 0;
+  color: var(--c-ink);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 36px;
 }
 
 .ds-consult-guide-desc {
-    margin: 4px 0 0;
-    color: var(--c-ink-2);
-    font-size: 16px;
-    font-weight: 500;
-    line-height: 24px;
+  margin: 4px 0 0;
+  color: var(--c-ink-2);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
 }
 
 .ds-consult-guide-orb {
-    position: absolute;
-    top: 4px;
-    right: 0;
-    width: 64px;
-    height: 64px;
-    border-radius: 50%;
-    background:
-        radial-gradient(circle at 32% 28%, #fff 0 18%, transparent 19%),
-        radial-gradient(circle at 35% 30%, #cfe6d4 0 42%, #8fb89a 58%, #5e8a6c 100%);
-    box-shadow: 0 8px 18px rgba(51, 72, 56, 0.12);
+  position: absolute;
+  top: 4px;
+  right: 0;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 28%, #fff 0 18%, transparent 19%),
+    radial-gradient(circle at 35% 30%, #cfe6d4 0 42%, #8fb89a 58%, #5e8a6c 100%);
+  box-shadow: 0 8px 18px rgba(51, 72, 56, 0.12);
 }
 
 .large-font .ds-consult-guide {
-    min-height: 88px;
-    padding-right: 84px;
+  min-height: 88px;
+  padding-right: 84px;
 }
-.large-font .ds-consult-guide-title { font-size: 28px; line-height: 1.4; }
-.large-font .ds-consult-guide-desc { font-size: 19px; }
+.large-font .ds-consult-guide-title {
+  font-size: 28px;
+  line-height: 1.4;
+}
+.large-font .ds-consult-guide-desc {
+  font-size: 19px;
+}
 
-.ds-consult-shortcuts { gap: 0; }
-.ds-consult-shortcuts-title { display: none; }
+.ds-consult-shortcuts {
+  gap: 0;
+}
+.ds-consult-shortcuts-title {
+  display: none;
+}
 
 .ds-consult-shortcut-list {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-auto-rows: minmax(100px, auto);
-    gap: 10px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(100px, auto);
+  gap: 10px;
 }
 
 .ds-consult-shortcut {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: flex-start;
-    gap: 4px;
-    min-height: 100px;
-    padding: 10px 12px;
-    border: 0;
-    border-radius: 22px;
-    box-shadow: none;
-    text-align: left;
-    color: var(--c-ink);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 4px;
+  min-height: 100px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 22px;
+  box-shadow: none;
+  text-align: left;
+  color: var(--c-ink);
 }
 
-.ds-consult-shortcut.is-sky { background: #d3e7ee; --tone: var(--c-sky-700); }
-.ds-consult-shortcut.is-lilac { background: #e8dcf3; --tone: var(--c-lilac-700); }
-.ds-consult-shortcut.is-sage { background: #eaf3e2; --tone: var(--c-sage-700); }
-.ds-consult-shortcut.is-sun { background: #f7edc6; --tone: var(--c-sun-700); }
-.ds-consult-shortcut.is-rose { background: #f3e4dc; --tone: #8a5340; }
+.ds-consult-shortcut.is-sky {
+  background: #d3e7ee;
+  --tone: var(--c-sky-700);
+}
+.ds-consult-shortcut.is-lilac {
+  background: #e8dcf3;
+  --tone: var(--c-lilac-700);
+}
+.ds-consult-shortcut.is-sage {
+  background: #eaf3e2;
+  --tone: var(--c-sage-700);
+}
+.ds-consult-shortcut.is-sun {
+  background: #f7edc6;
+  --tone: var(--c-sun-700);
+}
+.ds-consult-shortcut.is-rose {
+  background: #f3e4dc;
+  --tone: #8a5340;
+}
 
 /* Soft wash in the lower-right, standing in for a backdrop illustration. */
 .ds-consult-shortcut::before {
-    content: "";
-    position: absolute;
-    inset: auto -20% -30% auto;
-    width: 70%;
-    height: 70%;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(255,255,255,0.55), transparent 70%);
-    pointer-events: none;
-    z-index: 0;
+  content: "";
+  position: absolute;
+  inset: auto -20% -30% auto;
+  width: 70%;
+  height: 70%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.55),
+    transparent 70%
+  );
+  pointer-events: none;
+  z-index: 0;
 }
 
 .ds-consult-shortcut-mark,
 .ds-consult-shortcut-go,
 .ds-consult-shortcut-label,
-.ds-consult-shortcut-desc { position: relative; z-index: 1; }
+.ds-consult-shortcut-desc {
+  position: relative;
+  z-index: 1;
+}
 
 .ds-consult-shortcut-mark {
-    width: 24px;
-    height: 24px;
-    margin: 0 0 8px;
-    padding: 0;
-    border-radius: 0;
-    background: transparent;
-    color: var(--tone, var(--c-ink));
+  width: 24px;
+  height: 24px;
+  margin: 0 0 8px;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--tone, var(--c-ink));
 }
 
 .ds-consult-shortcut-mark svg {
-    width: 24px;
-    height: 24px;
-    color: var(--tone, var(--c-ink));
+  width: 24px;
+  height: 24px;
+  color: var(--tone, var(--c-ink));
 }
 
 .ds-consult-shortcut-go {
-    position: absolute;
-    top: 15px;
-    right: 12px;
-    width: 18px;
-    height: 18px;
-    color: var(--c-ink-3);
-    background: none;
+  position: absolute;
+  top: 15px;
+  right: 12px;
+  width: 18px;
+  height: 18px;
+  color: var(--c-ink-3);
+  background: none;
 }
 
-.ds-consult-shortcut-go svg { width: 18px; height: 18px; }
+.ds-consult-shortcut-go svg {
+  width: 18px;
+  height: 18px;
+}
 
 .ds-consult-shortcut-label {
-    font-size: 18px;
-    font-weight: 600;
-    line-height: 27px;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 27px;
 }
 
 .ds-consult-shortcut-desc {
-    margin: 0;
-    color: var(--c-ink-2);
-    font-size: 16px;
-    font-weight: 500;
-    line-height: 24px;
-    overflow-wrap: anywhere;
+  margin: 0;
+  color: var(--c-ink-2);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  overflow-wrap: anywhere;
 }
 
 .ds-consult-shortcut:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: flex-start;
-    min-height: 68px;
-    padding: 10px 40px 10px 12px;
-    gap: 2px 12px;
+  grid-column: 1 / -1;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 68px;
+  padding: 10px 40px 10px 12px;
+  gap: 2px 12px;
 }
 
 .ds-consult-shortcut:last-child:nth-child(odd) .ds-consult-shortcut-mark {
-    margin: 0;
+  margin: 0;
 }
 
 .ds-consult-shortcut:last-child:nth-child(odd) .ds-consult-shortcut-go {
-    top: 50%;
-    right: 12px;
-    transform: translateY(-50%);
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
 }
 
 .ds-consult-shortcut:last-child:nth-child(odd) .ds-consult-shortcut-label {
-    flex: 1 1 auto;
+  flex: 1 1 auto;
 }
 
 .ds-consult-shortcut:last-child:nth-child(odd) .ds-consult-shortcut-desc {
-    flex: 1 1 100%;
-    padding-left: 36px;
+  flex: 1 1 100%;
+  padding-left: 36px;
 }
 
-.large-font .ds-consult-shortcut { min-height: 128px; }
-.large-font .ds-consult-shortcut:last-child:nth-child(odd) { min-height: 80px; }
-.large-font .ds-consult-shortcut-label { font-size: 22px; line-height: 1.35; }
-.large-font .ds-consult-shortcut-desc { font-size: 19px; }
+.large-font .ds-consult-shortcut {
+  min-height: 128px;
+}
+.large-font .ds-consult-shortcut:last-child:nth-child(odd) {
+  min-height: 80px;
+}
+.large-font .ds-consult-shortcut-label {
+  font-size: 22px;
+  line-height: 1.35;
+}
+.large-font .ds-consult-shortcut-desc {
+  font-size: 19px;
+}
 
 /* Bottom capsule: camera | field | voice | send in one pill above the nav. */
 .ds-consult-composer {
-    position: sticky;
-    bottom: calc(var(--shell-nav-offset) + var(--shell-nav-h));
-    z-index: 3;
-    margin-right: 0;
-    padding: 8px 10px calc(var(--shell-gap) + 2px);
-    gap: 8px;
-    border: 0;
-    background: var(--c-bg, #f5f6f6);
-    box-shadow: none;
-    border-radius: 0;
+  position: sticky;
+  bottom: calc(var(--shell-nav-offset) + var(--shell-nav-h));
+  z-index: 3;
+  margin-right: 0;
+  padding: 8px 10px calc(var(--shell-gap) + 2px);
+  gap: 8px;
+  border: 0;
+  background: var(--c-bg, #f5f6f6);
+  box-shadow: none;
+  border-radius: 0;
 }
 
 .ds-consult-composer:focus-within {
-    border-color: transparent;
-    box-shadow: none;
+  border-color: transparent;
+  box-shadow: none;
 }
 
 .ds-consult-capsule {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: end;
-    gap: 4px;
-    padding: 4px;
-    border: 1.5px solid #dce1d8;
-    border-radius: 28px;
-    background: #fff;
-    box-shadow: 0 4px 16px rgba(51, 72, 56, 0.06);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 4px;
+  padding: 4px;
+  border: 1.5px solid #dce1d8;
+  border-radius: 28px;
+  background: #fff;
+  box-shadow: 0 4px 16px rgba(51, 72, 56, 0.06);
 }
 
 .ds-consult-composer:focus-within .ds-consult-capsule {
-    border-color: var(--c-sage-700);
-    box-shadow: 0 0 0 3px rgba(56, 99, 65, 0.16);
+  border-color: var(--c-sage-700);
+  box-shadow: 0 0 0 3px rgba(56, 99, 65, 0.16);
 }
 
 .ds-consult-capsule .ds-consult-upload {
-    grid-column: 1;
-    width: 52px;
-    min-width: 52px;
-    min-height: 52px;
-    padding: 0;
-    border-radius: 26px;
-    background: transparent;
+  grid-column: 1;
+  width: 52px;
+  min-width: 52px;
+  min-height: 52px;
+  padding: 0;
+  border-radius: 26px;
+  background: transparent;
 }
 
 .ds-consult-capsule .ds-consult-input {
-    grid-column: 2;
-    min-height: 52px;
-    max-height: 140px;
-    padding: 12px 4px;
-    border: 0;
-    background: transparent;
-    resize: none;
-    line-height: 1.5;
+  grid-column: 2;
+  min-height: 52px;
+  max-height: 140px;
+  padding: 12px 4px;
+  border: 0;
+  background: transparent;
+  resize: none;
+  line-height: 1.5;
 }
 
 .large-font .ds-consult-capsule .ds-consult-input.ds-control {
-    min-height: 56px !important;
-    font-size: 22px;
+  min-height: 56px !important;
+  font-size: 22px;
 }
 
 .ds-consult-capsule .ds-consult-tools {
-    grid-column: 3;
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    padding: 0;
+  grid-column: 3;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
 }
 
 .ds-consult-capsule .ds-consult-voice {
-    width: 52px;
-    min-width: 52px;
-    min-height: 52px;
-    padding: 0;
-    border-radius: 26px;
-    background: transparent;
+  width: 52px;
+  min-width: 52px;
+  min-height: 52px;
+  padding: 0;
+  border-radius: 26px;
+  background: transparent;
 }
 
 .ds-consult-capsule .ds-consult-send {
-    width: 52px;
-    min-width: 52px;
-    min-height: 52px;
-    margin: 0;
-    padding: 0;
-    border-radius: 50%;
-    background: #dce8cc;
-    color: #373531;
+  width: 52px;
+  min-width: 52px;
+  min-height: 52px;
+  margin: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: #dce8cc;
+  color: #373531;
 }
 
 .ds-consult-capsule .ds-consult-send:not(:disabled):not(.is-idle) {
-    background: #62895a;
-    color: #fff;
+  background: #62895a;
+  color: #fff;
 }
 
 .ds-consult-capsule .ds-consult-send:disabled,
 .ds-consult-capsule .ds-consult-send.is-idle {
-    background: #d8dfd5;
-    color: #596153;
+  background: #d8dfd5;
+  color: #596153;
 }
 
 .large-font .ds-consult-capsule .ds-consult-upload,
 .large-font .ds-consult-capsule .ds-consult-voice,
 .large-font .ds-consult-capsule .ds-consult-send {
-    width: 56px;
-    min-width: 56px;
-    min-height: 56px;
+  width: 56px;
+  min-width: 56px;
+  min-height: 56px;
 }
 
 .ds-consult-composer .ds-consult-attach {
-    margin: 0 4px;
+  margin: 0 4px;
 }
 
 html[data-keyboard] .ds-consult-composer {
-    bottom: calc(var(--ds-kb-inset, 0px) + 8px);
+  bottom: calc(var(--ds-kb-inset, 0px) + 8px);
 }
 
 /* =============================================================================
@@ -1794,27 +1987,36 @@ html[data-keyboard] .ds-consult-composer {
    own pastel, lower-right, like the 被仿侧 topic plates.
    ============================================================================= */
 .ds-consult-guide-orb {
-    top: -12px;
-    right: -8px;
-    width: 88px;
-    height: 88px;
-    border-radius: 0;
-    background: url("../art/consult-guide.webp") center / contain no-repeat;
-    box-shadow: none;
+  top: -12px;
+  right: -8px;
+  width: 88px;
+  height: 88px;
+  border-radius: 0;
+  background: url("../art/consult-guide.webp") center / contain no-repeat;
+  box-shadow: none;
 }
 .ds-consult-shortcut::before {
-    inset: 0;
-    width: auto;
-    height: auto;
-    border-radius: 0;
-    background: var(--topic-art) right bottom / cover no-repeat;
+  inset: 0;
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: var(--topic-art) right bottom / cover no-repeat;
 }
-.ds-consult-shortcut.is-sky { --topic-art: url("../art/topic-sky.webp"); }
-.ds-consult-shortcut.is-lilac { --topic-art: url("../art/topic-lilac.webp"); }
-.ds-consult-shortcut.is-sage { --topic-art: url("../art/topic-sage.webp"); }
-.ds-consult-shortcut.is-sun { --topic-art: url("../art/topic-sun.webp"); }
-.ds-consult-shortcut.is-rose { --topic-art: url("../art/topic-rose.webp"); }
-
+.ds-consult-shortcut.is-sky {
+  --topic-art: url("../art/topic-sky.webp");
+}
+.ds-consult-shortcut.is-lilac {
+  --topic-art: url("../art/topic-lilac.webp");
+}
+.ds-consult-shortcut.is-sage {
+  --topic-art: url("../art/topic-sage.webp");
+}
+.ds-consult-shortcut.is-sun {
+  --topic-art: url("../art/topic-sun.webp");
+}
+.ds-consult-shortcut.is-rose {
+  --topic-art: url("../art/topic-rose.webp");
+}
 
 /* =============================================================================
    Composer always above the nav (2026-11-28). sticky only pins once the
@@ -1831,22 +2033,22 @@ html[data-keyboard] .ds-consult-composer {
    clearance eases to 0 with the same 240ms curve, so nothing jumps.
    ============================================================================= */
 .ds-shell-column:has(.ds-consult) .ds-shell-footer {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 .ds-view-stage:has(.ds-consult) {
-    display: flex;
-    flex-direction: column;
-    min-height: calc(var(--device-vh, 100dvh) - var(--shell-header-h, 0px));
-    min-height: calc(100svh - var(--shell-header-h, 0px));
-    padding-bottom: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(var(--device-vh, 100dvh) - var(--shell-header-h, 0px));
+  min-height: calc(100svh - var(--shell-header-h, 0px));
+  padding-bottom: 0;
 }
 /* Kept-alive consult lives in .ds-view-slot > .ds-view-pane > .ds-view-body.
    Those wrappers must also fill, or .ds-consult's min-height: 100% resolves
@@ -1854,69 +2056,73 @@ html[data-keyboard] .ds-consult-composer {
 .ds-view-stage:has(.ds-consult) > .ds-view-slot:not([hidden]),
 .ds-view-stage:has(.ds-consult) .ds-view-pane,
 .ds-view-stage:has(.ds-consult) .ds-view-body {
-    flex: 1 1 auto;
-    display: flex;
-    flex-direction: column;
-    min-height: 100%;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
 }
 .ds-consult {
-    flex: 1 1 auto;
-    display: flex;
-    flex-direction: column;
-    min-height: 100%;
-    padding-bottom: calc(var(--shell-nav-offset) + var(--shell-tab-h) + var(--shell-nav-pad) * 2);
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding-bottom: calc(
+    var(--shell-nav-offset) + var(--shell-tab-h) + var(--shell-nav-pad) * 2
+  );
 }
 .ds-consult-panel {
-    flex: 1 1 auto;
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-    padding-bottom: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding-bottom: 0;
 }
 .ds-consult-composer {
-    margin-top: auto;
-    /* Resolve tab height on this element so large-font (--shell-tab-h: 72px)
+  margin-top: auto;
+  /* Resolve tab height on this element so large-font (--shell-tab-h: 72px)
        is honoured; --shell-nav-h is declared on :root and was staying at 64px. */
-    bottom: calc(var(--shell-nav-offset) + var(--shell-tab-h) + var(--shell-nav-pad) * 2);
+  bottom: calc(
+    var(--shell-nav-offset) + var(--shell-tab-h) + var(--shell-nav-pad) * 2
+  );
 }
 /* Keyboard up on the 問 AI input: the nav is gone, the scroller ends at the
    keyboard, the capsule rests on it. Column fills the shorter scroller. */
 .ds-consult,
 .ds-consult-composer {
-    transition-property: padding-bottom, bottom;
-    transition-duration: var(--ds-kb-motion, 0ms);
-    transition-timing-function: var(--ds-kb-ease, ease);
+  transition-property: padding-bottom, bottom;
+  transition-duration: var(--ds-kb-motion, 0ms);
+  transition-timing-function: var(--ds-kb-ease, ease);
 }
 html[data-kb-canvas] .ds-view-stage:has(.ds-consult) {
-    min-height: calc(var(--ds-canvas-h, 100svh) - var(--shell-header-h, 0px));
+  min-height: calc(var(--ds-canvas-h, 100svh) - var(--shell-header-h, 0px));
 }
 html[data-kb-chat] .ds-consult {
-    padding-bottom: 0;
+  padding-bottom: 0;
 }
 html[data-kb-chat] .ds-consult-composer {
-    bottom: 0;
-    padding-bottom: 4px;
+  bottom: 0;
+  padding-bottom: 4px;
 }
 
 /* Tap-to-type layer over the 問 AI field (Composer; reference: .chat-hold-input).
    Same grid cell as the textarea, invisible; gone while typing. */
 .ds-consult-capsule .ds-consult-input {
-    grid-row: 1;
+  grid-row: 1;
 }
 .ds-consult-hold {
-    grid-column: 2;
-    grid-row: 1;
-    align-self: stretch;
-    justify-self: stretch;
-    z-index: 1;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    cursor: text;
-    touch-action: manipulation;
-    -webkit-tap-highlight-color: transparent;
+  grid-column: 2;
+  grid-row: 1;
+  align-self: stretch;
+  justify-self: stretch;
+  z-index: 1;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: text;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 .ds-consult-hold[hidden] {
-    display: none;
+  display: none;
 }

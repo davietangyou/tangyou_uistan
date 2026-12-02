@@ -1,14 +1,12 @@
 /**
- * 「AI 幫我整理」的結果：參考 app 的 question-summary 版面。
- * 資料來自原有 analyzeSavedQuestions 回應（vm.analysisResult），請求本身不變。
+ * 「AI 幫我整理覆診問題」的結果卡：
+ * 點擊後直接顯示 3–5 個主題總結 ＋ 3–5 題精選問診建議，每題可直接勾選加入「覆診要問」。
  */
-import { useState } from 'react';
-import { ChevronDown, LoaderCircle, RotateCcw } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Check, ChevronDown, LoaderCircle, RotateCcw } from 'lucide-react';
 import { SlowWaitNote } from '../../components/ui';
 import type { SavedQuestionsViewModel } from './useSavedQuestionsViewModel';
 
-// 參考的離線後備「預設問診問題」（只作畫面內容，不送出任何資料、不寫入清單）。
-// 參考同時有一段後備「總結」及分類，但它們描述的是「你的問題」——離線時無從得知，故不採用。
 const FALLBACK_QUESTIONS = [
     '醫生，我食完降糖藥之後有時覺得胃部唔適，想問下係咪正常反應？需唔需要調整？',
     '醫生，我食某些食物（例如生果或澱粉類）之後血糖升得較急，份量應該點控制？',
@@ -23,97 +21,152 @@ const plain = (s: string) => s
     .replace(/^#+\s*/gm, '')
     .trim();
 
-export function QuestionSummary({ vm, tagCount, onShowTags }: { vm: SavedQuestionsViewModel; tagCount: number; onShowTags: () => void }) {
-    const [expanded, setExpanded] = useState(false);
-    const { analysisLoading, analysisError, analysisResult, nextClinicQuestions, savedQuestions } = vm;
+export function QuestionSummary({ vm }: { vm: SavedQuestionsViewModel }) {
+    const [expanded, setExpanded] = useState(true);
+    const { analysisLoading, analysisError, analysisResult, nextClinicQuestions, allUniqueQuestions } = vm;
+
+    // 每次重新整理完成時自動展開結果
+    useEffect(() => {
+        if (analysisResult) setExpanded(true);
+    }, [analysisResult]);
+
     if (analysisLoading) {
         return (
             <div role="status" className="question-summary">
                 <p className="question-summary-loading">
                     <LoaderCircle className="question-spinner" size={24} aria-hidden />
-                    正在整理關注的主題及選題建議⋯
+                    正在整理主題總結及精選問診建議⋯
                 </p>
                 <SlowWaitNote />
             </div>
         );
     }
+
     if (analysisError) {
         return (
-            <section aria-label="預設建議" className="question-summary">
-                <h2 className="hm-cardtitle">預設建議</h2>
-                <p className="hm-body mt-2" role="alert">{analysisError}</p>
-                <div className="question-summary-list">
-                    <p className="t-support font-semibold text-ink">預設問診問題：</p>
-                    {FALLBACK_QUESTIONS.map((q, i) => (
-                        <p key={q} className="t-support text-ink">{i + 1}. {q}</p>
-                    ))}
-                </div>
-                <button type="button" className="question-secondary" onClick={() => void vm.handleRefreshAnalysis()} disabled={!savedQuestions.length}>
-                    <RotateCcw width={22} height={22} strokeWidth={1.8} aria-hidden />
-                    <span>重新嘗試 AI 整理</span>
-                </button>
-            </section>
-        );
-    }
-    if (!analysisResult) return null;
-    const summary = plain(analysisResult.summary || '');
-    const long = summary.length > 48;
-    // AI 推薦而「尚未加入」中沒有的題目：沿用原有「挑選加入」動作（加入下次問診清單）。
-    const extra = (analysisResult.recommendedQuestions || []).filter(
-        (r) => !savedQuestions.some((q) => q.trim() === r.question.trim()),
-    );
-    return (
-        <section aria-label="AI 總結" className="question-summary">
-            <h2 className="hm-cardtitle">AI 總結</h2>
-            <p id="question-summary-text" className="hm-body mt-2">
-                {expanded || !long ? summary : `${summary.slice(0, 48)}⋯`}
-            </p>
-            {long || !!analysisResult.categories?.length || extra.length > 0 ? (
-                <button
-                    type="button"
-                    className="question-ai-toggle"
-                    aria-expanded={expanded}
-                    aria-controls="question-summary-more"
-                    onClick={() => setExpanded((v) => !v)}
-                >
-                    {expanded ? '收起摘要' : '展開摘要'}
-                    <ChevronDown width={20} height={20} aria-hidden />
-                </button>
-            ) : null}
-            <div id="question-summary-more" hidden={!expanded}>
-                {!!analysisResult.categories?.length && (
-                    <div className="question-summary-list">
-                        {analysisResult.categories.map((c, i) => (
-                            <p key={i} className="t-support text-ink-soft">
-                                <strong>{c.categoryName}</strong>{c.frequency ? `（${c.frequency}）` : ''}：{c.description}
-                            </p>
-                        ))}
-                    </div>
-                )}
-                {extra.length > 0 && (
-                    <ul className="question-summary-list">
-                        {extra.map((r) => {
-                            const picked = nextClinicQuestions.some((n) => n.trim() === r.question.trim());
+            <section aria-label="預設問診建議" className="question-summary">
+                <h2 className="hm-cardtitle">暫未能連接 AI 整理</h2>
+                <p className="hm-body" role="alert">{analysisError}</p>
+                <div className="question-summary-block">
+                    <p className="question-summary-subhead">參考問診建議（可直接勾選加入「覆診問題清單」）</p>
+                    <ul className="question-ai-pick-list">
+                        {FALLBACK_QUESTIONS.map((q) => {
+                            const picked = nextClinicQuestions.some((n) => n.trim() === q.trim());
                             return (
-                                <li key={r.question}>
-                                    <p className="t-support text-ink">{r.question}</p>
-                                    <button type="button" className="question-card-action question-move" aria-pressed={picked} onClick={() => vm.toggleNextClinicQuestion(r.question)}>
-                                        <span>{picked ? '已加入本次覆診' : '加入本次覆診'}</span>
+                                <li key={q}>
+                                    <button
+                                        type="button"
+                                        role="checkbox"
+                                        aria-checked={picked}
+                                        className={`question-ai-pick-item${picked ? ' is-checked' : ''}`}
+                                        onClick={() => vm.toggleNextClinicQuestion(q)}
+                                    >
+                                        <span className="question-checkbox-box" aria-hidden>
+                                            {picked && <Check size={16} strokeWidth={2.5} />}
+                                        </span>
+                                        <span className="question-ai-pick-body">
+                                            <span className="question-ai-pick-text">{q}</span>
+                                            <span className="question-ai-pick-state">
+                                                {picked ? '已加入「覆診問題清單」' : '點擊勾選加入「覆診問題清單」'}
+                                            </span>
+                                        </span>
                                     </button>
                                 </li>
                             );
                         })}
                     </ul>
+                </div>
+                <button
+                    type="button"
+                    className="question-secondary"
+                    onClick={() => void vm.handleRefreshAnalysis()}
+                    disabled={!allUniqueQuestions.length}
+                >
+                    <RotateCcw width={20} height={20} strokeWidth={1.8} aria-hidden />
+                    <span>重新嘗試 AI 整理</span>
+                </button>
+            </section>
+        );
+    }
+
+    if (!analysisResult) return null;
+
+    const summary = plain(analysisResult.summary || '');
+    const categories = (analysisResult.categories || []).slice(0, 5);
+    const recommendations = (analysisResult.recommendedQuestions || []).slice(0, 5);
+
+    return (
+        <section aria-label="AI 覆診問題整理" className="question-summary">
+            <div className="question-summary-header">
+                <h2 className="hm-cardtitle">AI 覆診問題整理</h2>
+                <button
+                    type="button"
+                    className="question-summary-fold-btn"
+                    aria-expanded={expanded}
+                    aria-controls="question-summary-content"
+                    onClick={() => setExpanded((v) => !v)}
+                >
+                    <span>{expanded ? '收起' : '展開'}</span>
+                    <ChevronDown width={18} height={18} className={expanded ? 'is-rotated' : undefined} aria-hidden />
+                </button>
+            </div>
+
+            {summary && <p className="hm-body">{summary}</p>}
+
+            <div id="question-summary-content" className="question-summary-body" hidden={!expanded}>
+                {categories.length > 0 && (
+                    <div className="question-summary-block">
+                        <h3 className="question-summary-subhead">關注主題總結（{categories.length} 項）</h3>
+                        <ul className="question-theme-list">
+                            {categories.map((c, i) => (
+                                <li key={`${c.categoryName}-${i}`} className="question-theme-item">
+                                    <div className="question-theme-title-row">
+                                        <strong>{c.categoryName}</strong>
+                                        {c.frequency && <span className="question-theme-freq">· {c.frequency}</span>}
+                                    </div>
+                                    <p>{c.description}</p>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                )}
+
+                {recommendations.length > 0 && (
+                    <div className="question-summary-block">
+                        <h3 className="question-summary-subhead">精選問診建議（勾選加入「覆診問題清單」）</h3>
+                        <ul className="question-ai-pick-list">
+                            {recommendations.map((r, i) => {
+                                const qText = plain(r.question);
+                                const picked = nextClinicQuestions.some((n) => n.trim() === qText);
+                                return (
+                                    <li key={`${qText}-${i}`}>
+                                        <button
+                                            type="button"
+                                            role="checkbox"
+                                            aria-checked={picked}
+                                            className={`question-ai-pick-item${picked ? ' is-checked' : ''}`}
+                                            onClick={() => vm.toggleNextClinicQuestion(qText)}
+                                        >
+                                            <span className="question-checkbox-box" aria-hidden>
+                                                {picked && <Check size={16} strokeWidth={2.5} />}
+                                            </span>
+                                            <span className="question-ai-pick-body">
+                                                {r.categoryTag && (
+                                                    <span className="question-ai-pick-tag">{r.categoryTag}</span>
+                                                )}
+                                                <span className="question-ai-pick-text">{qText}</span>
+                                                <span className="question-ai-pick-state">
+                                                    {picked ? '已加入「覆診問題清單」' : '點擊勾選加入「覆診問題清單」'}
+                                                </span>
+                                            </span>
+                                        </button>
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                    </div>
                 )}
             </div>
-            <p className="t-support mt-3 text-ink-soft" role="status">
-                {tagCount ? `${tagCount} 題建議本次討論，由你決定是否加入。` : '暫時沒有其他選題建議。'}
-            </p>
-            {tagCount > 0 && (
-                <button type="button" className="question-ai-toggle question-ai-suggestions" onClick={onShowTags}>
-                    查看建議
-                </button>
-            )}
         </section>
     );
 }

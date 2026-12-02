@@ -3,7 +3,7 @@ import {Droplet, Plus} from 'lucide-react';
 import {Toast} from '../../components/ui';
 import type {HomeViewModel} from './useHomeViewModel';
 import {toRxGlucose} from '../GlucoseView/data/records';
-import {slotLabelFor} from '../GlucoseView/data/constants';
+import {glucoseStatus, slotLabelFor, STATUS_TEXT} from '../GlucoseView/data/constants';
 
 const loadEntry = () => import('../GlucoseView/HomeGlucoseEntry');
 const HomeGlucoseEntry = lazy(loadEntry);
@@ -11,22 +11,17 @@ const HomeGlucoseEntry = lazy(loadEntry);
 const pad = (n: number) => String(n).padStart(2, '0');
 const dayKey = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
 
-/** Reference recentGlucoseSummary: the last 7 readings (oldest first), bars up to 24px. */
-function recentGlucoseSummary(records: HomeViewModel['glucoseRecords']) {
-    const readings = records
+function latestReading(records: HomeViewModel['glucoseRecords']) {
+    return records
         .map(toRxGlucose)
         .filter((r) => r.value > 0)
-        .sort((a, b) => b.timestamp - a.timestamp)
-        .slice(0, 7)
-        .reverse();
-    const peak = Math.max(1, ...readings.map((r) => r.value));
-    return {latest: readings.at(-1), bars: readings.map((r) => ({...r, height: (24 * r.value) / peak}))};
+        .sort((a, b) => b.timestamp - a.timestamp)[0];
 }
 
 export function LatestGlucoseCard({vm}: {vm: HomeViewModel}) {
     const {glucoseRecords, setGlucoseRecords, isLargeFont} = vm;
-    const glucose = recentGlucoseSummary(glucoseRecords);
-    const latest = glucose.latest;
+    const latest = latestReading(glucoseRecords);
+    const status = latest ? glucoseStatus(latest.value, latest.timeType) : null;
     const now = new Date();
     const measured = latest ? new Date(latest.timestamp) : null;
     const date = measured && (dayKey(measured) === dayKey(now) ? '今天' : `${measured.getMonth() + 1}/${measured.getDate()}`);
@@ -62,37 +57,35 @@ export function LatestGlucoseCard({vm}: {vm: HomeViewModel}) {
                     <Droplet size={20} strokeWidth={1.8} aria-hidden />
                 </span>
                 最新血糖
+                {status && (
+                    <span className="home-glucose-status" data-status={status}>
+                        {STATUS_TEXT[status]}
+                    </span>
+                )}
             </h2>
-            <p className="home-summary-value">
-                <span>{latest ? latest.value.toFixed(1) : '—'}</span>
-                {latest && <small>mmol/L</small>}
-            </p>
-            <p className="home-summary-hint">
-                {latest ? `${date} ${time} · ${slotLabelFor(latest.timeType, latest.mealTag)}` : '尚未有血糖紀錄'}
-            </p>
-            {latest && (
-                <div
-                    className="home-glucose-bars"
-                    role="img"
-                    aria-label={`最近${glucose.bars.length}筆血糖：${glucose.bars.map((r) => r.value).join('、')} mmol/L`}
-                >
-                    {glucose.bars.map((r, i) => (
-                        <span key={r.id} data-latest={i === glucose.bars.length - 1} style={{height: r.height}} title={`${r.value} mmol/L`} />
-                    ))}
+            <div className="home-glucose-body">
+                <div className="home-glucose-reading">
+                    <p className="home-summary-value">
+                        <span>{latest ? latest.value.toFixed(1) : '—'}</span>
+                        {latest && <small>mmol/L</small>}
+                    </p>
+                    <p className="home-summary-hint">
+                        {latest ? `${date} ${time} · ${slotLabelFor(latest.timeType, latest.mealTag)}` : '尚未有血糖紀錄'}
+                    </p>
                 </div>
-            )}
-            <button
-                type="button"
-                className="home-summary-action"
-                data-verify="home-record-bg"
-                onClick={() => {
-                    setEntryKey((k) => k + 1);
-                    setEntryOpen(true);
-                }}
-            >
-                <Plus size={16} aria-hidden />
-                記錄血糖
-            </button>
+                <button
+                    type="button"
+                    className="home-summary-action"
+                    data-verify="home-record-bg"
+                    onClick={() => {
+                        setEntryKey((k) => k + 1);
+                        setEntryOpen(true);
+                    }}
+                >
+                    <Plus size={16} aria-hidden />
+                    <span>記錄血糖</span>
+                </button>
+            </div>
             {setGlucoseRecords && (warm || entryOpen || entryKey > 0) && (
                 <Suspense fallback={null}>
                     <HomeGlucoseEntry

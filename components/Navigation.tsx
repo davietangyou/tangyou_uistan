@@ -25,7 +25,7 @@ const NAV_ITEMS: ReadonlyArray<{v: View; icon: LucideIcon; l: string}> = [
     {v: View.Glucose, icon: Droplet, l: '紀錄'},
     {v: View.Consult, icon: MessageSquare, l: '問 AI'},
     {v: View.SavedQuestions, icon: List, l: '問題'},
-    {v: View.Me, icon: UserRound, l: '我的'},
+    {v: View.Me, icon: UserRound, l: '我的資料'},
 ];
 
 function returnToRest(v: View) {

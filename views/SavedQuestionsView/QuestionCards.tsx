@@ -1,6 +1,5 @@
-/** 參考 app 的問題卡、可左右滑動的問題組與段落標題（只負責版面）。 */
-import React, { useEffect, useRef, useState } from 'react';
-import { MoveHorizontal, Plus } from 'lucide-react';
+/** 問題頁段落標題與直式清單問題卡（「覆診問題清單」與「其他已儲存問題」）。 */
+import { Plus } from 'lucide-react';
 
 export function QuestionSectionHeading({ title, count }: { title: string; count: number }) {
     return (
@@ -11,94 +10,84 @@ export function QuestionSectionHeading({ title, count }: { title: string; count:
     );
 }
 
-export function QuestionCarousel({ id, label, children, focusFirstTagged }: {
-    id: string;
-    label: string;
-    children: React.ReactNode[];
-    focusFirstTagged?: boolean;
+/** 「覆診問題清單」直式清單卡：編號＋題目＋編輯／移出（刪除已移入編輯頁，減少日常誤觸）。 */
+export function ClinicQuestionCard({
+    index,
+    question,
+    onEdit,
+    onMoveOut,
+}: {
+    index: number;
+    question: string;
+    onEdit: () => void;
+    onMoveOut: () => void;
 }) {
-    const [index, setIndex] = useState(0);
-    const ref = useRef<HTMLDivElement>(null);
-    const total = children.length;
-    const multiple = total > 1;
-    useEffect(() => {
-        if (!focusFirstTagged) return;
-        const node = ref.current?.querySelector<HTMLElement>('[data-tagged]');
-        if (!node || !ref.current) return;
-        ref.current.scrollTo({ left: node.offsetLeft - ref.current.children[0].getBoundingClientRect().left + ref.current.getBoundingClientRect().left, behavior: 'smooth' });
-        node.scrollIntoView({ block: 'nearest', inline: 'start', behavior: 'smooth' });
-        node.focus({ preventScroll: true });
-    }, [focusFirstTagged]);
-    const shown = Math.min(index + 1, total);
     return (
-        <div className="question-carousel-section">
-            {multiple && (
-                <div className="question-carousel-meta">
-                    <p id={`${id}-hint`} className="question-swipe-hint">
-                        <MoveHorizontal size={18} aria-hidden />
-                        左右滑動，查看更多問題
-                    </p>
-                    <p className="question-carousel-count" aria-label={`第${shown}張，共${total}張`}>
-                        {shown} / {total}
-                    </p>
-                </div>
-            )}
-            <div
-                ref={ref}
-                id={id}
-                className="question-carousel"
-                data-multiple={multiple}
-                role="region"
-                aria-label={label}
-                aria-describedby={multiple ? `${id}-hint` : undefined}
-                tabIndex={0}
-                onScroll={(event) => {
-                    const node = event.currentTarget;
-                    const first = node.children[0] as HTMLElement | undefined;
-                    const second = node.children[1] as HTMLElement | undefined;
-                    if (first && second) setIndex(Math.round(node.scrollLeft / (second.offsetLeft - first.offsetLeft)));
-                }}
-            >
-                {children}
+        <li className="question-unified-card question-clinic-item" data-selected="true">
+            <div className="question-clinic-item-row">
+                <span className="question-item-num" aria-hidden>{index + 1}</span>
+                <p className="hm-body">{question}</p>
             </div>
-        </div>
+            <div className="question-clinic-actions">
+                <button
+                    type="button"
+                    onClick={onEdit}
+                    className="question-card-action"
+                    data-verify="q-edit"
+                    data-verify-id={String(index)}
+                >
+                    <span>編輯</span>
+                </button>
+                <button
+                    type="button"
+                    onClick={onMoveOut}
+                    className="question-card-action question-move"
+                    data-verify="q-move-out"
+                    data-verify-id={String(index)}
+                >
+                    <span>移出</span>
+                </button>
+            </div>
+        </li>
     );
 }
 
-export function QuestionCard({ question, selected = false, categoryTag, verifyId, onMove, onEdit, onDelete }: {
+/** 「其他已儲存問題」展開清單卡：題目＋加入覆診問題清單／編輯（刪除已移入編輯頁）。 */
+export function OtherQuestionCard({
+    question,
+    verifyId,
+    onAddToClinic,
+    onEdit,
+}: {
     question: string;
-    selected?: boolean;
-    categoryTag?: string;
-    verifyId?: string;
-    onMove: () => void;
-    onEdit?: () => void;
-    onDelete?: () => void;
+    verifyId: string;
+    onAddToClinic: () => void;
+    onEdit: () => void;
 }) {
     return (
-        <div className="question-unified-card" data-selected={selected}>
-            {categoryTag && (
-                <div className="question-recommendation">
-                    <span>建議本次討論</span>
-                    <span>{categoryTag}</span>
-                </div>
-            )}
+        <li className="question-unified-card question-other-item">
             <p className="hm-body">{question}</p>
-            <div className="question-card-actions" data-selected={selected}>
-                <button type="button" onClick={onMove} className="question-card-action question-move" data-verify={selected ? 'q-move-out' : 'q-move-in'} data-verify-id={verifyId}>
-                    {!selected && <Plus width={18} height={18} strokeWidth={2} aria-hidden />}
-                    <span>{selected ? '移出本次覆診' : '加入本次覆診'}</span>
+            <div className="question-other-actions">
+                <button
+                    type="button"
+                    onClick={onAddToClinic}
+                    className="question-card-action question-move"
+                    data-verify="q-move-in"
+                    data-verify-id={verifyId}
+                >
+                    <Plus width={18} height={18} strokeWidth={2} aria-hidden />
+                    <span>加入覆診問題清單</span>
                 </button>
-                {onEdit && (
-                    <button type="button" onClick={onEdit} className="question-card-action" data-verify="q-edit" data-verify-id={verifyId}>
-                        <span>編輯</span>
-                    </button>
-                )}
-                {onDelete && (
-                    <button type="button" onClick={onDelete} className="question-card-action question-delete" data-verify="q-delete" data-verify-id={verifyId}>
-                        刪除
-                    </button>
-                )}
+                <button
+                    type="button"
+                    onClick={onEdit}
+                    className="question-card-action"
+                    data-verify="q-edit"
+                    data-verify-id={verifyId}
+                >
+                    <span>編輯</span>
+                </button>
             </div>
-        </div>
+        </li>
     );
 }

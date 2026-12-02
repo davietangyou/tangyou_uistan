@@ -72,19 +72,19 @@ export function RangeTrendChart({
             resize?.disconnect();
         };
     }, [refined, compact, overview]);
-    const H = refined ? (overview ? 152 : compact ? 210 : 270) * fontScale : 214;
+    const H = refined ? (overview ? 108 : compact ? 164 : 240) * fontScale : 196;
     const PAD = refined
         ? compact
             ? {
-                  top: (overview ? 11.88 : 18) * fontScale,
+                  top: (overview ? 8 : 14) * fontScale,
                   right: (overview ? 46 : 38) * fontScale,
-                  bottom: (overview ? 45.08 : 48) * fontScale,
+                  bottom: (overview ? 30 : 40) * fontScale,
                   left: Math.max(42, ...yTicks.map((tick) => formatY(tick).length * 9 + 8)) * fontScale,
               }
             : {
-                  top: 20 * fontScale,
+                  top: 16 * fontScale,
                   right: 16,
-                  bottom: 40 * fontScale,
+                  bottom: 36 * fontScale,
                   left: 58 * fontScale,
               }
         : {
@@ -202,7 +202,7 @@ export function RangeTrendChart({
                 return (
                     <text key={ts}
                         x={refined && compact ? x - (singleOverview ? 0 : lastOverview ? 3 : 12) * fontScale : x}
-                        y={refined && compact ? H - (overview ? 12.06 : 7) * fontScale : H - 12}
+                        y={refined && compact ? H - (overview ? 8 : 7) * fontScale : H - 12}
                         textAnchor={anchor}
                         fontSize={refined ? (compact ? 16 : 18) * fontScale : 11}
                         fill="var(--chart-label, var(--color-text-muted))"

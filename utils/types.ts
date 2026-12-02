@@ -217,7 +217,7 @@ export interface ChatSafety {
     triggered: boolean;
     blockLLM: boolean;
     severity: 'NONE' | 'CAUTION' | 'URGENT' | 'EMERGENCY';
-    category?: 'acute_hypoglycemia' | 'dka_hhs' | 'foot_wound' | 'mental_health' | 'high_risk_unwell';
+    category?: 'acute_hypoglycemia' | 'cardio_stroke' | 'dka_hhs' | 'foot_wound' | 'mental_health' | 'high_risk_unwell';
     title?: string;
     message?: string;
     replyMessage?: string;

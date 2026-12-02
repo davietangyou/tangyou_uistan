@@ -19,10 +19,12 @@ export function ChatPanel({vm}: {vm: ConsultViewModel}) {
     const {chatLoading, chatMessages} = vm;
     const panelRef = useChatAnchor(chatMessages, chatLoading);
 
+    const isWelcomeOnly = chatMessages.length <= 1 && !chatLoading;
+
     return (
-            <div ref={panelRef} className="ds-consult-panel">
+            <div ref={panelRef} className={`ds-consult-panel${isWelcomeOnly ? ' is-welcome' : ''}`}>
                 {/* 歡迎與對話歷史 */}
-                <div className="ds-consult-thread" data-verify="chat-thread">
+                <div className={`ds-consult-thread${isWelcomeOnly ? ' is-welcome' : ''}`} data-verify="chat-thread">
                     {chatMessages.map((msg, index) => {
                         const isUser = msg.role === 'user';
                         // The welcome bubble stays in the thread (locked copy / isWelcome
@@ -38,16 +40,16 @@ export function ChatPanel({vm}: {vm: ConsultViewModel}) {
 
                         return (
                             <div key={msg.id || index} className={`ds-consult-msg ${isUser ? 'is-user' : 'is-ai'}`}>
-                                <div className="ds-consult-sender t-caption">
-                                    {isUser ? (
+                                {isUser ? (
+                                    <div className="ds-consult-sender ds-sr-only">
                                         <span>您</span>
-                                    ) : (
-                                        <>
-                                            <span className="ds-consult-sender-mark"><Icon name="askAi" size={14} /></span>
-                                            <span>AI小助手</span>
-                                        </>
-                                    )}
-                                </div>
+                                    </div>
+                                ) : (
+                                    <div className="ds-consult-sender t-caption">
+                                        <span className="ds-consult-sender-mark"><Icon name="askAi" size={12} /></span>
+                                        <span>AI小助手</span>
+                                    </div>
+                                )}
 
                                 {/* 對話氣泡 / 訊息卡片 */}
                                 {isUser ? (
@@ -245,62 +247,11 @@ function AnswerSummary({vm, msg}: {vm: ConsultViewModel; msg: ChatMessage}) {
     const {renderBulletPoints} = vm;
     return (
         <>
-            {/* 2. 結構化重點對比卡片 (直接展示，不隱藏於摺疊區) */}
-            {(() => {
-                const comparisonItems = msg.detailedVersion?.optionComparison?.length
-                    ? msg.detailedVersion.optionComparison
-                    : (msg.optionsComparison || []);
-                if (msg.activeNode === 3 || msg.activeNode === 1 || msg.safety?.blockLLM || comparisonItems.length === 0) {
-                    return null;
-                }
-                const isKnowledgeComparison = msg.comparisonKind === 'knowledge';
-                return (
-                    <div className="ds-consult-sec ds-consult-compare">
-                        <p className="ds-consult-sec-title t-label">
-                            <Icon name="compare" />
-                            <span>
-                                {isKnowledgeComparison
-                                    ? '重點對比一覽'
-                                    : '治療方案利弊考量（供覆診與醫生商討）'}
-                            </span>
-                        </p>
-                        <div className="ds-consult-compare-list">
-                            {comparisonItems.map((opt: ChatOptionComparison, optIdx: number) => (
-                                <div key={optIdx} className="ds-consult-compare-item">
-                                    <div className="ds-consult-compare-name">
-                                        <span className="ds-consult-num t-caption">
-                                            {optIdx + 1}
-                                        </span>
-                                        <span className="t-label">
-                                            {opt.option}
-                                        </span>
-                                    </div>
-                                    <div className="ds-consult-compare-cols">
-                                        <div className="ds-consult-pros">
-                                            <p className="t-body-strong">
-                                                {isKnowledgeComparison ? '👍 主要優勢／特點' : '👍 優勢效益 (Pros)'}
-                                            </p>
-                                            {renderBulletPoints(opt.pros, true)}
-                                        </div>
-                                        <div className="ds-consult-cons">
-                                            <p className="t-body-strong">
-                                                {isKnowledgeComparison ? '⚠️ 注意事項／限制' : '⚠️ 顧慮隱憂 (Cons)'}
-                                            </p>
-                                            {renderBulletPoints(opt.cons, false)}
-                                        </div>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                );
-            })()}
-
-            {/* 3. 重點速覽 (Key Takeaways / Brief Version) - 簡潔緊湊的綠色重點列表 */}
+            {/* 2. 重點速覽 (Key Takeaways / Brief Version) - 優先呈現核心重點，減少下拉距離 */}
             {msg.activeNode !== 3 && msg.activeNode !== 1 && !msg.safety?.blockLLM && msg.briefVersion?.takeHomeMessages && msg.briefVersion.takeHomeMessages.length > 0 && (
                 <div className="ds-consult-sec ds-consult-brief">
                     <h4 className="ds-consult-sec-title t-label">
-                        <Icon name="insight" />
+                        <Icon name="insight" size={18} />
                         <span>重點速覽</span>
                     </h4>
 
@@ -330,6 +281,57 @@ function AnswerSummary({vm, msg}: {vm: ConsultViewModel; msg: ChatMessage}) {
                     </ul>
                 </div>
             )}
+
+            {/* 3. 結構化重點對比卡片 (直接展示，緊湊排版減少捲動) */}
+            {(() => {
+                const comparisonItems = msg.detailedVersion?.optionComparison?.length
+                    ? msg.detailedVersion.optionComparison
+                    : (msg.optionsComparison || []);
+                if (msg.activeNode === 3 || msg.activeNode === 1 || msg.safety?.blockLLM || comparisonItems.length === 0) {
+                    return null;
+                }
+                const isKnowledgeComparison = msg.comparisonKind === 'knowledge';
+                return (
+                    <div className="ds-consult-sec ds-consult-compare">
+                        <p className="ds-consult-sec-title t-label">
+                            <Icon name="compare" size={18} />
+                            <span>
+                                {isKnowledgeComparison
+                                    ? '重點對比一覽'
+                                    : '方案利弊考量（覆診參考）'}
+                            </span>
+                        </p>
+                        <div className="ds-consult-compare-list">
+                            {comparisonItems.map((opt: ChatOptionComparison, optIdx: number) => (
+                                <div key={optIdx} className="ds-consult-compare-item">
+                                    <div className="ds-consult-compare-name">
+                                        <span className="ds-consult-num t-caption">
+                                            {optIdx + 1}
+                                        </span>
+                                        <span className="t-label">
+                                            {opt.option}
+                                        </span>
+                                    </div>
+                                    <div className="ds-consult-compare-cols">
+                                        <div className="ds-consult-pros">
+                                            <p className="t-body-strong">
+                                                {isKnowledgeComparison ? '👍 主要優勢／特點' : '👍 優勢效益'}
+                                            </p>
+                                            {renderBulletPoints(opt.pros, true)}
+                                        </div>
+                                        <div className="ds-consult-cons">
+                                            <p className="t-body-strong">
+                                                {isKnowledgeComparison ? '⚠️ 注意事項／限制' : '⚠️ 顧慮隱憂'}
+                                            </p>
+                                            {renderBulletPoints(opt.cons, false)}
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                );
+            })()}
         </>
     );
 }

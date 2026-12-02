@@ -2,7 +2,7 @@
 import { useEffect, useId, useState } from 'react';
 import { calculateBmi } from '../../domain/bmi';
 import { GENDER_OPTIONS } from '../../domain/options';
-import { getBmiEvaluation } from '../../utils/constants';
+import { BMI_ELDERLY_NOTE, BMI_REFERENCE_SOURCE, getBmiEvaluation } from '../../utils/constants';
 import { EditorShell, type EditorIntent } from './EditorShell';
 import { ChoiceRows, Field, FormSectionCard, TextInput } from './controls';
 import type { EditorProps } from './types';
@@ -89,17 +89,15 @@ export function BasicInfoEditor({ profile, onBack, onSave }: EditorProps) {
             <div className="profile-bmi">
                 <div className="hm-body text-ink-soft">BMI 體重指數</div>
                 {evaluation ? (
-                    <>
-                        <div className="profile-bmi-result">
-                            <span className="profile-bmi-number tnum">{bmi}</span>
-                            <span className="profile-bmi-status">{evaluation.category}</span>
-                        </div>
-                        <div className="t-support text-ink-soft" style={{ marginTop: 6 }}>{evaluation.description}</div>
-                    </>
+                    <div className="profile-bmi-result">
+                        <span className="profile-bmi-number tnum">{bmi}</span>
+                        <span className="profile-bmi-status">{evaluation.category}</span>
+                    </div>
                 ) : (
                     <div className="t-support text-ink-muted">填入身高體重後自動計算</div>
                 )}
-                {Number(age) >= 65 && <div className="t-support text-ink-soft">已採用長者參考範圍</div>}
+                <p className="profile-bmi-source">{BMI_REFERENCE_SOURCE}</p>
+                {Number(age) >= 65 && <p className="profile-bmi-elderly-note">{BMI_ELDERLY_NOTE}</p>}
             </div>
         </EditorShell>
     );

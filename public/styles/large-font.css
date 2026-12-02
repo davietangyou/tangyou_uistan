@@ -4,6 +4,6 @@
    tracking near zero and lets size, not air, carry legibility); type sizes switch
    through the --t-* tokens further down. */
 .large-font {
-    letter-spacing: 0.01em !important;
-    line-height: 1.55 !important;
+  letter-spacing: 0.01em !important;
+  line-height: 1.55 !important;
 }

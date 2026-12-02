@@ -286,7 +286,7 @@ export const Layout: React.FC<LayoutProps> = ({children, isLargeFont, setIsLarge
             <div className={`ds-shell-column min-h-screen flex flex-col ${isLargeFont ? 'large-font' : ''}`}>
                 <header ref={headerRef} className={`ds-root ds-shell-header${isHome || isOnboarding ? ' ds-shell-header-home ds-shell-header-absorbed' : ''}${isRecords || isRefPage || isConsult ? ' ds-shell-header-absorbed' : ''}${isCompact && !isOnboarding ? ' ds-shell-header-compact' : ''}`}>
                     <div className="ds-shell-brand">
-                        {isHome && <p className="ds-shell-eyebrow">DiaGuide HK</p>}
+                        {isHome && <p className="ds-shell-eyebrow">糖友導航 · DiaGuide HK</p>}
                         <h1 className={`ds-shell-title ${isHome ? 'ds-sr-only' : ''}`}>糖友導航</h1>
                     </div>
                     {setIsLargeFont && !isHome && !isOnboarding && !isRecords && !isRefPage && !isConsult && (

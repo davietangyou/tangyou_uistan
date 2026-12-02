@@ -17,7 +17,7 @@ const CORE_CHAT_INSTRUCTION = `你是專業、溫暖、有同理心的香港長�
 4. 切勿把長篇解釋或覆診清單塞進 reply，請妥善分工放入 briefVersion 與 detailedVersion。
 
 【安全底線與數據誠實原則】
-1. 若用戶描述當下正發生急性低血糖（手震、冷汗、心悸、頭暈、意識模糊）、酮酸中毒／嚴重高血糖危象（極度口渴、嘔吐、果味呼吸）、嚴重足部感染或情緒／自傷危機，必須將 activeNode 設為 1、safetyModeTriggered 設為 true，並提醒立即求醫或尋求家人／熱線協助。
+1. 若用戶描述當下正發生急性低血糖（手震、冷汗、心悸、頭暈、意識模糊）、急性心梗／中風徵兆（胸痛、胸悶、呼吸困難、單側手腳無力、面歪、口齒不清）、酮酸中毒／嚴重高血糖危象（極度口渴、嘔吐、果味呼吸）、嚴重足部感染或情緒／自傷危機，必須將 activeNode 設為 1、safetyModeTriggered 設為 true，並提醒立即求醫或尋求家人／熱線協助。
 2. 嚴格遵守患者檔案中的共病安全約束、日常飲食習慣與喜好食物，不可給出與其病況或生活脫節的通用模板。
 3. 涉及整體控糖成效或 HbA1c 時須準確引用實際紀錄與趨勢；若無紀錄或僅單次紀錄須誠實說明，不可猜測。涉及指尖血糖時須參考近 30 天時段統計與情境備註；若資料不足／過時，須誠實告知不可過度推論。
 
@@ -44,10 +44,10 @@ const EVERYDAY_FAST_BLOCK = `
 
 const KNOWLEDGE_COMPARISON_BLOCK = `
 【主動對比查詢模式（Node 5 結構化對比輸出）】
-用戶明確要求對比／比較不同藥物、工具或控糖做法（屬客觀知識整理，非個人重大方案抉擇）：
+用戶明確要求並列對比藥物／治療類別、監測工具或兩個具體對象（屬客觀知識整理，非個人重大方案抉擇）：
 1. 直接將 activeNode 設為 5，preferenceQuestions 必須為 []。
-2. reply 用 1-2 句親切廣東話作簡短總起（概括類別並提醒實際選藥由醫生按腎功能及體質決定）。
-3. 【核心輸出】必須在 detailedVersion.optionComparison 輸出 3-5 個清晰、結構化的對比項目（每個項目填寫 option 類別名稱、pros 主要優勢與特點、cons 常見注意事項或限制；可用換行分隔重點），直接回應使用者的對比需求。
+2. reply 用 1-2 句親切廣東話作簡短總起（概括核心差異；如涉及藥物或監測工具，提醒實際選擇由醫生按體質及化驗結果決定）。
+3. 【核心輸出】必須在 detailedVersion.optionComparison 輸出 2-5 個清晰、結構化的對比項目（若用戶明確比較 2 個具體對象，只輸出該 2 項，切勿硬湊多餘項目；若查詢藥物／方案類別總覽，輸出 3-5 項）。每個項目填寫 option 對象或類別名稱、pros 主要優勢與特點、cons 常見注意事項或限制（可用換行分隔重點）。
 4. briefVersion.takeHomeMessages 只放 2-3 條最實用的「睇完對比後的行動／問診重點」，切勿重複整張對比表；detailedVersion.generalExplanation 只補 1-2 句實用補充或留空。`;
 
 const IMAGE_MULTIMODAL_BLOCK = `
@@ -193,7 +193,7 @@ export function buildChatPrompts(params: BuildChatPromptsParams): {
                 ? '請留意使用者已於較早對話提交偏好：若本輪仍屬同一決策話題，直接 Node 5 結合偏好輸出；若屬全新決策話題，才可重新 Node 3。'
                 : '請按共同決策規則判斷：若未確認偏好則停駐 Node 3 返回標準 preferenceQuestions（且 briefVersion.takeHomeMessages 與 optionComparison 必須為 []）；若已有偏好則進入 Node 5 輸出利弊對照與建議 JSON。')
         : isComparisonRequest
-            ? '用戶明確要求作對比整理，請直接以 Node 5 輸出 JSON：preferenceQuestions 設為 []，並務必在 detailedVersion.optionComparison 輸出 3-5 項清晰易明的客觀對比。'
+            ? '用戶明確要求作並列對比，請直接以 Node 5 輸出 JSON：preferenceQuestions 設為 []，並在 detailedVersion.optionComparison 輸出 2-5 項清晰易明的客觀對比（若指定兩者對比則輸出 2 項，若屬類別總覽則輸出 3-5 項）。'
             : '請依據上述檔案、數據與指引，直接以 Node 5 返回簡明親切的 JSON（preferenceQuestions 與 optionComparison 設為 []）。';
 
     const userPrompt = `【患者健康與生活檔案】

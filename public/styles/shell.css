@@ -5,262 +5,287 @@
    ============================================================================= */
 
 :root {
-    --shell-gap: 12px;
-    /* Reference BottomNav: 8px / 18px / max(24px, safe area) around a 6px-padded
-       capsule of 72px tabs, 2px apart, in both type sizes. */
-    --shell-nav-offset: max(24px, env(safe-area-inset-bottom, 0px));
-    --shell-tab-h: 72px;
-    --shell-nav-pad: 6px;
-    --shell-nav-h: calc(var(--shell-tab-h) + var(--shell-nav-pad) * 2);
-    --shell-tab-font: 16px;
-    --shell-mic: 60px;
-    --shell-column: 512px; /* px, not rem: the 記錄 tab raises the root size in large type (reference) */
-    /* R2-7: the voice button's height only where it shows (--ds-mic-on, below). */
-    --shell-clearance: calc(var(--shell-nav-offset) + var(--shell-nav-h) + var(--shell-gap) + var(--ds-mic-on, 1) * var(--shell-mic) + 16px);
+  --shell-gap: 8px;
+  /* Compact bottom nav around a 4px-padded capsule of 56px tabs, 2px apart,
+       preserving >=48px normal and >=56px large-font touch targets. */
+  --shell-nav-offset: max(10px, env(safe-area-inset-bottom, 0px));
+  --shell-tab-h: 56px;
+  --shell-nav-pad: 4px;
+  --shell-nav-h: calc(var(--shell-tab-h) + var(--shell-nav-pad) * 2);
+  --shell-tab-font: 14px;
+  --shell-tab-tracking: -0.02em;
+  --shell-mic: 56px;
+  --shell-column: 512px; /* px, not rem: the 記錄 tab raises the root size in large type (reference) */
+  /* R2-7: the voice button's height only where it shows (--ds-mic-on, below). */
+  --shell-clearance: calc(
+    var(--shell-nav-offset) + var(--shell-nav-h) + var(--shell-gap) +
+      var(--ds-mic-on, 1) * var(--shell-mic) + 4px
+  );
 }
 
 .large-font {
-    --shell-tab-h: 72px;
-    /* S5: two-character labels (首頁/紀錄/問 AI/問題/我的, as 被仿侧) — the
-       large size can now be a true 19px. */
-    --shell-tab-font: 19px;
+  --shell-tab-h: 56px;
+  /* 五格導覽含四字「我的資料」：大字體模式取 16px 搭配微收字距，維持單行不換行。 */
+  --shell-tab-font: 16px;
+  --shell-tab-tracking: -0.025em;
+}
+
+@media (max-width: 390px) {
+  .large-font {
+    --shell-tab-font: 15px;
+    --shell-tab-tracking: -0.03em;
+  }
 }
 
 @media (max-width: 359px) {
-    .large-font {
-        --shell-tab-font: 17px;
-    }
+  :root {
+    --shell-tab-font: 13px;
+    --shell-tab-tracking: -0.03em;
+  }
+  .large-font {
+    --shell-tab-font: 14px;
+    --shell-tab-tracking: -0.035em;
+  }
 }
 
 .ds-shell-canvas {
-    min-height: var(--device-vh, 100vh);
-    background: var(--c-canvas);
+  min-height: var(--device-vh, 100vh);
+  background: var(--c-canvas);
 }
 
 .ds-shell-column {
-    max-width: var(--shell-column);
-    margin: 0 auto;
+  max-width: var(--shell-column);
+  margin: 0 auto;
 }
 
 .ds-shell-main {
-    padding: 0 var(--ds-page-pad);
+  padding: 0 var(--ds-page-pad);
 }
 
 /* Header: one quiet row that scrolls away with the content. */
 .ds-shell-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--ds-target-gap);
-    padding: 12px var(--ds-page-pad) 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-target-gap);
+  padding: 12px var(--ds-page-pad) 8px;
 }
 
 .ds-shell-brand {
-    min-width: 0;
+  min-width: 0;
 }
 
 .ds-shell-eyebrow,
 .ds-shell-title {
-    margin: 0;
-    font-family: var(--ds-font);
-    font-size: var(--t-caption);
-    line-height: var(--t-caption-lh);
-    font-weight: 500;
-    letter-spacing: 0;
-    color: var(--c-ink-3);
+  margin: 0;
+  font-family: var(--ds-font);
+  font-size: var(--t-caption);
+  line-height: var(--t-caption-lh);
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--c-ink-3);
 }
 
 /* Home absorbs the brand row into its own greeting; keep the heading in the
    accessibility tree without taking a second row of chrome. */
 .ds-shell-header-absorbed {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .ds-shell-title {
-    color: var(--c-ink-2);
+  color: var(--c-ink-2);
 }
 
 /* Compact pages (home, 問題紀錄, 個人檔案): brand eyebrow, then the page's
    lead heading; the font toggle sits at the top right beside them (one row of
    chrome, not two). The lead heading reserves room for the toggle. */
 .ds-shell-header-compact {
-    position: relative;
-    display: block;
-    padding-bottom: 0;
+  position: relative;
+  display: block;
+  padding-bottom: 0;
 }
 
 /* No z-index: it must stay under sub-pages and sheets (they live in the page
    stage, which is its own stacking context). */
 .ds-shell-header-compact .ds-shell-font-toggle {
-    position: absolute;
-    top: 18px;
-    right: var(--ds-page-pad);
+  position: absolute;
+  top: 18px;
+  right: var(--ds-page-pad);
 }
 
 .ds-shell-column:has(.ds-shell-header-compact) .ds-page-lead {
-    margin-top: 2px;
-    padding-right: 128px;
+  margin-top: 2px;
+  padding-right: 128px;
 }
 
 .large-font.ds-shell-column:has(.ds-shell-header-compact) .ds-page-lead {
-    padding-right: 148px;
+  padding-right: 148px;
 }
 
 /* Font size toggle: a white capsule that names what it will do. */
 .ds-shell-font-toggle {
-    flex: 0 0 auto;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    min-height: var(--touch-min);
-    padding: 0 16px 0 12px;
-    border: 0;
-    border-radius: var(--ds-radius-pill);
-    background: var(--c-surface);
-    box-shadow: inset 0 0 0 var(--ds-stroke) var(--c-hairline);
-    color: var(--c-ink);
-    font-family: var(--ds-font);
-    font-size: var(--t-label);
-    font-weight: 600;
-    line-height: 1.2;
-    letter-spacing: 0;
-    white-space: nowrap;
-    --t-font: var(--t-label);
-    --t-weight: 600;
-    --t-lh: 1.2;
-    cursor: pointer;
-    touch-action: manipulation;
-    -webkit-tap-highlight-color: transparent;
-    transition: background-color var(--ds-duration) var(--ds-ease);
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--touch-min);
+  padding: 0 16px 0 12px;
+  border: 0;
+  border-radius: var(--ds-radius-pill);
+  background: var(--c-surface);
+  box-shadow: inset 0 0 0 var(--ds-stroke) var(--c-hairline);
+  color: var(--c-ink);
+  font-family: var(--ds-font);
+  font-size: var(--t-label);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0;
+  white-space: nowrap;
+  --t-font: var(--t-label);
+  --t-weight: 600;
+  --t-lh: 1.2;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--ds-duration) var(--ds-ease);
 }
 
 .ds-shell-font-toggle svg {
-    color: var(--c-ink-2);
+  color: var(--c-ink-2);
 }
 
 /* Bottom navigation: a floating white capsule; the charcoal slider is the
    only "you are here" in the app and glides between tabs. */
 .ds-shell-nav {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: var(--shell-nav-offset);
-    z-index: 40;
-    padding: 0 18px;
-    pointer-events: none;
-    transition: transform var(--ds-duration) var(--ds-ease-exit), opacity var(--ds-duration) var(--ds-ease-exit), visibility 0s linear var(--ds-duration);
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: var(--shell-nav-offset);
+  z-index: 40;
+  padding: 0 14px;
+  pointer-events: none;
+  transition:
+    transform var(--ds-duration) var(--ds-ease-exit),
+    opacity var(--ds-duration) var(--ds-ease-exit),
+    visibility 0s linear var(--ds-duration);
 }
 
 /* The ground continues under and around the capsule, so content never shows
    through below it (the nav is an object on the page, not a web footer). */
 .ds-shell-nav::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: -14px;
-    bottom: calc(var(--shell-nav-offset) * -1);
-    background: linear-gradient(to bottom, rgb(247 249 245 / 0%), var(--c-canvas) 18px);
-    pointer-events: none;
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -14px;
+  bottom: calc(var(--shell-nav-offset) * -1);
+  background: linear-gradient(
+    to bottom,
+    rgb(247 249 245 / 0%),
+    var(--c-canvas) 18px
+  );
+  pointer-events: none;
 }
 
 .ds-shell-nav-bar {
-    position: relative;
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 2px;
-    max-width: 520px;
-    margin: 0 auto;
-    padding: var(--shell-nav-pad);
-    border-radius: 26px;
-    background: var(--c-surface);
-    box-shadow: 0 3px 10px rgba(55, 53, 49, 0.05);
-    pointer-events: auto;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 2px;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: var(--shell-nav-pad);
+  border-radius: 22px;
+  background: var(--c-surface);
+  box-shadow: 0 3px 10px rgba(55, 53, 49, 0.05);
+  pointer-events: auto;
 }
 
 .ds-shell-nav-slider {
-    position: absolute;
-    top: var(--shell-nav-pad);
-    left: var(--shell-nav-pad);
-    width: calc((100% - var(--shell-nav-pad) * 2 - 8px) / 5);
-    height: var(--shell-tab-h);
-    border-radius: 20px;
-    background: var(--c-action);
-    transform: translateX(calc(var(--nav-index, 0) * (100% + 2px)));
-    /* D7: same clock as the reference's later override (200ms / ease-in),
+  position: absolute;
+  top: var(--shell-nav-pad);
+  left: var(--shell-nav-pad);
+  width: calc((100% - var(--shell-nav-pad) * 2 - 8px) / 5);
+  height: var(--shell-tab-h);
+  border-radius: 18px;
+  background: var(--c-action);
+  transform: translateX(calc(var(--nav-index, 0) * (100% + 2px)));
+  /* D7: same clock as the reference's later override (200ms / ease-in),
        not the leftover 280ms / .22,.7,.25,1 on its first rule. */
-    transition: transform var(--ds-duration) var(--ds-ease);
-    pointer-events: none;
+  transition: transform var(--ds-duration) var(--ds-ease);
+  pointer-events: none;
 }
 
 .ds-shell-nav-bar.is-idle .ds-shell-nav-slider {
-    opacity: 0;
+  opacity: 0;
 }
 
 .ds-shell-tab {
-    position: relative;
-    z-index: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 3px;
-    min-height: var(--shell-tab-h);
-    padding: 8px 2px;
-    border: 0;
-    border-radius: 20px;
-    background: transparent;
-    color: var(--c-ink-3);
-    font-family: "Noto Sans TC", var(--ds-font);
-    cursor: pointer;
-    touch-action: manipulation;
-    -webkit-tap-highlight-color: transparent;
-    --t-font: var(--shell-tab-font);
-    --t-weight: 500;
-    --t-lh: 1.2;
-    /* Reference: color .16s, then duration var(--motion-instant) = 120ms. */
-    transition: color var(--ds-duration-fast) var(--ds-ease);
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: var(--shell-tab-h);
+  padding: 4px 1px;
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+  color: var(--c-ink-3);
+  font-family: "Noto Sans TC", var(--ds-font);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  --t-font: var(--shell-tab-font);
+  --t-weight: 500;
+  --t-lh: 1.2;
+  /* Reference: color .16s, then duration var(--motion-instant) = 120ms. */
+  transition: color var(--ds-duration-fast) var(--ds-ease);
 }
 
 .large-font .ds-shell-tab.ds-control {
-    min-height: var(--shell-tab-h) !important;
+  min-height: var(--shell-tab-h) !important;
 }
 
 .ds-shell-tab-icon {
-    display: inline-flex;
+  display: inline-flex;
 }
 
 .ds-shell-tab-label {
-    display: block;
-    max-width: 100%;
-    font-size: var(--shell-tab-font);
-    line-height: 1.3;
-    font-weight: 500;
-    letter-spacing: 0;
-    white-space: nowrap;
+  display: block;
+  max-width: 100%;
+  font-size: var(--shell-tab-font);
+  line-height: 1.2;
+  font-weight: 500;
+  letter-spacing: var(--shell-tab-tracking, -0.02em);
+  white-space: nowrap;
 }
 
 /* The current tab also carries the charcoal itself once the slider has
    arrived (delayed, no fade), so its white label always has a real ground. */
 .ds-shell-tab[aria-current="page"] {
-    color: var(--c-on-action);
-    background: var(--c-action);
-    /* Colour follows the 120ms label clock; the charcoal fill still lands
+  color: var(--c-on-action);
+  background: var(--c-action);
+  /* Colour follows the 120ms label clock; the charcoal fill still lands
        on the same 200ms beat as the slider, so the white label has ground. */
-    transition: color var(--ds-duration-fast) var(--ds-ease), background-color 0s linear var(--ds-duration);
+  transition:
+    color var(--ds-duration-fast) var(--ds-ease),
+    background-color 0s linear var(--ds-duration);
 }
 
 .ds-shell-tab[aria-current="page"] .ds-shell-tab-label {
-    font-weight: 500;
+  font-weight: 500;
 }
 
 /* Sub-page open: the nav steps out of the way (one task, one way back).
@@ -270,25 +295,40 @@
    (ours used to start a 240ms slide only after the 200ms exit had finished). */
 html[data-subpages] .ds-shell-nav,
 html[data-keyboard] .ds-shell-nav,
-html:has(.ds-sheet-scrim:not(.ds-sheet-keep-nav):not(.is-leaving), .ds-consult-memo-backdrop) .ds-shell-nav {
-    transform: translateY(calc(100% + 24px));
-    opacity: 0;
-    visibility: hidden;
+html:has(
+    .ds-sheet-scrim:not(.ds-sheet-keep-nav):not(.is-leaving),
+    .ds-consult-memo-backdrop
+  )
+  .ds-shell-nav {
+  transform: translateY(calc(100% + 24px));
+  opacity: 0;
+  visibility: hidden;
 }
 
 /* Visibility is delayed only while hiding, so the slide/fade can play.
    A 0s visibility transition (the previous rule) hid the bar on the first
    frame and the move was invisible. Keyboard uses the IME-like curve. */
 .ds-shell-nav {
-    transition: transform var(--ds-duration-slow) var(--ds-ease), opacity var(--ds-duration-slow) var(--ds-ease), visibility 0s linear var(--ds-duration-slow);
+  transition:
+    transform var(--ds-duration-slow) var(--ds-ease),
+    opacity var(--ds-duration-slow) var(--ds-ease),
+    visibility 0s linear var(--ds-duration-slow);
 }
 html[data-keyboard] .ds-shell-nav {
-    transition-duration: var(--ds-kb-duration, 240ms), var(--ds-kb-duration, 240ms), 0s;
-    transition-timing-function: var(--ds-kb-ease, var(--ds-ease)), var(--ds-kb-ease, var(--ds-ease)), linear;
-    transition-delay: 0s, 0s, var(--ds-kb-duration, 240ms);
+  transition-duration:
+    var(--ds-kb-duration, 240ms), var(--ds-kb-duration, 240ms), 0s;
+  transition-timing-function:
+    var(--ds-kb-ease, var(--ds-ease)), var(--ds-kb-ease, var(--ds-ease)), linear;
+  transition-delay: 0s, 0s, var(--ds-kb-duration, 240ms);
 }
-html:not([data-subpages]):not([data-keyboard]):not(:has(.ds-sheet-scrim:not(.ds-sheet-keep-nav):not(.is-leaving), .ds-consult-memo-backdrop)) .ds-shell-nav {
-    transition-delay: 0s, 0s, 0s;
+html:not([data-subpages]):not([data-keyboard]):not(
+    :has(
+      .ds-sheet-scrim:not(.ds-sheet-keep-nav):not(.is-leaving),
+      .ds-consult-memo-backdrop
+    )
+  )
+  .ds-shell-nav {
+  transition-delay: 0s, 0s, 0s;
 }
 
 /* D3: a 我的 editor / page layer is full-screen in the reference (no tab bar). Ours lives in
@@ -296,49 +336,59 @@ html:not([data-subpages]):not([data-keyboard]):not(:has(.ds-sheet-scrim:not(.ds-
    sides of it. Hidden at once there (no slide). Phones in portrait and the desktop frame are
    unchanged: the layer covers the bar and fades in over it, as the reference does. */
 @media (pointer: coarse) and (min-width: 540px) {
-    html:has(.ds-profile-editor-layer:not(.ds-leave-ghost), .ds-ref-page-layer:not(.ds-leave-ghost)) .ds-shell-nav {
-        visibility: hidden;
-        transition: none;
-    }
+  html:has(
+      .ds-profile-editor-layer:not(.ds-leave-ghost),
+      .ds-ref-page-layer:not(.ds-leave-ghost)
+    )
+    .ds-shell-nav {
+    visibility: hidden;
+    transition: none;
+  }
 }
 
 /* Global voice button: white, light, always reachable; sits above the nav
    and drops to the nav's place while a sub-page hides the nav. */
 .ds-shell-mic {
-    position: fixed;
-    /* D3: 18px from the screen edge (reference floating voice: #root right − 60 − 12, then −6),
+  position: fixed;
+  /* D3: 18px from the screen edge (reference floating voice: #root right − 60 − 12, then −6),
        also in landscape / wide screens where the content column is narrower than the screen. */
-    right: 18px;
-    bottom: calc(var(--shell-nav-offset) + var(--shell-nav-h) + var(--shell-gap));
-    z-index: 60;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: var(--shell-mic);
-    height: var(--shell-mic);
-    padding: 0;
-    /* reference floating voice: sage disc, 3px white rim, soft drop shadow */
-    border: 3px solid #fff;
-    border-radius: 50%;
-    background: #dce8cc;
-    color: #2f312e;
-    box-shadow: 0 4px 18px rgba(35, 38, 31, 0.18);
-    cursor: pointer;
-    touch-action: none; /* draggable, as the reference */
-    user-select: none;
-    -webkit-user-select: none;
-    -webkit-tap-highlight-color: transparent;
-    /* D5: same clock as the reference voice-feedback button (bg/color .12s, transform .16s). */
-    transition: background-color .12s, color .12s, transform .16s cubic-bezier(.2, .8, .2, 1);
+  right: 18px;
+  bottom: calc(var(--shell-nav-offset) + var(--shell-nav-h) + var(--shell-gap));
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--shell-mic);
+  height: var(--shell-mic);
+  padding: 0;
+  /* reference floating voice: sage disc, 3px white rim, soft drop shadow */
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #dce8cc;
+  color: #2f312e;
+  box-shadow: 0 4px 18px rgba(35, 38, 31, 0.18);
+  cursor: pointer;
+  touch-action: none; /* draggable, as the reference */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  /* D5: same clock as the reference voice-feedback button (bg/color .12s, transform .16s). */
+  transition:
+    background-color 0.12s,
+    color 0.12s,
+    transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.ds-shell-mic[data-dragging] { transition: none; cursor: grabbing; }
+.ds-shell-mic[data-dragging] {
+  transition: none;
+  cursor: grabbing;
+}
 
 html[data-subpages] .ds-shell-mic {
-    bottom: calc(var(--shell-nav-offset) + 8px);
+  bottom: calc(var(--shell-nav-offset) + 8px);
 }
 
 .large-font .ds-shell-mic.ds-control {
-    min-height: var(--shell-mic) !important;
+  min-height: var(--shell-mic) !important;
 }
 
 /* Pressed, as the reference voice-feedback button: data-pressed=true (JS on
@@ -346,287 +396,342 @@ html[data-subpages] .ds-shell-mic {
    probe missed the reference because it keys off data-pressed, not :active. */
 .ds-shell-mic:active:not(:disabled, [data-dragging]),
 .ds-shell-mic[data-pressed="true"]:not(:disabled, [data-dragging]) {
-    transform: scale(0.92);
-    background: #386341;
-    color: #fff;
+  transform: scale(0.92);
+  background: #386341;
+  color: #fff;
 }
 @media (prefers-reduced-motion: reduce) {
-    .ds-shell-mic { transition: none; }
-    .ds-shell-mic:active:not(:disabled),
-    .ds-shell-mic[data-pressed="true"]:not(:disabled) { transform: none; }
+  .ds-shell-mic {
+    transition: none;
+  }
+  .ds-shell-mic:active:not(:disabled),
+  .ds-shell-mic[data-pressed="true"]:not(:disabled) {
+    transform: none;
+  }
 }
 
 .ds-shell-mic-listening {
-    background: var(--c-glucose-low);
-    color: var(--c-white);
-    box-shadow: var(--ds-shadow-fab);
-    animation: ds-mic-breathe 1.6s ease-in-out infinite;
+  background: var(--c-glucose-low);
+  color: var(--c-white);
+  box-shadow: var(--ds-shadow-fab);
+  animation: ds-mic-breathe 1.6s ease-in-out infinite;
 }
 
 .ds-shell-mic-processing {
-    background: var(--c-surface-sunk);
-    color: var(--c-ink-3);
-    cursor: wait;
+  background: var(--c-surface-sunk);
+  color: var(--c-ink-3);
+  cursor: wait;
 }
 
 .ds-shell-mic-spinner {
-    width: 26px;
-    height: 26px;
-    border: 3px solid var(--c-ink-3);
-    border-top-color: transparent;
-    border-radius: 50%;
-    animation: ds-spin 0.9s linear infinite;
+  width: 26px;
+  height: 26px;
+  border: 3px solid var(--c-ink-3);
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: ds-spin 0.9s linear infinite;
 }
 
 @keyframes ds-mic-breathe {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(174, 52, 75, 0.40), var(--ds-shadow-fab); }
-    50% { box-shadow: 0 0 0 12px rgba(174, 52, 75, 0), var(--ds-shadow-fab); }
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 0 rgba(174, 52, 75, 0.4),
+      var(--ds-shadow-fab);
+  }
+  50% {
+    box-shadow:
+      0 0 0 12px rgba(174, 52, 75, 0),
+      var(--ds-shadow-fab);
+  }
 }
 
 @keyframes ds-spin {
-    to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /* Focus toast: the shared Toast (components.css), info tone. */
 .ds-shell-toast .t-label {
-    color: inherit;
+  color: inherit;
 }
 
 /* Profile editors and 首次設定 (reference): the voice button sits in the corner, 16px up, over the end of
    the full-width 稍後填寫 / 儲存 bar, as the reference app places it. */
 html:has(.ds-profile-editor-layer, .ds-ref-page-layer) .ds-shell-mic {
-    bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
 }
 /* D1: in a 我的 section editor (no 首次設定 progress) the reference keeps the
    voice button clear of the single 儲存 bar, 38px above it (bar: 56px button
    on safe area + 28px), so the end of 儲存 is never under the button. */
-html:has(.ds-profile-editor-layer .profile-save-bar):not(:has(.profile-setup-progress)) .ds-shell-mic {
-    bottom: calc(env(safe-area-inset-bottom, 0px) + 122px);
+html:has(.ds-profile-editor-layer .profile-save-bar):not(
+    :has(.profile-setup-progress)
+  )
+  .ds-shell-mic {
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 122px);
 }
 
 /* A bottom sheet (shared or the quick memo) is open: like a sub-page, the nav
    steps away and the voice button drops to the corner; the sheet's actions
    leave room for it. */
-html:has(.ds-sheet-scrim:not(.ds-sheet-keep-nav):not(.is-leaving), .ds-consult-memo-backdrop) .ds-shell-mic {
-    bottom: calc(var(--shell-nav-offset) + 8px) !important; /* wins over the 首次設定 lift */
+html:has(
+    .ds-sheet-scrim:not(.ds-sheet-keep-nav):not(.is-leaving),
+    .ds-consult-memo-backdrop
+  )
+  .ds-shell-mic {
+  bottom: calc(
+    var(--shell-nav-offset) + 8px
+  ) !important; /* wins over the 首次設定 lift */
 }
 
 /* Footer disclaimer */
 .ds-shell-footer {
-    padding: 24px var(--ds-page-pad) var(--shell-clearance);
-    text-align: center;
+  padding: 24px var(--ds-page-pad) var(--shell-clearance);
+  text-align: center;
 }
 
 .ds-shell-disclaimer {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    margin: 0;
-    color: var(--c-ink-3);
-    word-break: keep-all;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--c-ink-3);
+  word-break: keep-all;
 }
 
 .ds-shell-disclaimer svg {
-    flex: 0 0 auto;
+  flex: 0 0 auto;
 }
 
 .ds-shell-disclaimer-seg {
-    white-space: nowrap;
+  white-space: nowrap;
 }
 
 /* Page stage: each tab fades in (level move, no direction). */
 .ds-view-slot[hidden] {
-    display: none;
+  display: none;
 }
 
 /* D6: pre-layout a kept-alive 紀錄 page off-screen so the first 紀錄 tap
    does not pay a full style/layout of a tree that was never in the document. */
 .ds-view-park {
-    position: fixed;
-    left: -200vw;
-    top: 0;
-    width: min(var(--device-vw, 100vw), var(--shell-column));
-    height: 100dvh;
-    visibility: hidden;
-    pointer-events: none;
-    overflow: hidden;
+  position: fixed;
+  left: -200vw;
+  top: 0;
+  width: min(var(--device-vw, 100vw), var(--shell-column));
+  height: 100dvh;
+  visibility: hidden;
+  pointer-events: none;
+  overflow: hidden;
 }
 
 /* Sub-page: one step in. Covers the column, owns its scroll, hides the nav. */
 .ds-subpage {
-    position: fixed;
-    top: 0;
-    bottom: 0;
-    left: 50%;
-    z-index: 45;
-    display: flex;
-    flex-direction: column;
-    width: min(var(--device-vw, 100vw), var(--shell-column));
-    background: var(--c-canvas);
-    translate: -50% 0;
-    animation: ds-subpage-in var(--ds-duration-slow) var(--ds-ease) both;
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  width: min(var(--device-vw, 100vw), var(--shell-column));
+  background: var(--c-canvas);
+  translate: -50% 0;
+  animation: ds-subpage-in var(--ds-duration-slow) var(--ds-ease) both;
 }
 
 /* display:flex above would otherwise win over the hidden attribute. */
 .ds-subpage[hidden] {
-    display: none !important;
+  display: none !important;
 }
 
 .ds-subpage.is-leaving {
-    animation: ds-subpage-out var(--ds-duration) var(--ds-ease-exit) both;
-    pointer-events: none;
+  animation: ds-subpage-out var(--ds-duration) var(--ds-ease-exit) both;
+  pointer-events: none;
 }
 
 @keyframes ds-subpage-in {
-    from { opacity: 0; transform: translateX(16px); }
-    to { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 @keyframes ds-subpage-out {
-    from { opacity: 1; transform: none; }
-    to { opacity: 0; transform: translateX(16px); }
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(16px);
+  }
 }
 
 .ds-subpage-scroller {
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    -webkit-overflow-scrolling: touch;
-    padding: 0 var(--ds-page-pad) calc(var(--ds-mic-on, 1) * (var(--shell-mic) + var(--shell-nav-offset)) + 32px);
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 0 var(--ds-page-pad)
+    calc(
+      var(--ds-mic-on, 1) * (var(--shell-mic) + var(--shell-nav-offset)) + 16px
+    );
 }
 
 .ds-subpage-header {
-    position: sticky;
-    top: 0;
-    z-index: 2;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin: 0 calc(var(--ds-page-pad) * -1);
-    padding: calc(12px + var(--device-safe-top, env(safe-area-inset-top, 0px))) var(--ds-page-pad) 12px;
-    /* S5: solid ground — a translucent bar let content (e.g. 症狀 「已選 N 個」)
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 calc(var(--ds-page-pad) * -1);
+  padding: calc(8px + var(--device-safe-top, env(safe-area-inset-top, 0px)))
+    var(--ds-page-pad) 8px;
+  /* S5: solid ground — a translucent bar let content (e.g. 症狀 「已選 N 個」)
        blur through behind the title. */
-    background: var(--c-canvas);
+  background: var(--c-canvas);
 }
 
 .ds-subpage-back {
-    flex: 0 0 auto;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 52px;
-    height: 52px;
-    min-height: 52px;
-    padding: 0;
-    border: 0;
-    border-radius: 50%;
-    background: var(--c-surface);
-    color: var(--c-ink);
-    box-shadow: var(--ds-shadow-button);
-    cursor: pointer;
-    touch-action: manipulation;
-    -webkit-tap-highlight-color: transparent;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  min-height: 52px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--c-surface);
+  color: var(--c-ink);
+  box-shadow: var(--ds-shadow-button);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .large-font .ds-subpage-back.ds-control {
-    min-height: 56px !important;
-    width: 56px;
-    height: 56px;
+  min-height: 56px !important;
+  width: 56px;
+  height: 56px;
 }
 
 .ds-subpage-back:active {
-    scale: 0.94;
+  scale: 0.94;
 }
 
 .ds-subpage-heading {
-    min-width: 0;
+  min-width: 0;
 }
 
 .ds-subpage-eyebrow {
-    color: var(--c-ink-3);
+  color: var(--c-ink-3);
 }
 
 .ds-subpage-title {
-    margin: 0;
-    font-family: var(--ds-font);
-    font-size: var(--t-h1);
-    line-height: var(--t-h1-lh);
-    font-weight: 700;
-    letter-spacing: 0;
-    color: var(--c-ink);
-    word-break: keep-all;
-    line-break: strict;
-    /* S5 large text at 320px: an unspaced title (糖尿病相關信息) may still break
+  margin: 0;
+  font-family: var(--ds-font);
+  font-size: var(--t-h1);
+  line-height: var(--t-h1-lh);
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--c-ink);
+  word-break: keep-all;
+  line-break: strict;
+  /* S5 large text at 320px: an unspaced title (糖尿病相關信息) may still break
        rather than run off the screen. */
-    overflow-wrap: anywhere;
-    min-width: 0;
+  overflow-wrap: anywhere;
+  min-width: 0;
 }
 
 .ds-subpage-body {
-    padding-top: 8px;
+  padding-top: 4px;
 }
 
 /* Pinned action bar on the ground colour, no divider; clears the voice button. */
 .ds-subpage-footer {
-    flex: 0 0 auto;
-    display: flex;
-    gap: var(--ds-target-gap);
-    padding: 12px calc(var(--ds-page-pad) + calc(var(--ds-mic-on, 1) * (var(--shell-mic) + 12px))) calc(16px + env(safe-area-inset-bottom, 0px)) var(--ds-page-pad);
-    background: var(--c-canvas);
+  flex: 0 0 auto;
+  display: flex;
+  gap: var(--ds-target-gap);
+  padding: 8px
+    calc(
+      var(--ds-page-pad) + calc(var(--ds-mic-on, 1) * (var(--shell-mic) + 12px))
+    )
+    calc(10px + env(safe-area-inset-bottom, 0px)) var(--ds-page-pad);
+  background: var(--c-canvas);
 }
 
 .ds-subpage-footer > * {
-    flex: 1 1 0;
+  flex: 1 1 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .ds-shell-mic,
-    .ds-shell-mic-listening,
-    .ds-shell-toast,
-    .ds-shell-tab,
-    .ds-shell-nav,
-    .ds-shell-nav-slider,
-    .ds-shell-font-toggle,
-    .ds-subpage,
-    .ds-subpage.is-leaving {
-        animation: none !important;
-        transition: none !important;
-    }
-    .ds-shell-mic-listening {
-        box-shadow: 0 0 0 4px rgba(174, 52, 75, 0.35), var(--ds-shadow-fab);
-    }
+  .ds-shell-mic,
+  .ds-shell-mic-listening,
+  .ds-shell-toast,
+  .ds-shell-tab,
+  .ds-shell-nav,
+  .ds-shell-nav-slider,
+  .ds-shell-font-toggle,
+  .ds-subpage,
+  .ds-subpage.is-leaving {
+    animation: none !important;
+    transition: none !important;
+  }
+  .ds-shell-mic-listening {
+    box-shadow:
+      0 0 0 4px rgba(174, 52, 75, 0.35),
+      var(--ds-shadow-fab);
+  }
 }
 
 @media print {
-    .ds-shell-mic,
-    .ds-shell-toast {
-        display: none !important;
-    }
+  .ds-shell-mic,
+  .ds-shell-toast {
+    display: none !important;
+  }
 }
 
-/* Narrow phones (320–359px): the capsule tightens so 「問 AI」 keeps its 17px. */
+/* Mobile phones (<=430px): tighter outer margin so 5 tabs (incl. 我的資料) have comfortable room. */
+@media (max-width: 430px) {
+  .ds-shell-nav {
+    padding: 0 10px;
+  }
+}
+
+/* Narrow phones (320–359px): tighten further so all 5 tabs keep single-line legibility. */
 @media (max-width: 359px) {
-    .ds-shell-nav {
-        padding: 0 6px;
-    }
-    .ds-shell-nav-bar {
-        --shell-nav-pad: 4px;
-    }
+  .ds-shell-nav {
+    padding: 0 6px;
+  }
+  .ds-shell-nav-bar {
+    --shell-nav-pad: 4px;
+  }
 }
 
 /* S5: on-screen keyboard up (Layout sets html[data-keyboard] from
    visualViewport): the nav fades away like for a sub-page so it is not pushed
    up over the field, and the voice button takes the nav's corner. */
 html[data-keyboard] .ds-shell-mic {
-    bottom: calc(var(--ds-kb-inset, 0px) + var(--shell-nav-offset) + 8px) !important;
+  bottom: calc(
+    var(--ds-kb-inset, 0px) + var(--shell-nav-offset) + 8px
+  ) !important;
 }
 
 /* Round 2: with the keyboard up the sub-page ends at the keyboard's top edge,
    so its pinned action bar (儲存 / 完成) stays in reach. */
 html[data-keyboard] .ds-subpage {
-    bottom: var(--ds-kb-inset, 0px);
+  bottom: var(--ds-kb-inset, 0px);
 }
 
 /* R2-4: sheets with a text field (隨手記問診備忘, and any future one) do the
@@ -634,11 +739,11 @@ html[data-keyboard] .ds-subpage {
    inside, so the field being typed into is never under the keyboard. */
 html[data-keyboard] .ds-sheet-scrim,
 html[data-keyboard] .ds-consult-memo-backdrop {
-    bottom: var(--ds-kb-inset, 0px);
+  bottom: var(--ds-kb-inset, 0px);
 }
 html[data-keyboard] .ds-sheet,
 html[data-keyboard] .ds-consult-memo-dialog {
-    max-height: calc(100% - 16px);
+  max-height: calc(100% - 16px);
 }
 
 /* Floating voice button, as the reference (FloatingVoice): on every page and
@@ -650,100 +755,165 @@ html[data-keyboard] .ds-consult-memo-dialog {
 html:is(
     :has(.ds-consult-composer),
     :has(.ds-app-dialog-backdrop),
-    :has(.ds-sheet-scrim):not(:has(.ds-sheet :is(input:not([type=checkbox], [type=radio], [type=date], [type=datetime-local], [type=time], [type=month], [type=file], [type=hidden], [type=range], [type=button], [type=submit]), textarea)))
-):not(:has(.ds-shell-mic-listening, .ds-shell-mic-processing)) {
-    --ds-mic-on: 0;
+    :has(.ds-sheet-scrim):not(
+      :has(
+        .ds-sheet
+          :is(
+            input:not(
+              [type="checkbox"],
+              [type="radio"],
+              [type="date"],
+              [type="datetime-local"],
+              [type="time"],
+              [type="month"],
+              [type="file"],
+              [type="hidden"],
+              [type="range"],
+              [type="button"],
+              [type="submit"]
+            ),
+            textarea
+          )
+      )
+    )
+  ):not(:has(.ds-shell-mic-listening, .ds-shell-mic-processing)) {
+  --ds-mic-on: 0;
 }
 html:is(
     :has(.ds-consult-composer),
     :has(.ds-app-dialog-backdrop),
-    :has(.ds-sheet-scrim):not(:has(.ds-sheet :is(input:not([type=checkbox], [type=radio], [type=date], [type=datetime-local], [type=time], [type=month], [type=file], [type=hidden], [type=range], [type=button], [type=submit]), textarea)))
-):not(:has(.ds-shell-mic-listening, .ds-shell-mic-processing)) .ds-shell-mic {
-    visibility: hidden;
-    opacity: 0;
-    scale: 0.85;
-    pointer-events: none;
-    transition: opacity var(--ds-duration-fast) var(--ds-ease), scale var(--ds-duration-fast) var(--ds-ease), visibility 0s linear var(--ds-duration-fast);
+    :has(.ds-sheet-scrim):not(
+      :has(
+        .ds-sheet
+          :is(
+            input:not(
+              [type="checkbox"],
+              [type="radio"],
+              [type="date"],
+              [type="datetime-local"],
+              [type="time"],
+              [type="month"],
+              [type="file"],
+              [type="hidden"],
+              [type="range"],
+              [type="button"],
+              [type="submit"]
+            ),
+            textarea
+          )
+      )
+    )
+  ):not(:has(.ds-shell-mic-listening, .ds-shell-mic-processing))
+  .ds-shell-mic {
+  visibility: hidden;
+  opacity: 0;
+  scale: 0.85;
+  pointer-events: none;
+  transition:
+    opacity var(--ds-duration-fast) var(--ds-ease),
+    scale var(--ds-duration-fast) var(--ds-ease),
+    visibility 0s linear var(--ds-duration-fast);
 }
 /* Keyboard up: hidden, as the reference (#device-shell[data-keyboard-open]
    hides the idle voice button) — the keyboard has its own dictation. A
    running recording keeps its button so it can be stopped. */
-html[data-keyboard]:not(:has(.ds-shell-mic-listening, .ds-shell-mic-processing)) {
-    --ds-mic-on: 0;
+html[data-keyboard]:not(
+    :has(.ds-shell-mic-listening, .ds-shell-mic-processing)
+  ) {
+  --ds-mic-on: 0;
 }
-html[data-keyboard]:not(:has(.ds-shell-mic-listening, .ds-shell-mic-processing)) .ds-shell-mic {
-    visibility: hidden;
-    pointer-events: none;
+html[data-keyboard]:not(:has(.ds-shell-mic-listening, .ds-shell-mic-processing))
+  .ds-shell-mic {
+  visibility: hidden;
+  pointer-events: none;
 }
 .ds-shell-mic {
-    /* D4: no `bottom` transition — the reference voice button takes its new place in one frame when
+  /* D4: no `bottom` transition — the reference voice button takes its new place in one frame when
        a page opens or closes (ours glided ~200ms after the page had already gone). */
-    /* Keep the press clock (bg/color .12s, transform .16s); hide still uses opacity/visibility. */
-    transition: background-color .12s, color .12s, transform .16s cubic-bezier(.2, .8, .2, 1), opacity var(--ds-duration-fast) var(--ds-ease), visibility 0s, scale var(--ds-duration-fast) var(--ds-ease);
+  /* Keep the press clock (bg/color .12s, transform .16s); hide still uses opacity/visibility. */
+  transition:
+    background-color 0.12s,
+    color 0.12s,
+    transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity var(--ds-duration-fast) var(--ds-ease),
+    visibility 0s,
+    scale var(--ds-duration-fast) var(--ds-ease);
 }
 
 /* R2-7: on a sub-page with a pinned action bar the voice button is the bar's
    last item — centred on the same line as 完成 / 儲存, not floating 8–10px
    above it. */
 html[data-subpages]:has(.ds-subpage-footer) .ds-shell-mic {
-    bottom: calc(16px + env(safe-area-inset-bottom, 0px) + (var(--touch-min) - var(--shell-mic)) / 2);
+  bottom: calc(
+    16px + env(safe-area-inset-bottom, 0px) +
+      (var(--touch-min) - var(--shell-mic)) / 2
+  );
 }
 html[data-keyboard][data-subpages]:has(.ds-subpage-footer) .ds-shell-mic {
-    bottom: calc(var(--ds-kb-inset, 0px) + 16px + env(safe-area-inset-bottom, 0px) + (var(--touch-min) - var(--shell-mic)) / 2) !important;
+  bottom: calc(
+    var(--ds-kb-inset, 0px) + 16px + env(safe-area-inset-bottom, 0px) +
+      (var(--touch-min) - var(--shell-mic)) / 2
+  ) !important;
 }
-
 
 /* O3 (E7): as the reference shell, the footer line is not shown on any tab;
    it stays in the tree for screen readers (locked text unchanged) and the
    footer keeps the page's clearance above the nav. The line is visible on
    the first-run welcome and on 關於糖友導航 (Disclaimer component). */
 .ds-shell-footer-quiet {
-    padding: 0 0 var(--shell-clearance);
+  padding: 0 0 var(--shell-clearance);
 }
 .ds-shell-footer-quiet .ds-shell-disclaimer {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 .ds-ob-welcome-disclaimer {
-    align-self: stretch;
-    justify-content: center;
-    margin-top: auto;
-    font-size: 15px;
-    line-height: 1.5;
-    color: var(--c-ink-3, #6b7068);
+  align-self: stretch;
+  justify-content: center;
+  margin-top: auto;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--c-ink-3, #6b7068);
 }
-.large-font .ds-ob-welcome-disclaimer { font-size: 18px; }
+.large-font .ds-ob-welcome-disclaimer {
+  font-size: 18px;
+}
 .about-disclaimer {
-    display: flex;
-    justify-content: center;
-    margin: 24px 0 8px;
-    font-size: 15px;
-    line-height: 1.5;
-    color: var(--c-ink-3, #6b7068);
-    text-align: center;
+  display: flex;
+  justify-content: center;
+  margin: 24px 0 8px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--c-ink-3, #6b7068);
+  text-align: center;
 }
-.rx-lf .about-disclaimer, .large-font .about-disclaimer { font-size: 18px; }
+.rx-lf .about-disclaimer,
+.large-font .about-disclaimer {
+  font-size: 18px;
+}
 
 /* Home is a one-screen dashboard; the locked disclaimer stays in the tree. */
 .ds-shell-footer-home {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* Consolidation: placeholder while a tab's chunk arrives (normally already
    prefetched) — page ground only, no spinner flash. */
-.ds-view-pending { min-height: 60dvh; }
+.ds-view-pending {
+  min-height: 60dvh;
+}

@@ -1,5 +1,4 @@
 import React from 'react';
-import {Bookmark} from 'lucide-react';
 import {View} from '../../utils/types';
 import {confirmThen, Toast, UI_ICON_DEFAULTS, uiIcons} from '../../components/ui';
 import type {ConsultViewProps} from './types';
@@ -13,8 +12,6 @@ export const ConsultView: React.FC<ConsultViewProps> = (props) => {
         loading,
         toastMessage,
         setView,
-        setIsQuickMemoOpen,
-        profile,
         chatMessages,
         handleClearChatHistory,
     } = vm;
@@ -27,8 +24,8 @@ export const ConsultView: React.FC<ConsultViewProps> = (props) => {
     if (loading) return (
         <div className="ds-root ds-consult ds-consult-busy" role="status" aria-live="polite">
             <LoadingIcon size={48} strokeWidth={1.75} className="ds-consult-spin ds-consult-busy-icon" aria-hidden="true" />
-            <p className="t-title">正在為您細心整理資料...</p>
-            <p className="t-body t-ink-2">請稍候，多智能體糖尿病健康建議即將送達</p>
+            <p className="t-title">正在為您準備回覆</p>
+            <p className="t-body t-ink-2">正在為您整理個人控糖建議，請稍候</p>
         </div>
     );
 
@@ -45,7 +42,12 @@ export const ConsultView: React.FC<ConsultViewProps> = (props) => {
                     action={
                         <button
                             type="button"
-                            onClick={() => setView(View.SavedQuestions)}
+                            onClick={() => {
+                                vm.setToastMessage(null);
+                                try { sessionStorage.setItem('ds:focus-other-saved-questions', '1'); } catch { /* ignore */ }
+                                window.dispatchEvent(new CustomEvent('ds:focus-other-saved-questions'));
+                                setView(View.SavedQuestions);
+                            }}
                             className="ds-consult-toast-action ds-control"
                         >
                             <span>查看清單</span>
@@ -85,21 +87,6 @@ export const ConsultView: React.FC<ConsultViewProps> = (props) => {
                     title="開始新對話"
                 >
                     <NewChatIcon size={22} strokeWidth={UI_ICON_DEFAULTS.strokeWidth} aria-hidden="true" />
-                </button>
-            </div>
-
-            <div className="ds-consult-bar">
-                <button
-                    type="button"
-                    onClick={() => setIsQuickMemoOpen(true)}
-                    className="ds-consult-memo ds-control"
-                    title="聊天時隨手記下想問醫生的問題"
-                >
-                    <Bookmark size={22} strokeWidth={1.8} aria-hidden="true" />
-                    <span>隨手記覆診問題</span>
-                    <span className="ds-consult-memo-count t-caption">
-                        {(profile.savedDoctorQuestions || []).length}
-                    </span>
                 </button>
             </div>
 

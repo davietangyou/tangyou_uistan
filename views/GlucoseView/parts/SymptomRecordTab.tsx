@@ -323,7 +323,7 @@ export function SymptomRecordTab({ records, onSave, onToast, onSwitchToLog }) {
             </section>
             <header className="symptom-recent-heading">
                 <h2>最近紀錄</h2>
-                <span>最新 2 筆</span>
+                <span>最新 2 次</span>
             </header>
             <div className="symptom-recent-list">
                 {recent.length ? (
@@ -347,7 +347,7 @@ export function SymptomRecordTab({ records, onSave, onToast, onSwitchToLog }) {
             <RecordRangePicker
                 open={rangeOpen}
                 title="不適統計範圍"
-                description="最近紀錄固定顯示最新兩筆，不受此範圍影響。"
+                description="最近紀錄固定顯示最新兩次，不受此範圍影響。"
                 options={GLUCOSE_STATS_RANGES}
                 value={range}
                 onChange={(id) => setRange(id)}

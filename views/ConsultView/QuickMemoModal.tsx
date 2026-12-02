@@ -103,13 +103,13 @@ export function QuickMemoModal({vm}: {vm: ConsultViewModel}) {
                                 saveDoctorQuestions([quickMemoInput.trim()]);
                                 setQuickMemoInput('');
                                 setIsQuickMemoOpen(false);
-                                showToast("已存入「問題紀錄」清單 🔖");
+                                showToast("已儲存至「已儲存問題」");
                             }}
                             disabled={!quickMemoInput.trim()}
                             className={`ds-consult-primary ds-control${canSave ? '' : ' is-idle'}`}
                         >
                             <CheckIcon {...icon} />
-                            <span>保存到問診清單</span>
+                            <span>儲存到問診清單</span>
                         </button>
                         <div className="ds-consult-memo-secondary">
                             <button
@@ -123,6 +123,8 @@ export function QuickMemoModal({vm}: {vm: ConsultViewModel}) {
                                 type="button"
                                 onClick={() => {
                                     setIsQuickMemoOpen(false);
+                                    try { sessionStorage.setItem('ds:focus-other-saved-questions', '1'); } catch { /* ignore */ }
+                                    window.dispatchEvent(new CustomEvent('ds:focus-other-saved-questions'));
                                     setView(View.SavedQuestions);
                                 }}
                                 className="ds-btn ds-btn-ghost ds-control ds-consult-memo-all"

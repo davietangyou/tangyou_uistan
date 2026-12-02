@@ -17,7 +17,7 @@ import { DietExerciseEditor } from './DietExerciseEditor';
 
 const EDITORS = [BasicInfoEditor, DiabetesEditor, ConditionsEditor, CareEditor, DietExerciseEditor];
 export const SETUP_TOTAL = EDITORS.length;
-export const SETUP_DONE_TOAST = '首次設定已完成！其餘糖尿病專科用藥清單、飲食運動偏好及就診安排，可隨時在「我的」中進一步完善。';
+export const SETUP_DONE_TOAST = '首次設定已完成！其餘糖尿病專科用藥清單、飲食運動偏好及就診安排，可隨時在「我的資料」中進一步完善。';
 
 export function SetupFlow({ profile, setProfile, initialStep, isLargeFont, onClose }: {
     profile: UserProfile;
@@ -46,7 +46,7 @@ export function SetupFlow({ profile, setProfile, initialStep, isLargeFont, onClo
             if (state.status !== 'active') onClose(state);
             else setStep(state.step);
         } catch {
-            setError('未能保存，請檢查瀏覽器儲存空間後再試。');
+            setError('未能儲存，請檢查瀏覽器儲存空間後再試。');
         }
     };
 

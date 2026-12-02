@@ -3,57 +3,128 @@
  * and the record / symptom / gauge / picker / typography rules of its index.css.
  * Regenerate with /workspace/northstar-shots/align-20261130/tools/build-css.py; hand edits go in records.css. */
 .rx {
-  --color-surface:#ffffff; --color-app-bg:#f5f6f6; --color-ink:#373531; --color-ink-soft:#686c66; --color-ink-muted:#969c94; --color-action:#2f3033;
-  --color-positive:#166534; --color-warning:#92400e; --color-danger:#9f1239; --color-primary:#155eef; --color-divider:#e4eaf3; --color-text-muted:#64748b; --color-text-primary:#0f172a;
-  --color-sage:#dae7ca; --color-sky:#d3e7ee; --color-sun:#fae388; --color-ok-text:#206a3d; --color-disabled:#d8dfd5; --color-hairline:#e4e7e1; --color-field:#eef1ec;
-  --ui-bg:#f6f7f5; --ui-surface:#fff; --ui-brand:#dce8cc; --ui-ink:#2f312e; --ui-muted:#596153; --ui-border:#7a8374; --ui-selected:#386341;
-  --record-title:28px; --record-heading:22px; --record-body:18px; --record-help:16px; --record-control:16px; --record-entry-title:28px;
-  --font-sans:"PingFang TC","Noto Sans TC",system-ui,-apple-system,"PingFang HK","Microsoft JhengHei",sans-serif; --app-safe-top:env(safe-area-inset-top, 0px);
-  --motion-ease-in:cubic-bezier(.2,.8,.2,1); --motion-enter:.24s; --motion-instant:.12s;
-  --med-border:#2f2b291f; --med-field-green:#f2f7ec; --med-lilac:#eae2f2; --med-muted:#67645f; --med-peach-ink:#713b25; --med-wheel-highlight:#171c230d;
-  --chat-body:1.125rem; --chat-help:1rem; --profile-body:1.125rem; --profile-help:1rem; --profile-title:2rem; --q-body:18px; --q-heading:22px; --q-title:28px;
-  font-family:var(--font-sans);
+  --color-surface: #ffffff;
+  --color-app-bg: #f5f6f6;
+  --color-ink: #373531;
+  --color-ink-soft: #686c66;
+  --color-ink-muted: #969c94;
+  --color-action: #2f3033;
+  --color-positive: #166534;
+  --color-warning: #92400e;
+  --color-danger: #9f1239;
+  --color-primary: #155eef;
+  --color-divider: #e4eaf3;
+  --color-text-muted: #64748b;
+  --color-text-primary: #0f172a;
+  --color-sage: #dae7ca;
+  --color-sky: #d3e7ee;
+  --color-sun: #fae388;
+  --color-ok-text: #206a3d;
+  --color-disabled: #d8dfd5;
+  --color-hairline: #e4e7e1;
+  --color-field: #eef1ec;
+  --ui-bg: #f6f7f5;
+  --ui-surface: #fff;
+  --ui-brand: #dce8cc;
+  --ui-ink: #2f312e;
+  --ui-muted: #596153;
+  --ui-border: #7a8374;
+  --ui-selected: #386341;
+  --record-title: 28px;
+  --record-heading: 22px;
+  --record-body: 18px;
+  --record-help: 16px;
+  --record-control: 16px;
+  --record-entry-title: 28px;
+  --font-sans:
+    "PingFang TC", "Noto Sans TC", system-ui, -apple-system, "PingFang HK",
+    "Microsoft JhengHei", sans-serif;
+  --app-safe-top: env(safe-area-inset-top, 0px);
+  --motion-ease-in: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --motion-enter: 0.24s;
+  --motion-instant: 0.12s;
+  --med-border: #2f2b291f;
+  --med-field-green: #f2f7ec;
+  --med-lilac: #eae2f2;
+  --med-muted: #67645f;
+  --med-peach-ink: #713b25;
+  --med-wheel-highlight: #171c230d;
+  --chat-body: 1.125rem;
+  --chat-help: 1rem;
+  --profile-body: 1.125rem;
+  --profile-help: 1rem;
+  --profile-title: 2rem;
+  --q-body: 18px;
+  --q-heading: 22px;
+  --q-title: 28px;
+  font-family: var(--font-sans);
 }
-.rx-lf { --record-title:36px; --record-heading:26px; --record-body:22px; --record-help:18px; --record-control:20px; --record-entry-title:30px; --profile-body:22px; --profile-help:20px; --profile-title:34px; --q-body:22px; --q-heading:26px; --q-title:36px; }
-.rx .profile-scope .hm-title, .rx.profile-scope .hm-title {
+.rx-lf {
+  --record-title: 36px;
+  --record-heading: 26px;
+  --record-body: 22px;
+  --record-help: 18px;
+  --record-control: 20px;
+  --record-entry-title: 30px;
+  --profile-body: 22px;
+  --profile-help: 20px;
+  --profile-title: 34px;
+  --q-body: 22px;
+  --q-heading: 26px;
+  --q-title: 36px;
+}
+.rx .profile-scope .hm-title,
+.rx.profile-scope .hm-title {
   font-size: var(--profile-title);
   line-height: 1.3;
   font-weight: 600;
 }
-.rx .profile-scope .hm-body, .rx.profile-scope .hm-body, .rx .profile-scope .t-body, .rx.profile-scope .t-body {
+.rx .profile-scope .hm-body,
+.rx.profile-scope .hm-body,
+.rx .profile-scope .t-body,
+.rx.profile-scope .t-body {
   font-size: var(--profile-body);
   line-height: 1.5;
   font-weight: 400;
 }
-.rx .profile-scope .t-support, .rx.profile-scope .t-support {
+.rx .profile-scope .t-support,
+.rx.profile-scope .t-support {
   font-size: var(--profile-help);
   line-height: 1.5;
   font-weight: 400;
 }
-.rx .profile-scope .hm-cardtitle, .rx.profile-scope .hm-cardtitle {
+.rx .profile-scope .hm-cardtitle,
+.rx.profile-scope .hm-cardtitle {
   font-size: var(--profile-body);
   line-height: 1.5;
   font-weight: 500;
 }
-.rx.rx-lf .profile-scope .hm-title, .rx.rx-lf.profile-scope .hm-title {
+.rx.rx-lf .profile-scope .hm-title,
+.rx.rx-lf.profile-scope .hm-title {
   font-size: var(--profile-title);
 }
-.rx.rx-lf .profile-scope :is(.hm-body, .t-body, .hm-cardtitle), .rx.rx-lf.profile-scope :is(.hm-body, .t-body, .hm-cardtitle) {
+.rx.rx-lf .profile-scope :is(.hm-body, .t-body, .hm-cardtitle),
+.rx.rx-lf.profile-scope :is(.hm-body, .t-body, .hm-cardtitle) {
   font-size: var(--profile-body);
 }
-.rx.rx-lf .profile-scope .t-support, .rx.rx-lf.profile-scope .t-support {
+.rx.rx-lf .profile-scope .t-support,
+.rx.rx-lf.profile-scope .t-support {
   font-size: var(--profile-help);
 }
-.rx .profile-scope li .hm-body, .rx.profile-scope li .hm-body {
+.rx .profile-scope li .hm-body,
+.rx.profile-scope li .hm-body {
   overflow-wrap: anywhere;
 }
-.rx.rx-lf .profile-scope :is(.hm-body, .t-body, .hm-cardtitle, .t-support), .rx.rx-lf.profile-scope :is(.hm-body, .t-body, .hm-cardtitle, .t-support) {
+.rx.rx-lf .profile-scope :is(.hm-body, .t-body, .hm-cardtitle, .t-support),
+.rx.rx-lf.profile-scope :is(.hm-body, .t-body, .hm-cardtitle, .t-support) {
   line-height: 1.5;
 }
-.rx.rx-lf .profile-scope .hm-title, .rx.rx-lf.profile-scope .hm-title {
+.rx.rx-lf .profile-scope .hm-title,
+.rx.rx-lf.profile-scope .hm-title {
   line-height: 1.3;
 }
-.rx .device-modal-panel.profile-option-dialog, .rx.device-modal-panel.profile-option-dialog {
+.rx .device-modal-panel.profile-option-dialog,
+.rx.device-modal-panel.profile-option-dialog {
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -63,35 +134,43 @@
   border-radius: 26px;
   background: white;
 }
-.rx .chat-scope :is(.hm-body, .t-body, .hm-cardtitle), .rx.chat-scope :is(.hm-body, .t-body, .hm-cardtitle) {
+.rx .chat-scope :is(.hm-body, .t-body, .hm-cardtitle),
+.rx.chat-scope :is(.hm-body, .t-body, .hm-cardtitle) {
   font-size: var(--chat-body);
   line-height: 1.5;
 }
-.rx .chat-scope .t-support, .rx.chat-scope .t-support {
+.rx .chat-scope .t-support,
+.rx.chat-scope .t-support {
   font-size: var(--chat-help);
   line-height: 1.5;
 }
-.rx.rx-lf .chat-scope :is(.hm-body, .t-body, .hm-cardtitle), .rx.rx-lf.chat-scope :is(.hm-body, .t-body, .hm-cardtitle) {
+.rx.rx-lf .chat-scope :is(.hm-body, .t-body, .hm-cardtitle),
+.rx.rx-lf.chat-scope :is(.hm-body, .t-body, .hm-cardtitle) {
   font-size: var(--chat-body);
   line-height: 1.5;
 }
-.rx.rx-lf .chat-scope .t-support, .rx.rx-lf.chat-scope .t-support {
+.rx.rx-lf .chat-scope .t-support,
+.rx.rx-lf.chat-scope .t-support {
   font-size: var(--chat-help);
   line-height: 1.5;
 }
-.rx .chat-scope .hm-body, .rx.chat-scope .hm-body {
+.rx .chat-scope .hm-body,
+.rx.chat-scope .hm-body {
   overflow-wrap: anywhere;
 }
-.rx .chat-entry .photo-trigger.chat-upload, .rx.chat-entry .photo-trigger.chat-upload {
+.rx .chat-entry .photo-trigger.chat-upload,
+.rx.chat-entry .photo-trigger.chat-upload {
   background: transparent;
   border: 0;
   border-radius: 14px;
 }
-.rx .chat-entry .photo-trigger:disabled, .rx.chat-entry .photo-trigger:disabled {
+.rx .chat-entry .photo-trigger:disabled,
+.rx.chat-entry .photo-trigger:disabled {
   opacity: 0.45;
   cursor: default;
 }
-.rx .chat-photo-attachment, .rx.chat-photo-attachment {
+.rx .chat-photo-attachment,
+.rx.chat-photo-attachment {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -101,7 +180,8 @@
   background: #f2f7ec;
   color: #171c23;
 }
-.rx .chat-photo-attachment img, .rx.chat-photo-attachment img {
+.rx .chat-photo-attachment img,
+.rx.chat-photo-attachment img {
   width: 64px;
   height: 64px;
   object-fit: contain;
@@ -109,16 +189,19 @@
   background: white;
   flex-shrink: 0;
 }
-.rx .chat-photo-attachment span, .rx.chat-photo-attachment span {
+.rx .chat-photo-attachment span,
+.rx.chat-photo-attachment span {
   flex: 1;
   min-width: 0;
   font-size: 0.9rem;
   overflow-wrap: anywhere;
 }
-.rx .chat-photo-attachment small, .rx.chat-photo-attachment small {
+.rx .chat-photo-attachment small,
+.rx.chat-photo-attachment small {
   font-size: 0.8rem;
 }
-.rx .chat-photo-attachment button, .rx.chat-photo-attachment button {
+.rx .chat-photo-attachment button,
+.rx.chat-photo-attachment button {
   display: grid;
   place-items: center;
   flex-shrink: 0;
@@ -127,47 +210,75 @@
   border-radius: 14px;
   background: white;
 }
-.rx .chat-photo-history, .rx.chat-photo-history {
+.rx .chat-photo-history,
+.rx.chat-photo-history {
   font-size: 0.85rem;
   color: #555f54;
   text-align: right;
 }
-.rx .chat-entry .photo-trigger.chat-upload, .rx.chat-entry .photo-trigger.chat-upload {
+.rx .chat-entry .photo-trigger.chat-upload,
+.rx.chat-entry .photo-trigger.chat-upload {
   flex: 0 0 52px;
   min-height: 52px;
   margin: 0;
   border-radius: 26px;
   color: var(--ui-ink);
 }
-.rx .chat-answer-actions .t-support, .rx.chat-answer-actions .t-support {
+.rx .chat-answer-actions .t-support,
+.rx.chat-answer-actions .t-support {
   font-size: 14px;
 }
-.rx .questions-scope .hm-body, .rx.questions-scope .hm-body {
+.rx .questions-scope .hm-body,
+.rx.questions-scope .hm-body {
   font-size: var(--q-body);
   line-height: 1.5;
   font-weight: 400;
 }
-.rx .questions-scope .hm-title, .rx.questions-scope .hm-title {
+.rx .questions-scope .hm-title,
+.rx.questions-scope .hm-title {
   font-size: var(--q-title);
   line-height: 1.5;
   font-weight: 700;
   letter-spacing: 0;
 }
-.rx .questions-scope .hm-cardtitle, .rx.questions-scope .hm-cardtitle {
+.rx .questions-scope .hm-cardtitle,
+.rx.questions-scope .hm-cardtitle {
   font-size: var(--q-heading);
   line-height: 1.5;
   font-weight: 600;
 }
-.rx .device-modal:has(> :is(.question-editor-panel, .question-appointment-panel)), .rx.device-modal:has(> :is(.question-editor-panel, .question-appointment-panel)) {
+.rx
+  .device-modal:has(> :is(.question-editor-panel, .question-appointment-panel)),
+.rx.device-modal:has(
+    > :is(.question-editor-panel, .question-appointment-panel)
+  ) {
   padding: 12px 12px max(24px, env(safe-area-inset-bottom));
 }
-.rx .device-modal:has(> .question-confirm-panel), .rx.device-modal:has(> .question-confirm-panel) {
+.rx .device-modal:has(> .question-confirm-panel),
+.rx.device-modal:has(> .question-confirm-panel) {
   padding: 12px;
 }
-.rx .device-modal:has( > :is( .question-editor-panel, .question-confirm-panel, .question-appointment-panel ) ) .device-modal-backdrop, .rx.device-modal:has( > :is( .question-editor-panel, .question-confirm-panel, .question-appointment-panel ) ) .device-modal-backdrop {
+.rx
+  .device-modal:has(
+    > :is(
+      .question-editor-panel,
+      .question-confirm-panel,
+      .question-appointment-panel
+    )
+  )
+  .device-modal-backdrop,
+.rx.device-modal:has(
+    > :is(
+      .question-editor-panel,
+      .question-confirm-panel,
+      .question-appointment-panel
+    )
+  )
+  .device-modal-backdrop {
   background: #20241d52;
 }
-.rx .device-modal-panel:is(.question-editor-panel, .question-confirm-panel), .rx.device-modal-panel:is(.question-editor-panel, .question-confirm-panel) {
+.rx .device-modal-panel:is(.question-editor-panel, .question-confirm-panel),
+.rx.device-modal-panel:is(.question-editor-panel, .question-confirm-panel) {
   width: 100%;
   max-width: 440px;
   max-height: 100%;
@@ -177,99 +288,129 @@
   background: white;
   box-shadow: none;
 }
-.rx .question-editor-form > .hm-cardtitle, .rx.question-editor-form > .hm-cardtitle, .rx .question-editor-actions, .rx.question-editor-actions, .rx .question-editor-field > label, .rx.question-editor-field > label, .rx .question-editor-field > .question-field-error, .rx.question-editor-field > .question-field-error {
+.rx .question-editor-form > .hm-cardtitle,
+.rx.question-editor-form > .hm-cardtitle,
+.rx .question-editor-actions,
+.rx.question-editor-actions,
+.rx .question-editor-field > label,
+.rx.question-editor-field > label,
+.rx .question-editor-field > .question-field-error,
+.rx.question-editor-field > .question-field-error {
   flex-shrink: 0;
 }
-.rx .glucose-scope, .rx.glucose-scope {
+.rx .glucose-scope,
+.rx.glucose-scope {
   --glucose-body: 1.125rem;
   --glucose-help: 1rem;
   color: var(--ui-ink);
   padding: 24px 18px 32px;
   gap: 20px;
 }
-.rx .glucose-scope :is(.hm-body, .hm-btn), .rx.glucose-scope :is(.hm-body, .hm-btn) {
+.rx .glucose-scope :is(.hm-body, .hm-btn),
+.rx.glucose-scope :is(.hm-body, .hm-btn) {
   font-size: var(--glucose-body);
   line-height: 1.5;
 }
-.rx .glucose-scope .t-support, .rx.glucose-scope .t-support {
+.rx .glucose-scope .t-support,
+.rx.glucose-scope .t-support {
   font-size: var(--glucose-help);
   line-height: 1.5;
   font-weight: 400;
 }
-.rx .glucose-scope .hm-title, .rx.glucose-scope .hm-title {
+.rx .glucose-scope .hm-title,
+.rx.glucose-scope .hm-title {
   font-size: 2rem;
   font-weight: 600;
   line-height: 1.35;
 }
-.rx .glucose-scope .hm-cardtitle, .rx.glucose-scope .hm-cardtitle {
+.rx .glucose-scope .hm-cardtitle,
+.rx.glucose-scope .hm-cardtitle {
   font-size: 1.25rem;
   font-weight: 500;
   line-height: 1.5;
 }
-.rx .glucose-scope :is(.text-ink-soft, .text-ink-muted), .rx.glucose-scope :is(.text-ink-soft, .text-ink-muted) {
+.rx .glucose-scope :is(.text-ink-soft, .text-ink-muted),
+.rx.glucose-scope :is(.text-ink-soft, .text-ink-muted) {
   color: var(--ui-muted);
 }
-.rx .glucose-stat-value .hm-cardtitle, .rx.glucose-stat-value .hm-cardtitle {
+.rx .glucose-stat-value .hm-cardtitle,
+.rx.glucose-stat-value .hm-cardtitle {
   font-size: 2rem;
   font-weight: 600;
 }
-.rx .glucose-scope [role="tablist"], .rx.glucose-scope [role="tablist"] {
+.rx .glucose-scope [role="tablist"],
+.rx.glucose-scope [role="tablist"] {
   box-shadow: none;
   border-radius: 16px;
 }
-.rx .glucose-scope [role="tab"], .rx.glucose-scope [role="tab"] {
+.rx .glucose-scope [role="tab"],
+.rx.glucose-scope [role="tab"] {
   box-shadow: none;
   font-weight: 500;
   min-width: 0;
 }
-.rx .glucose-scope :is(button, input):focus-visible, .rx.glucose-scope :is(button, input):focus-visible {
+.rx .glucose-scope :is(button, input):focus-visible,
+.rx.glucose-scope :is(button, input):focus-visible {
   outline: 3px solid var(--ui-selected);
   outline-offset: 2px;
 }
-.rx.rx-lf .glucose-scope, .rx.rx-lf.glucose-scope {
+.rx.rx-lf .glucose-scope,
+.rx.rx-lf.glucose-scope {
   --glucose-body: 0.977778rem;
   --glucose-help: 0.844444rem;
 }
-.rx.rx-lf .glucose-scope .glucose-stat-grid, .rx.rx-lf.glucose-scope .glucose-stat-grid {
+.rx.rx-lf .glucose-scope .glucose-stat-grid,
+.rx.rx-lf.glucose-scope .glucose-stat-grid {
   grid-template-columns: 1fr;
 }
-.rx.rx-lf .glucose-scope .glucose-stat, .rx.rx-lf.glucose-scope .glucose-stat {
+.rx.rx-lf .glucose-scope .glucose-stat,
+.rx.rx-lf.glucose-scope .glucose-stat {
   text-align: left;
   border-bottom: 1px solid var(--ui-border);
 }
-.rx .glucose-scope [class*="shadow-"], .rx.glucose-scope [class*="shadow-"] {
+.rx .glucose-scope [class*="shadow-"],
+.rx.glucose-scope [class*="shadow-"] {
   box-shadow: none;
 }
-.rx.rx-lf .glucose-scope .glucose-log-value, .rx.rx-lf.glucose-scope .glucose-log-value {
+.rx.rx-lf .glucose-scope .glucose-log-value,
+.rx.rx-lf.glucose-scope .glucose-log-value {
   grid-column: 2 / -1;
   align-items: flex-start;
 }
-.rx.rx-lf .glucose-scope .glucose-log-value > div, .rx.rx-lf.glucose-scope .glucose-log-value > div {
+.rx.rx-lf .glucose-scope .glucose-log-value > div,
+.rx.rx-lf.glucose-scope .glucose-log-value > div {
   align-items: flex-start;
 }
-.rx .glucose-scope, .rx.glucose-scope {
+.rx .glucose-scope,
+.rx.glucose-scope {
   container-type: inline-size;
 }
 @container (width < 18rem) {
-.rx .glucose-scope [role="tablist"], .rx.glucose-scope [role="tablist"] {
+  .rx .glucose-scope [role="tablist"],
+  .rx.glucose-scope [role="tablist"] {
     flex-wrap: wrap;
+  }
 }
-}
-.rx .glucose-scope :is(p, span), .rx.glucose-scope :is(p, span) {
+.rx .glucose-scope :is(p, span),
+.rx.glucose-scope :is(p, span) {
   overflow-wrap: anywhere;
 }
-.rx .glucose-scope .glucose-stat-value .t-support, .rx.glucose-scope .glucose-stat-value .t-support {
+.rx .glucose-scope .glucose-stat-value .t-support,
+.rx.glucose-scope .glucose-stat-value .t-support {
   font-weight: 400;
 }
-.rx .glucose-scope .glucose-card-heading .hm-cardtitle, .rx.glucose-scope .glucose-card-heading .hm-cardtitle {
+.rx .glucose-scope .glucose-card-heading .hm-cardtitle,
+.rx.glucose-scope .glucose-card-heading .hm-cardtitle {
   font-weight: 500;
 }
 @container (width < 17rem) {
-.rx .record-datetime-selector .hm-body, .rx.record-datetime-selector .hm-body {
+  .rx .record-datetime-selector .hm-body,
+  .rx.record-datetime-selector .hm-body {
     font-size: 1rem;
+  }
 }
-}
-.rx .record-tag-choice, .rx.record-tag-choice {
+.rx .record-tag-choice,
+.rx.record-tag-choice {
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -283,14 +424,18 @@
   font-size: 1.125rem;
   line-height: 1.5;
   text-align: left;
-  transition: background-color 150ms, border-color 150ms;
+  transition:
+    background-color 150ms,
+    border-color 150ms;
 }
-.rx .record-tag-choice[aria-pressed="true"], .rx.record-tag-choice[aria-pressed="true"] {
+.rx .record-tag-choice[aria-pressed="true"],
+.rx.record-tag-choice[aria-pressed="true"] {
   background: var(--ui-brand);
   border-color: var(--ui-selected);
   box-shadow: inset 0 0 0 1px var(--ui-selected);
 }
-.rx .record-tag-mark, .rx.record-tag-mark {
+.rx .record-tag-mark,
+.rx.record-tag-mark {
   display: grid;
   place-items: center;
   width: 22px;
@@ -299,28 +444,34 @@
   border: 2px solid var(--ui-muted);
   border-radius: 5px;
 }
-.rx .record-tag-choice[aria-pressed="true"] .record-tag-mark, .rx.record-tag-choice[aria-pressed="true"] .record-tag-mark {
+.rx .record-tag-choice[aria-pressed="true"] .record-tag-mark,
+.rx.record-tag-choice[aria-pressed="true"] .record-tag-mark {
   background: var(--ui-selected);
   border-color: var(--ui-selected);
   color: white;
 }
-.rx .record-tag-choice:focus-visible, .rx.record-tag-choice:focus-visible {
+.rx .record-tag-choice:focus-visible,
+.rx.record-tag-choice:focus-visible {
   outline: 3px solid var(--ui-selected);
   outline-offset: 3px;
 }
-.rx.rx-lf .record-tag-choice, .rx.rx-lf.record-tag-choice {
+.rx.rx-lf .record-tag-choice,
+.rx.rx-lf.record-tag-choice {
   font-size: 0.977778rem;
 }
 @media (prefers-reduced-motion: reduce) {
-.rx .record-tag-choice, .rx.record-tag-choice {
+  .rx .record-tag-choice,
+  .rx.record-tag-choice {
     transition: none;
+  }
 }
-}
-.rx .glucose-scope, .rx.glucose-scope {
+.rx .glucose-scope,
+.rx.glucose-scope {
   gap: 20px;
   padding-bottom: 40px;
 }
-.rx .glucose-scope .record-tabs, .rx.glucose-scope .record-tabs {
+.rx .glucose-scope .record-tabs,
+.rx.glucose-scope .record-tabs {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: stretch;
@@ -328,7 +479,8 @@
   padding: 6px;
   background: var(--ui-surface);
 }
-.rx .glucose-scope .record-tabs button, .rx.glucose-scope .record-tabs button {
+.rx .glucose-scope .record-tabs button,
+.rx.glucose-scope .record-tabs button {
   min-width: 0;
   min-height: 52px;
   height: auto;
@@ -338,19 +490,25 @@
   line-height: 1.35;
   overflow-wrap: normal;
 }
-.rx .glucose-scope .record-tabs [aria-selected="true"], .rx.glucose-scope .record-tabs [aria-selected="true"] {
+.rx .glucose-scope .record-tabs [aria-selected="true"],
+.rx.glucose-scope .record-tabs [aria-selected="true"] {
   background: var(--ui-brand);
   box-shadow: inset 0 0 0 1px var(--ui-selected);
 }
-.rx .hba1c-content, .rx.hba1c-content {
+.rx .hba1c-content,
+.rx.hba1c-content {
   display: flex;
   flex-direction: column;
   gap: 20px;
 }
-.rx .hba1c-content header p, .rx.hba1c-content header p {
+.rx .hba1c-content header p,
+.rx.hba1c-content header p {
   margin-top: 6px;
 }
-.rx .record-primary, .rx.record-primary, .rx .record-secondary, .rx.record-secondary {
+.rx .record-primary,
+.rx.record-primary,
+.rx .record-secondary,
+.rx.record-secondary {
   min-height: 52px;
   padding: 12px 16px;
   border-radius: 16px;
@@ -359,27 +517,32 @@
   font-weight: 500;
   text-align: center;
 }
-.rx .record-primary, .rx.record-primary {
+.rx .record-primary,
+.rx.record-primary {
   background: var(--ui-ink);
   color: white;
   width: 100%;
 }
-.rx .record-secondary, .rx.record-secondary {
+.rx .record-secondary,
+.rx.record-secondary {
   background: white;
   color: var(--ui-ink);
   border: 1px solid var(--ui-border);
 }
-.rx .record-error, .rx.record-error {
+.rx .record-error,
+.rx.record-error {
   color: #9c263b;
   font-size: var(--glucose-help);
   line-height: 1.5;
 }
-.rx .record-panel, .rx.record-panel {
+.rx .record-panel,
+.rx.record-panel {
   display: flex;
   flex-direction: column;
   gap: 20px;
 }
-.rx .glucose-scope[data-record-tab="symptom"], .rx.glucose-scope[data-record-tab="symptom"] {
+.rx .glucose-scope[data-record-tab="symptom"],
+.rx.glucose-scope[data-record-tab="symptom"] {
   --symptom-bg: #fafcf8;
   --symptom-surface: #fff;
   --symptom-sage: #e8f3e0;
@@ -399,59 +562,70 @@
   gap: 20px;
   padding: 24px 18px 32px;
 }
-.rx .symptom-page-intro, .rx.symptom-page-intro {
+.rx .symptom-page-intro,
+.rx.symptom-page-intro {
   font-size: 14px;
   line-height: 1.6;
   margin: 20px 0 0;
   color: var(--symptom-muted);
 }
-.rx .symptom-page, .rx.symptom-page {
+.rx .symptom-page,
+.rx.symptom-page {
   display: flex;
   flex-direction: column;
   gap: 20px;
   min-width: 0;
 }
-.rx .symptom-page :is(button, input), .rx.symptom-page :is(button, input) {
+.rx .symptom-page :is(button, input),
+.rx.symptom-page :is(button, input) {
   font: inherit;
   color: inherit;
   min-width: 0;
 }
-.rx .symptom-page button, .rx.symptom-page button {
+.rx .symptom-page button,
+.rx.symptom-page button {
   min-height: 48px;
   touch-action: manipulation;
   cursor: pointer;
 }
-.rx .symptom-page button:disabled, .rx.symptom-page button:disabled {
+.rx .symptom-page button:disabled,
+.rx.symptom-page button:disabled {
   cursor: not-allowed;
 }
-.rx .symptom-page :is(button, input):focus-visible, .rx.symptom-page :is(button, input):focus-visible {
+.rx .symptom-page :is(button, input):focus-visible,
+.rx.symptom-page :is(button, input):focus-visible {
   outline: 3px solid var(--symptom-focus);
   outline-offset: 3px;
 }
-.rx .symptom-page h2, .rx.symptom-page h2 {
+.rx .symptom-page h2,
+.rx.symptom-page h2 {
   font-size: 22px;
   font-weight: 600;
   line-height: 1.4;
   margin: 0;
   letter-spacing: 0;
 }
-.rx .symptom-page h3, .rx.symptom-page h3 {
+.rx .symptom-page h3,
+.rx.symptom-page h3 {
   font-size: 20px;
   font-weight: 600;
   line-height: 1.4;
   margin: 0;
 }
-.rx .symptom-page p, .rx.symptom-page p {
+.rx .symptom-page p,
+.rx.symptom-page p {
   margin: 0;
 }
-.rx .symptom-page .symptom-card, .rx.symptom-page .symptom-card {
+.rx .symptom-page .symptom-card,
+.rx.symptom-page .symptom-card {
   padding: 20px;
   border-radius: 26px;
   background: var(--symptom-surface);
   min-width: 0;
   box-shadow: none;
 }
-.rx .symptom-section-icon, .rx.symptom-section-icon {
+.rx .symptom-section-icon,
+.rx.symptom-section-icon {
   display: grid;
   place-items: center;
   flex: none;
@@ -461,40 +635,49 @@
   background: #fff;
   color: var(--symptom-ink);
 }
-.rx .symptom-page .symptom-form, .rx.symptom-page .symptom-form {
+.rx .symptom-page .symptom-form,
+.rx.symptom-page .symptom-form {
   background: white;
   padding-top: 20px;
 }
-.rx .symptom-choice-heading, .rx.symptom-choice-heading {
+.rx .symptom-choice-heading,
+.rx.symptom-choice-heading {
   display: flex;
   align-items: center;
   gap: 16px;
   margin-bottom: 16px;
 }
-.rx .symptom-choice-copy, .rx.symptom-choice-copy {
+.rx .symptom-choice-copy,
+.rx.symptom-choice-copy {
   min-width: 0;
 }
-.rx .symptom-heading-line, .rx.symptom-heading-line {
+.rx .symptom-heading-line,
+.rx.symptom-heading-line {
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
-.rx .symptom-choice-copy .symptom-heading-line, .rx.symptom-choice-copy .symptom-heading-line {
+.rx .symptom-choice-copy .symptom-heading-line,
+.rx.symptom-choice-copy .symptom-heading-line {
   gap: 16px;
 }
-.rx .symptom-choice-copy h2, .rx.symptom-choice-copy h2 {
+.rx .symptom-choice-copy h2,
+.rx.symptom-choice-copy h2 {
   font-size: 21px;
 }
-.rx .symptom-choice-copy .symptom-heading-line > span, .rx.symptom-choice-copy .symptom-heading-line > span {
+.rx .symptom-choice-copy .symptom-heading-line > span,
+.rx.symptom-choice-copy .symptom-heading-line > span {
   font-size: 16px;
   color: var(--symptom-muted);
 }
-.rx .symptom-choice-grid, .rx.symptom-choice-grid {
+.rx .symptom-choice-grid,
+.rx.symptom-choice-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px 8px;
 }
-.rx .symptom-choice-grid .symptom-choice, .rx.symptom-choice-grid .symptom-choice {
+.rx .symptom-choice-grid .symptom-choice,
+.rx.symptom-choice-grid .symptom-choice {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -509,11 +692,13 @@
   font-size: 18px;
   font-weight: 500;
 }
-.rx .symptom-choice[aria-pressed="true"], .rx.symptom-choice[aria-pressed="true"] {
+.rx .symptom-choice[aria-pressed="true"],
+.rx.symptom-choice[aria-pressed="true"] {
   background: var(--symptom-blue-selected);
   border-color: #557e8d;
 }
-.rx .symptom-check, .rx.symptom-check {
+.rx .symptom-check,
+.rx.symptom-check {
   display: grid;
   place-items: center;
   flex: none;
@@ -523,12 +708,14 @@
   border-radius: 5px;
   order: 1;
 }
-.rx .symptom-choice[aria-pressed="true"] .symptom-check, .rx.symptom-choice[aria-pressed="true"] .symptom-check {
+.rx .symptom-choice[aria-pressed="true"] .symptom-check,
+.rx.symptom-choice[aria-pressed="true"] .symptom-check {
   border-color: #345e6c;
   background: #345e6c;
   color: white;
 }
-.rx .symptom-custom, .rx.symptom-custom {
+.rx .symptom-custom,
+.rx.symptom-custom {
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -536,17 +723,20 @@
   margin-top: 16px;
   padding-top: 0;
 }
-.rx .symptom-custom > label, .rx.symptom-custom > label {
+.rx .symptom-custom > label,
+.rx.symptom-custom > label {
   font-size: 16px;
   line-height: 24px;
   font-weight: 600;
 }
-.rx .symptom-custom > p, .rx.symptom-custom > p {
+.rx .symptom-custom > p,
+.rx.symptom-custom > p {
   color: var(--symptom-muted);
   font-size: 16px;
   line-height: 24px;
 }
-.rx .symptom-page input, .rx.symptom-page input {
+.rx .symptom-page input,
+.rx.symptom-page input {
   width: 100%;
   min-height: 59px;
   border: 1px solid #dce1d8;
@@ -555,16 +745,19 @@
   padding: 12px;
   outline: none;
 }
-.rx .symptom-page input::placeholder, .rx.symptom-page input::placeholder {
+.rx .symptom-page input::placeholder,
+.rx.symptom-page input::placeholder {
   color: var(--symptom-muted);
   opacity: 1;
 }
-.rx .symptom-secondary-actions, .rx.symptom-secondary-actions {
+.rx .symptom-secondary-actions,
+.rx.symptom-secondary-actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
 }
-.rx .symptom-page .symptom-secondary, .rx.symptom-page .symptom-secondary {
+.rx .symptom-page .symptom-secondary,
+.rx.symptom-page .symptom-secondary {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -576,23 +769,28 @@
   font-weight: 600;
   min-height: 56px;
 }
-.rx .symptom-secondary svg, .rx.symptom-secondary svg {
+.rx .symptom-secondary svg,
+.rx.symptom-secondary svg {
   flex: none;
 }
-.rx .symptom-page .symptom-secondary:disabled, .rx.symptom-page .symptom-secondary:disabled {
+.rx .symptom-page .symptom-secondary:disabled,
+.rx.symptom-page .symptom-secondary:disabled {
   background: #f7f9f5;
   color: #687062;
   border-color: #dce1d8;
 }
-.rx .symptom-page .symptom-recording, .rx.symptom-page .symptom-recording {
+.rx .symptom-page .symptom-recording,
+.rx.symptom-page .symptom-recording {
   background: #fbeaec;
   color: #b83b4b;
   border-color: #b83b4b;
 }
-.rx .symptom-selected, .rx.symptom-selected {
+.rx .symptom-selected,
+.rx.symptom-selected {
   margin-top: 16px;
 }
-.rx .symptom-selected-heading, .rx.symptom-selected-heading {
+.rx .symptom-selected-heading,
+.rx.symptom-selected-heading {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -601,10 +799,12 @@
   color: #373531;
   font-size: 18px;
 }
-.rx .symptom-selected-heading p, .rx.symptom-selected-heading p {
+.rx .symptom-selected-heading p,
+.rx.symptom-selected-heading p {
   font-weight: 600;
 }
-.rx .symptom-selected-heading button, .rx.symptom-selected-heading button {
+.rx .symptom-selected-heading button,
+.rx.symptom-selected-heading button {
   display: grid;
   place-items: center;
   width: 48px;
@@ -612,7 +812,8 @@
   padding: 8px;
   margin-block: -10.5px;
 }
-.rx .symptom-selected-list, .rx.symptom-selected-list {
+.rx .symptom-selected-list,
+.rx.symptom-selected-list {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -620,7 +821,8 @@
   padding: 0;
   margin: 0;
 }
-.rx .symptom-selected-list li, .rx.symptom-selected-list li {
+.rx .symptom-selected-list li,
+.rx.symptom-selected-list li {
   display: flex;
   align-items: center;
   gap: 4px;
@@ -631,24 +833,28 @@
   border-radius: 14px;
   background: var(--symptom-blue-selected);
 }
-.rx .symptom-selected-list li > span, .rx.symptom-selected-list li > span {
+.rx .symptom-selected-list li > span,
+.rx.symptom-selected-list li > span {
   min-width: 0;
   overflow-wrap: anywhere;
   padding: 8px 0;
   margin-block: -10.5px;
 }
-.rx .symptom-selected-list button, .rx.symptom-selected-list button {
+.rx .symptom-selected-list button,
+.rx.symptom-selected-list button {
   display: grid;
   place-items: center;
   flex: none;
   width: 48px;
   border-radius: 14px;
 }
-.rx .symptom-page .symptom-error, .rx.symptom-page .symptom-error {
+.rx .symptom-page .symptom-error,
+.rx.symptom-page .symptom-error {
   color: #b83b4b;
   margin-top: 12px;
 }
-.rx .symptom-page .symptom-save, .rx.symptom-page .symptom-save {
+.rx .symptom-page .symptom-save,
+.rx.symptom-page .symptom-save {
   width: 100%;
   min-height: 56px;
   padding: 14px 16px;
@@ -658,288 +864,393 @@
   font-weight: 600;
   margin-top: 16px;
 }
-.rx.rx-lf .glucose-scope[data-record-tab="symptom"], .rx.rx-lf.glucose-scope[data-record-tab="symptom"] {
+.rx.rx-lf .glucose-scope[data-record-tab="symptom"],
+.rx.rx-lf.glucose-scope[data-record-tab="symptom"] {
   font-size: 20px;
 }
-.rx.rx-lf .symptom-page :is(h2, h3), .rx.rx-lf.symptom-page :is(h2, h3) {
+.rx.rx-lf .symptom-page :is(h2, h3),
+.rx.rx-lf.symptom-page :is(h2, h3) {
   font-size: 25px;
 }
-.rx.rx-lf .symptom-page-intro, .rx.rx-lf.symptom-page-intro {
+.rx.rx-lf .symptom-page-intro,
+.rx.rx-lf.symptom-page-intro {
   font-size: 18px;
 }
-.rx.rx-lf .symptom-choice-copy .symptom-heading-line > span, .rx.rx-lf.symptom-choice-copy .symptom-heading-line > span {
+.rx.rx-lf .symptom-choice-copy .symptom-heading-line > span,
+.rx.rx-lf.symptom-choice-copy .symptom-heading-line > span {
   font-size: 18px;
 }
-.rx.rx-lf .symptom-choice-grid, .rx.rx-lf.symptom-choice-grid {
+.rx.rx-lf .symptom-choice-grid,
+.rx.rx-lf.symptom-choice-grid {
   grid-template-columns: 1fr;
 }
-.rx.rx-lf .symptom-choice-grid .symptom-choice, .rx.rx-lf.symptom-choice-grid .symptom-choice {
+.rx.rx-lf .symptom-choice-grid .symptom-choice,
+.rx.rx-lf.symptom-choice-grid .symptom-choice {
   font-size: 22px;
   min-height: 60px;
 }
 @container (width < 340px) {
-.rx .symptom-choice-heading, .rx.symptom-choice-heading {
+  .rx .symptom-choice-heading,
+  .rx.symptom-choice-heading {
     gap: 10px;
-}
+  }
 }
 @container (width < 340px) {
-.rx .symptom-choice-copy h2, .rx.symptom-choice-copy h2 {
+  .rx .symptom-choice-copy h2,
+  .rx.symptom-choice-copy h2 {
     font-size: 19px;
-}
+  }
 }
 @container (width < 340px) {
-.rx .symptom-choice-grid .symptom-choice, .rx.symptom-choice-grid .symptom-choice {
+  .rx .symptom-choice-grid .symptom-choice,
+  .rx.symptom-choice-grid .symptom-choice {
     padding-inline: 10px;
     gap: 9px;
     font-size: 16px;
-}
+  }
 }
 @container (width < 340px) {
-.rx.rx-lf .symptom-choice-grid .symptom-choice, .rx.rx-lf.symptom-choice-grid .symptom-choice {
+  .rx.rx-lf .symptom-choice-grid .symptom-choice,
+  .rx.rx-lf.symptom-choice-grid .symptom-choice {
     font-size: 22px;
+  }
 }
-}
-.rx .symptom-selected-heading, .rx.symptom-selected-heading {
+.rx .symptom-selected-heading,
+.rx.symptom-selected-heading {
   flex-wrap: nowrap;
 }
-.rx .symptom-selected-heading p, .rx.symptom-selected-heading p {
+.rx .symptom-selected-heading p,
+.rx.symptom-selected-heading p {
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.rx .symptom-selected-heading button:disabled, .rx.symptom-selected-heading button:disabled {
+.rx .symptom-selected-heading button:disabled,
+.rx.symptom-selected-heading button:disabled {
   color: #9aa295;
 }
-.rx .hba1c-chart.glucose-chart, .rx.hba1c-chart.glucose-chart {
+.rx .hba1c-chart.glucose-chart,
+.rx.hba1c-chart.glucose-chart {
   --chart-line: #69557d;
   --chart-grid: #aa9cb6;
   --chart-label: #514859;
   background: transparent;
 }
-.rx .hba1c-entry, .rx.hba1c-entry {
+.rx .hba1c-entry,
+.rx.hba1c-entry {
   color: var(--ui-ink);
   font-size: 1.125rem;
   line-height: 1.5;
   container-type: inline-size;
 }
-.rx .hba1c-entry :is(input, button), .rx.hba1c-entry :is(input, button) {
+.rx .hba1c-entry :is(input, button),
+.rx.hba1c-entry :is(input, button) {
   min-width: 0;
 }
-.rx .hba1c-entry :is(input, button):focus-visible, .rx.hba1c-entry :is(input, button):focus-visible {
+.rx .hba1c-entry :is(input, button):focus-visible,
+.rx.hba1c-entry :is(input, button):focus-visible {
   outline: 3px solid #69557d;
   outline-offset: 3px;
 }
-.rx .hba1c-entry :is(input, button), .rx.hba1c-entry :is(input, button) {
+.rx .hba1c-entry :is(input, button),
+.rx.hba1c-entry :is(input, button) {
   scroll-margin-block: 100px;
 }
-.rx .hba1c-entry .hba1c-input-card, .rx.hba1c-entry .hba1c-input-card {
+.rx .hba1c-entry .hba1c-input-card,
+.rx.hba1c-entry .hba1c-input-card {
   background: white;
 }
-.rx .hba1c-entry .hba1c-error, .rx.hba1c-entry .hba1c-error {
+.rx .hba1c-entry .hba1c-error,
+.rx.hba1c-entry .hba1c-error {
   color: #ae3431;
 }
-.rx .hba1c-entry .hba1c-feedback, .rx.hba1c-entry .hba1c-feedback {
+.rx .hba1c-entry .hba1c-feedback,
+.rx.hba1c-entry .hba1c-feedback {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   text-align: left;
 }
-.rx .hba1c-entry .hba1c-save, .rx.hba1c-entry .hba1c-save {
+.rx .hba1c-entry .hba1c-save,
+.rx.hba1c-entry .hba1c-save {
   font: inherit;
   font-weight: 600;
 }
-.rx .record-datetime-selector > span, .rx.record-datetime-selector > span {
+.rx .record-datetime-selector > span,
+.rx.record-datetime-selector > span {
   min-width: 0;
 }
-.rx .record-datetime-selector > span > span:last-child, .rx.record-datetime-selector > span > span:last-child {
+.rx .record-datetime-selector > span > span:last-child,
+.rx.record-datetime-selector > span > span:last-child {
   overflow-wrap: anywhere;
 }
-.rx .record-time-picker, .rx.record-time-picker {
+.rx .record-time-picker,
+.rx.record-time-picker {
   max-height: 100%;
   overflow-y: auto;
 }
-.rx .record-time-picker [role="listbox"], .rx.record-time-picker [role="listbox"] {
+.rx .record-time-picker [role="listbox"],
+.rx.record-time-picker [role="listbox"] {
   border-radius: 12px;
 }
-.rx .record-time-picker [role="listbox"]:focus-visible, .rx.record-time-picker [role="listbox"]:focus-visible {
+.rx .record-time-picker [role="listbox"]:focus-visible,
+.rx.record-time-picker [role="listbox"]:focus-visible {
   outline: 3px solid var(--ui-selected);
   outline-offset: -3px;
 }
 @media (max-width: 350px) {
-.rx .record-time-picker [role="option"], .rx.record-time-picker [role="option"] {
+  .rx .record-time-picker [role="option"],
+  .rx.record-time-picker [role="option"] {
     line-height: 1.2;
+  }
 }
-}
-.rx .record-value-gauge, .rx.record-value-gauge {
+.rx .record-value-gauge,
+.rx.record-value-gauge {
   min-width: 0;
 }
-.rx .record-value-gauge-dial, .rx.record-value-gauge-dial {
+.rx .record-value-gauge-dial,
+.rx.record-value-gauge-dial {
   flex: none;
   max-width: 100%;
 }
-.rx .record-value-gauge-scale, .rx.record-value-gauge-scale {
+.rx .record-value-gauge-scale,
+.rx.record-value-gauge-scale {
   max-width: 100%;
 }
-.rx .record-value-gauge-input, .rx.record-value-gauge-input {
+.rx .record-value-gauge-input,
+.rx.record-value-gauge-input {
   max-width: 100%;
 }
-.rx .record-value-gauge-input input, .rx.record-value-gauge-input input {
+.rx .record-value-gauge-input input,
+.rx.record-value-gauge-input input {
   min-height: 60px;
   max-width: 100% !important;
 }
-.rx .record-value-gauge-input input:focus-visible, .rx.record-value-gauge-input input:focus-visible {
+.rx .record-value-gauge-input input:focus-visible,
+.rx.record-value-gauge-input input:focus-visible {
   border-radius: 10px;
 }
 @container (width < 17rem) {
-.rx .hba1c-entry form, .rx.hba1c-entry form {
+  .rx .hba1c-entry form,
+  .rx.hba1c-entry form {
     padding-inline: 16px;
-}
+  }
 }
 @container (width < 17rem) {
-.rx .hba1c-entry .hba1c-input-card, .rx.hba1c-entry .hba1c-input-card {
+  .rx .hba1c-entry .hba1c-input-card,
+  .rx.hba1c-entry .hba1c-input-card {
     padding: 16px;
-}
+  }
 }
 @container (width < 17rem) {
-.rx .record-value-gauge, .rx.record-value-gauge {
+  .rx .record-value-gauge,
+  .rx.record-value-gauge {
     padding-inline: 4px;
-}
+  }
 }
 @container (width < 17rem) {
-.rx .record-value-gauge-dial, .rx.record-value-gauge-dial {
+  .rx .record-value-gauge-dial,
+  .rx.record-value-gauge-dial {
     width: 100% !important;
     height: auto !important;
     aspect-ratio: 326 / 250;
-}
+  }
 }
 @container (width < 17rem) {
-.rx .record-value-gauge-dial svg, .rx.record-value-gauge-dial svg {
+  .rx .record-value-gauge-dial svg,
+  .rx.record-value-gauge-dial svg {
     display: block;
     width: 100%;
     height: auto;
-}
+  }
 }
 @container (width < 17rem) {
-.rx .record-value-gauge-input, .rx.record-value-gauge-input {
+  .rx .record-value-gauge-input,
+  .rx.record-value-gauge-input {
     width: 100%;
-}
+  }
 }
 @container (width < 17rem) {
-.rx .record-value-gauge-input input, .rx.record-value-gauge-input input {
+  .rx .record-value-gauge-input input,
+  .rx.record-value-gauge-input input {
     width: 100% !important;
     font-size: clamp(2.375rem, 18cqw, 3.5rem);
-}
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-.rx .record-datetime-selector, .rx.record-datetime-selector, .rx .record-time-picker, .rx.record-time-picker {
+  .rx .record-datetime-selector,
+  .rx.record-datetime-selector,
+  .rx .record-time-picker,
+  .rx.record-time-picker {
     transition: none;
+  }
 }
-}
-.rx :is(.record-entry-page, .hba1c-entry), .rx:is(.record-entry-page, .hba1c-entry) {
+.rx :is(.record-entry-page, .hba1c-entry),
+.rx:is(.record-entry-page, .hba1c-entry) {
   background: #f7f9f5;
   --color-app-bg: #f7f9f5;
   font-family: "Noto Sans TC", var(--font-sans);
 }
-.rx :is(.record-entry-page, .hba1c-entry) header > div, .rx:is(.record-entry-page, .hba1c-entry) header > div {
+.rx :is(.record-entry-page, .hba1c-entry) header > div,
+.rx:is(.record-entry-page, .hba1c-entry) header > div {
   gap: 12px;
 }
-.rx :is(.record-entry-page, .hba1c-entry, .symptom-page) .record-datetime-selector, .rx:is(.record-entry-page, .hba1c-entry, .symptom-page) .record-datetime-selector {
+.rx
+  :is(.record-entry-page, .hba1c-entry, .symptom-page)
+  .record-datetime-selector,
+.rx:is(.record-entry-page, .hba1c-entry, .symptom-page)
+  .record-datetime-selector {
   min-height: 90px;
   padding: 16px;
   border-radius: 26px;
   box-shadow: none;
 }
-.rx :is(.record-entry-page, .hba1c-entry, .symptom-page) .record-datetime-selector > span, .rx:is(.record-entry-page, .hba1c-entry, .symptom-page) .record-datetime-selector > span {
+.rx
+  :is(.record-entry-page, .hba1c-entry, .symptom-page)
+  .record-datetime-selector
+  > span,
+.rx:is(.record-entry-page, .hba1c-entry, .symptom-page)
+  .record-datetime-selector
+  > span {
   min-height: 58px;
   padding: 0 4px;
   gap: 4px;
 }
-.rx :is(.record-entry-page, .hba1c-entry, .symptom-page) .record-datetime-selector .t-support, .rx:is(.record-entry-page, .hba1c-entry, .symptom-page) .record-datetime-selector .t-support {
+.rx
+  :is(.record-entry-page, .hba1c-entry, .symptom-page)
+  .record-datetime-selector
+  .t-support,
+.rx:is(.record-entry-page, .hba1c-entry, .symptom-page)
+  .record-datetime-selector
+  .t-support {
   font-size: 16px;
   line-height: 24px;
 }
-.rx :is(.record-entry-page, .hba1c-entry, .symptom-page) .record-datetime-selector .hm-body, .rx:is(.record-entry-page, .hba1c-entry, .symptom-page) .record-datetime-selector .hm-body {
+.rx
+  :is(.record-entry-page, .hba1c-entry, .symptom-page)
+  .record-datetime-selector
+  .hm-body,
+.rx:is(.record-entry-page, .hba1c-entry, .symptom-page)
+  .record-datetime-selector
+  .hm-body {
   font-size: 20px;
   line-height: 30px;
   font-weight: 600;
 }
-.rx .record-entry-page .record-entry > section > .grid > button .hm-body, .rx.record-entry-page .record-entry > section > .grid > button .hm-body {
+.rx .record-entry-page .record-entry > section > .grid > button .hm-body,
+.rx.record-entry-page .record-entry > section > .grid > button .hm-body {
   font-weight: 600;
 }
-.rx :is(.record-entry-page, .hba1c-entry) section:has(.record-value-gauge), .rx:is(.record-entry-page, .hba1c-entry) section:has(.record-value-gauge) {
+.rx :is(.record-entry-page, .hba1c-entry) section:has(.record-value-gauge),
+.rx:is(.record-entry-page, .hba1c-entry) section:has(.record-value-gauge) {
   padding: 20px;
   border-radius: 26px;
   gap: 16px;
 }
-.rx :is(.record-entry-page, .hba1c-entry) section:has(.record-value-gauge) > div:first-child, .rx:is(.record-entry-page, .hba1c-entry) section:has(.record-value-gauge) > div:first-child {
+.rx
+  :is(.record-entry-page, .hba1c-entry)
+  section:has(.record-value-gauge)
+  > div:first-child,
+.rx:is(.record-entry-page, .hba1c-entry)
+  section:has(.record-value-gauge)
+  > div:first-child {
   min-height: 48px;
 }
-.rx .record-value-gauge, .rx.record-value-gauge {
+.rx .record-value-gauge,
+.rx.record-value-gauge {
   align-items: stretch;
   border-radius: 0;
   padding: 0;
 }
-.rx .record-value-gauge-input input::placeholder, .rx.record-value-gauge-input input::placeholder {
+.rx .record-value-gauge-input input::placeholder,
+.rx.record-value-gauge-input input::placeholder {
   font-weight: 700;
   color: #d9dcd8;
   opacity: 1;
 }
-.rx .record-entry-page .record-entry > section:has(.grid), .rx.record-entry-page .record-entry > section:has(.grid) {
+.rx .record-entry-page .record-entry > section:has(.grid),
+.rx.record-entry-page .record-entry > section:has(.grid) {
   gap: 20px;
 }
-.rx .record-entry-page .record-entry > section > .grid, .rx.record-entry-page .record-entry > section > .grid {
+.rx .record-entry-page .record-entry > section > .grid,
+.rx.record-entry-page .record-entry > section > .grid {
   gap: 10px;
 }
-.rx .record-entry-page .record-entry > section > .grid > button, .rx.record-entry-page .record-entry > section > .grid > button {
+.rx .record-entry-page .record-entry > section > .grid > button,
+.rx.record-entry-page .record-entry > section > .grid > button {
   min-height: 116px;
   border-radius: 20px;
   gap: 8px;
 }
-.rx .record-entry-page .record-entry > section > .grid > button > span:first-child, .rx.record-entry-page .record-entry > section > .grid > button > span:first-child {
+.rx
+  .record-entry-page
+  .record-entry
+  > section
+  > .grid
+  > button
+  > span:first-child,
+.rx.record-entry-page
+  .record-entry
+  > section
+  > .grid
+  > button
+  > span:first-child {
   width: 28px;
   height: 28px;
   background: transparent;
   box-shadow: none;
 }
-.rx :is(.record-entry-page, .hba1c-entry) button[type="submit"], .rx:is(.record-entry-page, .hba1c-entry) button[type="submit"] {
+.rx :is(.record-entry-page, .hba1c-entry) button[type="submit"],
+.rx:is(.record-entry-page, .hba1c-entry) button[type="submit"] {
   min-height: 56px;
   border-radius: 16px;
   font-size: 18px;
   font-weight: 600;
 }
-.rx .record-measurement-picker, .rx.record-measurement-picker {
+.rx .record-measurement-picker,
+.rx.record-measurement-picker {
   padding: 16px 20px 28px;
   border-radius: 28px 28px 20px 20px;
   display: flex;
   flex-direction: column;
   gap: 20px;
 }
-.rx .record-measurement-picker > .ds-sheet-body > div, .rx.record-measurement-picker > .ds-sheet-body > div {
+.rx .record-measurement-picker > .ds-sheet-body > div,
+.rx.record-measurement-picker > .ds-sheet-body > div {
   padding: 0;
 }
-.rx .record-measurement-picker > .ds-sheet-body > div:first-child, .rx.record-measurement-picker > .ds-sheet-body > div:first-child {
+.rx .record-measurement-picker > .ds-sheet-body > div:first-child,
+.rx.record-measurement-picker > .ds-sheet-body > div:first-child {
   height: 8px;
   flex: none;
 }
-.rx .record-measurement-picker > .ds-sheet-body > div:first-child > div, .rx.record-measurement-picker > .ds-sheet-body > div:first-child > div {
+.rx .record-measurement-picker > .ds-sheet-body > div:first-child > div,
+.rx.record-measurement-picker > .ds-sheet-body > div:first-child > div {
   width: 32px;
   height: 4px;
 }
-.rx .record-measurement-picker > .ds-sheet-body > div:nth-child(2), .rx.record-measurement-picker > .ds-sheet-body > div:nth-child(2), .rx .record-measurement-picker > .ds-sheet-body > div:nth-child(2) button, .rx.record-measurement-picker > .ds-sheet-body > div:nth-child(2) button {
+.rx .record-measurement-picker > .ds-sheet-body > div:nth-child(2),
+.rx.record-measurement-picker > .ds-sheet-body > div:nth-child(2),
+.rx .record-measurement-picker > .ds-sheet-body > div:nth-child(2) button,
+.rx.record-measurement-picker > .ds-sheet-body > div:nth-child(2) button {
   min-height: 48px;
 }
-.rx .record-measurement-picker > .ds-sheet-body > div:last-child, .rx.record-measurement-picker > .ds-sheet-body > div:last-child {
+.rx .record-measurement-picker > .ds-sheet-body > div:last-child,
+.rx.record-measurement-picker > .ds-sheet-body > div:last-child {
   display: none;
 }
-.rx .device-modal-panel.record-time-picker.record-measurement-picker, .rx.device-modal-panel.record-time-picker.record-measurement-picker {
+.rx .device-modal-panel.record-time-picker.record-measurement-picker,
+.rx.device-modal-panel.record-time-picker.record-measurement-picker {
   border-radius: 28px 28px 20px 20px;
   padding-bottom: max(28px, env(safe-area-inset-bottom));
   background: white;
 }
-.rx .record-measurement-picker > .ds-sheet-body > div:has([role="listbox"]), .rx.record-measurement-picker > .ds-sheet-body > div:has([role="listbox"]) {
+.rx .record-measurement-picker > .ds-sheet-body > div:has([role="listbox"]),
+.rx.record-measurement-picker > .ds-sheet-body > div:has([role="listbox"]) {
   gap: 8px;
 }
-.rx .record-confirm, .rx.record-confirm {
+.rx .record-confirm,
+.rx.record-confirm {
   position: absolute;
   inset: 0;
   z-index: 600;
@@ -949,7 +1260,8 @@
   padding: 18px;
   background: rgb(30 34 28 / 42%);
 }
-.rx .record-confirm-panel, .rx.record-confirm-panel {
+.rx .record-confirm-panel,
+.rx.record-confirm-panel {
   width: 100%;
   max-width: 402px;
   max-height: 100%;
@@ -960,24 +1272,28 @@
   font-family: "Noto Sans TC", var(--font-sans);
   color: #373531;
 }
-.rx .record-confirm-panel h2, .rx.record-confirm-panel h2 {
+.rx .record-confirm-panel h2,
+.rx.record-confirm-panel h2 {
   font-size: 22px;
   line-height: 33px;
   font-weight: 600;
 }
-.rx .record-confirm-panel p, .rx.record-confirm-panel p {
+.rx .record-confirm-panel p,
+.rx.record-confirm-panel p {
   font-size: 16px;
   line-height: 24px;
   margin-top: 16px;
   color: #596153;
 }
-.rx .record-confirm-actions, .rx.record-confirm-actions {
+.rx .record-confirm-actions,
+.rx.record-confirm-actions {
   display: flex;
   flex-direction: column;
   gap: 12px;
   margin-top: 20px;
 }
-.rx .record-confirm-actions button, .rx.record-confirm-actions button {
+.rx .record-confirm-actions button,
+.rx.record-confirm-actions button {
   min-height: 56px;
   border: 1px solid #dce1d8;
   border-radius: 16px;
@@ -985,12 +1301,14 @@
   font-weight: 600;
   background: white;
 }
-.rx .record-confirm-actions .record-confirm-delete, .rx.record-confirm-actions .record-confirm-delete {
+.rx .record-confirm-actions .record-confirm-delete,
+.rx.record-confirm-actions .record-confirm-delete {
   border-color: #f5d5da;
   background: #fff0f2;
   color: #ae344b;
 }
-.rx .record-missing, .rx.record-missing {
+.rx .record-missing,
+.rx.record-missing {
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -999,17 +1317,20 @@
   background: white;
   color: #373531;
 }
-.rx .record-missing h2, .rx.record-missing h2 {
+.rx .record-missing h2,
+.rx.record-missing h2 {
   font-size: 22px;
   line-height: 33px;
   font-weight: 600;
 }
-.rx .record-missing p, .rx.record-missing p {
+.rx .record-missing p,
+.rx.record-missing p {
   font-size: 18px;
   line-height: 27px;
   color: #596153;
 }
-.rx .record-missing button, .rx.record-missing button {
+.rx .record-missing button,
+.rx.record-missing button {
   min-height: 56px;
   padding: 12px;
   border: 1px solid #dce1d8;
@@ -1020,24 +1341,32 @@
   font-weight: 600;
   line-height: 27px;
 }
-.rx .record-time-picker.record-measurement-picker [role="option"], .rx.record-time-picker.record-measurement-picker [role="option"] {
+.rx .record-time-picker.record-measurement-picker [role="option"],
+.rx.record-time-picker.record-measurement-picker [role="option"] {
   font-size: 18px;
   line-height: 27px;
   font-weight: 400;
 }
-.rx .record-time-picker.record-measurement-picker [role="option"][aria-selected="true"], .rx.record-time-picker.record-measurement-picker [role="option"][aria-selected="true"] {
+.rx
+  .record-time-picker.record-measurement-picker
+  [role="option"][aria-selected="true"],
+.rx.record-time-picker.record-measurement-picker
+  [role="option"][aria-selected="true"] {
   font-weight: 600;
 }
-.rx .record-measurement-picker .record-wheel-highlight, .rx.record-measurement-picker .record-wheel-highlight {
+.rx .record-measurement-picker .record-wheel-highlight,
+.rx.record-measurement-picker .record-wheel-highlight {
   left: 0;
   right: 0;
   z-index: 0;
   background: rgb(55 53 49 / 5%);
 }
-.rx.rx-lf .record-time-picker.record-measurement-picker [role="option"], .rx.rx-lf.record-time-picker.record-measurement-picker [role="option"] {
+.rx.rx-lf .record-time-picker.record-measurement-picker [role="option"],
+.rx.rx-lf.record-time-picker.record-measurement-picker [role="option"] {
   font-size: 22px;
 }
-.rx :is(.record-entry-page, .hba1c-entry) .record-entry-delete, .rx:is(.record-entry-page, .hba1c-entry) .record-entry-delete {
+.rx :is(.record-entry-page, .hba1c-entry) .record-entry-delete,
+.rx:is(.record-entry-page, .hba1c-entry) .record-entry-delete {
   min-height: 56px;
   border: 1px solid #dce1d8;
   border-radius: 16px;
@@ -1046,21 +1375,32 @@
   font-size: 18px;
   font-weight: 600;
 }
-.rx .hba1c-time-help, .rx.hba1c-time-help {
+.rx .hba1c-time-help,
+.rx.hba1c-time-help {
   font-size: 16px;
   line-height: 24px;
   color: #596153;
 }
-.rx .record-measurement-picker > .ds-sheet-body > div:nth-child(2) button, .rx.record-measurement-picker > .ds-sheet-body > div:nth-child(2) button {
+.rx .record-measurement-picker > .ds-sheet-body > div:nth-child(2) button,
+.rx.record-measurement-picker > .ds-sheet-body > div:nth-child(2) button {
   font-weight: 600;
 }
-.rx .record-measurement-picker > .ds-sheet-body > div:has([role="listbox"]) > .hm-body, .rx.record-measurement-picker > .ds-sheet-body > div:has([role="listbox"]) > .hm-body {
+.rx
+  .record-measurement-picker
+  > .ds-sheet-body
+  > div:has([role="listbox"])
+  > .hm-body,
+.rx.record-measurement-picker
+  > .ds-sheet-body
+  > div:has([role="listbox"])
+  > .hm-body {
   width: 10px;
   text-align: center;
   font-size: 22px;
   font-weight: 600;
 }
-.rx .device-modal-panel.record-tag-sheet, .rx.device-modal-panel.record-tag-sheet {
+.rx .device-modal-panel.record-tag-sheet,
+.rx.device-modal-panel.record-tag-sheet {
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -1070,7 +1410,8 @@
   box-shadow: none;
   background: white;
 }
-.rx .record-tag-sheet-drag-area, .rx.record-tag-sheet-drag-area {
+.rx .record-tag-sheet-drag-area,
+.rx.record-tag-sheet-drag-area {
   flex: none;
   display: flex;
   flex-direction: column;
@@ -1079,44 +1420,52 @@
   user-select: none;
   cursor: grab;
 }
-.rx .record-tag-sheet-drag-area:active, .rx.record-tag-sheet-drag-area:active {
+.rx .record-tag-sheet-drag-area:active,
+.rx.record-tag-sheet-drag-area:active {
   cursor: grabbing;
 }
-.rx .record-tag-sheet-handle, .rx.record-tag-sheet-handle {
+.rx .record-tag-sheet-handle,
+.rx.record-tag-sheet-handle {
   flex: none;
   height: 8px;
   display: flex;
   justify-content: center;
 }
-.rx .record-tag-sheet-handle span, .rx.record-tag-sheet-handle span {
+.rx .record-tag-sheet-handle span,
+.rx.record-tag-sheet-handle span {
   width: 40px;
   height: 4px;
   border-radius: 2px;
   background: #dce1d8;
 }
-.rx .record-tag-sheet-header, .rx.record-tag-sheet-header {
+.rx .record-tag-sheet-header,
+.rx.record-tag-sheet-header {
   flex: none;
   font-size: 22px;
   font-weight: 600;
   line-height: 33px;
 }
-.rx .record-tag-sheet-help, .rx.record-tag-sheet-help {
+.rx .record-tag-sheet-help,
+.rx.record-tag-sheet-help {
   flex: none;
   font-size: 16px;
   line-height: 24px;
   color: #596153;
 }
-.rx .record-tag-sheet-content, .rx.record-tag-sheet-content {
+.rx .record-tag-sheet-content,
+.rx.record-tag-sheet-content {
   min-height: 0;
   overflow: auto;
   overscroll-behavior: contain;
 }
-.rx .record-tag-options, .rx.record-tag-options {
+.rx .record-tag-options,
+.rx.record-tag-options {
   display: flex;
   flex-direction: column;
   gap: 20px;
 }
-.rx .record-tag-options .record-tag-choice, .rx.record-tag-options .record-tag-choice {
+.rx .record-tag-options .record-tag-choice,
+.rx.record-tag-options .record-tag-choice {
   width: 100%;
   justify-content: space-between;
   min-height: 54px;
@@ -1124,25 +1473,35 @@
   box-shadow: none;
   background: white;
 }
-.rx .record-tag-options .record-tag-mark, .rx.record-tag-options .record-tag-mark {
+.rx .record-tag-options .record-tag-mark,
+.rx.record-tag-options .record-tag-mark {
   margin-left: auto;
 }
-.rx .record-tag-options .record-tag-choice[aria-pressed="true"], .rx.record-tag-options .record-tag-choice[aria-pressed="true"] {
+.rx .record-tag-options .record-tag-choice[aria-pressed="true"],
+.rx.record-tag-options .record-tag-choice[aria-pressed="true"] {
   background: #dce8cc;
   border-color: #446341;
 }
-.rx .record-tag-options .record-tag-choice[aria-pressed="true"] .record-tag-mark, .rx.record-tag-options .record-tag-choice[aria-pressed="true"] .record-tag-mark {
+.rx
+  .record-tag-options
+  .record-tag-choice[aria-pressed="true"]
+  .record-tag-mark,
+.rx.record-tag-options
+  .record-tag-choice[aria-pressed="true"]
+  .record-tag-mark {
   background: #446341;
   border-color: #446341;
 }
-.rx .record-tag-custom-label, .rx.record-tag-custom-label {
+.rx .record-tag-custom-label,
+.rx.record-tag-custom-label {
   display: block;
   font-size: 16px;
   line-height: 24px;
   font-weight: 600;
   margin-block: 20px;
 }
-.rx .record-tag-sheet .record-tag-sheet-content input, .rx.record-tag-sheet .record-tag-sheet-content input {
+.rx .record-tag-sheet .record-tag-sheet-content input,
+.rx.record-tag-sheet .record-tag-sheet-content input {
   width: 100%;
   height: 59px;
   min-height: 59px;
@@ -1154,11 +1513,13 @@
   font-size: 18px;
   line-height: 27px;
 }
-.rx .record-tag-sheet .record-tag-sheet-actions, .rx.record-tag-sheet .record-tag-sheet-actions {
+.rx .record-tag-sheet .record-tag-sheet-actions,
+.rx.record-tag-sheet .record-tag-sheet-actions {
   flex: none;
   padding: 0;
 }
-.rx .record-tag-sheet .record-tag-sheet-actions button, .rx.record-tag-sheet .record-tag-sheet-actions button {
+.rx .record-tag-sheet .record-tag-sheet-actions button,
+.rx.record-tag-sheet .record-tag-sheet-actions button {
   width: 100%;
   min-height: 56px;
   border-radius: 16px;
@@ -1167,93 +1528,143 @@
   font-size: 18px;
   font-weight: 600;
 }
-.rx .record-entry-page, .rx.record-entry-page {
+.rx .record-entry-page,
+.rx.record-entry-page {
   --color-sun: #f7e8a7;
   --color-sky: #d7eaf0;
   --color-sage: #dce8cc;
 }
-.rx .record-tag-mark, .rx.record-tag-mark {
+.rx .record-tag-mark,
+.rx.record-tag-mark {
   border-color: #6c7568;
 }
-.rx .record-tag-sheet-content input, .rx.record-tag-sheet-content input {
+.rx .record-tag-sheet-content input,
+.rx.record-tag-sheet-content input {
   font-weight: 400;
 }
-.rx .input-viewport-surface[data-input-compact="true"] .record-tag-sheet, .rx.input-viewport-surface[data-input-compact="true"] .record-tag-sheet {
+.rx .input-viewport-surface[data-input-compact="true"] .record-tag-sheet,
+.rx.input-viewport-surface[data-input-compact="true"] .record-tag-sheet {
   gap: 12px;
   padding-top: 12px;
   padding-bottom: max(12px, env(safe-area-inset-bottom));
 }
-.rx .input-viewport-surface[data-input-compact="true"] .record-tag-sheet-drag-area, .rx.input-viewport-surface[data-input-compact="true"] .record-tag-sheet-drag-area {
+.rx
+  .input-viewport-surface[data-input-compact="true"]
+  .record-tag-sheet-drag-area,
+.rx.input-viewport-surface[data-input-compact="true"]
+  .record-tag-sheet-drag-area {
   gap: 12px;
 }
-.rx .input-viewport-surface[data-input-compact="true"] .record-tag-sheet-handle, .rx.input-viewport-surface[data-input-compact="true"] .record-tag-sheet-handle {
+.rx .input-viewport-surface[data-input-compact="true"] .record-tag-sheet-handle,
+.rx.input-viewport-surface[data-input-compact="true"] .record-tag-sheet-handle {
   display: none;
 }
-.rx .record-value-gauge .hm-body.font-semibold, .rx.record-value-gauge .hm-body.font-semibold {
+.rx .record-value-gauge .hm-body.font-semibold,
+.rx.record-value-gauge .hm-body.font-semibold {
   font-weight: 600;
 }
-.rx:not(.rx-lf) :is(.record-entry-page, .hba1c-entry), .rx:not(.rx-lf):is(.record-entry-page, .hba1c-entry) {
+.rx:not(.rx-lf) :is(.record-entry-page, .hba1c-entry),
+.rx:not(.rx-lf):is(.record-entry-page, .hba1c-entry) {
   --record-entry-title: 24px;
   --record-heading: 20px;
 }
-.rx:not(.rx-lf) :is(.record-entry-page, .hba1c-entry) header > div, .rx:not(.rx-lf):is(.record-entry-page, .hba1c-entry) header > div {
+.rx:not(.rx-lf) :is(.record-entry-page, .hba1c-entry) header > div,
+.rx:not(.rx-lf):is(.record-entry-page, .hba1c-entry) header > div {
   padding-top: 6px;
   padding-bottom: 6px;
 }
-.rx:not(.rx-lf) :is(.record-entry-page, .hba1c-entry) header button, .rx:not(.rx-lf):is(.record-entry-page, .hba1c-entry) header button {
+.rx:not(.rx-lf) :is(.record-entry-page, .hba1c-entry) header button,
+.rx:not(.rx-lf):is(.record-entry-page, .hba1c-entry) header button {
   box-shadow: none;
 }
-.rx:not(.rx-lf) :is(.record-entry-page > div > .record-entry, .hba1c-entry > form), .rx:not(.rx-lf):is(.record-entry-page > div > .record-entry, .hba1c-entry > form) {
+.rx:not(.rx-lf)
+  :is(.record-entry-page > div > .record-entry, .hba1c-entry > form),
+.rx:not(.rx-lf):is(
+    .record-entry-page > div > .record-entry,
+    .hba1c-entry > form
+  ) {
   gap: 12px;
 }
-.rx:not(.rx-lf) :is(.record-entry-page, .hba1c-entry, .record-symptom-entry) .record-datetime-selector, .rx:not(.rx-lf):is(.record-entry-page, .hba1c-entry, .record-symptom-entry) .record-datetime-selector {
+.rx:not(.rx-lf)
+  :is(.record-entry-page, .hba1c-entry, .record-symptom-entry)
+  .record-datetime-selector,
+.rx:not(.rx-lf):is(.record-entry-page, .hba1c-entry, .record-symptom-entry)
+  .record-datetime-selector {
   min-height: 78px;
   padding: 10px 12px;
   border-radius: 20px;
 }
-.rx:not(.rx-lf) :is(.record-entry-page, .hba1c-entry, .record-symptom-entry) .record-datetime-selector > span, .rx:not(.rx-lf):is(.record-entry-page, .hba1c-entry, .record-symptom-entry) .record-datetime-selector > span {
+.rx:not(.rx-lf)
+  :is(.record-entry-page, .hba1c-entry, .record-symptom-entry)
+  .record-datetime-selector
+  > span,
+.rx:not(.rx-lf):is(.record-entry-page, .hba1c-entry, .record-symptom-entry)
+  .record-datetime-selector
+  > span {
   min-height: 58px;
   gap: 2px;
 }
-.rx:not(.rx-lf) :is(.record-entry-page, .hba1c-entry) section:has(.record-value-gauge), .rx:not(.rx-lf):is(.record-entry-page, .hba1c-entry) section:has(.record-value-gauge) {
+.rx:not(.rx-lf)
+  :is(.record-entry-page, .hba1c-entry)
+  section:has(.record-value-gauge),
+.rx:not(.rx-lf):is(.record-entry-page, .hba1c-entry)
+  section:has(.record-value-gauge) {
   min-height: 284px;
   padding: 14px 16px;
   gap: 8px;
   border-radius: 22px;
 }
-.rx:not(.rx-lf) :is(.record-entry-page, .hba1c-entry) .record-value-gauge-dial, .rx:not(.rx-lf):is(.record-entry-page, .hba1c-entry) .record-value-gauge-dial {
+.rx:not(.rx-lf) :is(.record-entry-page, .hba1c-entry) .record-value-gauge-dial,
+.rx:not(.rx-lf):is(.record-entry-page, .hba1c-entry) .record-value-gauge-dial {
   width: min(100%, 260px) !important;
 }
-.rx:not(.rx-lf) :is(.record-entry-page, .hba1c-entry) .record-value-gauge-input input, .rx:not(.rx-lf):is(.record-entry-page, .hba1c-entry) .record-value-gauge-input input {
+.rx:not(.rx-lf)
+  :is(.record-entry-page, .hba1c-entry)
+  .record-value-gauge-input
+  input,
+.rx:not(.rx-lf):is(.record-entry-page, .hba1c-entry)
+  .record-value-gauge-input
+  input {
   height: 60px !important;
   min-height: 60px;
   font-size: 40px !important;
   line-height: 60px !important;
 }
-.rx:not(.rx-lf) :is(.record-entry-page, .hba1c-entry) .record-value-gauge-input > span, .rx:not(.rx-lf):is(.record-entry-page, .hba1c-entry) .record-value-gauge-input > span {
+.rx:not(.rx-lf)
+  :is(.record-entry-page, .hba1c-entry)
+  .record-value-gauge-input
+  > span,
+.rx:not(.rx-lf):is(.record-entry-page, .hba1c-entry)
+  .record-value-gauge-input
+  > span {
   font-size: 18px !important;
   line-height: 27px !important;
   margin-top: -8px !important;
 }
-.rx:not(.rx-lf) .record-entry-page .record-entry > section:has(.grid), .rx:not(.rx-lf).record-entry-page .record-entry > section:has(.grid) {
+.rx:not(.rx-lf) .record-entry-page .record-entry > section:has(.grid),
+.rx:not(.rx-lf).record-entry-page .record-entry > section:has(.grid) {
   gap: 12px;
 }
-.rx:not(.rx-lf) .record-entry-page .record-entry > section > .grid > button, .rx:not(.rx-lf).record-entry-page .record-entry > section > .grid > button {
+.rx:not(.rx-lf) .record-entry-page .record-entry > section > .grid > button,
+.rx:not(.rx-lf).record-entry-page .record-entry > section > .grid > button {
   min-height: 76px;
   padding: 8.5px 10px;
   border-radius: 16px;
   gap: 4px;
 }
-.rx .hba1c-time-help, .rx.hba1c-time-help {
+.rx .hba1c-time-help,
+.rx.hba1c-time-help {
   margin: 0;
 }
 @media (min-width: 600px) and (min-height: 750px) and (hover: hover) and (pointer: fine) {
-.rx:not(.rx-lf) :is(.record-entry-page, .hba1c-entry) header > div, .rx:not(.rx-lf):is(.record-entry-page, .hba1c-entry) header > div {
+  .rx:not(.rx-lf) :is(.record-entry-page, .hba1c-entry) header > div,
+  .rx:not(.rx-lf):is(.record-entry-page, .hba1c-entry) header > div {
     padding-top: 20px;
     padding-bottom: 18px;
+  }
 }
-}
-.rx .glucose-scope[data-record-tab] .record-tabs, .rx.glucose-scope[data-record-tab] .record-tabs {
+.rx .glucose-scope[data-record-tab] .record-tabs,
+.rx.glucose-scope[data-record-tab] .record-tabs {
   position: relative;
   isolation: isolate;
   display: grid;
@@ -1265,7 +1676,8 @@
   background: #f1f4ef;
   box-shadow: inset 0 0 0 1px #e2e8dc;
 }
-.rx .glucose-scope[data-record-tab] .record-tabs button, .rx.glucose-scope[data-record-tab] .record-tabs button {
+.rx .glucose-scope[data-record-tab] .record-tabs button,
+.rx.glucose-scope[data-record-tab] .record-tabs button {
   position: relative;
   z-index: 1;
   transition: color var(--motion-instant, 120ms) ease;
@@ -1279,16 +1691,19 @@
   line-height: 1.5;
   background: transparent;
 }
-.rx .glucose-scope[data-record-tab] .record-tabs [aria-selected="true"], .rx.glucose-scope[data-record-tab] .record-tabs [aria-selected="true"] {
+.rx .glucose-scope[data-record-tab] .record-tabs [aria-selected="true"],
+.rx.glucose-scope[data-record-tab] .record-tabs [aria-selected="true"] {
   background: transparent;
   color: #fff;
   box-shadow: none;
 }
-.rx .glucose-scope[data-record-tab] .record-tabs button:focus-visible, .rx.glucose-scope[data-record-tab] .record-tabs button:focus-visible {
+.rx .glucose-scope[data-record-tab] .record-tabs button:focus-visible,
+.rx.glucose-scope[data-record-tab] .record-tabs button:focus-visible {
   outline: 3px solid #446341;
   outline-offset: 2px;
 }
-.rx .glucose-scope[data-record-tab] .record-tabs::before, .rx.glucose-scope[data-record-tab] .record-tabs::before {
+.rx .glucose-scope[data-record-tab] .record-tabs::before,
+.rx.glucose-scope[data-record-tab] .record-tabs::before {
   content: "";
   position: absolute;
   inset: 4px auto 4px 4px;
@@ -1296,301 +1711,478 @@
   border-radius: 12px;
   background: #2f3033;
   pointer-events: none;
-  transition: transform var(--motion-enter, 240ms) var(--motion-ease-in, cubic-bezier(0.2, 0.8, 0.2, 1));
+  transition: transform var(--motion-enter, 240ms)
+    var(--motion-ease-in, cubic-bezier(0.2, 0.8, 0.2, 1));
 }
-.rx .glucose-scope[data-record-tab] .record-tabs[data-active-index="1"]::before, .rx.glucose-scope[data-record-tab] .record-tabs[data-active-index="1"]::before {
+.rx .glucose-scope[data-record-tab] .record-tabs[data-active-index="1"]::before,
+.rx.glucose-scope[data-record-tab] .record-tabs[data-active-index="1"]::before {
   transform: translateX(calc(100% + 4px));
 }
-.rx .glucose-scope[data-record-tab] .record-tabs[data-active-index="2"]::before, .rx.glucose-scope[data-record-tab] .record-tabs[data-active-index="2"]::before {
+.rx .glucose-scope[data-record-tab] .record-tabs[data-active-index="2"]::before,
+.rx.glucose-scope[data-record-tab] .record-tabs[data-active-index="2"]::before {
   transform: translateX(calc(200% + 8px));
 }
 @media (prefers-reduced-motion: reduce) {
-.rx .glucose-scope[data-record-tab] .record-tabs::before, .rx.glucose-scope[data-record-tab] .record-tabs::before, .rx .glucose-scope[data-record-tab] .record-tabs button, .rx.glucose-scope[data-record-tab] .record-tabs button {
+  .rx .glucose-scope[data-record-tab] .record-tabs::before,
+  .rx.glucose-scope[data-record-tab] .record-tabs::before,
+  .rx .glucose-scope[data-record-tab] .record-tabs button,
+  .rx.glucose-scope[data-record-tab] .record-tabs button {
     transition: none;
+  }
 }
-}
-.rx .record-entry, .rx.record-entry {
+.rx .record-entry,
+.rx.record-entry {
   container-type: inline-size;
   min-width: 0;
 }
-.rx .record-time-picker, .rx.record-time-picker {
+.rx .record-time-picker,
+.rx.record-time-picker {
   container-type: inline-size;
 }
-.rx .record-time-picker.record-time-picker [role="option"], .rx.record-time-picker.record-time-picker [role="option"] {
+.rx .record-time-picker.record-time-picker [role="option"],
+.rx.record-time-picker.record-time-picker [role="option"] {
   font-size: var(--record-control);
   line-height: 1.15;
   overflow-wrap: normal;
 }
 @container (max-width:350px) {
-.rx .record-time-picker.record-time-picker [role="option"], .rx.record-time-picker.record-time-picker [role="option"] {
+  .rx .record-time-picker.record-time-picker [role="option"],
+  .rx.record-time-picker.record-time-picker [role="option"] {
     font-size: 16px;
-}
+  }
 }
 @container (max-width:350px) {
-.rx.rx-lf .record-time-picker.record-time-picker [role="option"], .rx.rx-lf.record-time-picker.record-time-picker [role="option"] {
+  .rx.rx-lf .record-time-picker.record-time-picker [role="option"],
+  .rx.rx-lf.record-time-picker.record-time-picker [role="option"] {
     font-size: 18px;
+  }
 }
-}
-.rx :is(.glucose-scope, .record-entry, .hba1c-entry, .record-time-picker), .rx:is(.glucose-scope, .record-entry, .hba1c-entry, .record-time-picker) {
+.rx :is(.glucose-scope, .record-entry, .hba1c-entry, .record-time-picker),
+.rx:is(.glucose-scope, .record-entry, .hba1c-entry, .record-time-picker) {
   font-family: "Noto Sans TC", var(--font-sans);
   font-weight: 400;
   --glucose-body: var(--record-body);
   --glucose-help: var(--record-help);
 }
-.rx :is(.glucose-scope, .record-entry, .hba1c-entry, .record-time-picker) :is(button, input, textarea, select, svg), .rx:is(.glucose-scope, .record-entry, .hba1c-entry, .record-time-picker) :is(button, input, textarea, select, svg) {
+.rx
+  :is(.glucose-scope, .record-entry, .hba1c-entry, .record-time-picker)
+  :is(button, input, textarea, select, svg),
+.rx:is(.glucose-scope, .record-entry, .hba1c-entry, .record-time-picker)
+  :is(button, input, textarea, select, svg) {
   font-family: inherit;
 }
-.rx .glucose-scope.glucose-scope[data-record-tab] .hm-title, .rx.glucose-scope.glucose-scope[data-record-tab] .hm-title {
+.rx .glucose-scope.glucose-scope[data-record-tab] .hm-title,
+.rx.glucose-scope.glucose-scope[data-record-tab] .hm-title {
   font-size: var(--record-title);
   font-weight: 700;
   line-height: 1.5;
   letter-spacing: 0;
 }
-.rx .glucose-scope.glucose-scope[data-record-tab] :is(.analysis-page-intro, .symptom-page-intro, .log-page-intro), .rx.glucose-scope.glucose-scope[data-record-tab] :is(.analysis-page-intro, .symptom-page-intro, .log-page-intro) {
+.rx
+  .glucose-scope.glucose-scope[data-record-tab]
+  :is(.analysis-page-intro, .symptom-page-intro, .log-page-intro),
+.rx.glucose-scope.glucose-scope[data-record-tab]
+  :is(.analysis-page-intro, .symptom-page-intro, .log-page-intro) {
   font-size: var(--record-help);
   font-weight: 400;
   line-height: 1.5;
 }
-.rx .glucose-scope.glucose-scope[data-record-tab] :is( .glucose-card-heading .hm-cardtitle, .glucose-stats > div > button .hm-cardtitle, .symptom-choice-copy h2, .log-date ), .rx.glucose-scope.glucose-scope[data-record-tab] :is( .glucose-card-heading .hm-cardtitle, .glucose-stats > div > button .hm-cardtitle, .symptom-choice-copy h2, .log-date ) {
+.rx
+  .glucose-scope.glucose-scope[data-record-tab]
+  :is(
+    .glucose-card-heading .hm-cardtitle,
+    .glucose-stats > div > button .hm-cardtitle,
+    .symptom-choice-copy h2,
+    .log-date
+  ),
+.rx.glucose-scope.glucose-scope[data-record-tab]
+  :is(
+    .glucose-card-heading .hm-cardtitle,
+    .glucose-stats > div > button .hm-cardtitle,
+    .symptom-choice-copy h2,
+    .log-date
+  ) {
   font-size: var(--record-heading);
   font-weight: 600;
   line-height: 1.5;
 }
-.rx .glucose-scope.glucose-scope[data-record-tab] :is( .symptom-review-heading p, .glucose-latest > p, .analysis-hba1c-hero .t-support, .hba1c-trend-meta .t-support, .glucose-method, .demo-caption, .log-edit-hint, .log-no-reading ), .rx.glucose-scope.glucose-scope[data-record-tab] :is( .symptom-review-heading p, .glucose-latest > p, .analysis-hba1c-hero .t-support, .hba1c-trend-meta .t-support, .glucose-method, .demo-caption, .log-edit-hint, .log-no-reading ) {
+.rx
+  .glucose-scope.glucose-scope[data-record-tab]
+  :is(
+    .symptom-review-heading p,
+    .glucose-latest > p,
+    .analysis-hba1c-hero .t-support,
+    .hba1c-trend-meta .t-support,
+    .glucose-method,
+    .demo-caption,
+    .log-edit-hint,
+    .log-no-reading
+  ),
+.rx.glucose-scope.glucose-scope[data-record-tab]
+  :is(
+    .symptom-review-heading p,
+    .glucose-latest > p,
+    .analysis-hba1c-hero .t-support,
+    .hba1c-trend-meta .t-support,
+    .glucose-method,
+    .demo-caption,
+    .log-edit-hint,
+    .log-no-reading
+  ) {
   font-size: var(--record-help);
   font-weight: 400;
   line-height: 1.5;
   white-space: normal;
 }
-.rx .glucose-scope.glucose-scope[data-record-tab] :is(.record-add-actions button, .record-primary, .record-secondary), .rx.glucose-scope.glucose-scope[data-record-tab] :is(.record-add-actions button, .record-primary, .record-secondary) {
+.rx
+  .glucose-scope.glucose-scope[data-record-tab]
+  :is(.record-add-actions button, .record-primary, .record-secondary),
+.rx.glucose-scope.glucose-scope[data-record-tab]
+  :is(.record-add-actions button, .record-primary, .record-secondary) {
   font-size: var(--record-body);
   font-weight: 600;
   line-height: 1.5;
 }
-.rx .glucose-scope.glucose-scope[data-record-tab] :is( .analysis-ranges button, .symptom-ranges button, .symptom-context-label, .symptom-count-list button, .log-day-count, .log-unit ), .rx.glucose-scope.glucose-scope[data-record-tab] :is( .analysis-ranges button, .symptom-ranges button, .symptom-context-label, .symptom-count-list button, .log-day-count, .log-unit ) {
+.rx
+  .glucose-scope.glucose-scope[data-record-tab]
+  :is(
+    .analysis-ranges button,
+    .symptom-ranges button,
+    .symptom-context-label,
+    .symptom-count-list button,
+    .log-day-count,
+    .log-unit
+  ),
+.rx.glucose-scope.glucose-scope[data-record-tab]
+  :is(
+    .analysis-ranges button,
+    .symptom-ranges button,
+    .symptom-context-label,
+    .symptom-count-list button,
+    .log-day-count,
+    .log-unit
+  ) {
   font-size: var(--record-control);
   line-height: 1.5;
 }
-.rx :is(.record-entry, .hba1c-entry, .record-time-picker) .hm-cardtitle, .rx:is(.record-entry, .hba1c-entry, .record-time-picker) .hm-cardtitle {
+.rx :is(.record-entry, .hba1c-entry, .record-time-picker) .hm-cardtitle,
+.rx:is(.record-entry, .hba1c-entry, .record-time-picker) .hm-cardtitle {
   font-size: var(--record-heading);
   font-weight: 600;
   line-height: 1.5;
 }
-.rx :is(.record-entry, .hba1c-entry, .record-time-picker) :is(.hm-body, .hm-btn, .record-tag-choice), .rx:is(.record-entry, .hba1c-entry, .record-time-picker) :is(.hm-body, .hm-btn, .record-tag-choice) {
+.rx
+  :is(.record-entry, .hba1c-entry, .record-time-picker)
+  :is(.hm-body, .hm-btn, .record-tag-choice),
+.rx:is(.record-entry, .hba1c-entry, .record-time-picker)
+  :is(.hm-body, .hm-btn, .record-tag-choice) {
   font-size: var(--record-body);
   line-height: 1.5;
 }
-.rx :is(.record-entry, .hba1c-entry) .record-entry-title, .rx:is(.record-entry, .hba1c-entry) .record-entry-title {
+.rx :is(.record-entry, .hba1c-entry) .record-entry-title,
+.rx:is(.record-entry, .hba1c-entry) .record-entry-title {
   font-size: var(--record-entry-title);
   line-height: 1.5;
   font-weight: 700;
 }
-.rx .glucose-scope[data-record-tab] :is(.symptom-stat-heading > div, .symptom-context button), .rx.glucose-scope[data-record-tab] :is(.symptom-stat-heading > div, .symptom-context button) {
+.rx
+  .glucose-scope[data-record-tab]
+  :is(.symptom-stat-heading > div, .symptom-context button),
+.rx.glucose-scope[data-record-tab]
+  :is(.symptom-stat-heading > div, .symptom-context button) {
   min-width: 0;
 }
-.rx .record-time-picker:not(.record-measurement-picker), .rx.record-time-picker:not(.record-measurement-picker) {
+.rx .record-time-picker:not(.record-measurement-picker),
+.rx.record-time-picker:not(.record-measurement-picker) {
   --record-heading: 21px;
   --record-help: 14px;
   font-family: var(--font-sans);
 }
-.rx.rx-lf .record-time-picker:not(.record-measurement-picker), .rx.rx-lf.record-time-picker:not(.record-measurement-picker) {
+.rx.rx-lf .record-time-picker:not(.record-measurement-picker),
+.rx.rx-lf.record-time-picker:not(.record-measurement-picker) {
   --record-heading: 26px;
   --record-help: 18px;
 }
-.rx .glucose-scope[data-record-tab="symptom"] :is(.symptom-stat-heading h3, .symptom-summary h3), .rx.glucose-scope[data-record-tab="symptom"] :is(.symptom-stat-heading h3, .symptom-summary h3) {
+.rx
+  .glucose-scope[data-record-tab="symptom"]
+  :is(.symptom-stat-heading h3, .symptom-summary h3),
+.rx.glucose-scope[data-record-tab="symptom"]
+  :is(.symptom-stat-heading h3, .symptom-summary h3) {
   font-size: 18px;
   line-height: 27px;
   font-weight: 600;
 }
-.rx .glucose-scope[data-record-tab="symptom"] .symptom-choice-grid .symptom-choice, .rx.glucose-scope[data-record-tab="symptom"] .symptom-choice-grid .symptom-choice {
+.rx
+  .glucose-scope[data-record-tab="symptom"]
+  .symptom-choice-grid
+  .symptom-choice,
+.rx.glucose-scope[data-record-tab="symptom"]
+  .symptom-choice-grid
+  .symptom-choice {
   font-size: var(--record-body);
   font-weight: 400;
   line-height: 1.5;
 }
-.rx :is(.record-entry, .hba1c-entry, .record-measurement-picker) .t-support, .rx:is(.record-entry, .hba1c-entry, .record-measurement-picker) .t-support {
+.rx :is(.record-entry, .hba1c-entry, .record-measurement-picker) .t-support,
+.rx:is(.record-entry, .hba1c-entry, .record-measurement-picker) .t-support {
   font-weight: 400;
 }
-.rx .record-tag-sheet .record-entry-title, .rx.record-tag-sheet .record-entry-title {
+.rx .record-tag-sheet .record-entry-title,
+.rx.record-tag-sheet .record-entry-title {
   font-weight: 600;
 }
-.rx .tnum, .rx.tnum {
+.rx .tnum,
+.rx.tnum {
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum" 1;
 }
-.rx .t-health, .rx.t-health {
+.rx .t-health,
+.rx.t-health {
   font-size: 64px;
   line-height: 72px;
   font-weight: 900;
   letter-spacing: -0.02em;
 }
-.rx .t-page, .rx.t-page {
+.rx .t-page,
+.rx.t-page {
   font-size: 30px;
   line-height: 40px;
   font-weight: 700;
 }
-.rx .t-section, .rx.t-section {
+.rx .t-section,
+.rx.t-section {
   font-size: 24px;
   line-height: 32px;
   font-weight: 700;
 }
-.rx .t-card, .rx.t-card {
+.rx .t-card,
+.rx.t-card {
   font-size: 20px;
   line-height: 28px;
   font-weight: 700;
 }
-.rx .t-body, .rx.t-body {
+.rx .t-body,
+.rx.t-body {
   font-size: 18px;
   line-height: 28px;
   font-weight: 500;
 }
-.rx .t-support, .rx.t-support {
+.rx .t-support,
+.rx.t-support {
   font-size: 16px;
   line-height: 24px;
   font-weight: 500;
 }
-.rx.rx-lf .t-health, .rx.rx-lf.t-health {
+.rx.rx-lf .t-health,
+.rx.rx-lf.t-health {
   font-size: 76px;
   line-height: 84px;
 }
-.rx.rx-lf .t-page, .rx.rx-lf.t-page {
+.rx.rx-lf .t-page,
+.rx.rx-lf.t-page {
   font-size: 36px;
   line-height: 48px;
 }
-.rx.rx-lf .t-section, .rx.rx-lf.t-section {
+.rx.rx-lf .t-section,
+.rx.rx-lf.t-section {
   font-size: 29px;
   line-height: 40px;
 }
-.rx.rx-lf .t-card, .rx.rx-lf.t-card {
+.rx.rx-lf .t-card,
+.rx.rx-lf.t-card {
   font-size: 24px;
   line-height: 34px;
 }
-.rx.rx-lf .t-body, .rx.rx-lf.t-body {
+.rx.rx-lf .t-body,
+.rx.rx-lf.t-body {
   font-size: 22px;
   line-height: 34px;
 }
-.rx.rx-lf .t-support, .rx.rx-lf.t-support {
+.rx.rx-lf .t-support,
+.rx.rx-lf.t-support {
   font-size: 19px;
   line-height: 28px;
 }
-.rx .hm-title, .rx.hm-title {
+.rx .hm-title,
+.rx.hm-title {
   font-size: 38px;
   line-height: 46px;
   font-weight: 600;
   letter-spacing: -0.01em;
 }
-.rx .hm-greet, .rx.hm-greet {
+.rx .hm-greet,
+.rx.hm-greet {
   font-size: 23px;
   line-height: 32px;
   font-weight: 600;
 }
-.rx .hm-cardtitle, .rx.hm-cardtitle {
+.rx .hm-cardtitle,
+.rx.hm-cardtitle {
   font-size: 21px;
   line-height: 28px;
   font-weight: 600;
 }
-.rx .hm-glucose, .rx.hm-glucose {
+.rx .hm-glucose,
+.rx.hm-glucose {
   font-size: 56px;
   line-height: 60px;
   font-weight: 600;
   letter-spacing: -0.02em;
 }
-.rx .hm-body, .rx.hm-body {
+.rx .hm-body,
+.rx.hm-body {
   font-size: 18px;
   line-height: 26px;
   font-weight: 500;
 }
-.rx .hm-btn, .rx.hm-btn {
+.rx .hm-btn,
+.rx.hm-btn {
   font-size: 22px;
   line-height: 28px;
   font-weight: 600;
 }
-.rx .hm-nav, .rx.hm-nav {
+.rx .hm-nav,
+.rx.hm-nav {
   font-size: 16px;
   line-height: 20px;
   font-weight: 600;
 }
-.rx.rx-lf .hm-title, .rx.rx-lf.hm-title {
+.rx.rx-lf .hm-title,
+.rx.rx-lf.hm-title {
   font-size: 44px;
   line-height: 52px;
 }
-.rx.rx-lf .hm-greet, .rx.rx-lf.hm-greet {
+.rx.rx-lf .hm-greet,
+.rx.rx-lf.hm-greet {
   font-size: 27px;
   line-height: 36px;
 }
-.rx.rx-lf .hm-cardtitle, .rx.rx-lf.hm-cardtitle {
+.rx.rx-lf .hm-cardtitle,
+.rx.rx-lf.hm-cardtitle {
   font-size: 24px;
   line-height: 32px;
 }
-.rx.rx-lf .hm-glucose, .rx.rx-lf.hm-glucose {
+.rx.rx-lf .hm-glucose,
+.rx.rx-lf.hm-glucose {
   font-size: 64px;
   line-height: 68px;
 }
-.rx.rx-lf .hm-body, .rx.rx-lf.hm-body {
+.rx.rx-lf .hm-body,
+.rx.rx-lf.hm-body {
   font-size: 20px;
   line-height: 30px;
 }
-.rx.rx-lf .hm-btn, .rx.rx-lf.hm-btn {
+.rx.rx-lf .hm-btn,
+.rx.rx-lf.hm-btn {
   font-size: 25px;
   line-height: 32px;
 }
-.rx.rx-lf .hm-nav, .rx.rx-lf.hm-nav {
+.rx.rx-lf .hm-nav,
+.rx.rx-lf.hm-nav {
   font-size: 17px;
   line-height: 22px;
 }
-.rx .app-bottom-nav .hm-nav, .rx.app-bottom-nav .hm-nav {
+.rx .app-bottom-nav .hm-nav,
+.rx.app-bottom-nav .hm-nav {
   font-family: "Noto Sans TC", var(--font-sans);
   font-size: 16px;
   line-height: 1.3;
   font-weight: 500;
   white-space: normal;
 }
-.rx.rx-lf .app-bottom-nav .hm-nav, .rx.rx-lf.app-bottom-nav .hm-nav {
+.rx.rx-lf .app-bottom-nav .hm-nav,
+.rx.rx-lf.app-bottom-nav .hm-nav {
   font-size: 19px;
 }
-.rx .record-add-actions > button, .rx.record-add-actions > button {
+.rx .record-add-actions > button,
+.rx.record-add-actions > button {
   flex: 1 1 120px;
 }
-.rx .medication-workflow .med-editor, .rx.medication-workflow .med-editor, .rx .med-schedule-editor, .rx.med-schedule-editor, .rx .med-confirm-editor, .rx.med-confirm-editor {
+.rx .medication-workflow .med-editor,
+.rx.medication-workflow .med-editor,
+.rx .med-schedule-editor,
+.rx.med-schedule-editor,
+.rx .med-confirm-editor,
+.rx.med-confirm-editor {
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
-.rx .med-editor-intro, .rx.med-editor-intro, .rx .med-schedule-intro, .rx.med-schedule-intro, .rx .med-section-label, .rx.med-section-label {
+.rx .med-editor-intro,
+.rx.med-editor-intro,
+.rx .med-schedule-intro,
+.rx.med-schedule-intro,
+.rx .med-section-label,
+.rx.med-section-label {
   display: flex;
   align-items: center;
   gap: 14px;
   min-width: 0;
 }
-.rx .med-editor-intro > div, .rx.med-editor-intro > div, .rx .med-schedule-intro > div, .rx.med-schedule-intro > div, .rx .med-section-label > div, .rx.med-section-label > div {
+.rx .med-editor-intro > div,
+.rx.med-editor-intro > div,
+.rx .med-schedule-intro > div,
+.rx.med-schedule-intro > div,
+.rx .med-section-label > div,
+.rx.med-section-label > div {
   min-width: 0;
 }
-.rx .med-editor-intro h2, .rx.med-editor-intro h2, .rx .med-schedule-intro h2, .rx.med-schedule-intro h2, .rx .med-section-label h3, .rx.med-section-label h3 {
+.rx .med-editor-intro h2,
+.rx.med-editor-intro h2,
+.rx .med-schedule-intro h2,
+.rx.med-schedule-intro h2,
+.rx .med-section-label h3,
+.rx.med-section-label h3 {
   margin: 0;
 }
-.rx .med-editor-intro h2, .rx.med-editor-intro h2, .rx .med-schedule-intro h2, .rx.med-schedule-intro h2 {
+.rx .med-editor-intro h2,
+.rx.med-editor-intro h2,
+.rx .med-schedule-intro h2,
+.rx.med-schedule-intro h2 {
   font-size: 1.38rem;
   line-height: 1.3;
 }
-.rx .med-editor-intro p, .rx.med-editor-intro p, .rx .med-schedule-intro p, .rx.med-schedule-intro p, .rx .med-section-label p, .rx.med-section-label p, .rx .med-photo-section > p, .rx.med-photo-section > p, .rx .med-package-card > div > p, .rx.med-package-card > div > p {
+.rx .med-editor-intro p,
+.rx.med-editor-intro p,
+.rx .med-schedule-intro p,
+.rx.med-schedule-intro p,
+.rx .med-section-label p,
+.rx.med-section-label p,
+.rx .med-photo-section > p,
+.rx.med-photo-section > p,
+.rx .med-package-card > div > p,
+.rx.med-package-card > div > p {
   margin-top: 4px;
   color: var(--med-muted);
   font-size: 0.95rem;
   line-height: 1.5;
 }
-.rx .med-photo-section, .rx.med-photo-section {
+.rx .med-photo-section,
+.rx.med-photo-section {
   padding-top: 18px;
   border-top: 1px solid var(--med-border);
 }
-.rx .med-photo-section h3, .rx.med-photo-section h3, .rx .med-package-card h3, .rx.med-package-card h3 {
+.rx .med-photo-section h3,
+.rx.med-photo-section h3,
+.rx .med-package-card h3,
+.rx.med-package-card h3 {
   font-size: 1.15rem;
 }
-.rx .med-photo-actions, .rx.med-photo-actions {
+.rx .med-photo-actions,
+.rx.med-photo-actions {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
   margin-top: 14px;
 }
-.rx .med-photo-button, .rx.med-photo-button, .rx .med-add-time, .rx.med-add-time, .rx .med-package-button, .rx.med-package-button, .rx .med-editor-back, .rx.med-editor-back {
+.rx .med-photo-button,
+.rx.med-photo-button,
+.rx .med-add-time,
+.rx.med-add-time,
+.rx .med-package-button,
+.rx.med-package-button,
+.rx .med-editor-back,
+.rx.med-editor-back {
   display: inline-flex;
   min-height: 54px;
   align-items: center;
@@ -1601,32 +2193,53 @@
   font-size: 0.98rem;
   font-weight: 650;
 }
-.rx .med-photo-button, .rx.med-photo-button {
+.rx .med-photo-button,
+.rx.med-photo-button {
   color: var(--med-peach-ink);
   background: #fff4ef;
 }
-.rx .med-schedule-intro, .rx.med-schedule-intro {
+.rx .med-schedule-intro,
+.rx.med-schedule-intro {
   flex-direction: row;
   align-items: center;
   background: var(--med-lilac);
 }
-.rx .med-schedule-section, .rx.med-schedule-section {
+.rx .med-schedule-section,
+.rx.med-schedule-section {
   gap: 16px;
 }
 @container (max-width: 430px) {
-.rx .med-date-grid, .rx.med-date-grid, .rx .med-slot-fields, .rx.med-slot-fields, .rx .med-photo-actions, .rx.med-photo-actions, .rx .med-summary-edit-actions, .rx.med-summary-edit-actions, .rx .med-secondary-zone, .rx.med-secondary-zone {
+  .rx .med-date-grid,
+  .rx.med-date-grid,
+  .rx .med-slot-fields,
+  .rx.med-slot-fields,
+  .rx .med-photo-actions,
+  .rx.med-photo-actions,
+  .rx .med-summary-edit-actions,
+  .rx.med-summary-edit-actions,
+  .rx .med-secondary-zone,
+  .rx.med-secondary-zone {
     grid-template-columns: 1fr;
-}
+  }
 }
 @media (max-width: 359px) {
-.rx .med-detail-identity, .rx.med-detail-identity, .rx .med-editor-intro, .rx.med-editor-intro, .rx .med-schedule-intro, .rx.med-schedule-intro {
+  .rx .med-detail-identity,
+  .rx.med-detail-identity,
+  .rx .med-editor-intro,
+  .rx.med-editor-intro,
+  .rx .med-schedule-intro,
+  .rx.med-schedule-intro {
     align-items: flex-start;
+  }
 }
-}
-.rx .med-compact-row + .med-compact-row, .rx.med-compact-row + .med-compact-row, .rx .med-schedule-setting + .med-schedule-setting, .rx.med-schedule-setting + .med-schedule-setting {
+.rx .med-compact-row + .med-compact-row,
+.rx.med-compact-row + .med-compact-row,
+.rx .med-schedule-setting + .med-schedule-setting,
+.rx.med-schedule-setting + .med-schedule-setting {
   border-top: 1px solid #e2e6e0;
 }
-.rx .medication-workflow .med-schedule-picker, .rx.medication-workflow .med-schedule-picker {
+.rx .medication-workflow .med-schedule-picker,
+.rx.medication-workflow .med-schedule-picker {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1642,10 +2255,12 @@
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
-.rx .med-schedule-picker svg, .rx.med-schedule-picker svg {
+.rx .med-schedule-picker svg,
+.rx.med-schedule-picker svg {
   flex-shrink: 0;
 }
-.rx .med-schedule-setting, .rx.med-schedule-setting {
+.rx .med-schedule-setting,
+.rx.med-schedule-setting {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1653,92 +2268,173 @@
   padding: 13px 0;
   min-width: 0;
 }
-.rx .med-schedule-setting > span, .rx.med-schedule-setting > span {
+.rx .med-schedule-setting > span,
+.rx.med-schedule-setting > span {
   font-size: 1rem;
   flex-shrink: 0;
 }
-.rx .med-schedule-setting small, .rx.med-schedule-setting small {
+.rx .med-schedule-setting small,
+.rx.med-schedule-setting small {
   display: block;
   color: #547255;
   font-size: 0.8rem;
 }
-.rx .med-schedule-setting .med-dose-value, .rx.med-schedule-setting .med-dose-value {
+.rx .med-schedule-setting .med-dose-value,
+.rx.med-schedule-setting .med-dose-value {
   max-width: 60%;
 }
-.rx .med-schedule-clear, .rx.med-schedule-clear {
+.rx .med-schedule-clear,
+.rx.med-schedule-clear {
   min-height: 44px;
   color: #54694e;
   text-decoration: underline;
   font-size: 0.9rem;
 }
-.rx .med-schedule-help, .rx.med-schedule-help, .rx .med-cycle-dates, .rx.med-cycle-dates {
+.rx .med-schedule-help,
+.rx.med-schedule-help,
+.rx .med-cycle-dates,
+.rx.med-cycle-dates {
   font-size: 0.88rem;
   color: #687065;
   line-height: 1.7;
 }
-.rx .medication-workflow .med-schedule-picker:focus-visible, .rx.medication-workflow .med-schedule-picker:focus-visible, .rx .medication-workflow .med-dose-value input:focus-visible, .rx.medication-workflow .med-dose-value input:focus-visible {
+.rx .medication-workflow .med-schedule-picker:focus-visible,
+.rx.medication-workflow .med-schedule-picker:focus-visible,
+.rx .medication-workflow .med-dose-value input:focus-visible,
+.rx.medication-workflow .med-dose-value input:focus-visible {
   outline: 3px solid #53754b;
   outline-offset: 3px;
 }
-.rx.rx-lf .med-schedule-setting, .rx.rx-lf.med-schedule-setting {
+.rx.rx-lf .med-schedule-setting,
+.rx.rx-lf.med-schedule-setting {
   flex-wrap: wrap;
 }
 @media (max-width: 350px) {
-.rx .medication-workflow .med-schedule-picker, .rx.medication-workflow .med-schedule-picker {
+  .rx .medication-workflow .med-schedule-picker,
+  .rx.medication-workflow .med-schedule-picker {
     padding: 8px;
-}
+  }
 }
 @media (max-width: 350px) {
-.rx .med-schedule-setting, .rx.med-schedule-setting {
+  .rx .med-schedule-setting,
+  .rx.med-schedule-setting {
     flex-wrap: wrap;
+  }
 }
-}
-.rx .med-name-wheel .record-wheel-highlight, .rx.med-name-wheel .record-wheel-highlight {
+.rx .med-name-wheel .record-wheel-highlight,
+.rx.med-name-wheel .record-wheel-highlight {
   background: var(--med-wheel-highlight);
   z-index: 0;
 }
-.rx .med-advanced-page .med-schedule-picker, .rx.med-advanced-page .med-schedule-picker, .rx .med-advanced-page .med-dose-value input, .rx.med-advanced-page .med-dose-value input {
+.rx .med-advanced-page .med-schedule-picker,
+.rx.med-advanced-page .med-schedule-picker,
+.rx .med-advanced-page .med-dose-value input,
+.rx.med-advanced-page .med-dose-value input {
   background: var(--med-field-green);
   border-color: #bfd4e3;
   color: #171c23;
 }
-.rx .med-advanced-page .med-advanced-intro, .rx.med-advanced-page .med-advanced-intro, .rx .med-advanced-page .med-advanced-intro p, .rx.med-advanced-page .med-advanced-intro p, .rx .med-advanced-page .med-dose-value label > span:not(.sr-only), .rx.med-advanced-page .med-dose-value label > span:not(.sr-only), .rx .med-advanced-page .med-schedule-setting small, .rx.med-advanced-page .med-schedule-setting small, .rx .med-advanced-page .med-plan-dates summary, .rx.med-advanced-page .med-plan-dates summary, .rx .med-advanced-page .med-schedule-clear, .rx.med-advanced-page .med-schedule-clear, .rx .med-advanced-page .med-compact-add, .rx.med-advanced-page .med-compact-add, .rx .med-advanced-page .med-compact-remove, .rx.med-advanced-page .med-compact-remove, .rx .med-advanced-page .med-schedule-help, .rx.med-advanced-page .med-schedule-help {
+.rx .med-advanced-page .med-advanced-intro,
+.rx.med-advanced-page .med-advanced-intro,
+.rx .med-advanced-page .med-advanced-intro p,
+.rx.med-advanced-page .med-advanced-intro p,
+.rx .med-advanced-page .med-dose-value label > span:not(.sr-only),
+.rx.med-advanced-page .med-dose-value label > span:not(.sr-only),
+.rx .med-advanced-page .med-schedule-setting small,
+.rx.med-advanced-page .med-schedule-setting small,
+.rx .med-advanced-page .med-plan-dates summary,
+.rx.med-advanced-page .med-plan-dates summary,
+.rx .med-advanced-page .med-schedule-clear,
+.rx.med-advanced-page .med-schedule-clear,
+.rx .med-advanced-page .med-compact-add,
+.rx.med-advanced-page .med-compact-add,
+.rx .med-advanced-page .med-compact-remove,
+.rx.med-advanced-page .med-compact-remove,
+.rx .med-advanced-page .med-schedule-help,
+.rx.med-advanced-page .med-schedule-help {
   color: #171c23;
 }
-.rx .med-advanced-page .med-compact-row + .med-compact-row, .rx.med-advanced-page .med-compact-row + .med-compact-row, .rx .med-advanced-page .med-schedule-setting + .med-schedule-setting, .rx.med-advanced-page .med-schedule-setting + .med-schedule-setting, .rx .med-advanced-page .med-compact-add, .rx.med-advanced-page .med-compact-add {
+.rx .med-advanced-page .med-compact-row + .med-compact-row,
+.rx.med-advanced-page .med-compact-row + .med-compact-row,
+.rx .med-advanced-page .med-schedule-setting + .med-schedule-setting,
+.rx.med-advanced-page .med-schedule-setting + .med-schedule-setting,
+.rx .med-advanced-page .med-compact-add,
+.rx.med-advanced-page .med-compact-add {
   border-color: #bdd3e2;
 }
-.rx .med-advanced-page .med-schedule-picker:focus-visible, .rx.med-advanced-page .med-schedule-picker:focus-visible, .rx .med-advanced-page .med-dose-value input:focus-visible, .rx.med-advanced-page .med-dose-value input:focus-visible {
+.rx .med-advanced-page .med-schedule-picker:focus-visible,
+.rx.med-advanced-page .med-schedule-picker:focus-visible,
+.rx .med-advanced-page .med-dose-value input:focus-visible,
+.rx.med-advanced-page .med-dose-value input:focus-visible {
   outline-color: #7299ba;
 }
-.rx .medication-workflow :is( .care-secondary, .med-photo-button, .med-package-button, .med-add-time, .med-summary-edit-actions button ):not(:disabled), .rx.medication-workflow :is( .care-secondary, .med-photo-button, .med-package-button, .med-add-time, .med-summary-edit-actions button ):not(:disabled) {
+.rx
+  .medication-workflow
+  :is(
+    .care-secondary,
+    .med-photo-button,
+    .med-package-button,
+    .med-add-time,
+    .med-summary-edit-actions button
+  ):not(:disabled),
+.rx.medication-workflow
+  :is(
+    .care-secondary,
+    .med-photo-button,
+    .med-package-button,
+    .med-add-time,
+    .med-summary-edit-actions button
+  ):not(:disabled) {
   background: var(--med-field-green);
   color: #171c23;
 }
-.rx .medication-picker-theme .record-wheel-highlight, .rx.medication-picker-theme .record-wheel-highlight {
+.rx .medication-picker-theme .record-wheel-highlight,
+.rx.medication-picker-theme .record-wheel-highlight {
   background: var(--med-wheel-highlight);
 }
-.rx .medication-workflow :is(.med-schedule-picker, .med-dose-value input):focus-visible, .rx.medication-workflow :is(.med-schedule-picker, .med-dose-value input):focus-visible, .rx .med-name-sheet :is(button, input):focus-visible, .rx.med-name-sheet :is(button, input):focus-visible {
+.rx
+  .medication-workflow
+  :is(.med-schedule-picker, .med-dose-value input):focus-visible,
+.rx.medication-workflow
+  :is(.med-schedule-picker, .med-dose-value input):focus-visible,
+.rx .med-name-sheet :is(button, input):focus-visible,
+.rx.med-name-sheet :is(button, input):focus-visible {
   outline-color: #476342;
 }
-.rx .med-advanced-page :is( .med-compact-row + .med-compact-row, .med-schedule-setting + .med-schedule-setting, .med-compact-add ), .rx.med-advanced-page :is( .med-compact-row + .med-compact-row, .med-schedule-setting + .med-schedule-setting, .med-compact-add ) {
+.rx
+  .med-advanced-page
+  :is(
+    .med-compact-row + .med-compact-row,
+    .med-schedule-setting + .med-schedule-setting,
+    .med-compact-add
+  ),
+.rx.med-advanced-page
+  :is(
+    .med-compact-row + .med-compact-row,
+    .med-schedule-setting + .med-schedule-setting,
+    .med-compact-add
+  ) {
   border-color: #b7c8aa;
 }
-.rx .med-schedule-unit-fields, .rx.med-schedule-unit-fields {
+.rx .med-schedule-unit-fields,
+.rx.med-schedule-unit-fields {
   margin-bottom: 16px;
 }
-.rx .log-page-intro, .rx.log-page-intro {
+.rx .log-page-intro,
+.rx.log-page-intro {
   font-size: var(--record-help);
   line-height: 1.5;
   color: #596153;
   margin: 0;
 }
-.rx .log-entries, .rx.log-entries {
+.rx .log-entries,
+.rx.log-entries {
   display: flex;
   flex-direction: column;
   gap: 20px;
 }
-.rx .log-entry, .rx.log-entry {
+.rx .log-entry,
+.rx.log-entry {
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -1748,39 +2444,47 @@
   background: #edf6e9;
   color: #373531;
 }
-.rx .log-entry-title, .rx.log-entry-title {
+.rx .log-entry-title,
+.rx.log-entry-title {
   font-size: 22px;
   font-weight: 600;
   line-height: 1.5;
 }
-.rx .log-reading, .rx.log-reading {
+.rx .log-reading,
+.rx.log-reading {
   font-size: 32px;
   font-weight: 700;
   line-height: 1.5;
 }
-.rx .log-entry-time, .rx.log-entry-time {
+.rx .log-entry-time,
+.rx.log-entry-time {
   font-size: 18px;
   line-height: 27px;
   color: #373531;
 }
-.rx .log-no-reading, .rx.log-no-reading {
+.rx .log-no-reading,
+.rx.log-no-reading {
   font-size: 16px;
   line-height: 24px;
   color: #596153;
 }
-.rx .log-hba1c-entry .log-entry-title, .rx.log-hba1c-entry .log-entry-title {
+.rx .log-hba1c-entry .log-entry-title,
+.rx.log-hba1c-entry .log-entry-title {
   font-size: 24px;
 }
-.rx .log-hba1c-entry .log-entry-time, .rx.log-hba1c-entry .log-entry-time {
+.rx .log-hba1c-entry .log-entry-time,
+.rx.log-hba1c-entry .log-entry-time {
   color: #596153;
 }
-.rx .log-status, .rx.log-status {
+.rx .log-status,
+.rx.log-status {
   align-self: flex-start;
   font-size: 18px;
   line-height: 27px;
   font-weight: 600;
 }
-.rx .log-symptom-tags, .rx.log-symptom-tags {
+.rx .log-symptom-tags,
+.rx.log-symptom-tags {
   display: flex;
   flex-wrap: wrap;
   gap: 0;
@@ -1788,15 +2492,20 @@
   line-height: 1.5;
   font-weight: 600;
 }
-.rx .log-symptom-tags span, .rx.log-symptom-tags span {
+.rx .log-symptom-tags span,
+.rx.log-symptom-tags span {
   overflow-wrap: anywhere;
 }
-.rx .log-symptom-tags [data-active="true"], .rx.log-symptom-tags [data-active="true"] {
+.rx .log-symptom-tags [data-active="true"],
+.rx.log-symptom-tags [data-active="true"] {
   background: #dce8cc;
   outline: 1px solid #446341;
   border-radius: 5px;
 }
-.rx .log-edit, .rx.log-edit, .rx .log-delete, .rx.log-delete {
+.rx .log-edit,
+.rx.log-edit,
+.rx .log-delete,
+.rx.log-delete {
   width: 100%;
   min-height: 56px;
   padding: 12px;
@@ -1808,7 +2517,8 @@
   font-weight: 600;
   text-align: center;
 }
-.rx .log-filter, .rx.log-filter {
+.rx .log-filter,
+.rx.log-filter {
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -1818,16 +2528,19 @@
   font-size: 18px;
   line-height: 27px;
 }
-.rx .log-filter h2, .rx.log-filter h2 {
+.rx .log-filter h2,
+.rx.log-filter h2 {
   font-size: 22px;
   line-height: 33px;
   font-weight: 600;
   overflow-wrap: anywhere;
 }
-.rx .log-filter p, .rx.log-filter p {
+.rx .log-filter p,
+.rx.log-filter p {
   margin: 0;
 }
-.rx .log-filter button, .rx.log-filter button {
+.rx .log-filter button,
+.rx.log-filter button {
   width: 100%;
   background: white;
   border: 1px solid #dce1d8;
@@ -1837,7 +2550,8 @@
   font-size: 18px;
   font-weight: 600;
 }
-.rx .log-empty, .rx.log-empty {
+.rx .log-empty,
+.rx.log-empty {
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -1847,10 +2561,12 @@
   font-size: 18px;
   line-height: 1.5;
 }
-.rx.rx-lf :is(.log-entry-time, .log-no-reading, .log-status), .rx.rx-lf:is(.log-entry-time, .log-no-reading, .log-status) {
+.rx.rx-lf :is(.log-entry-time, .log-no-reading, .log-status),
+.rx.rx-lf:is(.log-entry-time, .log-no-reading, .log-status) {
   font-size: 20px;
 }
-.rx .record-overview.glucose-scope[data-record-tab], .rx.record-overview.glucose-scope[data-record-tab] {
+.rx .record-overview.glucose-scope[data-record-tab],
+.rx.record-overview.glucose-scope[data-record-tab] {
   display: flex;
   flex-direction: column;
   max-width: 520px;
@@ -1860,18 +2576,24 @@
   color: #373531;
   background: #f7f9f5;
 }
-.rx .record-overview .record-panel, .rx.record-overview .record-panel {
+.rx .record-overview .record-panel,
+.rx.record-overview .record-panel {
   display: block;
 }
-.rx .record-analysis, .rx.record-analysis, .rx .record-measurement-content, .rx.record-measurement-content {
+.rx .record-analysis,
+.rx.record-analysis,
+.rx .record-measurement-content,
+.rx.record-measurement-content {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
-.rx .record-analysis, .rx.record-analysis {
+.rx .record-analysis,
+.rx.record-analysis {
   gap: 12px;
 }
-.rx .record-measurement-card, .rx.record-measurement-card {
+.rx .record-measurement-card,
+.rx.record-measurement-card {
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -1880,7 +2602,8 @@
   background: #edf6e9;
   border-radius: 26px;
 }
-.rx .record-measure-tabs, .rx.record-measure-tabs {
+.rx .record-measure-tabs,
+.rx.record-measure-tabs {
   position: relative;
   isolation: isolate;
   display: grid;
@@ -1891,7 +2614,8 @@
   border-radius: 14px;
   background: #e1ead8;
 }
-.rx .record-measure-tabs::before, .rx.record-measure-tabs::before {
+.rx .record-measure-tabs::before,
+.rx.record-measure-tabs::before {
   content: "";
   position: absolute;
   left: 4px;
@@ -1902,10 +2626,12 @@
   background: white;
   transition: transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.rx .record-measure-tabs[data-active-index="1"]::before, .rx.record-measure-tabs[data-active-index="1"]::before {
+.rx .record-measure-tabs[data-active-index="1"]::before,
+.rx.record-measure-tabs[data-active-index="1"]::before {
   transform: translateX(calc(100% + 4px));
 }
-.rx .record-measure-tabs button, .rx.record-measure-tabs button {
+.rx .record-measure-tabs button,
+.rx.record-measure-tabs button {
   position: relative;
   z-index: 1;
   min-height: 40px;
@@ -1913,42 +2639,50 @@
   font-size: var(--record-control);
   font-weight: 500;
 }
-.rx .record-measure-tabs button[aria-selected="true"], .rx.record-measure-tabs button[aria-selected="true"] {
+.rx .record-measure-tabs button[aria-selected="true"],
+.rx.record-measure-tabs button[aria-selected="true"] {
   color: #373531;
   font-weight: 600;
 }
-.rx .record-measurement-content, .rx.record-measurement-content {
+.rx .record-measurement-content,
+.rx.record-measurement-content {
   flex: 1;
 }
-.rx .record-latest-row, .rx.record-latest-row {
+.rx .record-latest-row,
+.rx.record-latest-row {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) 48px;
   gap: 8px;
   align-items: center;
   min-height: 64px;
 }
-.rx .record-latest-value, .rx.record-latest-value {
+.rx .record-latest-value,
+.rx.record-latest-value {
   display: flex;
   align-items: baseline;
   gap: 4px;
 }
-.rx .record-latest-value strong, .rx.record-latest-value strong {
+.rx .record-latest-value strong,
+.rx.record-latest-value strong {
   font-size: 40px;
   line-height: 1.2;
   font-weight: 700;
 }
-.rx .record-latest-value span, .rx.record-latest-value span {
+.rx .record-latest-value span,
+.rx.record-latest-value span {
   font-size: 16px;
   line-height: 24px;
   white-space: nowrap;
 }
-.rx .record-latest-row p, .rx.record-latest-row p {
+.rx .record-latest-row p,
+.rx.record-latest-row p {
   margin: 0;
   font-size: 16px;
   line-height: 24px;
   color: #596153;
 }
-.rx .record-expand, .rx.record-expand {
+.rx .record-expand,
+.rx.record-expand {
   display: grid;
   place-items: center;
   width: 48px;
@@ -1956,14 +2690,16 @@
   border-radius: 14px;
   background: white;
 }
-.rx .record-chart-tools, .rx.record-chart-tools {
+.rx .record-chart-tools,
+.rx.record-chart-tools {
   display: flex;
   align-items: center;
   min-height: 48px;
   font-size: 16px;
   line-height: 24px;
 }
-.rx .record-chart-tools > button, .rx.record-chart-tools > button {
+.rx .record-chart-tools > button,
+.rx.record-chart-tools > button {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -1974,20 +2710,23 @@
   font-size: 16px;
   font-weight: 600;
 }
-.rx .record-measurement-card .glucose-chart, .rx.record-measurement-card .glucose-chart {
+.rx .record-measurement-card .glucose-chart,
+.rx.record-measurement-card .glucose-chart {
   display: block;
   --chart-line: #2b8065;
   --chart-grid: #dce1d8;
   --chart-label: #596153;
 }
-.rx .record-summary-stats, .rx.record-summary-stats {
+.rx .record-summary-stats,
+.rx.record-summary-stats {
   display: flex;
   flex-direction: column;
   min-height: 108px;
   padding-top: 11px;
   border-top: 1px solid #d6dfcf;
 }
-.rx .record-summary-stats > h2, .rx.record-summary-stats > h2 {
+.rx .record-summary-stats > h2,
+.rx.record-summary-stats > h2 {
   min-height: 24px;
   margin-bottom: 12px;
   display: flex;
@@ -1996,7 +2735,8 @@
   line-height: 24px;
   font-weight: 600;
 }
-.rx .record-stats-trigger, .rx.record-stats-trigger {
+.rx .record-stats-trigger,
+.rx.record-stats-trigger {
   display: flex;
   justify-content: space-between;
   align-items: start;
@@ -2008,32 +2748,40 @@
   line-height: 24px;
   font-weight: 600;
 }
-.rx .record-stat-columns, .rx.record-stat-columns {
+.rx .record-stat-columns,
+.rx.record-stat-columns {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
-.rx .record-stat-columns > div, .rx.record-stat-columns > div {
+.rx .record-stat-columns > div,
+.rx.record-stat-columns > div {
   display: flex;
   flex-direction: column;
   gap: 0;
   font-size: 16px;
   line-height: 24px;
 }
-.rx .record-stat-columns span, .rx.record-stat-columns span {
+.rx .record-stat-columns span,
+.rx.record-stat-columns span {
   color: #596153;
 }
-.rx .record-stat-columns strong, .rx.record-stat-columns strong {
+.rx .record-stat-columns strong,
+.rx.record-stat-columns strong {
   font-size: 20px;
   line-height: 24px;
   font-weight: 700;
 }
-.rx .record-overview .record-add-actions, .rx.record-overview .record-add-actions {
+.rx .record-overview .record-add-actions,
+.rx.record-overview .record-add-actions {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
-.rx .record-overview .record-add-actions button, .rx.record-overview .record-add-actions button, .rx .record-sage-action, .rx.record-sage-action {
+.rx .record-overview .record-add-actions button,
+.rx.record-overview .record-add-actions button,
+.rx .record-sage-action,
+.rx.record-sage-action {
   display: flex;
   justify-content: center;
   align-items: center;
@@ -2049,7 +2797,8 @@
   line-height: 27px;
   font-weight: 600;
 }
-.rx .record-empty, .rx.record-empty {
+.rx .record-empty,
+.rx.record-empty {
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -2061,7 +2810,8 @@
   color: #596153;
   text-align: center;
 }
-.rx .record-empty-icon, .rx.record-empty-icon {
+.rx .record-empty-icon,
+.rx.record-empty-icon {
   display: grid;
   place-items: center;
   width: 64px;
@@ -2070,14 +2820,16 @@
   background: white;
   color: #55704a;
 }
-.rx .record-empty h3, .rx.record-empty h3 {
+.rx .record-empty h3,
+.rx.record-empty h3 {
   margin: 0;
   font-size: 22px;
   line-height: 33px;
   font-weight: 600;
   color: #373531;
 }
-.rx .device-modal-panel.record-range-picker, .rx.device-modal-panel.record-range-picker {
+.rx .device-modal-panel.record-range-picker,
+.rx.device-modal-panel.record-range-picker {
   padding: 20px;
   border-radius: 26px;
   background: white;
@@ -2087,18 +2839,21 @@
   gap: 10px;
   font-family: "Noto Sans TC", sans-serif;
 }
-.rx .record-range-picker h2, .rx.record-range-picker h2 {
+.rx .record-range-picker h2,
+.rx.record-range-picker h2 {
   margin: 0;
   font-size: 22px;
   line-height: 33px;
   font-weight: 600;
 }
-.rx .record-range-choices, .rx.record-range-choices {
+.rx .record-range-choices,
+.rx.record-range-choices {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
-.rx .record-range-choices button, .rx.record-range-choices button {
+.rx .record-range-choices button,
+.rx.record-range-choices button {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -2110,25 +2865,30 @@
   font-size: 18px;
   line-height: 27px;
 }
-.rx .record-range-choices button[aria-pressed="true"], .rx.record-range-choices button[aria-pressed="true"] {
+.rx .record-range-choices button[aria-pressed="true"],
+.rx.record-range-choices button[aria-pressed="true"] {
   background: #dce8cc;
   font-weight: 600;
 }
-.rx .device-modal-center:has(> .record-range-picker), .rx.device-modal-center:has(> .record-range-picker) {
+.rx .device-modal-center:has(> .record-range-picker),
+.rx.device-modal-center:has(> .record-range-picker) {
   padding-inline: 0;
 }
-.rx .record-range-description, .rx.record-range-description {
+.rx .record-range-description,
+.rx.record-range-description {
   margin: 0;
   font-size: 16px;
   line-height: 24px;
   color: #596153;
 }
-.rx .symptom-overview, .rx.symptom-overview {
+.rx .symptom-overview,
+.rx.symptom-overview {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
-.rx .symptom-overview-card, .rx.symptom-overview-card {
+.rx .symptom-overview-card,
+.rx.symptom-overview-card {
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -2136,19 +2896,22 @@
   border-radius: 26px;
   background: #edf6e9;
 }
-.rx .symptom-overview-card > header, .rx.symptom-overview-card > header {
+.rx .symptom-overview-card > header,
+.rx.symptom-overview-card > header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 8px;
   min-height: 48px;
 }
-.rx .symptom-overview-card h2, .rx.symptom-overview-card h2 {
+.rx .symptom-overview-card h2,
+.rx.symptom-overview-card h2 {
   font-size: 22px;
   line-height: 33px;
   font-weight: 600;
 }
-.rx .symptom-overview-card > header button, .rx.symptom-overview-card > header button {
+.rx .symptom-overview-card > header button,
+.rx.symptom-overview-card > header button {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -2159,7 +2922,8 @@
   font-size: 16px;
   line-height: 24px;
 }
-.rx .symptom-overview-count, .rx.symptom-overview-count {
+.rx .symptom-overview-count,
+.rx.symptom-overview-count {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -2168,47 +2932,55 @@
   font-size: 18px;
   line-height: 27px;
 }
-.rx .symptom-overview-count strong, .rx.symptom-overview-count strong {
+.rx .symptom-overview-count strong,
+.rx.symptom-overview-count strong {
   font-size: 36px;
   line-height: 1.2;
   font-weight: 700;
 }
-.rx .symptom-overview-counts, .rx.symptom-overview-counts {
+.rx .symptom-overview-counts,
+.rx.symptom-overview-counts {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   font-size: 16px;
   line-height: 24px;
 }
-.rx .symptom-overview-counts button, .rx.symptom-overview-counts button {
+.rx .symptom-overview-counts button,
+.rx.symptom-overview-counts button {
   padding: 8px 12px;
   min-height: 40px;
   background: white;
   border-radius: 12px;
 }
-.rx .symptom-recent-heading, .rx.symptom-recent-heading {
+.rx .symptom-recent-heading,
+.rx.symptom-recent-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
   min-height: 32px;
   gap: 8px;
 }
-.rx .symptom-recent-heading h2, .rx.symptom-recent-heading h2 {
+.rx .symptom-recent-heading h2,
+.rx.symptom-recent-heading h2 {
   font-size: 20px;
   line-height: 30px;
   font-weight: 600;
 }
-.rx .symptom-recent-heading span, .rx.symptom-recent-heading span {
+.rx .symptom-recent-heading span,
+.rx.symptom-recent-heading span {
   color: #596153;
   font-size: 16px;
   line-height: 24px;
 }
-.rx .symptom-recent-list, .rx.symptom-recent-list {
+.rx .symptom-recent-list,
+.rx.symptom-recent-list {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
-.rx .symptom-recent-list article, .rx.symptom-recent-list article {
+.rx .symptom-recent-list article,
+.rx.symptom-recent-list article {
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -2219,21 +2991,25 @@
   font-size: 18px;
   line-height: 27px;
 }
-.rx .symptom-recent-list article p, .rx.symptom-recent-list article p {
+.rx .symptom-recent-list article p,
+.rx.symptom-recent-list article p {
   margin: 0;
 }
-.rx .symptom-recent-list article p:first-child, .rx.symptom-recent-list article p:first-child {
+.rx .symptom-recent-list article p:first-child,
+.rx.symptom-recent-list article p:first-child {
   color: #596153;
   font-size: 16px;
   line-height: 24px;
 }
-.rx .symptom-recent-empty, .rx.symptom-recent-empty {
+.rx .symptom-recent-empty,
+.rx.symptom-recent-empty {
   padding: 18px;
   background: white;
   border-radius: 20px;
   font-size: 18px;
 }
-.rx .device-modal-panel.record-symptom-entry, .rx.device-modal-panel.record-symptom-entry {
+.rx .device-modal-panel.record-symptom-entry,
+.rx.device-modal-panel.record-symptom-entry {
   max-width: 520px;
   margin: 0 auto;
   height: min(790px, calc(100% - var(--app-safe-top) - 22px));
@@ -2247,7 +3023,8 @@
   gap: 0;
   color: #373531;
 }
-.rx .symptom-entry-header, .rx.symptom-entry-header {
+.rx .symptom-entry-header,
+.rx.symptom-entry-header {
   display: flex;
   flex: none;
   align-items: center;
@@ -2255,71 +3032,87 @@
   min-height: 64px;
   padding: 8px 18px 0;
 }
-.rx .symptom-entry-header button, .rx.symptom-entry-header button {
+.rx .symptom-entry-header button,
+.rx.symptom-entry-header button {
   display: grid;
   place-items: center;
   flex: none;
   width: 48px;
   height: 48px;
 }
-.rx .symptom-entry-header h2, .rx.symptom-entry-header h2 {
+.rx .symptom-entry-header h2,
+.rx.symptom-entry-header h2 {
   font-size: 22px;
   line-height: 33px;
   font-weight: 600;
 }
-.rx .symptom-entry-content, .rx.symptom-entry-content {
+.rx .symptom-entry-content,
+.rx.symptom-entry-content {
   min-height: 0;
   overflow: auto;
   overscroll-behavior: contain;
   padding: 8px 18px max(16px, env(safe-area-inset-bottom));
 }
-.rx .record-symptom-entry .symptom-page, .rx.record-symptom-entry .symptom-page {
+.rx .record-symptom-entry .symptom-page,
+.rx.record-symptom-entry .symptom-page {
   gap: 12px;
 }
-.rx .record-symptom-entry .symptom-form.symptom-card, .rx.record-symptom-entry .symptom-form.symptom-card {
+.rx .record-symptom-entry .symptom-form.symptom-card,
+.rx.record-symptom-entry .symptom-form.symptom-card {
   padding: 14px 0 0;
   border-radius: 0;
   background: white;
 }
-.rx .record-symptom-entry .symptom-heading-line, .rx.record-symptom-entry .symptom-heading-line {
+.rx .record-symptom-entry .symptom-heading-line,
+.rx.record-symptom-entry .symptom-heading-line {
   flex-direction: row;
   align-items: center;
   gap: 10px;
 }
-.rx .record-symptom-entry .symptom-choice-heading, .rx.record-symptom-entry .symptom-choice-heading {
+.rx .record-symptom-entry .symptom-choice-heading,
+.rx.record-symptom-entry .symptom-choice-heading {
   margin-bottom: 10px;
 }
-.rx .record-symptom-entry .symptom-choice-grid, .rx.record-symptom-entry .symptom-choice-grid {
+.rx .record-symptom-entry .symptom-choice-grid,
+.rx.record-symptom-entry .symptom-choice-grid {
   gap: 8px;
 }
-.rx .record-symptom-entry .symptom-choice-grid .symptom-choice, .rx.record-symptom-entry .symptom-choice-grid .symptom-choice {
+.rx .record-symptom-entry .symptom-choice-grid .symptom-choice,
+.rx.record-symptom-entry .symptom-choice-grid .symptom-choice {
   min-height: 48px;
   padding: 8px 10px;
   border-radius: 12px;
 }
-.rx .record-symptom-entry .symptom-check, .rx.record-symptom-entry .symptom-check {
+.rx .record-symptom-entry .symptom-check,
+.rx.record-symptom-entry .symptom-check {
   width: 18px;
   height: 18px;
   border-radius: 3px;
 }
-.rx .record-symptom-entry .symptom-custom, .rx.record-symptom-entry .symptom-custom {
+.rx .record-symptom-entry .symptom-custom,
+.rx.record-symptom-entry .symptom-custom {
   gap: 8px;
   margin-top: 12px;
 }
-.rx .record-symptom-entry .symptom-custom input, .rx.record-symptom-entry .symptom-custom input {
+.rx .record-symptom-entry .symptom-custom input,
+.rx.record-symptom-entry .symptom-custom input {
   min-height: 48px;
 }
-.rx .record-symptom-entry .symptom-secondary-actions, .rx.record-symptom-entry .symptom-secondary-actions {
+.rx .record-symptom-entry .symptom-secondary-actions,
+.rx.record-symptom-entry .symptom-secondary-actions {
   gap: 8px;
 }
-.rx .record-symptom-entry .symptom-secondary, .rx.record-symptom-entry .symptom-secondary {
+.rx .record-symptom-entry .symptom-secondary,
+.rx.record-symptom-entry .symptom-secondary {
   min-height: 48px;
   padding: 8px;
 }
-.rx .record-symptom-entry .symptom-selected, .rx.record-symptom-entry .symptom-selected {
+.rx .record-symptom-entry .symptom-selected,
+.rx.record-symptom-entry .symptom-selected {
   margin-top: 12px;
 }
-.rx .record-symptom-entry .symptom-save, .rx.record-symptom-entry .symptom-save {
+.rx .record-symptom-entry .symptom-save,
+.rx.record-symptom-entry .symptom-save {
   margin-top: 12px;
   min-height: 48px;
   padding: 10px;
@@ -2328,89 +3121,132 @@
   background: #dce8cc;
   color: #373531;
 }
-.rx.rx-lf .record-measurement-card, .rx.rx-lf.record-measurement-card {
+.rx.rx-lf .record-measurement-card,
+.rx.rx-lf.record-measurement-card {
   min-height: 0;
 }
-.rx.rx-lf .record-latest-row, .rx.rx-lf.record-latest-row {
+.rx.rx-lf .record-latest-row,
+.rx.rx-lf.record-latest-row {
   grid-template-columns: 1fr 48px;
 }
-.rx.rx-lf .record-latest-row p, .rx.rx-lf.record-latest-row p {
+.rx.rx-lf .record-latest-row p,
+.rx.rx-lf.record-latest-row p {
   grid-row: 2;
   grid-column: 1/-1;
   font-size: 20px;
   line-height: 30px;
 }
-.rx.rx-lf .record-expand, .rx.rx-lf.record-expand {
+.rx.rx-lf .record-expand,
+.rx.rx-lf.record-expand {
   grid-row: 1;
   grid-column: 2;
 }
-.rx.rx-lf .record-latest-value strong, .rx.rx-lf.record-latest-value strong {
+.rx.rx-lf .record-latest-value strong,
+.rx.rx-lf.record-latest-value strong {
   font-size: 48px;
 }
-.rx.rx-lf :is( .record-latest-value span, .record-stat-columns, .record-chart-tools, .record-stats-trigger, .symptom-overview-counts, .symptom-recent-heading span ), .rx.rx-lf:is( .record-latest-value span, .record-stat-columns, .record-chart-tools, .record-stats-trigger, .symptom-overview-counts, .symptom-recent-heading span ) {
+.rx.rx-lf
+  :is(
+    .record-latest-value span,
+    .record-stat-columns,
+    .record-chart-tools,
+    .record-stats-trigger,
+    .symptom-overview-counts,
+    .symptom-recent-heading span
+  ),
+.rx.rx-lf:is(
+    .record-latest-value span,
+    .record-stat-columns,
+    .record-chart-tools,
+    .record-stats-trigger,
+    .symptom-overview-counts,
+    .symptom-recent-heading span
+  ) {
   font-size: 20px;
   line-height: 30px;
 }
-.rx.rx-lf .record-stat-columns strong, .rx.rx-lf.record-stat-columns strong {
+.rx.rx-lf .record-stat-columns strong,
+.rx.rx-lf.record-stat-columns strong {
   font-size: 24px;
   line-height: 36px;
 }
-.rx.rx-lf .record-overview .record-add-actions, .rx.rx-lf.record-overview .record-add-actions {
+.rx.rx-lf .record-overview .record-add-actions,
+.rx.rx-lf.record-overview .record-add-actions {
   grid-template-columns: 1fr;
 }
-.rx.rx-lf .record-sage-action, .rx.rx-lf.record-sage-action, .rx.rx-lf .record-overview .record-add-actions button, .rx.rx-lf.record-overview .record-add-actions button {
+.rx.rx-lf .record-sage-action,
+.rx.rx-lf.record-sage-action,
+.rx.rx-lf .record-overview .record-add-actions button,
+.rx.rx-lf.record-overview .record-add-actions button {
   font-size: 22px;
   line-height: 33px;
 }
-.rx.rx-lf .symptom-entry-content .symptom-choice-grid, .rx.rx-lf.symptom-entry-content .symptom-choice-grid {
+.rx.rx-lf .symptom-entry-content .symptom-choice-grid,
+.rx.rx-lf.symptom-entry-content .symptom-choice-grid {
   grid-template-columns: 1fr;
 }
-.rx.rx-lf .record-symptom-entry .symptom-heading-line, .rx.rx-lf.record-symptom-entry .symptom-heading-line {
+.rx.rx-lf .record-symptom-entry .symptom-heading-line,
+.rx.rx-lf.record-symptom-entry .symptom-heading-line {
   align-items: start;
   flex-direction: column;
 }
 @media (prefers-reduced-motion: reduce) {
-.rx .record-measure-tabs::before, .rx.record-measure-tabs::before {
+  .rx .record-measure-tabs::before,
+  .rx.record-measure-tabs::before {
     transition: none;
+  }
 }
-}
-.rx .record-latest-value, .rx.record-latest-value {
+.rx .record-latest-value,
+.rx.record-latest-value {
   min-width: 130px;
 }
-.rx .record-symptom-entry .symptom-entry-content.glucose-scope[data-record-tab], .rx.record-symptom-entry .symptom-entry-content.glucose-scope[data-record-tab] {
+.rx .record-symptom-entry .symptom-entry-content.glucose-scope[data-record-tab],
+.rx.record-symptom-entry .symptom-entry-content.glucose-scope[data-record-tab] {
   padding: 8px 18px max(16px, env(safe-area-inset-bottom));
   gap: 0;
   background: white;
 }
-.rx:not(.rx-lf) .record-symptom-entry .record-datetime-selector, .rx:not(.rx-lf).record-symptom-entry .record-datetime-selector {
+.rx:not(.rx-lf) .record-symptom-entry .record-datetime-selector,
+.rx:not(.rx-lf).record-symptom-entry .record-datetime-selector {
   min-height: 84px;
   padding-block: 13px;
   background: #f7f9f5;
 }
-.rx:not(.rx-lf) .record-symptom-entry, .rx:not(.rx-lf).record-symptom-entry {
+.rx:not(.rx-lf) .record-symptom-entry,
+.rx:not(.rx-lf).record-symptom-entry {
   --record-heading: 20px;
 }
-.rx:not(.rx-lf) .record-symptom-entry .record-datetime-selector .hm-body, .rx:not(.rx-lf).record-symptom-entry .record-datetime-selector .hm-body {
+.rx:not(.rx-lf) .record-symptom-entry .record-datetime-selector .hm-body,
+.rx:not(.rx-lf).record-symptom-entry .record-datetime-selector .hm-body {
   font-size: 18px;
   line-height: 27px;
 }
-.rx:not(.rx-lf) .record-symptom-entry .symptom-page, .rx:not(.rx-lf).record-symptom-entry .symptom-page {
+.rx:not(.rx-lf) .record-symptom-entry .symptom-page,
+.rx:not(.rx-lf).record-symptom-entry .symptom-page {
   gap: 8px;
 }
-.rx:not(.rx-lf) .record-symptom-entry .symptom-form.symptom-card, .rx:not(.rx-lf).record-symptom-entry .symptom-form.symptom-card {
+.rx:not(.rx-lf) .record-symptom-entry .symptom-form.symptom-card,
+.rx:not(.rx-lf).record-symptom-entry .symptom-form.symptom-card {
   padding-top: 0;
 }
-.rx:not(.rx-lf) .record-symptom-entry .symptom-choice-heading, .rx:not(.rx-lf).record-symptom-entry .symptom-choice-heading {
+.rx:not(.rx-lf) .record-symptom-entry .symptom-choice-heading,
+.rx:not(.rx-lf).record-symptom-entry .symptom-choice-heading {
   margin-bottom: 8px;
 }
-.rx:not(.rx-lf) .record-symptom-entry :is(.symptom-custom, .symptom-selected, .symptom-save), .rx:not(.rx-lf).record-symptom-entry :is(.symptom-custom, .symptom-selected, .symptom-save) {
+.rx:not(.rx-lf)
+  .record-symptom-entry
+  :is(.symptom-custom, .symptom-selected, .symptom-save),
+.rx:not(.rx-lf).record-symptom-entry
+  :is(.symptom-custom, .symptom-selected, .symptom-save) {
   margin-top: 8px;
 }
-.rx:not(.rx-lf) .record-symptom-entry .symptom-selected-heading, .rx:not(.rx-lf).record-symptom-entry .symptom-selected-heading {
+.rx:not(.rx-lf) .record-symptom-entry .symptom-selected-heading,
+.rx:not(.rx-lf).record-symptom-entry .symptom-selected-heading {
   font-size: 16px;
   line-height: 24px;
 }
-.rx:not(.rx-lf) .record-symptom-entry .symptom-selected-heading button, .rx:not(.rx-lf).record-symptom-entry .symptom-selected-heading button {
+.rx:not(.rx-lf) .record-symptom-entry .symptom-selected-heading button,
+.rx:not(.rx-lf).record-symptom-entry .symptom-selected-heading button {
   margin-block: -12px;
 }
 .rx {
@@ -2423,29 +3259,56 @@
   --record-symptom-ink: #446341;
   --record-symptom-line: var(--record-metabolic-line);
 }
-.rx .glucose-scope[data-record-tab="analysis"] :is(.glucose-card-green, .glucose-card-purple), .rx.glucose-scope[data-record-tab="analysis"] :is(.glucose-card-green, .glucose-card-purple) {
+.rx
+  .glucose-scope[data-record-tab="analysis"]
+  :is(.glucose-card-green, .glucose-card-purple),
+.rx.glucose-scope[data-record-tab="analysis"]
+  :is(.glucose-card-green, .glucose-card-purple) {
   background: var(--record-metabolic-soft);
 }
-.rx .glucose-scope[data-record-tab="analysis"] .glucose-card-purple :is(.hm-cardtitle, .glucose-reading strong), .rx.glucose-scope[data-record-tab="analysis"] .glucose-card-purple :is(.hm-cardtitle, .glucose-reading strong) {
+.rx
+  .glucose-scope[data-record-tab="analysis"]
+  .glucose-card-purple
+  :is(.hm-cardtitle, .glucose-reading strong),
+.rx.glucose-scope[data-record-tab="analysis"]
+  .glucose-card-purple
+  :is(.hm-cardtitle, .glucose-reading strong) {
   color: #373531;
 }
-.rx .glucose-scope[data-record-tab="analysis"] .hba1c-trend-card .analysis-trend-icon, .rx.glucose-scope[data-record-tab="analysis"] .hba1c-trend-card .analysis-trend-icon {
+.rx
+  .glucose-scope[data-record-tab="analysis"]
+  .hba1c-trend-card
+  .analysis-trend-icon,
+.rx.glucose-scope[data-record-tab="analysis"]
+  .hba1c-trend-card
+  .analysis-trend-icon {
   background: transparent;
   color: #373531;
 }
-.rx .glucose-scope[data-record-tab="analysis"] .glucose-card-purple .glucose-card-heading button, .rx.glucose-scope[data-record-tab="analysis"] .glucose-card-purple .glucose-card-heading button {
+.rx
+  .glucose-scope[data-record-tab="analysis"]
+  .glucose-card-purple
+  .glucose-card-heading
+  button,
+.rx.glucose-scope[data-record-tab="analysis"]
+  .glucose-card-purple
+  .glucose-card-heading
+  button {
   background: #f7f9f5;
   color: #373531;
 }
-.rx .hba1c-chart.glucose-chart, .rx.hba1c-chart.glucose-chart {
+.rx .hba1c-chart.glucose-chart,
+.rx.hba1c-chart.glucose-chart {
   --chart-line: var(--record-metabolic-line);
   --chart-grid: #dce1d8;
   --chart-label: #596153;
 }
-.rx .hba1c-entry :is(input, button):focus-visible, .rx.hba1c-entry :is(input, button):focus-visible {
+.rx .hba1c-entry :is(input, button):focus-visible,
+.rx.hba1c-entry :is(input, button):focus-visible {
   outline-color: var(--record-metabolic-ink);
 }
-.rx .glucose-scope[data-record-tab="symptom"], .rx.glucose-scope[data-record-tab="symptom"] {
+.rx .glucose-scope[data-record-tab="symptom"],
+.rx.glucose-scope[data-record-tab="symptom"] {
   --symptom-sage: var(--record-metabolic-soft);
   --symptom-blue: var(--record-metabolic-soft);
   --symptom-lilac: var(--record-metabolic-soft);
@@ -2453,86 +3316,133 @@
   --symptom-divider: #c5d9c2;
   --symptom-focus: var(--record-symptom-line);
 }
-.rx .glucose-scope[data-record-tab="symptom"] .symptom-summary h3, .rx.glucose-scope[data-record-tab="symptom"] .symptom-summary h3 {
+.rx .glucose-scope[data-record-tab="symptom"] .symptom-summary h3,
+.rx.glucose-scope[data-record-tab="symptom"] .symptom-summary h3 {
   color: #373531;
 }
-.rx .glucose-scope[data-record-tab="symptom"] .symptom-ranges [aria-selected="true"], .rx.glucose-scope[data-record-tab="symptom"] .symptom-ranges [aria-selected="true"] {
+.rx
+  .glucose-scope[data-record-tab="symptom"]
+  .symptom-ranges
+  [aria-selected="true"],
+.rx.glucose-scope[data-record-tab="symptom"]
+  .symptom-ranges
+  [aria-selected="true"] {
   background: #2f3033;
   color: white;
 }
-.rx .glucose-scope[data-record-tab="symptom"] .symptom-show-all, .rx.glucose-scope[data-record-tab="symptom"] .symptom-show-all {
+.rx .glucose-scope[data-record-tab="symptom"] .symptom-show-all,
+.rx.glucose-scope[data-record-tab="symptom"] .symptom-show-all {
   color: #373531;
 }
-.rx .glucose-scope[data-record-tab="symptom"] .symptom-summary, .rx.glucose-scope[data-record-tab="symptom"] .symptom-summary {
+.rx .glucose-scope[data-record-tab="symptom"] .symptom-summary,
+.rx.glucose-scope[data-record-tab="symptom"] .symptom-summary {
   background: var(--record-metabolic-soft);
 }
-.rx .glucose-scope[data-record-tab="symptom"] .symptom-choice[aria-pressed="true"], .rx.glucose-scope[data-record-tab="symptom"] .symptom-choice[aria-pressed="true"] {
+.rx
+  .glucose-scope[data-record-tab="symptom"]
+  .symptom-choice[aria-pressed="true"],
+.rx.glucose-scope[data-record-tab="symptom"]
+  .symptom-choice[aria-pressed="true"] {
   background: #dce8cc;
   border-color: var(--record-symptom-line);
 }
-.rx .glucose-scope[data-record-tab="symptom"] .symptom-choice[aria-pressed="true"] .symptom-check, .rx.glucose-scope[data-record-tab="symptom"] .symptom-choice[aria-pressed="true"] .symptom-check {
+.rx
+  .glucose-scope[data-record-tab="symptom"]
+  .symptom-choice[aria-pressed="true"]
+  .symptom-check,
+.rx.glucose-scope[data-record-tab="symptom"]
+  .symptom-choice[aria-pressed="true"]
+  .symptom-check {
   background: var(--record-symptom-ink);
   border-color: var(--record-symptom-ink);
 }
-.rx .glucose-scope[data-record-tab="log"] :is(.log-entry-icon, .log-hba1c-entry .log-entry-icon), .rx.glucose-scope[data-record-tab="log"] :is(.log-entry-icon, .log-hba1c-entry .log-entry-icon) {
+.rx
+  .glucose-scope[data-record-tab="log"]
+  :is(.log-entry-icon, .log-hba1c-entry .log-entry-icon),
+.rx.glucose-scope[data-record-tab="log"]
+  :is(.log-entry-icon, .log-hba1c-entry .log-entry-icon) {
   background: var(--record-metabolic-soft);
   color: var(--record-metabolic-ink);
 }
-.rx .glucose-scope[data-record-tab="log"] .log-symptom-entry .log-entry-icon, .rx.glucose-scope[data-record-tab="log"] .log-symptom-entry .log-entry-icon, .rx .glucose-scope[data-record-tab="log"] .log-symptom-tags span, .rx.glucose-scope[data-record-tab="log"] .log-symptom-tags span, .rx .glucose-scope[data-record-tab="log"] .log-filter, .rx.glucose-scope[data-record-tab="log"] .log-filter {
+.rx .glucose-scope[data-record-tab="log"] .log-symptom-entry .log-entry-icon,
+.rx.glucose-scope[data-record-tab="log"] .log-symptom-entry .log-entry-icon,
+.rx .glucose-scope[data-record-tab="log"] .log-symptom-tags span,
+.rx.glucose-scope[data-record-tab="log"] .log-symptom-tags span,
+.rx .glucose-scope[data-record-tab="log"] .log-filter,
+.rx.glucose-scope[data-record-tab="log"] .log-filter {
   background: var(--record-symptom-soft);
   color: var(--record-symptom-ink);
 }
-.rx .glucose-scope[data-record-tab="symptom"] .symptom-count-list li, .rx.glucose-scope[data-record-tab="symptom"] .symptom-count-list li {
+.rx .glucose-scope[data-record-tab="symptom"] .symptom-count-list li,
+.rx.glucose-scope[data-record-tab="symptom"] .symptom-count-list li {
   border-color: var(--symptom-divider);
 }
-.rx .glucose-scope[data-record-tab="symptom"] :is(.symptom-custom, .symptom-selected-list li), .rx.glucose-scope[data-record-tab="symptom"] :is(.symptom-custom, .symptom-selected-list li) {
+.rx
+  .glucose-scope[data-record-tab="symptom"]
+  :is(.symptom-custom, .symptom-selected-list li),
+.rx.glucose-scope[data-record-tab="symptom"]
+  :is(.symptom-custom, .symptom-selected-list li) {
   border-color: var(--symptom-divider);
 }
-.rx .glucose-scope[data-record-tab="log"] .log-symptom-tags [data-active="true"], .rx.glucose-scope[data-record-tab="log"] .log-symptom-tags [data-active="true"] {
+.rx
+  .glucose-scope[data-record-tab="log"]
+  .log-symptom-tags
+  [data-active="true"],
+.rx.glucose-scope[data-record-tab="log"]
+  .log-symptom-tags
+  [data-active="true"] {
   background: var(--record-symptom-selected);
   outline-color: var(--record-symptom-line);
 }
-.rx .health-schedule, .rx.health-schedule {
+.rx .health-schedule,
+.rx.health-schedule {
   display: flex;
   flex-direction: column;
   min-width: 0;
   width: 100%;
   gap: 12px;
 }
-.rx .device-modal-panel.schedule-date-modal, .rx.device-modal-panel.schedule-date-modal {
+.rx .device-modal-panel.schedule-date-modal,
+.rx.device-modal-panel.schedule-date-modal {
   background: white;
   border-radius: 28px 28px 20px 20px;
   padding-bottom: 0;
 }
-.rx .schedule-date-range, .rx.schedule-date-range {
+.rx .schedule-date-range,
+.rx.schedule-date-range {
   display: flex;
   flex-direction: column;
   gap: 20px;
   padding: 16px 20px max(28px, env(safe-area-inset-bottom));
   color: #373531;
 }
-.rx .schedule-date-handle, .rx.schedule-date-handle {
+.rx .schedule-date-handle,
+.rx.schedule-date-handle {
   height: 8px;
   display: flex;
   justify-content: center;
   flex: none;
 }
-.rx .schedule-date-handle span, .rx.schedule-date-handle span {
+.rx .schedule-date-handle span,
+.rx.schedule-date-handle span {
   width: 40px;
   height: 4px;
   border-radius: 2px;
   background: #dce1d8;
 }
-.rx .schedule-date-range h2, .rx.schedule-date-range h2 {
+.rx .schedule-date-range h2,
+.rx.schedule-date-range h2 {
   font-size: 22px;
   line-height: 33px;
   font-weight: 600;
   margin: 0;
 }
-.rx .schedule-date-fields, .rx.schedule-date-fields {
+.rx .schedule-date-fields,
+.rx.schedule-date-fields {
   display: contents;
 }
-.rx .schedule-date-fields label, .rx.schedule-date-fields label {
+.rx .schedule-date-fields label,
+.rx.schedule-date-fields label {
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -2541,7 +3451,8 @@
   line-height: 24px;
   font-weight: 600;
 }
-.rx .schedule-date-fields input, .rx.schedule-date-fields input {
+.rx .schedule-date-fields input,
+.rx.schedule-date-fields input {
   width: 100%;
   min-width: 0;
   min-height: 59px;
@@ -2557,10 +3468,15 @@
   padding: 15px 16px;
   color-scheme: light;
 }
-.rx .schedule-date-fields input::-webkit-date-and-time-value, .rx.schedule-date-fields input::-webkit-date-and-time-value {
+.rx .schedule-date-fields input::-webkit-date-and-time-value,
+.rx.schedule-date-fields input::-webkit-date-and-time-value {
   text-align: left;
 }
-.rx .schedule-date-range :is(.schedule-recent, .schedule-cancel, .schedule-apply), .rx.schedule-date-range :is(.schedule-recent, .schedule-cancel, .schedule-apply) {
+.rx
+  .schedule-date-range
+  :is(.schedule-recent, .schedule-cancel, .schedule-apply),
+.rx.schedule-date-range
+  :is(.schedule-recent, .schedule-cancel, .schedule-apply) {
   width: 100%;
   min-height: 56px;
   padding: 12px;
@@ -2569,21 +3485,25 @@
   line-height: 27px;
   font-weight: 600;
 }
-.rx .schedule-date-range :is(.schedule-recent, .schedule-cancel), .rx.schedule-date-range :is(.schedule-recent, .schedule-cancel) {
+.rx .schedule-date-range :is(.schedule-recent, .schedule-cancel),
+.rx.schedule-date-range :is(.schedule-recent, .schedule-cancel) {
   background: white;
   border: 1px solid #dce1d8;
   color: #373531;
 }
-.rx .schedule-apply, .rx.schedule-apply {
+.rx .schedule-apply,
+.rx.schedule-apply {
   background: #2f3033;
   color: white;
 }
-.rx .schedule-range-error, .rx.schedule-range-error {
+.rx .schedule-range-error,
+.rx.schedule-range-error {
   color: #9f1239;
   font-size: var(--record-help);
   line-height: 1.6;
 }
-.rx .schedule-range-summary, .rx.schedule-range-summary {
+.rx .schedule-range-summary,
+.rx.schedule-range-summary {
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -2591,7 +3511,8 @@
   border-radius: 20px;
   background: white;
 }
-.rx .schedule-range-trigger, .rx.schedule-range-trigger {
+.rx .schedule-range-trigger,
+.rx.schedule-range-trigger {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -2606,27 +3527,32 @@
   font-weight: 600;
   line-height: 24px;
 }
-.rx .schedule-range-dates, .rx.schedule-range-dates {
+.rx .schedule-range-dates,
+.rx.schedule-range-dates {
   display: flex;
   flex: 1;
   flex-direction: column;
   min-width: 0;
   font-variant-numeric: tabular-nums;
 }
-.rx .schedule-range-label, .rx.schedule-range-label {
+.rx .schedule-range-label,
+.rx.schedule-range-label {
   color: #596153;
   font-size: 16px;
   font-weight: 400;
 }
-.rx .schedule-range-value, .rx.schedule-range-value {
+.rx .schedule-range-value,
+.rx.schedule-range-value {
   font-size: 18px;
   font-weight: 600;
   line-height: 27px;
 }
-.rx .schedule-range-trigger svg, .rx.schedule-range-trigger svg {
+.rx .schedule-range-trigger svg,
+.rx.schedule-range-trigger svg {
   flex: none;
 }
-.rx .schedule-summary-meta, .rx.schedule-summary-meta {
+.rx .schedule-summary-meta,
+.rx.schedule-summary-meta {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -2636,7 +3562,8 @@
   color: #596153;
   margin: 0;
 }
-.rx .schedule-export, .rx.schedule-export {
+.rx .schedule-export,
+.rx.schedule-export {
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -2644,7 +3571,8 @@
   border: 0;
   background: transparent;
 }
-.rx .schedule-print, .rx.schedule-print {
+.rx .schedule-print,
+.rx.schedule-print {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2656,18 +3584,22 @@
   font-size: 18px;
   font-weight: 600;
 }
-.rx .schedule-print svg, .rx.schedule-print svg {
+.rx .schedule-print svg,
+.rx.schedule-print svg {
   flex: none;
 }
-.rx .schedule-pagination > span, .rx.schedule-pagination > span {
+.rx .schedule-pagination > span,
+.rx.schedule-pagination > span {
   align-self: center;
   text-align: center;
   font-size: var(--record-help);
 }
-.rx.rx-lf .schedule-date-fields input, .rx.rx-lf.schedule-date-fields input {
+.rx.rx-lf .schedule-date-fields input,
+.rx.rx-lf.schedule-date-fields input {
   font-size: 20px;
 }
-.rx .schedule-pagination, .rx.schedule-pagination {
+.rx .schedule-pagination,
+.rx.schedule-pagination {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
@@ -2675,14 +3607,16 @@
   border-radius: 20px;
   background: var(--record-metabolic-soft);
 }
-.rx .schedule-pagination p, .rx.schedule-pagination p {
+.rx .schedule-pagination p,
+.rx.schedule-pagination p {
   grid-column: 1/-1;
   font-size: var(--record-control);
   font-weight: 600;
   text-align: center;
   overflow-wrap: anywhere;
 }
-.rx .schedule-pagination button, .rx.schedule-pagination button {
+.rx .schedule-pagination button,
+.rx.schedule-pagination button {
   border: 1px solid #d9dfdc;
   background: #f6f8f7;
   border-radius: 12px;
@@ -2690,20 +3624,23 @@
   padding: 8px 3px;
   font-size: var(--record-control);
 }
-.rx .health-schedule button:disabled, .rx.health-schedule button:disabled {
+.rx .health-schedule button:disabled,
+.rx.health-schedule button:disabled {
   opacity: 1;
   background: #f3f4f3;
   color: #717975;
   cursor: default;
 }
-.rx .schedule-notice, .rx.schedule-notice {
+.rx .schedule-notice,
+.rx.schedule-notice {
   background: var(--record-metabolic-soft);
   padding: 16px;
   border-radius: 14px;
   color: #535f5b;
   font-size: var(--record-body);
 }
-.rx .schedule-scroll, .rx.schedule-scroll {
+.rx .schedule-scroll,
+.rx.schedule-scroll {
   width: 100%;
   min-width: 0;
   overflow-x: auto;
@@ -2713,7 +3650,8 @@
   overscroll-behavior-x: contain;
   container-type: inline-size;
 }
-.rx .schedule-table, .rx.schedule-table {
+.rx .schedule-table,
+.rx.schedule-table {
   --log-column: calc((100cqw - 24px) / 3);
   border-collapse: separate;
   border-spacing: 0;
@@ -2724,21 +3662,26 @@
   line-height: 1.5;
   color: #373531;
 }
-.rx .schedule-table th, .rx.schedule-table th, .rx .schedule-table td, .rx.schedule-table td {
+.rx .schedule-table th,
+.rx.schedule-table th,
+.rx .schedule-table td,
+.rx.schedule-table td {
   border-bottom: 1px solid #d4ddd3;
   padding: 12px 0;
   vertical-align: top;
   overflow-wrap: anywhere;
   text-align: left;
 }
-.rx .schedule-table thead th, .rx.schedule-table thead th {
+.rx .schedule-table thead th,
+.rx.schedule-table thead th {
   background: #edf2e8;
   font-weight: 600;
   font-size: 18px;
   line-height: 27px;
   vertical-align: middle;
 }
-.rx .schedule-table th:first-child, .rx.schedule-table th:first-child {
+.rx .schedule-table th:first-child,
+.rx.schedule-table th:first-child {
   width: calc(var(--log-column) + 12px);
   padding-left: 12px;
   position: sticky;
@@ -2746,61 +3689,82 @@
   z-index: 2;
   background: white;
 }
-.rx .schedule-table thead th:first-child, .rx.schedule-table thead th:first-child {
+.rx .schedule-table thead th:first-child,
+.rx.schedule-table thead th:first-child {
   background: #edf2e8;
   z-index: 3;
 }
-.rx .schedule-table tbody th, .rx.schedule-table tbody th {
+.rx .schedule-table tbody th,
+.rx.schedule-table tbody th {
   font-weight: 400;
 }
-.rx .schedule-table th:last-child, .rx.schedule-table th:last-child {
+.rx .schedule-table th:last-child,
+.rx.schedule-table th:last-child {
   width: calc(var(--log-column) + 12px);
 }
-.rx .schedule-table tr > :last-child, .rx.schedule-table tr > :last-child {
+.rx .schedule-table tr > :last-child,
+.rx.schedule-table tr > :last-child {
   padding-right: 12px;
 }
-.rx .schedule-table thead th:nth-child(4), .rx.schedule-table thead th:nth-child(4) {
+.rx .schedule-table thead th:nth-child(4),
+.rx.schedule-table thead th:nth-child(4) {
   padding-left: 12px;
 }
-.rx .schedule-table td:nth-child(4) :is(.schedule-reading, .schedule-missing), .rx.schedule-table td:nth-child(4) :is(.schedule-reading, .schedule-missing) {
+.rx .schedule-table td:nth-child(4) :is(.schedule-reading, .schedule-missing),
+.rx.schedule-table td:nth-child(4) :is(.schedule-reading, .schedule-missing) {
   padding-left: 12px;
 }
-.rx .schedule-scroll[data-scrolled] th:first-child, .rx.schedule-scroll[data-scrolled] th:first-child {
+.rx .schedule-scroll[data-scrolled] th:first-child,
+.rx.schedule-scroll[data-scrolled] th:first-child {
   box-shadow: 2px 0 0 #d4ddd3;
 }
-.rx .schedule-table tbody tr, .rx.schedule-table tbody tr {
+.rx .schedule-table tbody tr,
+.rx.schedule-table tbody tr {
   height: 110px;
 }
-.rx .schedule-table tbody tr:nth-child(odd) > *, .rx.schedule-table tbody tr:nth-child(odd) > * {
+.rx .schedule-table tbody tr:nth-child(odd) > *,
+.rx.schedule-table tbody tr:nth-child(odd) > * {
   background: #fff;
 }
-.rx .schedule-table tbody tr:nth-child(even) > *, .rx.schedule-table tbody tr:nth-child(even) > * {
+.rx .schedule-table tbody tr:nth-child(even) > *,
+.rx.schedule-table tbody tr:nth-child(even) > * {
   background: #eef2ee;
 }
-.rx .schedule-table tbody th time, .rx.schedule-table tbody th time {
+.rx .schedule-table tbody th time,
+.rx.schedule-table tbody th time {
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
-.rx .schedule-table tbody th time span, .rx.schedule-table tbody th time span, .rx .schedule-table tbody th > span, .rx.schedule-table tbody th > span {
+.rx .schedule-table tbody th time span,
+.rx.schedule-table tbody th time span,
+.rx .schedule-table tbody th > span,
+.rx.schedule-table tbody th > span {
   display: block;
   color: #596153;
 }
-.rx .schedule-table tbody th > span, .rx.schedule-table tbody th > span {
+.rx .schedule-table tbody th > span,
+.rx.schedule-table tbody th > span {
   margin-top: 4px;
 }
-.rx .schedule-table tbody th strong, .rx.schedule-table tbody th strong {
+.rx .schedule-table tbody th strong,
+.rx.schedule-table tbody th strong {
   display: block;
   font-size: 20px;
   font-weight: 600;
 }
-.rx .schedule-table tr:last-child > *, .rx.schedule-table tr:last-child > * {
+.rx .schedule-table tr:last-child > *,
+.rx.schedule-table tr:last-child > * {
   border-bottom: 0;
 }
-.rx .schedule-table tr > :last-child, .rx.schedule-table tr > :last-child {
+.rx .schedule-table tr > :last-child,
+.rx.schedule-table tr > :last-child {
   border-right: 0;
 }
-.rx .schedule-reading, .rx.schedule-reading, .rx .schedule-more, .rx.schedule-more {
+.rx .schedule-reading,
+.rx.schedule-reading,
+.rx .schedule-more,
+.rx.schedule-more {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -2811,39 +3775,51 @@
   border-radius: 10px;
   text-align: left;
 }
-.rx .schedule-reading strong, .rx.schedule-reading strong {
+.rx .schedule-reading strong,
+.rx.schedule-reading strong {
   font-size: 28px;
   font-weight: 700;
   line-height: 1.5;
 }
-.rx .schedule-reading > span, .rx.schedule-reading > span {
+.rx .schedule-reading > span,
+.rx.schedule-reading > span {
   font-size: 16px;
   line-height: 24px;
 }
-.rx .schedule-reading[aria-expanded="true"], .rx.schedule-reading[aria-expanded="true"], .rx .schedule-more[aria-expanded="true"], .rx.schedule-more[aria-expanded="true"] {
+.rx .schedule-reading[aria-expanded="true"],
+.rx.schedule-reading[aria-expanded="true"],
+.rx .schedule-more[aria-expanded="true"],
+.rx.schedule-more[aria-expanded="true"] {
   outline: 2px solid #45665a;
   outline-offset: 1px;
   background: #f0f5f2;
 }
-.rx .schedule-status, .rx.schedule-status {
+.rx .schedule-status,
+.rx.schedule-status {
   padding: 0;
   font-weight: 500;
 }
-.rx .schedule-missing, .rx.schedule-missing {
+.rx .schedule-missing,
+.rx.schedule-missing {
   display: block;
   padding: 8px;
   color: #596153;
 }
-.rx .schedule-more, .rx.schedule-more {
+.rx .schedule-more,
+.rx.schedule-more {
   font-size: 16px;
   line-height: 24px;
 }
-.rx .schedule-hba1c, .rx.schedule-hba1c, .rx .schedule-symptom, .rx.schedule-symptom {
+.rx .schedule-hba1c,
+.rx.schedule-hba1c,
+.rx .schedule-symptom,
+.rx.schedule-symptom {
   color: #373531;
   font-size: 16px;
   line-height: 24px;
 }
-.rx .schedule-detail, .rx.schedule-detail {
+.rx .schedule-detail,
+.rx.schedule-detail {
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -2853,142 +3829,187 @@
   background: #f7f9f5;
   scroll-margin-block: 16px;
 }
-.rx .schedule-detail > header, .rx.schedule-detail > header {
+.rx .schedule-detail > header,
+.rx.schedule-detail > header {
   display: flex;
   align-items: center;
   gap: 12px;
 }
-.rx .schedule-detail h2, .rx.schedule-detail h2 {
+.rx .schedule-detail h2,
+.rx.schedule-detail h2 {
   flex: 1;
   min-width: 0;
   font-size: 22px;
   font-weight: 600;
   line-height: 1.5;
 }
-.rx .health-schedule :is(button, summary, .schedule-scroll):focus-visible, .rx.health-schedule :is(button, summary, .schedule-scroll):focus-visible, .rx .schedule-date-range :is(button, input):focus-visible, .rx.schedule-date-range :is(button, input):focus-visible {
+.rx .health-schedule :is(button, summary, .schedule-scroll):focus-visible,
+.rx.health-schedule :is(button, summary, .schedule-scroll):focus-visible,
+.rx .schedule-date-range :is(button, input):focus-visible,
+.rx.schedule-date-range :is(button, input):focus-visible {
   outline: 3px solid #326c95;
   outline-offset: 2px;
 }
-.rx.rx-lf .schedule-table, .rx.rx-lf.schedule-table {
+.rx.rx-lf .schedule-table,
+.rx.rx-lf.schedule-table {
   min-width: 930px;
   font-size: 20px;
 }
-.rx.rx-lf .schedule-table th:first-child, .rx.rx-lf.schedule-table th:first-child {
+.rx.rx-lf .schedule-table th:first-child,
+.rx.rx-lf.schedule-table th:first-child {
   width: 128px;
 }
-.rx.rx-lf .schedule-table tbody th strong, .rx.rx-lf.schedule-table tbody th strong {
+.rx.rx-lf .schedule-table tbody th strong,
+.rx.rx-lf.schedule-table tbody th strong {
   font-size: 24px;
 }
-.rx.rx-lf .schedule-reading strong, .rx.rx-lf.schedule-reading strong {
+.rx.rx-lf .schedule-reading strong,
+.rx.rx-lf.schedule-reading strong {
   font-size: 34px;
 }
-.rx.rx-lf .schedule-reading > span, .rx.rx-lf.schedule-reading > span, .rx.rx-lf .schedule-more, .rx.rx-lf.schedule-more {
+.rx.rx-lf .schedule-reading > span,
+.rx.rx-lf.schedule-reading > span,
+.rx.rx-lf .schedule-more,
+.rx.rx-lf.schedule-more {
   font-size: 20px;
 }
 @media (prefers-reduced-motion: reduce) {
-.rx .schedule-detail, .rx.schedule-detail {
+  .rx .schedule-detail,
+  .rx.schedule-detail {
     scroll-behavior: auto;
+  }
 }
-}
-.rx.rx-lf .schedule-table thead th, .rx.rx-lf.schedule-table thead th {
+.rx.rx-lf .schedule-table thead th,
+.rx.rx-lf.schedule-table thead th {
   font-size: 22px;
   line-height: 33px;
 }
-.rx.rx-lf .schedule-reading > span, .rx.rx-lf.schedule-reading > span, .rx.rx-lf .schedule-more, .rx.rx-lf.schedule-more {
+.rx.rx-lf .schedule-reading > span,
+.rx.rx-lf.schedule-reading > span,
+.rx.rx-lf .schedule-more,
+.rx.rx-lf.schedule-more {
   line-height: 30px;
 }
-.rx:not(.rx-lf) .schedule-table tbody tr, .rx:not(.rx-lf).schedule-table tbody tr {
+.rx:not(.rx-lf) .schedule-table tbody tr,
+.rx:not(.rx-lf).schedule-table tbody tr {
   height: 56px;
 }
-.rx:not(.rx-lf) .schedule-table tbody :is(th, td), .rx:not(.rx-lf).schedule-table tbody :is(th, td) {
+.rx:not(.rx-lf) .schedule-table tbody :is(th, td),
+.rx:not(.rx-lf).schedule-table tbody :is(th, td) {
   height: 56px;
   padding: 3.5px 12px;
   vertical-align: middle;
 }
-.rx:not(.rx-lf) .schedule-table thead th, .rx:not(.rx-lf).schedule-table thead th {
+.rx:not(.rx-lf) .schedule-table thead th,
+.rx:not(.rx-lf).schedule-table thead th {
   height: 48px;
   padding: 3px 12px;
   font-size: 16px;
   line-height: 20px;
 }
-.rx:not(.rx-lf) .schedule-table tbody th time span, .rx:not(.rx-lf).schedule-table tbody th time span, .rx:not(.rx-lf) .schedule-table tbody th > span, .rx:not(.rx-lf).schedule-table tbody th > span {
+.rx:not(.rx-lf) .schedule-table tbody th time span,
+.rx:not(.rx-lf).schedule-table tbody th time span,
+.rx:not(.rx-lf) .schedule-table tbody th > span,
+.rx:not(.rx-lf).schedule-table tbody th > span {
   display: none;
 }
-.rx:not(.rx-lf) .schedule-table tbody th strong, .rx:not(.rx-lf).schedule-table tbody th strong, .rx:not(.rx-lf) .schedule-reading strong, .rx:not(.rx-lf).schedule-reading strong {
+.rx:not(.rx-lf) .schedule-table tbody th strong,
+.rx:not(.rx-lf).schedule-table tbody th strong,
+.rx:not(.rx-lf) .schedule-reading strong,
+.rx:not(.rx-lf).schedule-reading strong {
   font-size: 18px;
   line-height: 27px;
 }
-.rx:not(.rx-lf) .schedule-table :is(.schedule-reading, .schedule-more), .rx:not(.rx-lf).schedule-table :is(.schedule-reading, .schedule-more) {
+.rx:not(.rx-lf) .schedule-table :is(.schedule-reading, .schedule-more),
+.rx:not(.rx-lf).schedule-table :is(.schedule-reading, .schedule-more) {
   min-height: 48px;
   padding: 4px 0;
   gap: 2px;
 }
-.rx:not(.rx-lf) .schedule-reading > span, .rx:not(.rx-lf).schedule-reading > span {
+.rx:not(.rx-lf) .schedule-reading > span,
+.rx:not(.rx-lf).schedule-reading > span {
   display: none;
 }
-.rx:not(.rx-lf) .schedule-more, .rx:not(.rx-lf).schedule-more {
+.rx:not(.rx-lf) .schedule-more,
+.rx:not(.rx-lf).schedule-more {
   display: block;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   line-height: 40px;
 }
-.rx:not(.rx-lf) .schedule-more > span, .rx:not(.rx-lf).schedule-more > span {
+.rx:not(.rx-lf) .schedule-more > span,
+.rx:not(.rx-lf).schedule-more > span {
   display: inline;
 }
-.rx:not(.rx-lf) .schedule-more > span:last-child, .rx:not(.rx-lf).schedule-more > span:last-child {
+.rx:not(.rx-lf) .schedule-more > span:last-child,
+.rx:not(.rx-lf).schedule-more > span:last-child {
   display: none;
 }
-.rx.rx-lf .schedule-range-trigger, .rx.rx-lf.schedule-range-trigger, .rx.rx-lf .schedule-summary-meta, .rx.rx-lf.schedule-summary-meta {
+.rx.rx-lf .schedule-range-trigger,
+.rx.rx-lf.schedule-range-trigger,
+.rx.rx-lf .schedule-summary-meta,
+.rx.rx-lf.schedule-summary-meta {
   font-size: 20px;
   line-height: 30px;
 }
-.rx:not(.rx-lf) .schedule-scroll, .rx:not(.rx-lf).schedule-scroll {
+.rx:not(.rx-lf) .schedule-scroll,
+.rx:not(.rx-lf).schedule-scroll {
   max-height: 328px;
   overflow: auto;
   box-shadow: inset 0 0 0 1px #dce1d8;
 }
-.rx:not(.rx-lf) .schedule-table, .rx:not(.rx-lf).schedule-table {
+.rx:not(.rx-lf) .schedule-table,
+.rx:not(.rx-lf).schedule-table {
   --log-column: calc((100cqw - 100px) / 2);
   width: calc(100px + var(--log-column) * 4);
   min-width: calc(100px + var(--log-column) * 4);
 }
-.rx:not(.rx-lf) .schedule-table th:first-child, .rx:not(.rx-lf).schedule-table th:first-child {
+.rx:not(.rx-lf) .schedule-table th:first-child,
+.rx:not(.rx-lf).schedule-table th:first-child {
   width: 90px;
   padding-left: 14px;
 }
-.rx:not(.rx-lf) .schedule-table th:last-child, .rx:not(.rx-lf).schedule-table th:last-child {
+.rx:not(.rx-lf) .schedule-table th:last-child,
+.rx:not(.rx-lf).schedule-table th:last-child {
   width: calc(var(--log-column) + 10px);
 }
-.rx:not(.rx-lf) .schedule-table thead th, .rx:not(.rx-lf).schedule-table thead th {
+.rx:not(.rx-lf) .schedule-table thead th,
+.rx:not(.rx-lf).schedule-table thead th {
   position: sticky;
   top: 0;
   z-index: 1;
   background: #e7ede1;
   text-align: center;
 }
-.rx:not(.rx-lf) .schedule-table thead th:first-child, .rx:not(.rx-lf).schedule-table thead th:first-child {
+.rx:not(.rx-lf) .schedule-table thead th:first-child,
+.rx:not(.rx-lf).schedule-table thead th:first-child {
   text-align: left;
 }
-.rx:not(.rx-lf) .schedule-table thead th:first-child, .rx:not(.rx-lf).schedule-table thead th:first-child {
+.rx:not(.rx-lf) .schedule-table thead th:first-child,
+.rx:not(.rx-lf).schedule-table thead th:first-child {
   z-index: 3;
 }
-.rx:not(.rx-lf) .schedule-reading strong, .rx:not(.rx-lf).schedule-reading strong {
+.rx:not(.rx-lf) .schedule-reading strong,
+.rx:not(.rx-lf).schedule-reading strong {
   color: #373531 !important;
   font-weight: 500;
 }
-.rx:not(.rx-lf) .schedule-reading, .rx:not(.rx-lf).schedule-reading {
+.rx:not(.rx-lf) .schedule-reading,
+.rx:not(.rx-lf).schedule-reading {
   align-items: center;
   justify-content: center;
 }
-.rx:not(.rx-lf) .schedule-missing, .rx:not(.rx-lf).schedule-missing {
+.rx:not(.rx-lf) .schedule-missing,
+.rx:not(.rx-lf).schedule-missing {
   color: #373531;
   text-align: center;
   font-size: 18px;
   line-height: 27px;
   font-weight: 500;
 }
-.rx.rx-lf .schedule-range-value, .rx.rx-lf.schedule-range-value {
+.rx.rx-lf .schedule-range-value,
+.rx.rx-lf.schedule-range-value {
   font-size: 22px;
   line-height: 33px;
 }

@@ -8,15 +8,15 @@
    are added here explicitly. R2-10: set on the page scroller (the shell
    canvas), since the document itself no longer scrolls. */
 [data-scroll-root] {
-    scroll-padding-top: 16px;
-    scroll-padding-bottom: calc(var(--shell-clearance) + 12px);
+  scroll-padding-top: 16px;
+  scroll-padding-bottom: calc(var(--shell-clearance) + 12px);
 }
 
 /* Home 下次問診清單 question text: avoid a lone last character such as
    「藥？」 at 320px large. Line-breaking only; scoped to this one element
    (a site-wide text-wrap: pretty split dates like 「(週四)」 and was rejected). */
 .ds-home-q-text {
-    text-wrap: pretty;
+  text-wrap: pretty;
 }
 
 /* Round 2: the 問題紀錄 / 個人檔案 page intros ended on a lone 「單！」 /
@@ -30,27 +30,417 @@
 .ds-subpage-title,
 .ds-pf-options,
 .ds-sheet-select-value {
-    text-wrap: pretty;
+  text-wrap: pretty;
 }
 
 /* Consult composer: the same 3px focus ring as every other control. */
 .ds-consult-composer:focus-within {
-    outline: 3px solid var(--c-focus);
-    outline-offset: 2px;
+  outline: 3px solid var(--c-focus);
+  outline-offset: 2px;
 }
 
 /* Quick memo: since S3 a bottom sheet (consult.css) that keeps clear of the
    floating mic itself (bottom padding); its content scrolls inside. */
 .ds-consult-memo-dialog:focus {
-    outline: none;
+  outline: none;
 }
 
 /* R2-6: a picked value in a sheet select (e.g. 「第 2 型糖尿病 (常見糖尿 / Type 2)」)
    was cut to 「第 2 型糖尿病 (常…」 at 320px large; it now wraps so the whole
    choice can be read before saving. */
 .ds-sheet-select-value {
-    overflow: visible;
-    text-overflow: clip;
-    white-space: normal;
-    overflow-wrap: anywhere;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* =============================================================================
+   Single-screen vertical compaction for 紀錄 (analysis / symptom / log) and
+   entry forms (records-ref.css loads before polish.css, so these override it).
+   All interactive controls keep >=48px normal / >=56px .rx-lf touch floors.
+   ============================================================================= */
+.ds-records-rx.rx .record-overview.glucose-scope[data-record-tab],
+.ds-records-rx.rx.record-overview.glucose-scope[data-record-tab] {
+  padding: 6px 16px 8px;
+  gap: 8px;
+}
+.ds-records-rx.rx .record-analysis {
+  gap: 8px;
+}
+.ds-records-rx.rx .record-measurement-card {
+  min-height: 0;
+  padding: 12px 14px;
+  gap: 6px;
+  border-radius: 22px;
+}
+.ds-records-rx.rx .record-latest-row {
+  min-height: 48px;
+}
+.ds-records-rx.rx .record-latest-value strong {
+  font-size: 32px;
+}
+.ds-records-rx.rx .record-chart-tools {
+  min-height: 40px;
+}
+.ds-records-rx.rx .record-chart-tools > button {
+  min-height: 48px;
+  border-block: 4px solid transparent;
+  margin-block: -4px;
+  background-clip: padding-box;
+}
+.ds-records-rx.rx.rx-lf .record-chart-tools > button {
+  min-height: 56px;
+  border-block: 8px solid transparent;
+  margin-block: -8px;
+}
+.ds-records-rx.rx .record-summary-stats {
+  min-height: 0;
+  padding-top: 8px;
+}
+.ds-records-rx.rx .record-summary-stats > h2 {
+  min-height: 0;
+  margin-bottom: 4px;
+}
+.ds-records-rx.rx .record-stats-trigger {
+  min-height: 48px;
+  border-block: 6px solid transparent;
+  margin-block: -6px;
+  background-clip: padding-box;
+}
+.ds-records-rx.rx.rx-lf .record-stats-trigger {
+  min-height: 56px;
+  border-block: 10px solid transparent;
+  margin-block: -10px;
+}
+.ds-records-rx.rx .record-stat-columns-glucose {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.ds-records-rx.rx .record-stat-columns-glucose span {
+  white-space: nowrap;
+}
+.ds-records-rx.rx .record-stat-columns-glucose strong {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.ds-records-rx.rx.rx-lf .record-stat-columns-glucose strong {
+  font-size: clamp(20px, 5.5vw, 24px);
+}
+.ds-records-rx.rx .symptom-overview {
+  gap: 8px;
+}
+.ds-records-rx.rx .symptom-overview-card {
+  padding: 12px 14px;
+  gap: 8px;
+  border-radius: 22px;
+}
+.ds-records-rx.rx .symptom-overview-count strong {
+  font-size: 30px;
+}
+.ds-records-rx.rx .symptom-recent-list {
+  gap: 6px;
+}
+.ds-records-rx.rx .symptom-recent-list article {
+  min-height: 0;
+  padding: 10px 14px;
+}
+.ds-records-rx.rx .health-schedule {
+  gap: 8px;
+}
+.ds-records-rx.rx .schedule-range-summary {
+  padding: 8px 14px;
+  gap: 6px;
+}
+.ds-records-rx.rx .schedule-range-trigger {
+  min-height: 48px;
+}
+.ds-records-rx.rx .schedule-pagination {
+  padding: 8px 10px;
+  gap: 4px;
+}
+.ds-records-rx.rx:not(.rx-lf) .schedule-scroll {
+  max-height: 290px;
+}
+.ds-records-rx.rx .record-overview .record-add-actions {
+  grid-template-columns: 1fr;
+}
+.ds-records-rx.rx:not(.rx-lf)
+  .glucose-scope[data-record-tab]
+  .record-add-actions
+  button {
+  font-size: 18px;
+  white-space: nowrap;
+  padding-inline: 12px;
+  gap: 6px;
+}
+
+/* Entry sub-pages (記錄血糖 / 記錄糖化): compact gauge + datetime + save CTA onto one screen */
+.ds-subpage.rx-entry-page
+  .rx:not(.rx-lf):is(
+    .record-entry-page > div > .record-entry,
+    .hba1c-entry > form
+  ),
+.ds-subpage.rx-entry-page
+  .rx:not(.rx-lf)
+  :is(.record-entry-page > div > .record-entry, .hba1c-entry > form) {
+  gap: 10px;
+}
+.ds-subpage.rx-entry-page .rx:not(.rx-lf) .record-datetime-selector {
+  min-height: 60px;
+  padding: 8px 12px;
+}
+.ds-subpage.rx-entry-page .rx:not(.rx-lf) .record-datetime-selector > span {
+  min-height: 44px;
+}
+.ds-subpage.rx-entry-page .rx:not(.rx-lf) section:has(.record-value-gauge) {
+  min-height: 0;
+  padding: 10px 14px;
+  gap: 4px;
+}
+.ds-subpage.rx-entry-page .rx:not(.rx-lf) .record-value-gauge-dial {
+  width: min(100%, 210px) !important;
+}
+.ds-subpage.rx-entry-page .rx:not(.rx-lf) .record-value-gauge-input input {
+  height: 52px !important;
+  min-height: 52px;
+  font-size: 36px !important;
+  line-height: 52px !important;
+}
+.ds-subpage.rx-entry-page .rx:not(.rx-lf) .record-entry > section:has(.grid) {
+  gap: 8px;
+}
+.ds-subpage.rx-entry-page
+  .rx:not(.rx-lf)
+  .record-entry
+  > section
+  > .grid
+  > button {
+  min-height: 64px;
+  padding: 6px 8px;
+  gap: 4px;
+}
+
+/* 5-slot time-period picker inside RecordDateTimePicker (3 + 2 button grid above Date/Time wheel) */
+.rx:not(.rx-lf)
+  .record-datetime-selector:has(> span:nth-child(3))
+  > span:nth-child(1),
+.rx:not(.rx-lf)
+  .record-datetime-selector:has(> span:nth-child(3))
+  > span:nth-child(2) {
+  flex: 0.85 1 0%;
+}
+.rx:not(.rx-lf)
+  .record-datetime-selector:has(> span:nth-child(3))
+  > span:nth-child(3) {
+  flex: 1.35 1 0%;
+}
+.rx .record-measurement-picker:has(.record-slot-section) {
+  gap: 12px;
+}
+.rx .record-slot-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.rx .record-slot-heading {
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 600;
+  color: #596153;
+}
+.rx .record-slot-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+.rx .record-slot-option {
+  grid-column: span 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 8px 4px;
+  border: 1.5px solid #dce1d8;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #373531;
+  font-size: clamp(14px, 4vw, 16px);
+  line-height: 22px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease;
+}
+.rx .record-slot-grid[data-count="5"] .record-slot-option:nth-child(n + 4) {
+  grid-column: span 3;
+}
+.rx .record-slot-option[aria-pressed="true"] {
+  background: #dce8cc;
+  border-color: #446341;
+  color: #263924;
+  font-weight: 700;
+}
+.rx.rx-lf .record-slot-heading {
+  font-size: 20px;
+  line-height: 28px;
+}
+.rx.rx-lf .record-slot-option {
+  min-height: 56px;
+  font-size: clamp(15px, 4.2vw, 19px);
+  line-height: 26px;
+}
+
+/* Data log table aligned to 4 clinical time slots (6 columns total: 日期 + 4 clinical slots + 糖化血色素／症狀) */
+.rx:not(.rx-lf) .schedule-table {
+  --log-column: calc((100cqw - 100px) / 2);
+  --log-last-column: max(calc(var(--log-column) + 10px), 156px);
+  width: calc(90px + var(--log-column) * 4 + var(--log-last-column));
+  min-width: calc(90px + var(--log-column) * 4 + var(--log-last-column));
+}
+.rx:not(.rx-lf) .schedule-table th:last-child {
+  width: var(--log-last-column);
+}
+.rx:not(.rx-lf) .schedule-table thead th {
+  white-space: nowrap;
+  font-size: 15px;
+  padding-inline: 8px;
+}
+.rx:not(.rx-lf) .schedule-more {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  line-height: 20px;
+  white-space: normal;
+  text-align: center;
+}
+.rx:not(.rx-lf) .schedule-more > span:not(:last-child) {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  line-height: 20px;
+}
+.rx.rx-lf .schedule-table {
+  min-width: 1180px;
+}
+.rx.rx-lf .schedule-table th:last-child {
+  width: 210px;
+}
+.rx.rx-lf .schedule-table thead th {
+  white-space: nowrap;
+}
+.rx.rx-lf .schedule-table :is(th, td):not(:first-child) {
+  padding-inline: 10px;
+}
+
+/* Collapsible consecutive empty-day summary rows in Data Log */
+.rx .schedule-table tbody tr.schedule-gap-row {
+  height: auto;
+}
+.rx .schedule-table tbody tr.schedule-gap-row > td.schedule-gap-cell {
+  height: auto;
+  padding: 0;
+  background: #f2f4f0;
+  vertical-align: middle;
+}
+.rx .schedule-gap-toggle {
+  position: sticky;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100cqw;
+  min-height: 48px;
+  padding: 8px 14px;
+  box-sizing: border-box;
+  border: 0;
+  background: transparent;
+  color: #596153;
+  text-align: left;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+}
+.rx .schedule-gap-toggle:active {
+  background: #e7ebe3;
+}
+.rx .schedule-gap-summary {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+.rx .schedule-gap-action {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: #446341;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.rx .schedule-gap-chevron {
+  transition: transform 160ms ease;
+}
+.rx .schedule-gap-chevron.is-open {
+  transform: rotate(180deg);
+}
+.rx .schedule-table tbody tr.schedule-gap-expanded-day > * {
+  background: #f8f9f7;
+  color: #70776b;
+}
+.rx.rx-lf .schedule-gap-toggle {
+  min-height: 56px;
+  padding: 10px 14px;
+  font-size: 18px;
+  line-height: 26px;
+}
+.rx.rx-lf .schedule-gap-action {
+  font-size: 18px;
+}
+
+/* HbA1c / glucose HK Reference Framework guideline note */
+.rx .hba1c-guideline-note {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #596153;
+  text-wrap: pretty;
+}
+.rx.rx-lf .hba1c-guideline-note {
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+/* BasicInfoEditor BMI reference source and 65+ elderly reminder */
+.rx .profile-bmi-source {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #596153;
+  text-wrap: pretty;
+}
+.rx .profile-bmi-elderly-note {
+  margin: 6px 0 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(245, 166, 35, 0.16);
+  color: #7a4600;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.rx.rx-lf .profile-bmi-source {
+  font-size: 17px;
+  line-height: 1.5;
+}
+.rx.rx-lf .profile-bmi-elderly-note {
+  font-size: 18px;
+  line-height: 1.5;
 }

@@ -11,7 +11,7 @@ import {
 import { generateContentWithRetry } from "./errors.ts";
 import { MAX_HISTORY_ROUNDS, isPreferenceHistoryText, trimConversationHistory } from "./history.ts";
 import { buildChatPrompts } from "./prompts.ts";
-import { MAJOR_DECISION_PATTERNS, PREFERENCE_CONTINUATION_PATTERNS, isExplicitComparisonQuery, selectChatModelRoute } from "./routing.ts";
+import { MAJOR_DECISION_PATTERNS, PREFERENCE_CONTINUATION_PATTERNS, hasPersonalDecisionIntent, isExplicitComparisonQuery, selectChatModelRoute } from "./routing.ts";
 
 export async function getConversationalChatResponseServer(
     profile: UserProfile,
@@ -66,10 +66,18 @@ export async function getConversationalChatResponseServer(
     const isPreferenceResponse = message.includes("我已選擇我的個人偏好") || message.includes("重視：【");
     const hasImage = Boolean(imageAttachment && imageAttachment.data);
     const messageText = (message || '').toLowerCase();
+    const isExplicitComparison = isExplicitComparisonQuery(message);
+    const isObjectiveKnowledgeComparison =
+        isExplicitComparison &&
+        !isPreferenceResponse &&
+        !hasPreferenceInHistory &&
+        !hasPersonalDecisionIntent(message);
     const hasDecisionContext =
-        scenarios.includes(Scenario.DECISION_SUPPORT_PREFERENCE) ||
-        MAJOR_DECISION_PATTERNS.some(kw => messageText.includes(kw)) ||
-        (hasPreferenceInHistory && PREFERENCE_CONTINUATION_PATTERNS.some(kw => messageText.includes(kw)));
+        !isObjectiveKnowledgeComparison && (
+            scenarios.includes(Scenario.DECISION_SUPPORT_PREFERENCE) ||
+            MAJOR_DECISION_PATTERNS.some(kw => messageText.includes(kw)) ||
+            (hasPreferenceInHistory && PREFERENCE_CONTINUATION_PATTERNS.some(kw => messageText.includes(kw)))
+        );
     const isPreferenceContinuation = hasPreferenceInHistory && hasDecisionContext && !isPreferenceResponse;
 
     const modelRoute = selectChatModelRoute({
@@ -81,17 +89,19 @@ export async function getConversationalChatResponseServer(
         trimmedHistory: trimmedHistory.turns,
     });
     const isDecisionSensitive =
-        isPreferenceContinuation ||
-        modelRoute.reason === 'major_decision_support' ||
-        modelRoute.reason === 'preference_decision_synthesis' ||
-        modelRoute.reason === 'major_decision_followup' ||
-        (hasImage && (
-            scenarios.includes(Scenario.DECISION_SUPPORT_PREFERENCE) ||
-            isPreferenceResponse ||
-            MAJOR_DECISION_PATTERNS.some(kw => messageText.includes(kw))
-        ));
+        !isObjectiveKnowledgeComparison && (
+            isPreferenceContinuation ||
+            modelRoute.reason === 'major_decision_support' ||
+            modelRoute.reason === 'preference_decision_synthesis' ||
+            modelRoute.reason === 'major_decision_followup' ||
+            (hasImage && (
+                scenarios.includes(Scenario.DECISION_SUPPORT_PREFERENCE) ||
+                isPreferenceResponse ||
+                MAJOR_DECISION_PATTERNS.some(kw => messageText.includes(kw))
+            ))
+        );
 
-    const isComparisonRequest = !isDecisionSensitive && isExplicitComparisonQuery(message);
+    const isComparisonRequest = !isDecisionSensitive && isExplicitComparison;
 
     const { systemInstruction: chatInstruction, userPrompt: prompt } = buildChatPrompts({
         profile,

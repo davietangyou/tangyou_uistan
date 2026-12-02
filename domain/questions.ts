@@ -4,25 +4,32 @@
 import type { UserProfile } from '../utils/types';
 
 export function toggleNextClinicQuestionOnProfile(profile: UserProfile, qText: string): UserProfile {
+    const savedQuestions = profile.savedDoctorQuestions || [];
     const nextClinicQuestions = profile.nextClinicQuestions || [];
     const trimmed = qText.trim();
+    if (!trimmed) return profile;
     const exists = nextClinicQuestions.some(item => item.trim() === trimmed);
-    let updated: string[];
-    if (exists) {
-        updated = nextClinicQuestions.filter(item => item.trim() !== trimmed);
-    } else {
-        updated = [...nextClinicQuestions, trimmed];
-    }
+    const updatedNext = exists
+        ? nextClinicQuestions.filter(item => item.trim() !== trimmed)
+        : [...nextClinicQuestions, trimmed];
+    // 無論加入或移出覆診清單，都確保題目存在於 savedDoctorQuestions，避免移出後消失或無法編輯
+    const inSaved = savedQuestions.some(item => item.trim() === trimmed);
+    const updatedSaved = inSaved ? savedQuestions : [trimmed, ...savedQuestions];
     return {
         ...profile,
-        nextClinicQuestions: updated
+        savedDoctorQuestions: updatedSaved,
+        nextClinicQuestions: updatedNext
     };
 }
 
 export function addSavedDoctorQuestion(profile: UserProfile, text: string): UserProfile | null {
-    if (!text.trim()) return null;
+    const trimmed = text.trim();
+    if (!trimmed) return null;
     const savedQuestions = profile.savedDoctorQuestions || [];
-    const updated = [text.trim(), ...savedQuestions];
+    if (savedQuestions.some(item => item.trim() === trimmed)) {
+        return profile;
+    }
+    const updated = [trimmed, ...savedQuestions];
     return {
         ...profile,
         savedDoctorQuestions: updated
@@ -33,6 +40,7 @@ export function deleteSavedDoctorQuestion(profile: UserProfile, indexToDelete: n
     const savedQuestions = profile.savedDoctorQuestions || [];
     const nextClinicQuestions = profile.nextClinicQuestions || [];
     const deletedText = savedQuestions[indexToDelete];
+    if (deletedText === undefined) return profile;
     const updated = savedQuestions.filter((_, idx) => idx !== indexToDelete);
     // 若該問題也在下次問診清單中，同時移除
     const updatedNext = nextClinicQuestions.filter(item => item.trim() !== deletedText.trim());
@@ -43,11 +51,23 @@ export function deleteSavedDoctorQuestion(profile: UserProfile, indexToDelete: n
     };
 }
 
+export function deleteQuestionByText(profile: UserProfile, qText: string): UserProfile {
+    const trimmed = qText.trim();
+    const savedQuestions = profile.savedDoctorQuestions || [];
+    const nextClinicQuestions = profile.nextClinicQuestions || [];
+    return {
+        ...profile,
+        savedDoctorQuestions: savedQuestions.filter(item => item.trim() !== trimmed),
+        nextClinicQuestions: nextClinicQuestions.filter(item => item.trim() !== trimmed)
+    };
+}
+
 export function editSavedDoctorQuestion(profile: UserProfile, editingIndex: number, editingText: string): UserProfile | null {
     if (!editingText.trim()) return null;
     const savedQuestions = profile.savedDoctorQuestions || [];
     const nextClinicQuestions = profile.nextClinicQuestions || [];
     const oldText = savedQuestions[editingIndex];
+    if (oldText === undefined) return null;
     const newText = editingText.trim();
     const updated = [...savedQuestions];
     updated[editingIndex] = newText;
@@ -58,6 +78,24 @@ export function editSavedDoctorQuestion(profile: UserProfile, editingIndex: numb
     return {
         ...profile,
         savedDoctorQuestions: updated,
+        nextClinicQuestions: updatedNext
+    };
+}
+
+export function editQuestionByText(profile: UserProfile, oldText: string, editingText: string): UserProfile | null {
+    const newText = editingText.trim();
+    const oldTrimmed = oldText.trim();
+    if (!newText || !oldTrimmed) return null;
+    const savedQuestions = profile.savedDoctorQuestions || [];
+    const nextClinicQuestions = profile.nextClinicQuestions || [];
+    const inSaved = savedQuestions.some(item => item.trim() === oldTrimmed);
+    const updatedSaved = inSaved
+        ? savedQuestions.map(item => item.trim() === oldTrimmed ? newText : item)
+        : [newText, ...savedQuestions];
+    const updatedNext = nextClinicQuestions.map(item => item.trim() === oldTrimmed ? newText : item);
+    return {
+        ...profile,
+        savedDoctorQuestions: updatedSaved,
         nextClinicQuestions: updatedNext
     };
 }
@@ -90,13 +128,15 @@ export function saveNextClinicDetails(
 }
 
 export function addNextClinicQuestion(profile: UserProfile, text: string): UserProfile | null {
-    if (!text.trim()) return null;
+    const q = text.trim();
+    if (!q) return null;
     const savedQuestions = profile.savedDoctorQuestions || [];
     const nextClinicQuestions = profile.nextClinicQuestions || [];
-    const q = text.trim();
-    const updatedNext = [q, ...nextClinicQuestions];
+    const alreadyInNext = nextClinicQuestions.some(item => item.trim() === q);
+    const updatedNext = alreadyInNext ? nextClinicQuestions : [q, ...nextClinicQuestions];
     // 若全部保存中沒有，也自動加入保存清單
-    const updatedSaved = savedQuestions.includes(q) ? savedQuestions : [q, ...savedQuestions];
+    const alreadyInSaved = savedQuestions.some(item => item.trim() === q);
+    const updatedSaved = alreadyInSaved ? savedQuestions : [q, ...savedQuestions];
     return {
         ...profile,
         nextClinicQuestions: updatedNext,

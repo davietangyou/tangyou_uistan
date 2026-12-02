@@ -8,45 +8,19 @@ export interface TimeSlot {
 }
 export const TIME_SLOTS: TimeSlot[] = [
     {
-        id: "wakeFasting",
+        id: "fasting",
         label: "起床空腹",
         timeType: "fasting",
     },
     {
-        id: "breakfastPre",
-        label: "早餐前",
+        id: "preMeal",
+        label: "午／晚餐前",
         timeType: "preMeal",
-        mealTag: "breakfast",
     },
     {
-        id: "breakfastPost",
-        label: "早餐後",
+        id: "postMeal",
+        label: "餐後 2 小時",
         timeType: "postMeal",
-        mealTag: "breakfast",
-    },
-    {
-        id: "lunchPre",
-        label: "午餐前",
-        timeType: "preMeal",
-        mealTag: "lunch",
-    },
-    {
-        id: "lunchPost",
-        label: "午餐後",
-        timeType: "postMeal",
-        mealTag: "lunch",
-    },
-    {
-        id: "dinnerPre",
-        label: "晚餐前",
-        timeType: "preMeal",
-        mealTag: "dinner",
-    },
-    {
-        id: "dinnerPost",
-        label: "晚餐後",
-        timeType: "postMeal",
-        mealTag: "dinner",
     },
     {
         id: "bedtime",
@@ -54,25 +28,17 @@ export const TIME_SLOTS: TimeSlot[] = [
         timeType: "bedtime",
     },
     {
-        id: "night",
-        label: "夜間",
-        timeType: "random",
-    },
-    {
         id: "random",
-        label: "日常隨機",
+        label: "其他時段",
         timeType: "random",
     },
 ];
 export function slotById(id) {
     return TIME_SLOTS.find((s) => s.id === id);
 }
-export function slotLabelFor(timeType, mealTag) {
-    if (timeType === "random") return "日常隨機";
-    const match = TIME_SLOTS.find((s) => s.timeType === timeType && s.mealTag === mealTag);
-    if (match) return match.label;
+export function slotLabelFor(timeType, _mealTag?) {
     const byType = TIME_SLOTS.find((s) => s.timeType === timeType);
-    return byType?.label ?? "日常隨機";
+    return byType?.label ?? "其他時段";
 }
 export function glucoseStatus(value, timeType) {
     if (value < 4) return "low";
@@ -85,16 +51,18 @@ export const STATUS_TEXT = {
     ideal: "正常",
     high: "偏高",
 };
+export const GLUCOSE_GUIDELINE_NOTE =
+    "參考香港《糖尿病參考概覽》：空腹／餐前 4.0–7.0、餐後 4.0–10.0 mmol/L（低於 4.0 需留意低血糖）。長者個別目標因身體狀況而異，請以醫生建議為準。";
 export function suggestSlotId(hour) {
-    if (hour >= 5 && hour < 9) return "wakeFasting";
-    if (hour >= 9 && hour < 11) return "breakfastPost";
-    if (hour >= 11 && hour < 13) return "lunchPre";
-    if (hour >= 13 && hour < 15) return "lunchPost";
+    if (hour >= 5 && hour < 9) return "fasting";
+    if (hour >= 9 && hour < 11) return "postMeal";
+    if (hour >= 11 && hour < 13) return "preMeal";
+    if (hour >= 13 && hour < 15) return "postMeal";
     if (hour >= 15 && hour < 18) return "random";
-    if (hour >= 18 && hour < 20) return "dinnerPre";
-    if (hour >= 20 && hour < 22) return "dinnerPost";
+    if (hour >= 18 && hour < 20) return "preMeal";
+    if (hour >= 20 && hour < 22) return "postMeal";
     if (hour >= 22 || hour < 1) return "bedtime";
-    return "night";
+    return "random";
 }
 export const PRIMARY_RANGES = [
     {

@@ -9,12 +9,8 @@
         "role": "assistant"
       }
     ],
-    "fallbackWhenBroken": [
-      "FALLBACK"
-    ],
-    "fallbackWhenEmpty": [
-      "FALLBACK"
-    ],
+    "fallbackWhenBroken": ["FALLBACK"],
+    "fallbackWhenEmpty": ["FALLBACK"],
     "imageStripped": {
       "base64": "",
       "mimeType": "image/jpeg",
@@ -22,9 +18,7 @@
       "previewUrl": ""
     },
     "loaded": 2,
-    "storedKeys": [
-      "dia_chat_messages"
-    ]
+    "storedKeys": ["dia_chat_messages"]
   },
   "chatMessagesSent": {
     "errorReply": "⚠️ 唔好意思，系統暫時未能完成回覆，請稍等幾秒再試一次。",
@@ -82,9 +76,7 @@
       "medicationNote": "",
       "mood": "",
       "pulse": "",
-      "symptoms": [
-        "口乾口渴"
-      ],
+      "symptoms": ["口乾口渴"],
       "timeType": "餐後2小時",
       "timestamp": 1795656600000,
       "value": "8.1",
@@ -119,15 +111,8 @@
     "negativeClamped": "0.0",
     "roundTrip": true,
     "roundedTo1": "5.5",
-    "sorted": [
-      "b",
-      "d",
-      "a",
-      "c"
-    ],
-    "storedKeys": [
-      "dia_glucose"
-    ],
+    "sorted": ["b", "d", "a", "c"],
+    "storedKeys": ["dia_glucose"],
     "storedShape": [
       {
         "bpDiastolic": "string",
@@ -141,9 +126,7 @@
         "medicationNote": "string",
         "mood": "string",
         "pulse": "string",
-        "symptoms": [
-          "string"
-        ],
+        "symptoms": ["string"],
         "timeType": "string",
         "timestamp": "number",
         "value": "string",
@@ -151,9 +134,7 @@
       }
     ],
     "symptomOnly": {
-      "symptoms": [
-        "頭暈"
-      ],
+      "symptoms": ["頭暈"],
       "value": ""
     }
   },
@@ -179,13 +160,8 @@
     },
     "rejected": null,
     "roundTrip": true,
-    "sorted": [
-      "y",
-      "x"
-    ],
-    "storedKeys": [
-      "dia_hba1c"
-    ]
+    "sorted": ["y", "x"],
+    "storedKeys": ["dia_hba1c"]
   },
   "optionsModule": [
     "DIABETES_TYPE_OPTIONS",
@@ -221,15 +197,9 @@
       "otName": "痛風"
     },
     "conditions": {
-      "add": [
-        "DM"
-      ],
-      "none": [
-        "NONE"
-      ],
-      "remove": [
-        "DM"
-      ]
+      "add": ["DM"],
+      "none": ["NONE"],
+      "remove": ["DM"]
     },
     "empty": {
       "age": "",
@@ -291,9 +261,7 @@
       "nextClinicDate": ""
     },
     "legacyMigration": {
-      "clinicTypes": [
-        "SOPC"
-      ],
+      "clinicTypes": ["SOPC"],
       "conditionDetails": {
         "DM": {
           "years": "5"
@@ -304,40 +272,20 @@
       "nextClinicQuestions": [],
       "savedDoctorQuestions": []
     },
-    "mergeQuestions": [
-      "C",
-      "A",
-      "B"
-    ],
+    "mergeQuestions": ["C", "A", "B"],
     "noStoredProfile": true,
     "roundTripName": "陳生",
-    "storedKeys": [
-      "dia_profile"
-    ]
+    "storedKeys": ["dia_profile"]
   },
   "questions": {
-    "add": [
-      "新問題",
-      "舊問題",
-      "要減藥嗎？"
-    ],
+    "add": ["新問題", "舊問題", "要減藥嗎？"],
     "addEmpty": null,
     "addNextAlsoSaves": {
-      "nextClinicQuestions": [
-        "新覆診問題",
-        "要減藥嗎？"
-      ],
-      "savedDoctorQuestions": [
-        "新覆診問題",
-        "舊問題",
-        "要減藥嗎？"
-      ]
+      "nextClinicQuestions": ["新覆診問題", "要減藥嗎？"],
+      "savedDoctorQuestions": ["新覆診問題", "舊問題", "要減藥嗎？"]
     },
     "clinicDetails": {
-      "clearedKeys": [
-        "nextClinicDate",
-        "nextClinicQuestions"
-      ],
+      "clearedKeys": ["nextClinicDate", "nextClinicQuestions"],
       "dateOnlyEqualsLegacy": true,
       "full": {
         "nextClinicDate": "2026-12-03",
@@ -371,26 +319,16 @@
     },
     "deleteAlsoFromNext": {
       "nextClinicQuestions": [],
-      "savedDoctorQuestions": [
-        "舊問題"
-      ]
+      "savedDoctorQuestions": ["舊問題"]
     },
     "editEmpty": null,
     "editSyncsNext": {
-      "nextClinicQuestions": [
-        "要減藥嗎？（補充）"
-      ],
-      "savedDoctorQuestions": [
-        "舊問題",
-        "要減藥嗎？（補充）"
-      ]
+      "nextClinicQuestions": ["要減藥嗎？（補充）"],
+      "savedDoctorQuestions": ["舊問題", "要減藥嗎？（補充）"]
     },
     "nextClinicDate": "2026-12-03",
     "toggleNextOff": [],
-    "toggleNextOn": [
-      "要減藥嗎？",
-      "舊問題"
-    ]
+    "toggleNextOn": ["要減藥嗎？", "舊問題"]
   },
   "requestContract": [
     {
@@ -487,14 +425,10 @@
     },
     {
       "body": {
-        "questions": [
-          "Q1"
-        ]
+        "questions": ["Q1"]
       },
       "bodyShape": {
-        "questions": [
-          "string"
-        ]
+        "questions": ["string"]
       },
       "credentials": "same-origin",
       "headers": {

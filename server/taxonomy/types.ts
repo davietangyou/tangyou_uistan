@@ -110,6 +110,7 @@ export const FULL_ROUTING_CONFIG = {
 
 export type SafetyCategory =
     | 'acute_hypoglycemia'
+    | 'cardio_stroke'
     | 'dka_hhs'
     | 'foot_wound'
     | 'mental_health'

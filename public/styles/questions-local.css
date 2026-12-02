@@ -1,108 +1,1035 @@
 /* 問題 tab: hand edits on top of the generated questions-ref.css (scoped under .rx).
- * Layout fit inside our shell, reference large-type quirks, and our touch floors
- * (48px normal / 56px large) kept with transparent border bands + negative
- * margins, so the painted buttons stay the reference size. */
-/* 問題 tab (questions-ref.css is generated): sit in the shell column like the reference page (18px gutters). */
+ * Layout fit inside our shell, vertical clinic checklist, AI summary checkable suggestions,
+ * voice-enabled editor sheet, collapsible other saved questions, and elder touch floors. */
 .ds-shell-main .rx.question-page {
-    padding-inline: 0;
-    padding-bottom: 0;
-    margin: -10px -2px 0;
+  padding: 2px 0 16px;
+  margin: -4px -2px 0;
 }
-.question-sheet .rx .question-editor-form { padding: 0; }
-/* Reference large type: its global `.large-font .hm-body` (20/30) wins over the questions scope; card text keeps 1.4. */
-.rx.rx-lf .questions-scope .hm-body, .rx.rx-lf.questions-scope .hm-body { font-size: 20px; line-height: 30px; }
-.rx.rx-lf .questions-scope .question-unified-card > p.hm-body, .rx.rx-lf.questions-scope .question-unified-card > p.hm-body { line-height: 1.4; }
-/* Our CJK fallback renders the large heading 1–3px wider; keep 給醫生查看 on the heading row as in the reference. */
-.rx.rx-lf .question-section-header { column-gap: 4px; }
+.rx .question-page-content {
+  gap: 12px;
+}
 
-/* Touch floors, normal type: card actions and 給醫生查看 are 44px in the reference. */
-:is(.rx.questions-scope, .rx .questions-scope) :is(.question-card-action, .question-doctor-link) {
-    border-color: transparent;
-    border-style: solid;
-    border-width: 2px 0;
-    margin-block: -2px;
-    min-height: 48px;
-    background-clip: padding-box;
-    box-shadow: inset 0 0 0 1px var(--q-border);
+/* 1. 頂部精簡「下次覆診」卡：柔和淺紫底 ＋ 清晰深灰「給醫生查看」按鈕 */
+.rx .appointment-card.appointment-compact {
+  padding: 10px 14px;
+  gap: 8px;
+  border-radius: 18px;
+  background: var(--med-lilac, #eae2f2);
+  border: 1px solid #dfd3ec;
+  box-shadow: 0 1px 3px rgba(75, 61, 89, 0.05);
 }
-:is(.rx.questions-scope, .rx .questions-scope) .question-card-action { padding-inline: 5px; }
-:is(.rx.questions-scope, .rx .questions-scope) .question-card-action.question-move { padding-inline: 7px; box-shadow: inset 0 0 0 1px #e0d4eb; }
-:is(.rx.questions-scope, .rx .questions-scope) .question-doctor-link { padding-inline: 15px; box-shadow: inset 0 0 0 1px #cfd6c8; }
+.rx .appointment-compact-top {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.rx .appointment-compact-info {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: 8px;
+  row-gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+.rx .appointment-compact-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13.5px;
+  line-height: 1.3;
+  font-weight: 600;
+  color: #5a4b69;
+  white-space: nowrap;
+}
+.rx .appointment-compact-label svg {
+  color: #655672;
+  flex-shrink: 0;
+}
+.rx .appointment-compact .appointment-compact-date {
+  justify-content: flex-start;
+  text-align: left;
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #2c2730;
+  font-variant-numeric: tabular-nums;
+  margin: 0;
+}
+.rx .appointment-compact-edit {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 4px 11px;
+  border: 1px solid #d5c6e4;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #4b3d59;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    transform 0.12s ease;
+}
+.rx .appointment-compact-edit:active {
+  background: #f5effa;
+  transform: scale(0.98);
+}
+.rx .appointment-compact-meta {
+  grid-column: 1 / -1;
+  margin: -3px 0 0;
+  font-size: 13px;
+  line-height: 1.35;
+  color: #5d5169;
+}
+.rx .appointment-doctor-cta {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid #3c2f4b;
+  border-radius: 12px;
+  background: #463857;
+  color: #ffffff;
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.3;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    transform 0.12s ease;
+}
+.rx .appointment-doctor-cta:active {
+  background: #382c47;
+  transform: scale(0.99);
+}
+.rx.rx-lf .appointment-card.appointment-compact {
+  padding: 12px 14px;
+  gap: 9px;
+}
+.rx.rx-lf .appointment-compact-label {
+  font-size: 16.5px;
+}
+.rx.rx-lf .appointment-compact .appointment-compact-date {
+  font-size: 19px;
+}
+.rx.rx-lf .appointment-compact-edit {
+  min-height: 40px;
+  padding: 5px 13px;
+  font-size: 16px;
+}
+.rx.rx-lf .appointment-compact-meta {
+  font-size: 16px;
+}
+.rx.rx-lf .appointment-doctor-cta {
+  min-height: 48px;
+  padding: 10px 14px;
+  font-size: 18px;
+}
 
-/* Large type: 56px. */
-:is(.rx.rx-lf.questions-scope, .rx.rx-lf .questions-scope) :is(.question-card-action, .question-doctor-link) {
-    border-width: 6px 0;
-    margin-block: -6px;
-    min-height: 57px;
+.rx .question-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 2px;
 }
-.rx.rx-lf .question-backlog-tools > :is(.question-primary, .question-secondary) {
-    border-color: transparent;
-    border-width: 3px 0;
-    margin-block: -3px;
-    min-height: 57px;
-    padding-inline: 9px;
-    background-clip: padding-box;
-    box-shadow: inset 0 0 0 1px #e0d4eb;
+.rx .question-section-header {
+  min-height: 28px;
+  margin-bottom: 0;
 }
-.rx.rx-lf .question-backlog-tools > button:disabled { box-shadow: none; }
+.rx .question-section-heading {
+  min-height: 24px;
+  margin-bottom: 0;
+  font-size: 19px;
+  font-weight: 700;
+  color: #2f2b33;
+}
+.rx .question-section-heading > span {
+  font-size: 15px;
+  font-weight: 500;
+  color: #6b6175;
+  font-variant-numeric: tabular-nums;
+}
+.rx.rx-lf .question-section-heading {
+  font-size: 23px;
+}
+.rx.rx-lf .question-section-heading > span {
+  font-size: 18px;
+}
+.rx .question-empty {
+  min-height: 88px;
+  padding: 16px;
+  gap: 6px;
+  border-radius: 18px;
+  border: 1.5px dashed #d7c8e6;
+  background: #f6f2fa;
+}
+.rx .question-empty > svg {
+  color: #6d5b80;
+}
+.rx .question-empty strong {
+  font-size: 16.5px;
+  font-weight: 600;
+  color: #4b3d59;
+}
+.rx .question-empty p {
+  color: #665873;
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+.rx.rx-lf .question-empty strong {
+  font-size: 20px;
+}
+.rx.rx-lf .question-empty p {
+  font-size: 18px;
+}
+.rx .question-summary {
+  padding: 16px;
+  gap: 12px;
+  border-radius: 20px;
+  background: var(--q-purple-soft, #f0eaf5);
+  border: 1px solid #dfd3ec;
+}
+.question-sheet .rx .question-editor-form {
+  padding: 0;
+}
+
+/* Reference large type: its global `.large-font .hm-body` (20/30) wins over the questions scope; card text keeps 1.45. */
+.rx.rx-lf .questions-scope .hm-body,
+.rx.rx-lf.questions-scope .hm-body {
+  font-size: 20px;
+  line-height: 30px;
+}
+.rx.rx-lf .questions-scope .question-unified-card p.hm-body,
+.rx.rx-lf.questions-scope .question-unified-card p.hm-body {
+  line-height: 1.45;
+}
+.rx.rx-lf .question-section-header {
+  column-gap: 6px;
+}
+
+/* 2. 上下排列操作區：突出溫潤紫調「AI 整理覆診問題」主按鈕 ＋ 俐落白底「＋ 添加其他覆診問題」 */
+.rx .question-action-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.rx .question-ai-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  border: 1px solid #4c376b;
+  background: linear-gradient(135deg, #64498c 0%, #4e3672 100%);
+  color: #ffffff;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.015em;
+  line-height: 1.3;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(78, 54, 114, 0.24);
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    transform 0.12s ease,
+    box-shadow 0.15s ease;
+}
+.rx .question-ai-btn:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: 0 2px 6px rgba(78, 54, 114, 0.2);
+}
+.rx .question-ai-btn:disabled {
+  background: #e8e6ec;
+  border-color: transparent;
+  color: #716b78;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+.rx .question-add-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1.5px solid #d9cde6;
+  color: #37313d;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.12s ease;
+}
+.rx .question-add-btn svg {
+  color: #5b457b;
+}
+.rx .question-add-btn:active {
+  background: #f7f3fb;
+  border-color: #c2b0d6;
+  transform: scale(0.99);
+}
+.rx.rx-lf .question-ai-btn {
+  min-height: 60px;
+  padding: 14px 18px;
+  font-size: 21px;
+}
+.rx.rx-lf .question-add-btn {
+  min-height: 50px;
+  padding: 10px 14px;
+  font-size: 18px;
+}
+
+/* AI 整理結果卡片（3–5 個主題總結 ＋ 3–5 題可勾選精選建議） */
+.rx .question-summary-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.rx .question-summary-fold-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 1px solid #d7c7e6;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #4b3d59;
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.rx .question-summary-fold-btn svg {
+  transition: transform 0.2s ease;
+}
+.rx .question-summary-fold-btn svg.is-rotated {
+  transform: rotate(180deg);
+}
+.rx .question-summary-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.rx .question-summary-body[hidden] {
+  display: none;
+}
+.rx .question-summary-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.rx .question-summary-subhead {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #4b3d59;
+}
+.rx.rx-lf .question-summary-subhead {
+  font-size: 18px;
+}
+.rx .question-theme-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 0;
+  padding: 4px 14px;
+  list-style: none;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid #e3d8ee;
+}
+.rx .question-theme-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 0;
+  border-bottom: 1px solid #f1ebf7;
+}
+.rx .question-theme-item:last-child {
+  border-bottom: 0;
+}
+.rx .question-theme-title-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.rx .question-theme-title-row strong {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: #2f2b33;
+}
+.rx .question-theme-freq {
+  color: #6a5a7a;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+.rx .question-theme-item p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: #5c5464;
+}
+.rx.rx-lf .question-theme-title-row strong {
+  font-size: 19px;
+}
+.rx.rx-lf .question-theme-freq {
+  font-size: 17px;
+}
+.rx.rx-lf .question-theme-item p {
+  font-size: 18px;
+}
+
+.rx .question-ai-pick-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rx .question-ai-pick-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 13px;
+  border: 1.5px solid #ddd0ea;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #373531;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+.rx .question-ai-pick-item.is-checked {
+  border-color: #5b457b;
+  background: #f5effb;
+}
+.rx .question-checkbox-box {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin-top: 2px;
+  border-radius: 7px;
+  border: 2px solid #9685a8;
+  background: #ffffff;
+  color: #ffffff;
+}
+.rx .is-checked .question-checkbox-box {
+  border-color: #5b457b;
+  background: #5b457b;
+}
+.rx .question-ai-pick-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+.rx .question-ai-pick-tag {
+  color: #65527a;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.rx .question-ai-pick-text {
+  font-size: var(--q-body);
+  line-height: 1.48;
+  font-weight: 500;
+  color: #2f2b33;
+}
+.rx .question-ai-pick-state {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #6b6175;
+}
+.rx .question-ai-pick-item.is-checked .question-ai-pick-state {
+  color: #4f3a6d;
+}
+.rx.rx-lf .question-ai-pick-tag {
+  font-size: 16px;
+}
+.rx.rx-lf .question-ai-pick-state {
+  font-size: 17px;
+}
+.rx .question-summary-loading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+.rx .question-summary .question-secondary {
+  margin-top: 4px;
+}
+
+/* 3. 「覆診問題清單」與「其他已保存問題」直式清晰清單 */
+.rx .question-vertical-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rx .question-unified-card.question-clinic-item,
+.rx .question-unified-card.question-other-item {
+  padding: 14px 15px 11px;
+  gap: 10px;
+  border-radius: 18px;
+  background: #ffffff;
+  border: 1px solid #e4dce9;
+  box-shadow: 0 1px 2px rgba(75, 61, 89, 0.04);
+}
+.rx .question-clinic-item-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.rx .question-item-num {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  margin-top: 2px;
+  border-radius: 50%;
+  background: var(--q-purple, #e8def1);
+  color: #4b3d59;
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.rx .question-clinic-item-row > p.hm-body,
+.rx .question-other-item > p.hm-body {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  font-size: 17px;
+  line-height: 1.5;
+  color: #2f2b33;
+}
+.rx.rx-lf .question-clinic-item-row > p.hm-body,
+.rx.rx-lf .question-other-item > p.hm-body {
+  font-size: 21px;
+  line-height: 1.48;
+}
+.rx .question-clinic-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #f2ecf6;
+}
+.rx .question-other-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 88px;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #f2ecf6;
+}
+.rx.rx-lf .question-clinic-actions {
+  gap: 12px;
+  padding-top: 12px;
+}
+.rx.rx-lf .question-other-actions {
+  grid-template-columns: 1fr;
+  gap: 12px;
+  padding-top: 12px;
+}
+
+/* 4. 「其他已保存問題 · N 題 ▾」預設收合下拉區 */
+.rx .question-other-section {
+  margin-top: 4px;
+}
+.rx .question-other-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 50px;
+  padding: 12px 15px;
+  border: 1px solid #e4dce9;
+  border-radius: 16px;
+  background: #ffffff;
+  color: #2f2b33;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+.rx .question-other-toggle:active {
+  background: #f6f2fa;
+}
+.rx .question-other-toggle-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 16.5px;
+  font-weight: 600;
+}
+.rx .question-other-toggle-count {
+  font-size: 14.5px;
+  font-weight: 500;
+  color: #6b6175;
+  font-variant-numeric: tabular-nums;
+}
+.rx.rx-lf .question-other-toggle-title {
+  font-size: 20px;
+}
+.rx.rx-lf .question-other-toggle-count {
+  font-size: 17.5px;
+}
+.rx .question-other-chevron {
+  flex: none;
+  color: #5a4b69;
+  transition: transform 0.2s ease;
+}
+.rx .question-other-chevron.is-open {
+  transform: rotate(180deg);
+}
+.rx .question-other-list {
+  margin-top: 8px;
+}
+
+/* 新增／編輯問題 Sheet：輸入框旁固定語音按鈕 ＋ 直接加入「覆診問題清單」勾選 */
+.rx .question-editor-input-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+}
+.rx .question-editor-input-row > textarea {
+  flex: 1;
+  min-width: 0;
+}
+.rx .question-voice-btn {
+  flex: none;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 64px;
+  min-height: 68px;
+  padding: 8px 10px;
+  border: 1.5px solid #d5c6e4;
+  border-radius: 16px;
+  background: #f5effa;
+  color: #4b3d59;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.12s ease;
+}
+.rx .question-voice-btn:active {
+  background: #ebe0f5;
+  transform: scale(0.97);
+}
+.rx .question-voice-btn.is-listening {
+  border-color: #b42346;
+  background: #fdedee;
+  color: #9f1239;
+}
+.rx.rx-lf .question-voice-btn {
+  min-width: 72px;
+  min-height: 76px;
+  font-size: 16.5px;
+}
+.rx .question-voice-note {
+  margin: 0;
+  font-size: var(--q-help);
+  line-height: 1.4;
+  color: #665873;
+}
+.rx .question-clinic-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 14px;
+  border: 1.5px solid #dfd3ec;
+  border-radius: 14px;
+  background: #faf7fc;
+  color: #2f2b33;
+  text-align: left;
+  cursor: pointer;
+}
+.rx .question-clinic-check.is-checked {
+  border-color: #5b457b;
+  background: #f2ebf9;
+}
+.rx .question-clinic-check-text {
+  font-size: var(--q-body);
+  font-weight: 600;
+}
+
+/* 編輯頁底部獨立危險操作區：與儲存／取消拉開距離，避免日常誤觸刪除 */
+.rx .question-editor-danger-zone {
+  margin-top: 8px;
+  padding-top: 16px;
+  border-top: 1px dashed #e2d4ec;
+}
+.rx .question-editor-delete-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 50px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  border: 1px solid #efc6cf;
+  background: #fdf2f4;
+  color: #9f1239;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+  cursor: pointer;
+  transition: background-color 0.14s ease;
+}
+.rx .question-editor-delete-btn:active {
+  background: #fae3e8;
+}
+.rx.rx-lf .question-editor-danger-zone {
+  margin-top: 12px;
+  padding-top: 20px;
+}
+.rx.rx-lf .question-editor-delete-btn {
+  min-height: 58px;
+  font-size: 19px;
+}
+
+/* 卡片底部輕量操作鈕（44px 觸控熱區，柔和紫灰低干擾配色） */
+:is(.rx.questions-scope, .rx .questions-scope)
+  :is(.question-card-action, .question-doctor-link) {
+  border-color: transparent;
+  border-style: solid;
+  border-width: 4px 0;
+  margin-block: -4px;
+  min-height: 44px;
+  padding-block: 5px;
+  border-radius: 11px;
+  background: #f5f2f8;
+  color: #42394a;
+  background-clip: padding-box;
+  box-shadow: none;
+  transition: background-color 0.14s ease;
+}
+:is(.rx.questions-scope, .rx .questions-scope) .question-card-action {
+  padding-inline: 8px;
+  font-size: 14.5px;
+  font-weight: 600;
+}
+:is(.rx.questions-scope, .rx .questions-scope) .question-card-action:active {
+  background: #e9e2f2;
+}
+:is(.rx.questions-scope, .rx .questions-scope)
+  .question-clinic-actions
+  .question-move {
+  background: #f5f2f8;
+  color: #544663;
+}
+:is(.rx.questions-scope, .rx .questions-scope)
+  .question-other-actions
+  .question-move {
+  padding-inline: 10px;
+  background: var(--q-purple, #e8def1);
+  color: #46355c;
+}
+:is(.rx.questions-scope, .rx .questions-scope)
+  .question-card-action.question-delete {
+  background: #fbf3f4;
+  color: #9b2c43;
+}
+:is(.rx.questions-scope, .rx .questions-scope) .question-doctor-link {
+  padding-inline: 15px;
+  box-shadow: inset 0 0 0 1px #d9cde6;
+}
+
+/* Large type: 54px touch floors with generous spacing */
+:is(.rx.rx-lf.questions-scope, .rx.rx-lf .questions-scope)
+  :is(.question-card-action, .question-doctor-link) {
+  border-width: 4px 0;
+  margin-block: -4px;
+  min-height: 54px;
+  font-size: 18px;
+}
 .rx.rx-lf.questions-scope .appointment-actions > .care-secondary {
-    border-color: transparent;
-    border-style: solid;
-    border-width: 4px 0;
-    margin-block: -4px;
-    min-height: 56px;
-    background-clip: padding-box;
-    padding-inline: 5px;
-    box-shadow: inset 0 0 0 1px #dce1d8;
+  border-color: transparent;
+  border-style: solid;
+  border-width: 4px 0;
+  margin-block: -4px;
+  min-height: 56px;
+  background-clip: padding-box;
+  padding-inline: 10px;
+  box-shadow: inset 0 0 0 1px #dce1d8;
 }
 
-/* AI 總結 details (ours: categories and suggestions the reference keeps as card tags). */
-.rx .question-summary-list { display: flex; flex-direction: column; gap: 10px; margin: 12px 0 0; padding: 0; list-style: none; }
-.rx .question-summary-list li { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding-top: 10px; border-top: 1px solid #ddd3e6; }
-.rx .question-summary-list li:first-child { padding-top: 0; border-top: 0; }
-.rx .question-summary-list .question-card-action { min-width: 160px; }
-.rx .question-summary-loading { display: flex; align-items: center; gap: 10px; margin: 0; }
-
-/* 刪除後「復原」提示：參考 question-undo，貼在導覽列上方。 */
+/* 刪除後「復原」提示，貼在導覽列上方 */
 .question-undo-dock {
-    position: fixed;
-    inset-inline: 0;
-    bottom: calc(var(--shell-nav-offset) + var(--shell-nav-h) + 10px);
-    z-index: 60;
-    max-width: var(--shell-column);
-    margin-inline: auto;
-    padding-inline: 18px 90px; /* clear of the floating mic */
-    pointer-events: none;
+  position: fixed;
+  inset-inline: 0;
+  bottom: calc(var(--shell-nav-offset) + var(--shell-nav-h) + 10px);
+  z-index: 60;
+  max-width: var(--shell-column);
+  margin-inline: auto;
+  padding-inline: 18px;
+  pointer-events: none;
 }
-.question-undo-dock .question-undo { pointer-events: auto; }
-.rx .question-undo button { min-height: 48px; padding: 8px 12px; color: #fff; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; background: none; border: 0; }
-.rx.rx-lf .question-undo button { min-height: 56px; }
-.rx .question-summary .question-secondary { margin-top: 12px; }
+.question-undo-dock .question-undo {
+  pointer-events: auto;
+}
+.rx .question-undo button {
+  min-height: 48px;
+  padding: 8px 12px;
+  color: #fff;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  background: none;
+  border: 0;
+}
+.rx.rx-lf .question-undo button {
+  min-height: 56px;
+}
 
-/* 給醫生查看 is a full-screen layer: clear the notch and home indicator; its list scrolls on its own. */
-.rx .question-doctor-header { padding-top: calc(24px + var(--device-safe-top, env(safe-area-inset-top, 0px))); }
-.rx .question-doctor-scroll { overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; }
+/* 給醫生查看：診室一頁式交接視圖（與淡紫覆診色系和諧統一） */
+.rx.question-doctor,
+.rx .question-doctor {
+  background: #f6f3fa;
+}
+.rx .question-doctor-header {
+  padding-top: calc(
+    24px + var(--device-safe-top, env(safe-area-inset-top, 0px))
+  );
+}
+.rx .question-doctor-header h1 {
+  color: #2f2836;
+}
+.rx .question-doctor-header button {
+  border-color: #dfd3ec;
+  background: #ffffff;
+  color: #4b3d59;
+}
+.rx .question-doctor-scroll {
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.rx .question-doctor-reading {
+  border: 1px solid #e6ddf0;
+  box-shadow: 0 1px 4px rgba(75, 61, 89, 0.05);
+}
+.rx .question-doctor-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 14px;
+  border-bottom: 1.5px solid #e6ddf0;
+}
+.rx .question-doctor-patient {
+  margin: 0;
+  font-size: var(--q-help);
+  color: #3e3547;
+  font-weight: 500;
+}
+.rx .question-doctor-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #ece4f4;
+}
+.rx .question-doctor-section:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.rx .question-doctor-sec-title {
+  margin: 0;
+  font-size: var(--q-heading);
+  font-weight: 700;
+  color: #3b2f4a;
+  line-height: 1.35;
+}
+.rx .question-doctor-metrics {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.rx .question-doctor-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: #f7f4fb;
+  border: 1px solid #e5dbed;
+}
+.rx .question-doctor-metric-label {
+  font-size: var(--q-help);
+  font-weight: 600;
+  color: #655873;
+}
+.rx .question-doctor-metric-val-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.rx .question-doctor-metric-val-row strong {
+  font-size: var(--q-heading);
+  font-weight: 700;
+  color: #2d2438;
+  font-variant-numeric: tabular-nums;
+}
+.rx .question-doctor-metric-sub {
+  font-size: var(--q-help);
+  color: #655873;
+  font-variant-numeric: tabular-nums;
+}
+.rx .question-doctor-metric-detail {
+  margin: 2px 0 0;
+  font-size: var(--q-help);
+  color: #42384d;
+  line-height: 1.45;
+}
+.rx .question-doctor-hypo {
+  margin: 2px 0 0;
+  font-size: var(--q-help);
+  font-weight: 600;
+  color: #206a3d;
+}
+.rx .question-doctor-hypo.is-alert {
+  color: #9f1239;
+}
+.rx .question-doctor-metric-empty {
+  margin: 0;
+  font-size: var(--q-help);
+  color: #6b6175;
+}
+.rx .question-doctor-meds {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rx .question-doctor-meds li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #f7f4fb;
+  border: 1px solid #e5dbed;
+}
+.rx .question-doctor-meds strong {
+  font-size: var(--q-body);
+  font-weight: 600;
+  color: #2d2438;
+  line-height: 1.4;
+}
+.rx .question-doctor-meds span {
+  font-size: var(--q-help);
+  color: #655873;
+  line-height: 1.4;
+}
+.rx .question-doctor-q-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rx .question-doctor-reading .question-doctor-q-list li {
+  border-bottom-color: #efe8f6;
+  color: #2f2836;
+}
+.rx .question-doctor-reading .question-doctor-q-list li > span {
+  color: #5b457b;
+  font-variant-numeric: tabular-nums;
+}
+.rx .question-doctor-tools .question-secondary {
+  border-color: #d9cde6;
+  background: #ffffff;
+  color: #463857;
+}
+.rx .question-doctor-tools .question-secondary:active {
+  background: #f3edf9;
+}
 
-/* O3: 給醫生查看 prints only the reading. The page underneath was hidden only
-   visually (covered by the fixed sheet) but still sat in the PDF's text layer,
-   so copy/search/screen-reader output of the PDF included the questions page.
-   Printing the sheet in flow also lets a long list run onto further pages. */
 @media print {
-    body:has(.question-doctor) #root { display: none !important; }
-    body:has(.question-doctor) #device-overlay-layer > :not(.question-doctor) { display: none !important; }
-    .rx.question-doctor {
-        position: static !important; inset: auto !important; transform: none !important;
-        width: auto !important; height: auto !important; max-height: none !important;
-        overflow: visible !important; background: white !important;
-    }
-    .rx.question-doctor .question-doctor-scroll { overflow: visible !important; height: auto !important; max-height: none !important; padding: 0 !important; }
+  body:has(.question-doctor) #root {
+    display: none !important;
+  }
+  body:has(.question-doctor) #device-overlay-layer > :not(.question-doctor) {
+    display: none !important;
+  }
+  .rx.question-doctor {
+    position: static !important;
+    inset: auto !important;
+    transform: none !important;
+    width: auto !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    background: white !important;
+  }
+  .rx.question-doctor .question-doctor-scroll {
+    overflow: visible !important;
+    height: auto !important;
+    max-height: none !important;
+    padding: 0 !important;
+  }
+  .rx.question-doctor .question-doctor-metric,
+  .rx.question-doctor .question-doctor-meds li {
+    background: white !important;
+    border: 1px solid #d9cde6 !important;
+    break-inside: avoid;
+  }
 }
 
-/* D2 — focus ring on 問題's 覆診資料 card (care-card) buttons: the reference's
-   later care rule (#386341, offset 3px) beats .questions-scope's purple ring;
-   after the CSS split home-ref.css loads first, so the purple won here. */
-:is(.rx .questions-scope, .rx.questions-scope) :is(.care-page, .care-card) button:focus-visible,
-:is(.rx .questions-scope, .rx.questions-scope) .care-page :is(input, select, textarea):focus-visible {
-    outline: 3px solid #386341;
-    outline-offset: 3px;
+/* Focus ring on 問題's 覆診資料 card (care-card) buttons */
+:is(.rx .questions-scope, .rx.questions-scope)
+  :is(.care-page, .care-card)
+  button:focus-visible,
+:is(.rx .questions-scope, .rx.questions-scope)
+  .care-page
+  :is(input, select, textarea):focus-visible {
+  outline: 3px solid #5b457b;
+  outline-offset: 3px;
 }

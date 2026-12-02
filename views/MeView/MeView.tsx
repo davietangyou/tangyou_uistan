@@ -89,20 +89,21 @@ export const MeView: React.FC<MeViewProps> = ({ profile, setProfile, setView, is
                             </div>
                         </section>
                         <div className="profile-directory profile-primary-directory" aria-label="健康資料">
-                            {SECTIONS.map(({ id, title, icon: Icon, tint, verify }) => (
+                            {SECTIONS.map(({ id, title, icon: Icon, tint, verify }) => { const summary = sectionSummary(profile, ui, id); return (
                                 <button key={id} type="button" data-verify={verify} onClick={() => { setSavedSection(null); setEditing(id); }}
                                     className={`profile-directory-row${savedSection === id ? ' ui-local-update' : ''}`}>
                                     <span className={`profile-directory-icon ${tint}`} aria-hidden="true"><Icon width={28} height={28} /></span>
                                     <span className="profile-directory-copy">
                                         <span className="profile-label">{title}</span>
-                                        <span className="profile-help">{sectionSummary(profile, ui, id)}</span>
+                                        <span className="profile-help">{summary}</span>
                                     </span>
                                     <span className="profile-directory-end">
-                                        {savedSection === id && <SavedFeedback />}
+                                        {/* 「已儲存」只跟著有內容的摘要出現；摘要仍是「待填寫」時不並排顯示，儲存結果由「已成功儲存修改」提示交代。 */}
+                                        {savedSection === id && summary !== '待填寫' && <SavedFeedback />}
                                         <ChevronRight width={22} height={22} aria-hidden="true" />
                                     </span>
                                 </button>
-                            ))}
+                            ); })}
                             <button type="button" className="profile-directory-row" data-verify="me-open-medication" onClick={() => setPage('medication')}>
                                 <span className="profile-directory-icon profile-tint-purple" aria-hidden="true"><Pill width={28} height={28} strokeWidth={1.8} /></span>
                                 <span className="profile-directory-copy">

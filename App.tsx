@@ -51,7 +51,7 @@ const App: React.FC = () => {
 
             {/* 應用內提示 / 確認底部彈層（取代瀏覽器 alert / confirm，文案不變） */}
             <AppDialogHost />
-            <FlashToastHost />
+            <FlashToastHost view={view} />
 
             {/* 底部導航欄 (在引導頁不顯示) */}
             {view !== View.Onboarding && (

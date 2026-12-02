@@ -20,6 +20,7 @@ export const ConsultView: React.FC<ConsultViewProps> = (props) => {
     const NewChatIcon = uiIcons.newChat;
     const LoadingIcon = uiIcons.loading;
     const Chevron = uiIcons.forward;
+    const CloseIcon = uiIcons.close;
 
     if (loading) return (
         <div className="ds-root ds-consult ds-consult-busy" role="status" aria-live="polite">
@@ -40,19 +41,29 @@ export const ConsultView: React.FC<ConsultViewProps> = (props) => {
                     tone="success"
                     className="ds-consult-toast"
                     action={
-                        <button
-                            type="button"
-                            onClick={() => {
-                                vm.setToastMessage(null);
-                                try { sessionStorage.setItem('ds:focus-other-saved-questions', '1'); } catch { /* ignore */ }
-                                window.dispatchEvent(new CustomEvent('ds:focus-other-saved-questions'));
-                                setView(View.SavedQuestions);
-                            }}
-                            className="ds-consult-toast-action ds-control"
-                        >
-                            <span>查看清單</span>
-                            <Chevron size={18} strokeWidth={UI_ICON_DEFAULTS.strokeWidth} aria-hidden="true" />
-                        </button>
+                        <>
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    vm.setToastMessage(null);
+                                    try { sessionStorage.setItem('ds:focus-other-saved-questions', '1'); } catch { /* ignore */ }
+                                    window.dispatchEvent(new CustomEvent('ds:focus-other-saved-questions'));
+                                    setView(View.SavedQuestions);
+                                }}
+                                className="ds-consult-toast-action ds-control"
+                            >
+                                <span>查看清單</span>
+                                <Chevron size={18} strokeWidth={UI_ICON_DEFAULTS.strokeWidth} aria-hidden="true" />
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => vm.setToastMessage(null)}
+                                className="ds-consult-toast-action ds-consult-toast-close ds-control"
+                                aria-label="關閉提示"
+                            >
+                                <CloseIcon size={18} strokeWidth={UI_ICON_DEFAULTS.strokeWidth} aria-hidden="true" />
+                            </button>
+                        </>
                     }
                 >
                     <span className="t-body-strong">{toastMessage}</span>

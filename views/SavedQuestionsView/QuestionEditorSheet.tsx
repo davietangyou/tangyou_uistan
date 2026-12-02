@@ -101,6 +101,7 @@ export function QuestionEditorSheet({
             recognition.continuous = false;
             recognition.interimResults = false;
             recognition.onstart = () => {
+                if (recognitionRef.current !== recognition) return; // 已按「停止」的舊一次，不再改動按鈕
                 setListening(true);
                 setVoiceNote(VOICE_LISTENING);
             };
@@ -121,6 +122,7 @@ export function QuestionEditorSheet({
                     : '未能辨識語音，請再試一次或直接打字。');
             };
             recognition.onend = () => {
+                if (recognitionRef.current !== recognition) return; // 舊一次遲到的結束，不影響新一次語音
                 recognitionRef.current = null;
                 setListening(false);
                 setVoiceNote(clearPendingVoiceNote);

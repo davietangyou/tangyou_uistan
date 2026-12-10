@@ -1,6 +1,6 @@
 import { ThinkingLevel } from "@google/genai";
 import type { ChatTurn, UserProfile } from "../../utils/types.ts";
-import { Scenario, type ScenarioValue } from "../taxonomy.ts";
+import { Scenario, classifyScenario, type ScenarioValue } from "../taxonomy.ts";
 import { analyzeComorbidityComplexity } from "./comorbidityGuard.ts";
 import { getFastModel, getTextModel, getVisionModel } from "./env.ts";
 
@@ -146,9 +146,17 @@ const NATURAL_PREFERENCE_EXPRESSION_PATTERNS = [
     '唔想成日', '不想天天', '好擔心低血糖', '擔心低血糖', '怕低血糖', '怕副作用', '怕痛', '方便', '費用', '價錢'
 ];
 
+/** A fresh question (not a preference statement) — 2026-12-10 hotfix M-S4. */
+const NEW_QUESTION_REGEX = /[？?]|點樣|點算|點做|幾多|係咪|可唔可以|應唔應該|會唔會|咩|嗎/;
+
 /**
  * Detects when an elder answers a prior Node 3 preference-exploration prompt using
  * natural Cantonese/Chinese text (or voice input) rather than tapping the UI card.
+ *
+ * 2026-12-10 hotfix (M-S4, zero difference on the 50 locked v1.2 review runs): only counts when
+ * the previous assistant turn actually asked the Node 3 preference question (a decision word in
+ * the previous user turn is no longer enough), never swallows a sick-day message (so sick-day /
+ * dizziness soft triage stays on), and a new question is not treated as a preference statement.
  */
 export function isNaturalLanguagePreferenceReply(message: string, trimmedHistory: ChatTurn[]): boolean {
     const text = (message || '').trim().toLowerCase();
@@ -156,14 +164,12 @@ export function isNaturalLanguagePreferenceReply(message: string, trimmedHistory
     if (isPracticalMedOperationQuery(message)) return false;
 
     const lastAssistant = [...trimmedHistory].reverse().find(t => t.role === 'assistant');
-    const lastUser = [...trimmedHistory].reverse().find(t => t.role === 'user');
-    const priorAskedPreference = Boolean(
-        (lastAssistant && PREF_PROMPT_ASSISTANT_REGEX.test(lastAssistant.content || '')) ||
-        (lastUser && MAJOR_DECISION_PATTERNS.some(kw => (lastUser.content || '').toLowerCase().includes(kw)))
-    );
+    const priorAskedPreference = Boolean(lastAssistant && PREF_PROMPT_ASSISTANT_REGEX.test(lastAssistant.content || ''));
     if (!priorAskedPreference) return false;
-
-    return NATURAL_PREFERENCE_EXPRESSION_PATTERNS.some(kw => text.includes(kw));
+    if (!NATURAL_PREFERENCE_EXPRESSION_PATTERNS.some(kw => text.includes(kw))) return false;
+    if (classifyScenario(message).includes(Scenario.SICK_DAY)) return false;
+    if (NEW_QUESTION_REGEX.test(message)) return false;
+    return true;
 }
 
 const MED_THERAPY_DOMAIN_KEYWORDS = [

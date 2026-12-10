@@ -38,7 +38,7 @@ export function PreferenceCard({vm, msg, index}: {vm: ConsultViewModel; msg: Cha
                                     <p className="t-label ds-consult-pref-q-text">{pq.questionText}</p>
                                     {!isStale && (
                                         <p className="t-caption ds-consult-pref-hint">
-                                            點擊卡片即可直接選取您最看重的考量（可多選）
+                                            揀 1–2 樣您最在意嘅事（可多選）
                                         </p>
                                     )}
                                     {hasSelection && (
@@ -113,8 +113,8 @@ export function PreferenceCard({vm, msg, index}: {vm: ConsultViewModel; msg: Cha
                                     >
                                         <span className="ds-consult-opt-icon"><Icon name="note" /></span>
                                         <span className="ds-consult-opt-text">
-                                            <span className="t-label">其他個人考量 / 補充想法</span>
-                                            <span className="t-caption ds-consult-opt-desc">若以上標準維度未涵蓋您的特別顧慮或生活習慣，請點選此項並自定義填寫</span>
+                                            <span className="t-label">其他個人考量（自己寫）</span>
+                                            <span className="t-caption ds-consult-opt-desc">上面無寫到嘅顧慮，可以自己補充</span>
                                         </span>
                                         <span className="ds-consult-opt-check"><Icon name="check" size={16} /></span>
                                     </button>
@@ -124,7 +124,7 @@ export function PreferenceCard({vm, msg, index}: {vm: ConsultViewModel; msg: Cha
                                 {otherActive && (
                                     <div className="ds-consult-pref-other">
                                         <label className="t-body-strong" htmlFor={`pref-other-${msgId}-${pq.id}`}>
-                                            請輸入您的具體想法或顧慮：
+                                            寫低您最擔心嘅事：
                                         </label>
                                         <textarea
                                             id={`pref-other-${msgId}-${pq.id}`}
@@ -140,7 +140,7 @@ export function PreferenceCard({vm, msg, index}: {vm: ConsultViewModel; msg: Cha
                                             }}
                                             rows={2}
                                             disabled={isStale}
-                                            placeholder="例如：擔心與其他慢性病藥物相互作用、希望知道能否配合夜班作息等..."
+                                            placeholder="例如：獨居驚半夜唔舒服、怕同血壓藥撞、成日去飲茶..."
                                             className="ds-consult-field t-body ds-control"
                                         />
                                     </div>
@@ -153,8 +153,8 @@ export function PreferenceCard({vm, msg, index}: {vm: ConsultViewModel; msg: Cha
                     <div className="ds-consult-pref-submit-row">
                         <p className="t-caption ds-consult-pref-hint">
                             {isStale
-                                ? '話題已轉換，這份偏好問卷只供查看。'
-                                : '選擇您最在意的 1～2 項考量後點擊確認，AI 將為您量身盤點方案利弊對比。'}
+                                ? '話題已轉換，這份選項只供查看。'
+                                : '揀好之後按下面確認，AI 會按您嘅情況分析利弊。'}
                         </p>
                         <button
                             type="button"
@@ -182,7 +182,7 @@ export function PreferenceCard({vm, msg, index}: {vm: ConsultViewModel; msg: Cha
                             className="ds-consult-primary ds-control"
                         >
                             <Icon name="check" />
-                            <span>確認提交我的偏好考量</span>
+                            <span>揀好啦，幫我分析</span>
                         </button>
                     </div>
                 </div>

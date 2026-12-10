@@ -53,7 +53,7 @@ export function HbA1cForm({
     };
     const confirmDelete = async () => {
         if (!record) return;
-        const ok = await appConfirm("刪除後無法復原，這筆紀錄將從數據日誌及糖化趨勢中移除。", {
+        const ok = await appConfirm("刪除後無法復原，這筆紀錄將從歷史紀錄及糖化趨勢中移除。", {
             title: "刪除這筆糖化紀錄？",
             confirmLabel: "確定刪除",
             cancelLabel: "取消",

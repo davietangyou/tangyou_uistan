@@ -7,3 +7,5 @@ export type { ScenarioValue, SafetyCategory, SafetySeverity, SafetyContact, Safe
 export { FULL_ROUTING_CONFIG } from './taxonomy/routingConfig.ts';
 export { checkSafetyGate } from './taxonomy/safetyGate.ts';
 export { classifyScenario, needsValueClarification } from './taxonomy/classify.ts';
+export { retrieveClinicalKnowledge } from './taxonomy/retrieve.ts';
+export type { KnowledgeRetrievalResult } from './taxonomy/retrieve.ts';

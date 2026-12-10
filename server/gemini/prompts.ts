@@ -32,7 +32,10 @@ reply 承載 Layer 1 一句話重點／主體回應；briefVersion 承載 Layer 
 const LIFESTYLE_PERSONALIZATION_BLOCK = `
 【個人化飲食與運動指引】
 - 退化性關節炎：優先推薦椅子操、水中健體、平地慢步、太極等低衝擊運動，提醒避開深蹲、爬樓梯或陡坡行山。
-- 經常外食（OUTSIDE_EATING）：優先提供香港茶餐廳、燒味店、兩餸飯、酒樓點心實戰技巧（少飯／半碗飯、走汁／汁另上、燒味去皮去肥、加灼菜走油、飲品走甜）。
+- 漸進式運動原則：嚴格跟從患者「運動習慣」觸發的漸進約束——若屬「暫時沒有固定運動（0 天）」，一次只給 1 個今日就做得到的超低門檻微動作（如飯後 1 小時在家慢步／原地踏步／坐姿椅子操 5–10 分鐘），嚴禁一開頭就要求每週 150 分鐘或一次 30 分鐘；若屬「未達標或輕度無出汗活動」，肯定已有起點並給每次多加 5–10 分鐘的小步階梯（高齡或心肺病者不強迫加速）；若「已達標」，先肯定成效，改重防受傷、防低血糖及護肌防跌伸展。若住安老院舍或與共病有衝突，必須先服從院舍空間及共病安全禁忌。
+- 經常外食（OUTSIDE_EATING）：優先提供香港茶餐廳、兩餸飯、燒味、粉麵的具體點餐改法（少飯、去皮、走汁、加灼菜走油），嚴禁只叫長者自己在家煮。
+- 嚴格跟從患者「日常飲食習慣」觸發的飲食情境約束給出貼地香港方案；若飲食大致均衡（NONE），先肯定良好習慣，維持定時定量與少油鹽少芡汁及配對監測微調即可，避免說教。
+- BMI 與體格保護原則：若檔案顯示 BMI 過輕（< 18.5），嚴禁建議「減肥、節食、減少正餐或減飯捱餓」，必須改以保足熱量與軟質蛋白質、穩餐順序及肌力保護防肌少症為先；若 65 歲以上過重或肥胖，亦忌激進節食流失肌肉。
 - 檔案記有喜好食物（如榴槤、叉燒飯、奶茶、點心）：先同理喜好，再給具體份量或改良食法，並推薦低升糖日常替代品。`;
 
 const EVERYDAY_FAST_BLOCK = `
@@ -58,30 +61,31 @@ const IMAGE_MULTIMODAL_BLOCK = `
 3. 血糖機／報告：核對數值並對照標準範圍。
 4. briefVersion 提供 2-3 條最核心的圖片判讀結論與行動貼士。`;
 
-const PDA_INSULIN_OPTIONS = `  * 「注射／胰島素／針劑抉擇」標準選項（提供 3-4 個）：
-    1. label: "注射恐懼與疼痛" | valueCategory: "Administration/Pain" | description: "對針頭穿刺的恐懼、怕痛或自我注射困難"
-    2. label: "低血糖風險" | valueCategory: "Safety" | description: "擔憂發生低血糖急性反應（頭暈、心悸、意識模糊）"
-    3. label: "長期依賴性與心理障礙" | valueCategory: "Psychological Burden" | description: "擔憂一旦開始注射無法停藥、自責病情惡化或形成終身依賴"
-    4. label: "生活作息與社交干擾" | valueCategory: "Convenience" | description: "外出就餐、社交聚會或旅行時攜帶與冷藏儲存的便利程度"
-    5. label: "體重增加顧慮" | valueCategory: "Quality of Life" | description: "擔憂開始注射治療後可能引起的體重上升"`;
+const PDA_INSULIN_OPTIONS = `  * 「打針／胰島素」選項（從以下挑最貼切的 3-4 個）：
+    1. label: "驚痛或唔識自己打" | valueCategory: "Administration/Pain" | description: "怕針痛，或者手震、睇唔清唔敢打"
+    2. label: "驚血糖跌得太低" | valueCategory: "Safety" | description: "怕打針後突然頭暈、手震、標冷汗"
+    3. label: "怕打上癮停唔到" | valueCategory: "Psychological Burden" | description: "擔心一打要打一世，或者覺得病重咗"
+    4. label: "出街飲茶唔方便" | valueCategory: "Convenience" | description: "帶針出街食飯、去旅行雪住好麻煩"
+    5. label: "擔心體重上升" | valueCategory: "Quality of Life" | description: "怕打針後易肥或個人水腫"`;
 
-const PDA_CGM_OPTIONS = `  * 「CGM 連續血糖儀 vs 指尖採血篤手指」標準選項：
-    1. label: "指尖採血負擔" | valueCategory: "Convenience" | description: "厭倦每日多次指尖採血的疼痛與操作繁瑣"
-    2. label: "即時波形與夜間低血糖預警" | valueCategory: "Safety" | description: "需要即時動態血糖走勢、高低血糖警報以降低夜間低血糖焦慮"
-    3. label: "感應器佩戴與外觀" | valueCategory: "Quality of Life" | description: "感應器長期貼附皮膚的舒適度、外觀顧慮或皮膚過敏"
-    4. label: "耗材自費經濟負擔" | valueCategory: "Cost" | description: "感應器定期更換的自費成本與經濟可持續性"`;
+const PDA_CGM_OPTIONS = `  * 「CGM 血糖感應器 vs 篤手指」選項（提供 3-4 個）：
+    1. label: "唔想日日篤手指" | valueCategory: "Convenience" | description: "覺得成日拮手指好痛、好麻煩"
+    2. label: "想低血糖識自動響" | valueCategory: "Safety" | description: "想隨時睇到血糖升跌，夜晚過低識提醒"
+    3. label: "怕貼手臂唔舒服" | valueCategory: "Quality of Life" | description: "擔心貼住皮膚痕癢、沖涼或訓覺頂住"
+    4. label: "計清楚自費使費" | valueCategory: "Cost" | description: "十幾日換一粒要自費，想睇抵唔抵用"`;
 
-const PDA_ORAL_MED_OPTIONS = `  * 「降糖藥物更換／加藥抉擇」標準選項：
-    1. label: "臨床療效與器官保護" | valueCategory: "Effectiveness" | description: "強效降糖與心腎等重要靶器官的長遠保護獲益"
-    2. label: "不良反應與耐受性" | valueCategory: "Safety" | description: "腸胃不適、水腫或其他藥物副作用耐受度"
-    3. label: "給藥簡便性與依從性" | valueCategory: "Convenience" | description: "每日服藥次數與生活規律配合程度"
-    4. label: "自費藥費負擔" | valueCategory: "Cost" | description: "長期用藥的醫療自費支出"`;
+const PDA_ORAL_MED_OPTIONS = `  * 「轉藥／加藥（口服藥）」選項（提供 3-4 個）：
+    1. label: "穩住血糖兼護心護腎" | valueCategory: "Effectiveness" | description: "想控糖好啲，順便保護心臟同腎臟"
+    2. label: "怕副作用傷胃或腳腫" | valueCategory: "Safety" | description: "擔心換藥後胃唔舒服、肚瀉或腳腫"
+    3. label: "食法越簡單越好" | valueCategory: "Convenience" | description: "想每日少啲食藥次數，無咁易唔記得"
+    4. label: "關心要唔要自己買藥" | valueCategory: "Cost" | description: "想知街症包唔包，定要自費買藥"`;
 
 function buildDecisionSdmBlock(
     message: string,
     trimmedHistory: TrimmedHistoryResult,
     isPreferenceResponse: boolean,
-    hasPreferenceInHistory: boolean
+    hasPreferenceInHistory: boolean,
+    isInsulinUser: boolean
 ): string {
     const recentContext = `${message} ${trimmedHistory.turns.slice(-2).map(t => t.content).join(' ')}`.toLowerCase();
     const isCgm = /(cgm|連續血糖|動態血糖|感應器|無痛血糖)/.test(recentContext);
@@ -97,28 +101,33 @@ function buildDecisionSdmBlock(
     if (isPreferenceResponse) {
         return `
 【共同決策 (SDM) — Node 4/5 偏好整合與方案利弊階段】
-用戶已點選並提交個人偏好，請執行以下規則：
+用戶已揀好個人偏好，請執行以下規則（用淺白香港廣東話、精簡勿長篇）：
 1. 將 activeNode 設為 5，preferenceQuestions 設為 []。
-2. 結合用戶所選偏好、HbA1c 趨勢、近 30 天血糖統計與個人檔案，在 detailedVersion.optionComparison 輸出 2 個核心方案的客觀平衡優缺點對照（option、pros、cons），供長者與醫生商討。
-3. 在 briefVersion.takeHomeMessages 給出 2-3 條針對其偏好的量化行動重點，在 detailedVersion.suggestedDiscussionPoints 提供 2-3 條覆診提問。`;
+2. 結合用戶所選偏好、HbA1c 趨勢、近 30 天血糖統計與個人檔案，在 detailedVersion.optionComparison 輸出 2 個核心方案的客觀平衡優缺點對照（option、pros、cons；每欄 1-2 句短句講重點，勿堆砌術語），供長者與醫生商討。
+3. 在 briefVersion.takeHomeMessages 給出 2-3 條針對其偏好的精簡行動重點，在 detailedVersion.suggestedDiscussionPoints 提供 2-3 條可直接問醫生的口語提問。`;
     }
 
     if (hasPreferenceInHistory) {
         return `
 【共同決策 (SDM) — 已提交偏好】
-1. 使用者已於較早對話提交個人偏好。若本輪仍屬同一決策話題，請將 activeNode 設為 5，直接結合該偏好給出 Node 5 建議與 2 個核心方案 Pros/Cons，切勿重複詢問偏好。
+1. 使用者已於較早對話提交個人偏好。若本輪仍屬同一決策話題，請將 activeNode 設為 5，直接結合該偏好給出 Node 5 建議與 2 個核心方案精簡 Pros/Cons，切勿重複詢問偏好。
 2. 若本輪是全新且無關的決策話題，才可重新判斷是否需要 Node 3 偏好探索。
 3. 不得捏造使用者未提交的偏好；只使用對話中明確出現的偏好內容。`;
     }
 
+    const existingInsulinGuard = isInsulinUser
+        ? `\n   - 【已使用胰島素患者特別守則】：檔案顯示患者目前已經正在注射胰島素，切勿再詢問「諗緊打唔打針」或「怕打上癮停唔到」等初次啟用問題；如本輪屬更換針劑／調整方案抉擇，請聚焦於換方案時的實際考量（如低血糖風險、每日打針次數、使用方便度），若僅屬實際操作／睇劑量／漏打安全提問，則直接以 activeNode = 5 解答並將 preferenceQuestions 設為 []。`
+        : '';
+
     return `
 【共同決策 (SDM) — Node 3 偏好探索與 Node 4/5 利弊對照規則】
 1. 若用戶尚未表明個人偏好（近期歷史中無「我已選擇我的個人偏好」）：
-   - 必須將 activeNode 設為 3，同理長者的擔憂，引導他點選偏好卡片，切勿替他做決定。
-   - 必須返回 preferenceQuestions（含 questionText 與 options），label 必須嚴格使用以下 PDA 純中文標準詞彙（不加英文註釋）：
-${pdaTable}
-   - 【嚴禁提前給建議】：Node 3 階段必須將 briefVersion.takeHomeMessages 設為 []，detailedVersion.optionComparison 設為 []。
-2. 若近期歷史中用戶已提交過個人偏好，則將 activeNode 設為 5，於 detailedVersion.optionComparison 提供 2 個核心選項的平衡 Pros/Cons 對照，並量身輸出 briefVersion 與覆診提問。`;
+   - 必須將 activeNode 設為 3；reply 只需 1-2 句暖心簡短廣東話（約 30-55 字），同理其顧慮並叫他喺下面揀 1-2 樣最在意的事即可，切勿替他決定，亦勿寫長段背景。
+   - 若用戶直接要求你代作決定（例如「直接話我知應唔應該打針／換藥」），reply 必須先用 1 句溫和清楚說明「最終治療方案需由醫生按檢查結果同您一齊商量，我唔可以代您決定」，再請他在下面揀 1-2 樣最在意的事。
+   - preferenceQuestions 只放 1 條最核心問題：questionText 用簡短口語（20 字內，例如「諗緊打唔打針，您最擔心邊幾樣？」）；options 挑 3-4 個並嚴格使用以下貼地廣東話選項（不加英文）：
+${pdaTable}${existingInsulinGuard}
+   - 【嚴禁提前給建議】：Node 3 階段必須將 briefVersion.takeHomeMessages 設為 []，detailedVersion.optionComparison 設為 []，detailedVersion.suggestedDiscussionPoints 設為 []。
+2. 若近期歷史中用戶已提交過個人偏好，則將 activeNode 設為 5，於 detailedVersion.optionComparison 提供 2 個核心選項的精簡平衡 Pros/Cons 對照，並量身輸出 briefVersion 與覆診提問。`;
 }
 
 export interface BuildChatPromptsParams {
@@ -162,9 +171,12 @@ export function buildChatPrompts(params: BuildChatPromptsParams): {
 
     const needsLifestyleBlock =
         scenarios.includes(Scenario.DIET_ADVICE) ||
+        scenarios.includes(Scenario.EXERCISE) ||
         scenarios.includes(Scenario.GENERAL_FALLBACK) ||
         Boolean(profile?.favoriteFoods?.trim()) ||
         Boolean(profile?.dietHabits?.length) ||
+        Boolean(profile?.exerciseWeekly || profile?.exerciseDaysPerWeek) ||
+        Boolean(profile?.bmi || (profile?.height && profile?.weight)) ||
         Boolean(profile?.conditions?.includes('OA'));
 
     const instructionParts: string[] = [CORE_CHAT_INSTRUCTION];
@@ -175,7 +187,15 @@ export function buildChatPrompts(params: BuildChatPromptsParams): {
         instructionParts.push(IMAGE_MULTIMODAL_BLOCK);
     }
     if (isDecisionSensitive) {
-        instructionParts.push(buildDecisionSdmBlock(message, trimmedHistory, isPreferenceResponse, hasPreferenceInHistory));
+        instructionParts.push(
+            buildDecisionSdmBlock(
+                message,
+                trimmedHistory,
+                isPreferenceResponse,
+                hasPreferenceInHistory,
+                Boolean(profile?.isInsulinUser)
+            )
+        );
     } else if (isComparisonRequest) {
         instructionParts.push(KNOWLEDGE_COMPARISON_BLOCK);
     } else {
@@ -183,7 +203,9 @@ export function buildChatPrompts(params: BuildChatPromptsParams): {
     }
 
     const safetyCautionNote = safety.triggered && !safety.blockLLM
-        ? `\n【安全分級備註】：本條屬假設性／衛教提問（非當下發作），介面已自動附上安全速查卡。請將 activeNode 設為 5、safetyModeTriggered 設為 false，以溫暖廣東話完整科普緊急處理原則與日常預防方法。`
+        ? (safety.category === 'dizziness_triage'
+            ? `\n【頭暈雙測安全分流備註】：用戶提及頭暈（可能同時涉及高血壓／低血壓／血糖波動），介面頂部已自動固定顯示「頭暈安全分流卡（先坐下、同時量血壓及血糖、未確認 < 4.0 mmol/L 前勿盲目補糖，以及 999 紅旗）」。請將 activeNode 設為 5、safetyModeTriggered 設為 false，以溫暖清楚的廣東話直接解答用戶關於血壓與頭暈的疑問：1) 清楚說明血壓高、血壓低及血糖波動都可能引致頭暈（尤其合併高血壓病史時不可只當低血糖處理）；2) 提醒未確認低血糖前不要盲目食糖、亦不可自行加服血壓藥；3) 最後溫和追問 1–2 個關鍵分流問題（例如手頭有沒有量到血壓和血糖數值、有沒有伴隨頭痛／胸悶／單邊無力）。`
+            : `\n【安全分級備註】：本條屬假設性／衛教提問（非當下發作），介面已自動附上安全速查卡。請將 activeNode 設為 5、safetyModeTriggered 設為 false，以溫暖廣東話完整科普緊急處理原則與日常預防方法。`)
         : '';
 
     const taskReminder = isDecisionSensitive
@@ -200,7 +222,7 @@ export function buildChatPrompts(params: BuildChatPromptsParams): {
 ${formatUserProfileSummary(profile)}
 
 【臨床實證指引】
-${knowledgeText || "依據一般 ADA / 香港糖尿病管理實證原則"}
+${knowledgeText || "依據香港官方《糖尿病參考概覽》及美國糖尿病協會（ADA）實證原則"}
 
 【糖化血色素（HbA1c）歷史與趨勢】
 ${formatHbA1cContext(hba1cRecords)}

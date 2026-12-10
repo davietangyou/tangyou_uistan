@@ -8,4 +8,5 @@ export interface EditorProps {
     ui: ProfileUi;
     onBack: () => void;
     onSave: (next: UserProfile, ui?: Partial<ProfileUi>, intent?: EditorIntent) => void;
+    onUpdateProfile?: (next: UserProfile) => void;
 }

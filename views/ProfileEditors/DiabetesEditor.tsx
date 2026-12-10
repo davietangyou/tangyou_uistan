@@ -6,10 +6,13 @@
  * Not shown (unlike the reference): 「其他類型」 free text and the 進階風險評估 questions — they would
  * start sending new information to 問 AI.
  */
-import { useId, useState } from 'react';
-import type { DiabetesType } from '../../utils/types';
+import { useContext, useEffect, useId, useState } from 'react';
+import { ChevronRight, Pill } from 'lucide-react';
+import type { DiabetesType, UserProfile } from '../../utils/types';
 import { DIABETES_COMPLICATIONS, DIABETES_COMPLICATION_IDS } from '../../utils/constants';
 import { updateConditionDetail } from '../../domain';
+import { RxLargeFont } from '../GlucoseView/parts/DeviceModal';
+import { MedicationPage } from '../MeView/pages/MedicationPage';
 import { EditorShell, type EditorIntent } from './EditorShell';
 import { BigSelect, ChipMultiSelect, ChoiceRows, Field, FormSectionCard, TextInput } from './controls';
 import type { EditorProps } from './types';
@@ -21,20 +24,46 @@ const HAS_NO_UNKNOWN = [
     { id: 'unknown', label: '不清楚', verify: 'pf-dm-comp-unknown' },
 ];
 
-export function DiabetesEditor({ profile, ui, onBack, onSave }: EditorProps) {
+export function DiabetesEditor({ profile, ui, onBack, onSave, onUpdateProfile }: EditorProps) {
     const durationId = useId();
+    const large = useContext(RxLargeFont);
     const storedConds = profile.conditions || [];
     const hasDm = storedConds.includes('DM');
     const initialComps = storedConds.filter((c) => DIABETES_COMPLICATION_IDS.includes(c));
     const [type, setType] = useState<string>(hasDm || profile.diabetesType !== 'UNKNOWN' ? profile.diabetesType : '');
     const [duration, setDuration] = useState(profile.conditionDetails?.DM?.years || profile.yearsWithDiabetes || '');
     const [durationError, setDurationError] = useState('');
-    const [usesMeds, setUsesMeds] = useState<string>(ui.usesDiabetesMeds || 'unknown');
-    const [insulin, setInsulin] = useState<string>(profile.isInsulinUser ? 'yes' : (ui.insulinUnknown || !hasDm) ? 'unknown' : 'no');
+    const [usesMeds, setUsesMeds] = useState<string>(profile.usesDiabetesMeds || ui.usesDiabetesMeds || 'unknown');
+    const [medDetails, setMedDetails] = useState<NonNullable<UserProfile['medicationDetails']>>(() => profile.medicationDetails || []);
+    const [medsString, setMedsString] = useState<string>(() => profile.medications || '');
+    const [showMeds, setShowMeds] = useState(false);
+    const [insulin, setInsulin] = useState<string>(
+        profile.isInsulinUser
+            ? 'yes'
+            : (profile.insulinStatus || ((ui.insulinUnknown || !hasDm) ? 'unknown' : 'no')),
+    );
     const [compStatus, setCompStatus] = useState<'yes' | 'no' | 'unknown'>(
-        initialComps.length > 0 ? 'yes' : (ui.diabetesComplicationsStatus || 'unknown'),
+        initialComps.length > 0 ? 'yes' : (profile.diabetesComplicationsStatus || ui.diabetesComplicationsStatus || 'unknown'),
     );
     const [complications, setComplications] = useState<string[]>(initialComps);
+    const [otherCompNote, setOtherCompNote] = useState(profile.conditionDetails?.DM_OTHER?.specificName || '');
+
+    useEffect(() => {
+        setMedDetails(profile.medicationDetails || []);
+        setMedsString(profile.medications || '');
+    }, [profile.medicationDetails, profile.medications]);
+
+    const medNames = medDetails.length > 0
+        ? medDetails.map((m) => m.name.trim()).filter(Boolean)
+        : (medsString ? medsString.split(/[、,，;；]/).map((s) => s.trim()).filter(Boolean) : []);
+
+    const handleMedProfileChange = (updated: UserProfile) => {
+        const nextDetails = updated.medicationDetails || [];
+        const nextMeds = updated.medications || '';
+        setMedDetails(nextDetails);
+        setMedsString(nextMeds);
+        onUpdateProfile?.({ ...profile, medicationDetails: nextDetails, medications: nextMeds });
+    };
 
     const toggleComplication = (id: string) => {
         setComplications((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
@@ -49,7 +78,15 @@ export function DiabetesEditor({ profile, ui, onBack, onSave }: EditorProps) {
             return;
         }
         setDurationError('');
-        let next = { ...profile, isInsulinUser: insulin === 'yes' };
+        let next: UserProfile = {
+            ...profile,
+            isInsulinUser: insulin === 'yes',
+            usesDiabetesMeds: usesMeds as 'yes' | 'no' | 'unknown',
+            insulinStatus: insulin as 'yes' | 'no' | 'unknown',
+            diabetesComplicationsStatus: compStatus,
+            medicationDetails: medDetails,
+            medications: medsString,
+        };
         let mergedConds = (next.conditions || []).filter((c) => !DIABETES_COMPLICATION_IDS.includes(c));
         const chosenComps = compStatus === 'yes' ? complications : [];
         if (type) {
@@ -63,6 +100,10 @@ export function DiabetesEditor({ profile, ui, onBack, onSave }: EditorProps) {
         next.conditions = mergedConds;
         if (!invalid && (type || hasDm) && duration.trim() !== (profile.conditionDetails?.DM?.years || '')) {
             next = updateConditionDetail(next, 'DM', 'years', duration.trim());
+        }
+        const nextOtherComp = chosenComps.includes('DM_OTHER') ? otherCompNote.trim() : '';
+        if (nextOtherComp !== (profile.conditionDetails?.DM_OTHER?.specificName || '')) {
+            next = updateConditionDetail(next, 'DM_OTHER', 'specificName', nextOtherComp);
         }
         onSave(
             next,
@@ -96,6 +137,27 @@ export function DiabetesEditor({ profile, ui, onBack, onSave }: EditorProps) {
                 <Field label="是否口服糖尿藥物">
                     <ChoiceRows ariaLabel="是否口服糖尿藥物" layout="segments" options={YES_NO_UNKNOWN} value={usesMeds} onChange={setUsesMeds} />
                 </Field>
+                {usesMeds === 'yes' && (
+                    <button
+                        type="button"
+                        className="profile-directory-row profile-dm-med-entry"
+                        data-verify="pf-dm-open-medication"
+                        onClick={() => setShowMeds(true)}
+                    >
+                        <span className="profile-directory-icon profile-tint-purple" aria-hidden="true">
+                            <Pill width={24} height={24} strokeWidth={1.8} />
+                        </span>
+                        <span className="profile-directory-copy">
+                            <span className="profile-label">我的藥物</span>
+                            <span className="profile-help">
+                                {medNames.length > 0 ? `已記錄 ${medNames.length} 種：${medNames.join('、')}` : '尚未記錄，點按新增藥物'}
+                            </span>
+                        </span>
+                        <span className="profile-directory-end">
+                            <ChevronRight width={22} height={22} aria-hidden="true" />
+                        </span>
+                    </button>
+                )}
                 <Field label="是否打胰島素（糖尿針）">
                     <ChoiceRows ariaLabel="是否打胰島素（糖尿針）" layout="segments" options={YES_NO_UNKNOWN} value={insulin} onChange={setInsulin} />
                 </Field>
@@ -118,7 +180,26 @@ export function DiabetesEditor({ profile, ui, onBack, onSave }: EditorProps) {
                         />
                     </Field>
                 )}
+                {compStatus === 'yes' && complications.includes('DM_OTHER') && (
+                    <Field label="其他併發症名稱" hint="如上面沒有列出，可自行填寫。">
+                        <TextInput
+                            verify="pf-cond-DM_OTHER-input"
+                            value={otherCompNote}
+                            onChange={(e) => setOtherCompNote(e.target.value)}
+                            placeholder="例如：牙周病、冠心病、皮膚反覆感染"
+                        />
+                    </Field>
+                )}
             </FormSectionCard>
+            {showMeds && (
+                <MedicationPage
+                    profile={{ ...profile, medicationDetails: medDetails, medications: medsString }}
+                    setProfile={handleMedProfileChange}
+                    large={large}
+                    onClose={() => setShowMeds(false)}
+                    nested
+                />
+            )}
         </EditorShell>
     );
 }

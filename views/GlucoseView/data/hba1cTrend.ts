@@ -1,4 +1,7 @@
-const displayDate = (date) => date.replace(/-/g, "/");
+const displayDate = (date: string) => {
+    const parts = date.split("-");
+    return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : date.replace(/-/g, "/");
+};
 export function buildHbA1cTrendModel(records) {
     const points = records.map((record) => ({
         ts: new Date(record.date + "T" + (record.time || "12:00") + ":00").getTime(),
@@ -12,6 +15,8 @@ export function buildHbA1cTrendModel(records) {
     const domainEnd = dates.length ? Math.max(...dates) + day : Date.now();
     const yMin = values.length ? Math.max(0, Math.floor(Math.min(...values) - 1)) : 0;
     const yMax = values.length ? Math.min(100, Math.ceil(Math.max(...values) + 1)) : 10;
+    const firstDate = recordDates[0];
+    const lastDate = recordDates[recordDates.length - 1];
     return {
         points,
         domainStart,
@@ -20,6 +25,10 @@ export function buildHbA1cTrendModel(records) {
         yMax,
         yTicks: [yMin, (yMin + yMax) / 2, yMax],
         xTicks: [...new Set<number>(dates)].sort((a, b) => a - b),
-        dateRangeLabel: recordDates.length ? `${displayDate(recordDates[0])} 至 ${displayDate(recordDates[recordDates.length - 1])}` : "",
+        dateRangeLabel: recordDates.length
+            ? firstDate === lastDate
+                ? displayDate(firstDate)
+                : `${displayDate(firstDate)} 至 ${displayDate(lastDate)}`
+            : "",
     };
 }

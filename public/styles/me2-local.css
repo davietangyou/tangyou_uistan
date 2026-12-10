@@ -11,6 +11,9 @@
   color: var(--color-ink, #373531);
   animation: ds-profile-editor-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
+.rx.ds-ref-page-layer.ds-med-page-nested {
+  z-index: 48;
+}
 @media (prefers-reduced-motion: reduce) {
   .rx.ds-ref-page-layer {
     animation: none;
@@ -213,20 +216,221 @@ html[data-keyboard] .rx.ds-ref-page-layer {
 .rx.rx-lf .ds-ref-danger {
   min-height: 58px;
 }
-.rx .med-overview-page {
-  padding: 8px 16px calc(76px + env(safe-area-inset-bottom, 0px));
+.rx .medication-workflow.med-overview-page {
+  gap: 12px;
+  padding: 8px 16px calc(24px + env(safe-area-inset-bottom, 0px));
+  background: #f4f8f4;
 }
 .rx .med-overview-page .med-page-header {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 2px;
+}
+.rx .med-overview-page .med-back-button {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  border-radius: 999px;
+  box-shadow: 0 2px 6px rgba(32, 48, 34, 0.08);
+}
+.rx .med-overview-page .med-back-button svg {
+  width: 22px;
+  height: 22px;
+}
+.rx.rx-lf .med-overview-page .med-back-button {
+  width: 50px;
+  height: 50px;
+  min-height: 50px;
+}
+.rx .med-overview-page .med-page-heading {
+  padding: 0;
+  min-width: 0;
+}
+.rx .med-overview-page .med-page-heading h1 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+}
+.rx .med-overview-page .med-page-heading p {
+  margin: 2px 0 0;
+  font-size: 13.5px;
+  line-height: 1.35;
+  color: #5e6b5f;
+}
+.rx.rx-lf .med-overview-page .med-page-heading h1 {
+  font-size: 24px;
+}
+.rx.rx-lf .med-overview-page .med-page-heading p {
+  font-size: 16px;
+}
+.rx .medication-workflow.med-overview-page .med-add-button {
+  min-height: 56px;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 18px;
+  background: #e1edd8;
+  color: #1f3c21;
+  font-size: 16.5px;
+  font-weight: 700;
+  box-shadow: none;
+}
+.rx .med-overview-page .med-add-symbol {
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  background: #4e7348;
+}
+.rx.rx-lf .medication-workflow.med-overview-page .med-add-button {
+  min-height: 62px;
+  font-size: 19px;
+}
+.rx .med-overview-page .med-list-section {
   gap: 8px;
-  margin-bottom: 0;
+  margin-top: 2px;
 }
-.rx .med-overview-page .med-add-button {
-  min-height: 60px;
-  padding: 10px 16px;
+.rx .med-overview-page .med-list-heading {
+  min-height: 36px;
+  padding: 0 2px;
 }
-.rx .medication-workflow .med-overview-card {
-  min-height: 96px;
-  padding: 14px;
+.rx .med-overview-page .med-list-heading h2 {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #202821;
+}
+.rx .med-overview-page .med-list-heading h2 span {
+  font-size: 14.5px;
+  font-weight: 500;
+  color: #5f6c60;
+}
+.rx.rx-lf .med-overview-page .med-list-heading h2 {
+  font-size: 20px;
+}
+.rx.rx-lf .med-overview-page .med-list-heading h2 span {
+  font-size: 17px;
+}
+.rx .med-overview-page .med-list-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.rx .med-overview-page .med-list-quick-add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 4px solid transparent;
+  margin-block: -4px;
+  min-height: 44px;
+  padding: 4px 11px;
+  border-radius: 12px;
+  background: #e3efe0;
+  background-clip: padding-box;
+  color: #2a4a2a;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.rx .med-overview-page .med-list-quick-add:active {
+  background: #d5e6d0;
+}
+.rx.rx-lf .med-overview-page .med-list-quick-add {
+  min-height: 52px;
+  padding: 5px 13px;
+  font-size: 16.5px;
+}
+.rx .med-overview-page .medication-card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.rx .medication-workflow.med-overview-page .med-overview-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 62px;
+  padding: 11px 13px;
+  border-radius: 18px;
+  background: #ffffff;
+  border: 0;
+  box-shadow: 0 1px 4px rgba(32, 48, 34, 0.05);
+}
+.rx .med-overview-page .med-overview-lead {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  flex: 1;
+}
+.rx .med-overview-page .med-overview-card .med-icon-peach {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 12px;
+  background: #ebf3e4;
+  color: #365936;
+}
+.rx .med-overview-page .med-overview-copy {
+  gap: 1px;
+}
+.rx .med-overview-page .med-overview-copy > strong {
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.32;
+  color: #1f2720;
+}
+.rx .med-overview-page .med-overview-copy > span:not(.med-chip-row) {
+  font-size: 12.5px;
+  line-height: 1.3;
+  color: #657266;
+}
+.rx.rx-lf .med-overview-page .med-overview-card .med-icon-peach {
+  width: 44px;
+  height: 44px;
+}
+.rx.rx-lf .med-overview-page .med-overview-copy > strong {
+  font-size: 18px;
+}
+.rx.rx-lf .med-overview-page .med-overview-copy > span:not(.med-chip-row) {
+  font-size: 14.5px;
+}
+.rx .med-overview-page .med-card-delete-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 4px solid transparent;
+  margin-block: -4px;
+  min-height: 44px;
+  padding: 0 11px;
+  border-radius: 12px;
+  background: #fdf2f4;
+  background-clip: padding-box;
+  box-shadow: inset 0 0 0 1px #f1ced6;
+  color: #9f1239;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.14s ease, transform 0.12s ease;
+}
+.rx .med-overview-page .med-card-delete-btn:active {
+  background: #fae2e7;
+  transform: scale(0.98);
+}
+.rx.rx-lf .med-overview-page .med-card-delete-btn {
+  min-height: 50px;
+  padding: 0 13px;
+  font-size: 16px;
 }
 
 /* Touch floors (48px, 56px in large type) where the reference goes smaller: med back buttons (51/46px) and 收起/展開 (44px). */
@@ -307,13 +511,11 @@ html[data-keyboard] .rx.ds-ref-page-layer {
     .med-form-card,
     .med-detail-hero,
     .med-module-link,
-    .med-overview-card,
     .med-inventory-hero,
     .med-wizard-card,
     .med-wizard-context,
     .med-basic-form,
-    .med-permission-panel,
-    .med-add-button
+    .med-permission-panel
   ),
 .rx.medication-workflow
   :is(
@@ -321,13 +523,11 @@ html[data-keyboard] .rx.ds-ref-page-layer {
     .med-form-card,
     .med-detail-hero,
     .med-module-link,
-    .med-overview-card,
     .med-inventory-hero,
     .med-wizard-card,
     .med-wizard-context,
     .med-basic-form,
-    .med-permission-panel,
-    .med-add-button
+    .med-permission-panel
   ) {
   background: var(--med-card-green);
   color: var(--med-ink);
@@ -353,125 +553,6 @@ html[data-keyboard] .rx.ds-ref-page-layer {
   color: #171c23;
 }
 
-/* Optional dosage & usage/frequency tap-first controls (新增藥物 & 藥物詳情編輯) */
-.rx .ds-med-opt-field {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.rx .ds-med-field-label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 600;
-  color: var(--med-ink, #171c23);
-}
-.rx .ds-med-optional-tag {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: rgba(56, 99, 65, 0.1);
-  color: #3d5c3b;
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.3;
-}
-.rx.rx-lf .ds-med-optional-tag {
-  font-size: 15px;
-}
-.rx .ds-med-text-input {
-  width: 100%;
-  min-height: 50px;
-  padding: 11px 14px;
-  border: 1.5px solid #b6c2b0;
-  border-radius: 15px;
-  background: #ffffff;
-  color: #171c23;
-  font: inherit;
-  line-height: 1.45;
-}
-.rx .ds-med-text-input::placeholder {
-  color: #7c8578;
-}
-.rx .ds-med-text-input:focus {
-  outline: none;
-  border-color: #386341;
-  box-shadow: 0 0 0 3px rgba(56, 99, 65, 0.16);
-}
-.rx.rx-lf .ds-med-text-input {
-  min-height: 56px;
-  font-size: 20px;
-}
-.rx .ds-med-chip-groups {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.rx .ds-med-chip-group {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.rx .ds-med-chip-group-label {
-  font-size: 13px;
-  font-weight: 600;
-  color: #5a6656;
-  line-height: 1.3;
-}
-.rx.rx-lf .ds-med-chip-group-label {
-  font-size: 16px;
-}
-.rx .ds-med-chip-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.rx .ds-med-chip {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 7px 14px;
-  border: 1.5px solid #c3d1bd;
-  border-radius: 14px;
-  background: #ffffff;
-  color: #2f3b2e;
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.25;
-  cursor: pointer;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-  transition:
-    background-color 140ms ease,
-    border-color 140ms ease,
-    color 140ms ease,
-    transform 120ms ease;
-}
-.rx .ds-med-chip:active {
-  transform: scale(0.96);
-}
-.rx .ds-med-unit-chip {
-  min-width: 58px;
-  padding-inline: 13px;
-}
-.rx .ds-med-chip.is-selected {
-  background: #386341;
-  border-color: #386341;
-  color: #ffffff;
-  box-shadow: 0 2px 8px rgba(56, 99, 65, 0.22);
-}
-.rx.rx-lf .ds-med-chip {
-  min-height: 50px;
-  padding: 9px 16px;
-  font-size: 18px;
-  border-radius: 15px;
-}
-.rx.rx-lf .ds-med-unit-chip {
-  min-width: 68px;
-}
-
 /* Medication Details: compact hero + inline edit form + clearly separated danger zone */
 .rx .med-details-page .med-detail-hero {
   min-height: 0;
@@ -487,24 +568,6 @@ html[data-keyboard] .rx.ds-ref-page-layer {
 .rx .med-details-page .med-detail-identity .med-icon-badge svg {
   width: 28px;
   height: 28px;
-}
-.rx .ds-med-hero-dosage {
-  margin: 4px 0 0;
-  font-size: 16px;
-  font-weight: 600;
-  color: #355436;
-}
-.rx.rx-lf .ds-med-hero-dosage {
-  font-size: 19px;
-}
-.rx .ds-med-hero-empty {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.45;
-  color: #5b6857;
-}
-.rx.rx-lf .ds-med-hero-empty {
-  font-size: 17px;
 }
 .rx .ds-med-edit-form {
   width: 100%;
@@ -523,4 +586,18 @@ html[data-keyboard] .rx.ds-ref-page-layer {
 .rx .med-details-page .med-secondary-zone {
   margin-top: 8px;
   padding-top: 16px;
+}
+.rx .ds-med-nested-footer {
+  margin-top: 12px;
+  padding-top: 8px;
+}
+.rx .ds-med-nested-done {
+  width: 100%;
+  min-height: 54px;
+  gap: 8px;
+  border-radius: 16px;
+}
+.rx.rx-lf .ds-med-nested-done {
+  min-height: 60px;
+  font-size: 19px;
 }

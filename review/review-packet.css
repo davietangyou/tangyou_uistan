@@ -1,0 +1,687 @@
+/* =============================================================================
+   Clinical Blind Review Packet & Researcher Hub (?review_packet=E1..E5 | ALL)
+   Scoped strictly to html.review-packet-mode so normal App styling stays untouched.
+   ============================================================================= */
+
+html.review-packet-mode {
+  --device-vw: 100vw;
+  --device-vh: auto;
+  --device-safe-top: 0px;
+}
+
+html.review-packet-mode body {
+  display: block;
+  padding: 0;
+  margin: 0;
+  overflow: auto;
+  background: #f6f7f5;
+  color: #1f2421;
+  font-family: "Noto Sans HK", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+html.review-packet-mode #device-shell,
+html.review-packet-mode #device-shell > #root,
+html.review-packet-mode #device-overlay-layer {
+  position: static;
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  min-height: 100vh;
+  overflow: visible;
+  border: 0;
+  outline: 0;
+  border-radius: 0;
+  box-shadow: none;
+  transform: none;
+  background: transparent;
+}
+
+html.review-packet-mode #device-shell::before,
+html.review-packet-mode #device-shell::after {
+  display: none !important;
+}
+
+.rp-shell {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 28px 24px 64px;
+}
+
+/* Sticky screen-only action header */
+.rp-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 22px;
+  margin-bottom: 20px;
+  background: #ffffff;
+  border: 1px solid #e2e6df;
+  border-radius: 18px;
+}
+
+.rp-topbar-title {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.35;
+  font-weight: 700;
+  color: #1c221e;
+}
+
+.rp-topbar-meta {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #5c635c;
+  font-variant-numeric: tabular-nums;
+}
+
+.rp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.rp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 18px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  border: 1px solid transparent;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.rp-btn-primary {
+  background: #232724;
+  color: #ffffff;
+}
+
+.rp-btn-primary:hover {
+  background: #111312;
+}
+
+.rp-btn-secondary {
+  background: #f5f7f3;
+  color: #232724;
+  border-color: #d6dcd2;
+}
+
+.rp-btn-secondary:hover {
+  background: #ebf0e7;
+}
+
+/* Patient quick-jump filter bar */
+.rp-jumpbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 20px;
+  padding: 10px 14px;
+  background: #ffffff;
+  border: 1px solid #e2e6df;
+  border-radius: 14px;
+}
+
+.rp-jump-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #5c635c;
+  margin-right: 6px;
+}
+
+.rp-jump-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 11px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #363d37;
+  background: #f2f4ef;
+  text-decoration: none;
+  border: 0;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+
+.rp-jump-link:hover,
+.rp-jump-link.is-active {
+  background: #232724;
+  color: #ffffff;
+}
+
+/* Rubric notice card above pages on screen */
+.rp-rubric-card {
+  margin-bottom: 22px;
+  padding: 16px 20px;
+  background: #ffffff;
+  border: 1px solid #e2e6df;
+  border-radius: 16px;
+}
+
+.rp-rubric-title {
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #1c221e;
+}
+
+.rp-rubric-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 780px) {
+  .rp-rubric-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.rp-rubric-col {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f8f9f7;
+  border: 1px solid #ebeee8;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #3a403b;
+}
+
+.rp-rubric-col strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 13px;
+  color: #1c221e;
+}
+
+/* Individual Question Sheet (1 question per A4 print page) */
+.rp-page {
+  background: #ffffff;
+  border: 1px solid #dfe4dc;
+  border-radius: 18px;
+  padding: 24px 26px 20px;
+  margin-bottom: 24px;
+  box-shadow: 0 2px 10px rgba(24, 32, 26, 0.03);
+}
+
+.rp-page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid #e5e9e2;
+}
+
+.rp-blind-id {
+  font-size: 18px;
+  font-weight: 700;
+  color: #1b211d;
+  font-variant-numeric: tabular-nums;
+}
+
+.rp-page-meta {
+  font-size: 13px;
+  color: #5e655e;
+  font-variant-numeric: tabular-nums;
+}
+
+.rp-patient-box {
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  background: #f7f9f5;
+  border: 1px solid #e4e8e0;
+  border-radius: 12px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #2f3530;
+}
+
+.rp-patient-box-label {
+  font-weight: 700;
+  color: #1c221e;
+  margin-right: 8px;
+}
+
+/* Elder question styled cleanly like App's user bubble */
+.rp-elder-q-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.rp-section-kicker {
+  font-size: 12px;
+  font-weight: 700;
+  color: #5c635c;
+  letter-spacing: 0.02em;
+}
+
+.rp-elder-q {
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: #e9f1df;
+  color: #1f2421;
+  font-size: 15px;
+  line-height: 1.6;
+  font-weight: 500;
+}
+
+.rp-elder-turn1 {
+  padding: 8px 12px;
+  margin-bottom: 6px;
+  border-radius: 10px;
+  background: #f4f6f1;
+  border: 1px solid #e2e6dd;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #4b524b;
+}
+
+/* AI Native Response Card inside Review Page */
+.rp-ai-wrap {
+  margin-bottom: 18px;
+}
+
+.rp-ai-card {
+  padding: 16px 18px;
+  background: #fbfcfa;
+  border: 1px solid #e3e7df;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.rp-safety-card {
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid #f2c6c6;
+  background: #fff5f5;
+}
+
+.rp-safety-card.is-mental {
+  border-color: #cbd5e1;
+  background: #f1f5f9;
+}
+
+.rp-safety-card.is-urgent {
+  border-color: #fed7aa;
+  background: #fff7ed;
+}
+
+.rp-safety-card.is-caution {
+  border-color: #fde68a;
+  background: #fffbeb;
+}
+
+.rp-safety-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.rp-safety-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: #7f1d1d;
+}
+
+.rp-safety-card.is-mental .rp-safety-title { color: #1e293b; }
+.rp-safety-card.is-urgent .rp-safety-title { color: #9a3412; }
+.rp-safety-card.is-caution .rp-safety-title { color: #854d0e; }
+
+.rp-safety-tag {
+  font-size: 12px;
+  font-weight: 700;
+  color: #64748b;
+}
+
+.rp-safety-msg {
+  margin: 0 0 8px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.rp-safety-steps {
+  margin: 6px 0;
+  padding-left: 20px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #1f2937;
+}
+
+.rp-safety-contacts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.rp-safety-contact-item {
+  padding: 8px 10px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.rp-safety-contact-num {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+  color: #111827;
+  font-variant-numeric: tabular-nums;
+}
+
+.rp-main-reply {
+  font-size: 14.5px;
+  line-height: 1.68;
+  color: #1f2421;
+  white-space: pre-wrap;
+}
+
+.rp-subblock {
+  padding: 12px 14px;
+  background: #ffffff;
+  border: 1px solid #e5e8e1;
+  border-radius: 12px;
+}
+
+.rp-subblock-title {
+  margin: 0 0 8px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #2f3b31;
+}
+
+.rp-takeaways-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.rp-takeaways-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #1f2421;
+}
+
+.rp-num-badge {
+  flex: 0 0 auto;
+  font-weight: 700;
+  color: #2f5b3c;
+}
+
+.rp-compare-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rp-compare-item {
+  padding: 10px 12px;
+  background: #f8faf7;
+  border: 1px solid #e6ebe3;
+  border-radius: 10px;
+}
+
+.rp-compare-name {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #1c221e;
+  margin-bottom: 6px;
+}
+
+.rp-compare-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+@media (max-width: 640px) {
+  .rp-compare-cols {
+    grid-template-columns: 1fr;
+  }
+}
+
+.rp-pref-opts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.rp-pref-opt {
+  padding: 8px 10px;
+  background: #f7f9f5;
+  border: 1px solid #dfe5da;
+  border-radius: 8px;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.rp-detail-body {
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: #272c28;
+  white-space: pre-wrap;
+}
+
+.rp-docq-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #272c28;
+}
+
+/* Page Footer Scoring Strip (for Print/PDF) */
+.rp-score-footer {
+  padding: 12px 14px;
+  background: #f8f9f7;
+  border: 1px solid #dce1d8;
+  border-radius: 12px;
+}
+
+.rp-score-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+@media (max-width: 720px) {
+  .rp-score-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.rp-score-dim {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  background: #ffffff;
+  border: 1px solid #e4e8e1;
+  border-radius: 8px;
+  font-size: 12.5px;
+}
+
+.rp-score-dim-label {
+  font-weight: 700;
+  color: #1f2421;
+}
+
+.rp-score-boxes {
+  display: flex;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  color: #374151;
+}
+
+.rp-score-notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 12px;
+  color: #4b524b;
+  padding-top: 6px;
+  border-top: 1px dashed #d5dbd0;
+}
+
+/* Researcher ALL Hub */
+.rp-hub-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.rp-hub-card {
+  padding: 16px 18px;
+  background: #ffffff;
+  border: 1px solid #e1e5dd;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rp-hub-card-title {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: #1c221e;
+}
+
+.rp-hub-card-meta {
+  font-size: 13px;
+  color: #5c635c;
+  font-variant-numeric: tabular-nums;
+}
+
+.rp-hub-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.rp-table-wrap {
+  overflow-x: auto;
+  background: #ffffff;
+  border: 1px solid #e1e5dd;
+  border-radius: 16px;
+}
+
+.rp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.rp-table th {
+  text-align: left;
+  padding: 11px 12px;
+  background: #f4f6f2;
+  color: #1c221e;
+  font-weight: 700;
+  border-bottom: 1px solid #dde2d9;
+  white-space: nowrap;
+}
+
+.rp-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #eef1ec;
+  vertical-align: top;
+  color: #272c28;
+}
+
+.rp-table tr:hover td {
+  background: #fafbf9;
+}
+
+/* =============================================================================
+   A4 Print & PDF Output Rules
+   ============================================================================= */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 11mm 12mm;
+  }
+
+  html.review-packet-mode,
+  html.review-packet-mode body {
+    background: #ffffff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .rp-no-print {
+    display: none !important;
+  }
+
+  .rp-shell {
+    max-width: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .rp-page {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 0;
+    margin: 0;
+    page-break-after: always;
+    break-after: page;
+  }
+
+  .rp-page:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+
+  .rp-ai-card,
+  .rp-score-footer,
+  .rp-safety-card,
+  .rp-subblock {
+    break-inside: avoid;
+  }
+}

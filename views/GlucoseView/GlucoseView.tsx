@@ -1,6 +1,6 @@
 /**
  * 紀錄 tab, aligned to the reference app (DiaGuide HK): three sections
- * 血糖與糖化 / 症狀紀錄 / 數據日誌, glucose and HbA1c entry / edit as sub-pages.
+ * 血糖與糖化 / 症狀紀錄 / 歷史紀錄, glucose and HbA1c entry / edit as sub-pages.
  * Records are read and written through data/records.ts, which keeps the
  * stored dia_glucose / dia_hba1c shape (it is what 問 AI sends).
  */
@@ -95,7 +95,7 @@ function Records({glucoseRecords, setGlucoseRecords, hba1cRecords, setHba1cRecor
     };
     const deleteEditing = async () => {
         if (entry?.kind !== 'glucose' || entry.mode !== 'edit') return;
-        const ok = await appConfirm('刪除後無法復原，這筆紀錄將從數據日誌及分析中移除。', {title: '刪除這筆血糖紀錄？', confirmLabel: '確定刪除', cancelLabel: '取消', tone: 'danger', appearance: 'record'});
+        const ok = await appConfirm('刪除後無法復原，這筆紀錄將從歷史紀錄及分析中移除。', {title: '刪除這筆血糖紀錄？', confirmLabel: '確定刪除', cancelLabel: '取消', tone: 'danger', appearance: 'record'});
         if (!ok) return;
         try {
             setGlucoseRecords(deleteGlucose(glucoseRef.current, entry.id));

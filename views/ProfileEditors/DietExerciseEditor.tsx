@@ -14,11 +14,28 @@ import { CardMultiSelect, ChoiceRows, Field, TextArea } from './controls';
 import type { EditorProps } from './types';
 import { DIET_HABIT_LABELS, EXERCISE_DAYS, EXERCISE_INTENSITY, EXERCISE_MINUTES, EXERCISE_TYPE_LABELS } from './labels';
 
-const COMMON = ['WALK', 'TAICHI', 'STRETCH'];
+const LEGACY_ACTIVITY_NAMES: Record<string, string> = {
+    WALK: '散步／快步行',
+    RESISTANCE: '肌力／抗阻訓練',
+    TAICHI: '太極／拉筋／椅子操',
+    SWIM: '游泳／水中健體',
+    CYCLE: '健身單車／慢跑',
+    STRETCH: '拉筋／椅子操',
+    HIKE: '行山／慢跑',
+};
 const name = (list: { id: string; label: string }[], id?: string) => list.find((o) => o.id === id)?.label ?? '';
 
+function initialActivityText(p: UserProfile) {
+    const parts = (p.exerciseTypes || [])
+        .filter((id) => id !== 'OTHER')
+        .map((id) => LEGACY_ACTIVITY_NAMES[id] || name(EXERCISE_TYPE_LABELS, id) || id);
+    const custom = (p.exerciseTypesOther || '').trim();
+    if (custom) parts.push(custom);
+    return parts.join('、');
+}
+
 export function dietSummary(p: UserProfile) {
-    const ids = p.dietHabits || [];
+    const ids = (p.dietHabits || []).filter((id) => id !== 'HOME_COOK');
     return ids.length ? ids.map((id) => name(DIET_HABIT_LABELS, id) || id).join('、') : '未有填寫飲食習慣';
 }
 export function activitySummary(p: UserProfile) {
@@ -26,7 +43,7 @@ export function activitySummary(p: UserProfile) {
     if (days === '0') return '暫時沒有固定運動';
     if (!days) return '未有填寫活動習慣';
     const d = days === '5+' ? '5 天或以上' : `${days.replace('-', '–')} 天`;
-    const acts = (p.exerciseTypes || []).map((id) => (id === 'OTHER' ? p.exerciseTypesOther?.trim() || '其他活動' : name(EXERCISE_TYPE_LABELS, id) || id)).join('、');
+    const acts = initialActivityText(p);
     const dur = name(EXERCISE_MINUTES, p.exerciseMinutesPerSession);
     return `每週${acts || '活動'} ${d}${dur ? `，每次${dur}` : ''}`;
 }
@@ -37,12 +54,28 @@ export function lifestyleComplete(p: UserProfile) {
 }
 
 export function DietExerciseEditor({ profile, onBack, onSave }: EditorProps) {
-    const [draft, setDraft] = useState<UserProfile>(profile);
+    const [draft, setDraft] = useState<UserProfile>(() => ({
+        ...profile,
+        dietHabits: (profile.dietHabits || []).filter((id) => id !== 'HOME_COOK'),
+        exerciseTypesOther: initialActivityText(profile),
+    }));
     const [dietOpen, setDietOpen] = useState(true);
     const [activityOpen, setActivityOpen] = useState(true);
     const patch = (next: Partial<UserProfile>) => setDraft((p) => ({ ...p, ...next }));
-    const toggle = (key: 'dietHabits' | 'exerciseTypes', id: string) =>
-        setDraft((p) => { const cur = p[key] || []; return { ...p, [key]: cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id] }; });
+    const toggleDiet = (id: string) =>
+        setDraft((p) => {
+            const cur = (p.dietHabits || []).filter((x) => x !== 'HOME_COOK');
+            if (id === 'NONE') {
+                return { ...p, dietHabits: cur.includes('NONE') ? [] : ['NONE'] };
+            }
+            const withoutNone = cur.filter((x) => x !== 'NONE');
+            return {
+                ...p,
+                dietHabits: withoutNone.includes(id)
+                    ? withoutNone.filter((x) => x !== id)
+                    : [...withoutNone, id],
+            };
+        });
     const noActivity = !draft.exerciseDaysPerWeek || draft.exerciseDaysPerWeek === '0';
 
     const save = (intent: EditorIntent = 'save') => {
@@ -50,12 +83,13 @@ export function DietExerciseEditor({ profile, onBack, onSave }: EditorProps) {
         const mins = days === '0' ? '0' : draft.exerciseMinutesPerSession || '';
         const intensity = days === '0' ? undefined : draft.exerciseIntensity;
         const changedActivity = days !== (profile.exerciseDaysPerWeek || '') || mins !== (profile.exerciseMinutesPerSession || '') || intensity !== profile.exerciseIntensity;
+        const activityText = days === '0' ? '' : (draft.exerciseTypesOther || '').trim();
         const next: UserProfile = {
             ...profile,
-            dietHabits: draft.dietHabits || [],
+            dietHabits: (draft.dietHabits || []).filter((id) => id !== 'HOME_COOK'),
             favoriteFoods: (draft.favoriteFoods || '').trim(),
-            exerciseTypes: draft.exerciseTypes || [],
-            exerciseTypesOther: (draft.exerciseTypesOther || '').trim(),
+            exerciseTypes: activityText ? ['OTHER'] : [],
+            exerciseTypesOther: activityText,
         };
         if (changedActivity) {
             next.exerciseDaysPerWeek = days;
@@ -81,7 +115,7 @@ export function DietExerciseEditor({ profile, onBack, onSave }: EditorProps) {
                     {!dietOpen && <p className="lifestyle-summary">{(draft.dietHabits || []).length ? dietSummary(draft) : '未填寫'}</p>}
                     <div id="lifestyle-diet-panel" hidden={!dietOpen} className="lifestyle-panel">
                         <Field label="哪些較像您的習慣？可多選">
-                            <CardMultiSelect ariaLabel="飲食習慣" options={DIET_HABIT_LABELS} selected={draft.dietHabits || []} onToggle={(id) => toggle('dietHabits', id)} />
+                            <CardMultiSelect ariaLabel="飲食習慣" options={DIET_HABIT_LABELS} selected={draft.dietHabits || []} onToggle={toggleDiet} />
                         </Field>
                         <details className="lifestyle-details">
                             <summary>
@@ -114,23 +148,16 @@ export function DietExerciseEditor({ profile, onBack, onSave }: EditorProps) {
                                     <ChoiceRows ariaLabel="每次活動時間" layout="segments" options={EXERCISE_MINUTES} value={draft.exerciseMinutesPerSession} onChange={(v) => patch({ exerciseMinutesPerSession: v })} />
                                 </Field>
                                 <Field label="活動強度">
-                                    <ChoiceRows ariaLabel="活動強度" layout="segments" options={EXERCISE_INTENSITY} value={draft.exerciseIntensity} onChange={(v) => patch({ exerciseIntensity: v as UserProfile['exerciseIntensity'] })} />
-                                </Field>
-                                <Field label="通常做甚麼？（可多選）">
-                                    <CardMultiSelect ariaLabel="常見活動" options={EXERCISE_TYPE_LABELS.filter((o) => COMMON.includes(o.id))} selected={draft.exerciseTypes || []} onToggle={(id) => toggle('exerciseTypes', id)} />
+                                    <ChoiceRows ariaLabel="活動強度" layout="rows" options={EXERCISE_INTENSITY} value={draft.exerciseIntensity} onChange={(v) => patch({ exerciseIntensity: v as UserProfile['exerciseIntensity'] })} />
                                 </Field>
                                 <details className="lifestyle-details">
                                     <summary>
-                                        更多活動
-                                        {(draft.exerciseTypes || []).some((id) => !COMMON.includes(id)) && <span className="profile-help">有已選項目</span>}
+                                        補充常做的活動（選填）{(draft.exerciseTypesOther || '').trim() && <span className="profile-help">已填寫</span>}
                                         <ChevronDown width={20} height={20} aria-hidden="true" />
                                     </summary>
-                                    <CardMultiSelect ariaLabel="更多活動" options={EXERCISE_TYPE_LABELS.filter((o) => !COMMON.includes(o.id))} selected={draft.exerciseTypes || []} onToggle={(id) => toggle('exerciseTypes', id)} />
-                                    {(draft.exerciseTypes || []).includes('OTHER') && (
-                                        <Field label="其他活動">
-                                            <TextArea value={draft.exerciseTypesOther || ''} onChange={(e) => patch({ exerciseTypesOther: e.target.value })} placeholder="例如：乒乓球、跳舞" />
-                                        </Field>
-                                    )}
+                                    <Field label="平時常做甚麼活動？">
+                                        <TextArea value={draft.exerciseTypesOther || ''} onChange={(e) => patch({ exerciseTypesOther: e.target.value })} placeholder="例如：快步走、太極、舉水樽、行山" />
+                                    </Field>
                                 </details>
                             </>
                         )}

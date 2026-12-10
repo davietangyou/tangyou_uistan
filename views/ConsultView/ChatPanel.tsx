@@ -113,7 +113,7 @@ export function ChatPanel({vm}: {vm: ConsultViewModel}) {
                     screen can hold the matrix and the capsule. */}
                 <p className="ds-consult-disclaimer t-caption">
                     <Icon name="privacy" size={18} />
-                    <span>專業聲明：資訊來源基於香港醫學臨床指引與 ADA 標準。所有對話僅供共同決策 (SDM) 及覆診前備忘，不作直接個體化臨床診斷。</span>
+                    <span>專業聲明：建議主要圍繞糖尿病及相關日常管理，參考香港官方醫療相關機構公開指引，僅供覆診前備忘及與醫生商討參考，不作個別醫療診斷或治療依據。</span>
                 </p>
 
                 {/* S4b: composer last, sticky above the bottom bar (chat-app layout). */}

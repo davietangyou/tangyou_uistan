@@ -2,140 +2,202 @@
  * Layout fit inside our shell, vertical clinic checklist, AI summary checkable suggestions,
  * voice-enabled editor sheet, collapsible other saved questions, and elder touch floors. */
 .ds-shell-main .rx.question-page {
-  padding: 2px 0 16px;
+  padding: 2px 0 12px;
   margin: -4px -2px 0;
 }
 .rx .question-page-content {
-  gap: 12px;
+  gap: 10px;
 }
 
-/* 1. 頂部精簡「下次覆診」卡：柔和淺紫底 ＋ 清晰深灰「給醫生查看」按鈕 */
+/* 1. 頂部「下次覆診」輕盈資訊列：無沉重外框，左側小月曆＋日期（輕觸可修改），右側低調「給醫生看」 */
 .rx .appointment-card.appointment-compact {
-  padding: 10px 14px;
-  gap: 8px;
-  border-radius: 18px;
-  background: var(--med-lilac, #eae2f2);
-  border: 1px solid #dfd3ec;
-  box-shadow: 0 1px 3px rgba(75, 61, 89, 0.05);
+  display: block;
+  padding: 4px 2px 12px;
+  gap: 0;
+  border: 0;
+  border-bottom: 1px solid rgba(85, 70, 105, 0.11);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
-.rx .appointment-compact-top {
-  grid-column: 1 / -1;
+.rx .appointment-compact-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
+  width: 100%;
 }
-.rx .appointment-compact-info {
+.rx .appointment-compact-info-btn {
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  column-gap: 8px;
-  row-gap: 2px;
+  gap: 11px;
+  min-height: 48px;
+  padding: 2px 4px 2px 0;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    opacity 0.14s ease,
+    transform 0.12s ease;
+}
+.rx .appointment-compact-info-btn:active {
+  opacity: 0.72;
+  transform: scale(0.99);
+}
+.rx .appointment-compact-info-btn:focus-visible {
+  outline: 2px solid #6b5882;
+  outline-offset: 2px;
+}
+.rx .appointment-cal-badge {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  width: 46px;
+  min-height: 48px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #e4dced;
+  box-shadow: 0 1px 3px rgba(60, 48, 78, 0.05);
+}
+.rx .appointment-cal-badge.is-empty {
+  justify-content: center;
+  color: #77658d;
+  background: #fbf9fd;
+}
+.rx .appointment-cal-month {
+  width: 100%;
+  padding: 2px 0;
+  background: #ede6f5;
+  color: #534266;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  letter-spacing: 0.03em;
+}
+.rx .appointment-cal-badge.is-completed .appointment-cal-month {
+  background: #e4f2e9;
+  color: #26613e;
+}
+.rx .appointment-cal-day {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  font-size: 18.5px;
+  font-weight: 700;
+  line-height: 1;
+  color: #2c2730;
+  font-variant-numeric: tabular-nums;
+}
+.rx .appointment-compact-main {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
   min-width: 0;
   flex: 1;
 }
 .rx .appointment-compact-label {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  font-size: 13.5px;
+  gap: 4px;
+  font-size: 12.5px;
   line-height: 1.3;
   font-weight: 600;
-  color: #5a4b69;
+  color: #6b6177;
   white-space: nowrap;
 }
-.rx .appointment-compact-label svg {
-  color: #655672;
-  flex-shrink: 0;
+.rx .appointment-compact-edit-hint {
+  font-weight: 500;
+  color: #7b6992;
 }
 .rx .appointment-compact .appointment-compact-date {
   justify-content: flex-start;
   text-align: left;
-  font-size: 15.5px;
+  font-size: 16px;
   font-weight: 700;
-  line-height: 1.3;
+  line-height: 1.25;
   color: #2c2730;
   font-variant-numeric: tabular-nums;
   margin: 0;
 }
-.rx .appointment-compact-edit {
+.rx .appointment-compact-meta {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: #6d6377;
+  overflow-wrap: anywhere;
+}
+.rx .appointment-compact-main .care-warning,
+.rx .appointment-compact-main .appointment-status {
+  margin: 1px 0 0;
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+.rx .appointment-doctor-cta {
   flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 32px;
-  padding: 4px 11px;
-  border: 1px solid #d5c6e4;
-  border-radius: 10px;
-  background: #ffffff;
-  color: #4b3d59;
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.25;
-  cursor: pointer;
-  transition:
-    background-color 0.15s ease,
-    transform 0.12s ease;
-}
-.rx .appointment-compact-edit:active {
-  background: #f5effa;
-  transform: scale(0.98);
-}
-.rx .appointment-compact-meta {
-  grid-column: 1 / -1;
-  margin: -3px 0 0;
-  font-size: 13px;
-  line-height: 1.35;
-  color: #5d5169;
-}
-.rx .appointment-doctor-cta {
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  width: 100%;
-  min-height: 40px;
-  padding: 8px 14px;
-  border: 1px solid #3c2f4b;
-  border-radius: 12px;
-  background: #463857;
-  color: #ffffff;
-  font-size: 14.5px;
+  gap: 5px;
+  min-height: 44px;
+  padding: 0 13px;
+  border: 1px solid rgba(107, 88, 130, 0.2);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  color: #544368;
+  font-size: 13.5px;
   font-weight: 600;
   letter-spacing: 0.01em;
-  line-height: 1.3;
+  line-height: 1.2;
+  white-space: nowrap;
   cursor: pointer;
   transition:
     background-color 0.15s ease,
+    border-color 0.15s ease,
     transform 0.12s ease;
 }
 .rx .appointment-doctor-cta:active {
-  background: #382c47;
-  transform: scale(0.99);
+  background: #f2ecf8;
+  border-color: rgba(107, 88, 130, 0.34);
+  transform: scale(0.98);
 }
 .rx.rx-lf .appointment-card.appointment-compact {
-  padding: 12px 14px;
-  gap: 9px;
+  padding: 4px 2px 13px;
+}
+.rx.rx-lf .appointment-cal-badge {
+  width: 54px;
+  min-height: 56px;
+  border-radius: 13px;
+}
+.rx.rx-lf .appointment-cal-month {
+  font-size: 13px;
+}
+.rx.rx-lf .appointment-cal-day {
+  font-size: 22px;
 }
 .rx.rx-lf .appointment-compact-label {
-  font-size: 16.5px;
+  font-size: 15px;
 }
 .rx.rx-lf .appointment-compact .appointment-compact-date {
   font-size: 19px;
 }
-.rx.rx-lf .appointment-compact-edit {
-  min-height: 40px;
-  padding: 5px 13px;
-  font-size: 16px;
-}
-.rx.rx-lf .appointment-compact-meta {
-  font-size: 16px;
+.rx.rx-lf .appointment-compact-meta,
+.rx.rx-lf .appointment-compact-main .care-warning,
+.rx.rx-lf .appointment-compact-main .appointment-status {
+  font-size: 15px;
 }
 .rx.rx-lf .appointment-doctor-cta {
   min-height: 48px;
-  padding: 10px 14px;
-  font-size: 18px;
+  padding: 0 15px;
+  font-size: 16.5px;
 }
 
 .rx .question-section {
@@ -145,8 +207,46 @@
   margin-top: 2px;
 }
 .rx .question-section-header {
-  min-height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 32px;
   margin-bottom: 0;
+}
+.rx .question-clinic-fold-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 34px;
+  padding: 4px 11px;
+  border: 1px solid #d7c7e6;
+  border-radius: 11px;
+  background: #ffffff;
+  color: #4b3d59;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    transform 0.12s ease;
+}
+.rx .question-clinic-fold-btn:active {
+  background: #f5effa;
+  transform: scale(0.98);
+}
+.rx .question-clinic-fold-btn svg {
+  transition: transform 0.2s ease;
+}
+.rx .question-clinic-fold-btn svg.is-rotated {
+  transform: rotate(180deg);
+}
+.rx.rx-lf .question-clinic-fold-btn {
+  min-height: 42px;
+  padding: 6px 13px;
+  font-size: 16.5px;
 }
 .rx .question-section-heading {
   min-height: 24px;
@@ -169,11 +269,27 @@
 }
 .rx .question-empty {
   min-height: 88px;
-  padding: 16px;
-  gap: 6px;
-  border-radius: 18px;
-  border: 1.5px dashed #d7c8e6;
-  background: #f6f2fa;
+  padding: 18px 16px;
+  gap: 7px;
+  border-radius: 16px;
+  border: 0;
+  background: #f6f4fa;
+}
+.rx .question-empty-emblem {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 2px;
+  border-radius: 14px;
+  background: #eae2f4;
+  border: 0;
+  color: #544663;
+}
+.rx.rx-lf .question-empty-emblem {
+  width: 50px;
+  height: 50px;
+  border-radius: 16px;
 }
 .rx .question-empty > svg {
   color: #6d5b80;
@@ -195,11 +311,11 @@
   font-size: 18px;
 }
 .rx .question-summary {
-  padding: 16px;
-  gap: 12px;
-  border-radius: 20px;
-  background: var(--q-purple-soft, #f0eaf5);
-  border: 1px solid #dfd3ec;
+  padding: 14px;
+  gap: 10px;
+  border-radius: 22px;
+  background: #f2ecf9;
+  border: 0;
 }
 .question-sheet .rx .question-editor-form {
   padding: 0;
@@ -219,11 +335,56 @@
   column-gap: 6px;
 }
 
-/* 2. 上下排列操作區：突出溫潤紫調「AI 整理覆診問題」主按鈕 ＋ 俐落白底「＋ 添加其他覆診問題」 */
+/* 3. 「AI 整理覆診重點」：全頁唯一深色主按鈕，無多餘框線與漸層 */
 .rx .question-action-stack {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
+}
+.rx .question-ai-card {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  padding: 16px;
+  border-radius: 22px;
+  background: #ede4f7;
+  border: 0;
+  box-shadow: none;
+}
+.rx .question-ai-card-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+}
+.rx .question-ai-card-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  margin-top: 1px;
+  border-radius: 0;
+  background: transparent;
+  border: 0;
+  color: #533878;
+  box-shadow: none;
+}
+.rx .question-ai-card-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.rx .question-ai-card-copy strong {
+  font-size: 18px;
+  font-weight: 700;
+  color: #271e33;
+  line-height: 1.28;
+}
+.rx .question-ai-card-copy span {
+  font-size: 14px;
+  line-height: 1.42;
+  color: #564966;
 }
 .rx .question-ai-btn {
   display: flex;
@@ -231,96 +392,101 @@
   justify-content: center;
   gap: 8px;
   width: 100%;
-  min-height: 52px;
-  padding: 12px 16px;
-  border-radius: 16px;
-  border: 1px solid #4c376b;
-  background: linear-gradient(135deg, #64498c 0%, #4e3672 100%);
+  min-height: 48px;
+  padding: 11px 16px;
+  border-radius: 14px;
+  border: 0;
+  background: #46355e;
   color: #ffffff;
-  font-size: 17px;
+  font-size: 16.5px;
   font-weight: 700;
   letter-spacing: 0.015em;
   line-height: 1.3;
   text-align: center;
-  box-shadow: 0 4px 12px rgba(78, 54, 114, 0.24);
+  box-shadow: none;
   cursor: pointer;
   transition:
     background-color 0.15s ease,
-    transform 0.12s ease,
-    box-shadow 0.15s ease;
+    transform 0.12s ease;
 }
 .rx .question-ai-btn:active:not(:disabled) {
-  transform: translateY(1px);
-  box-shadow: 0 2px 6px rgba(78, 54, 114, 0.2);
+  background: #37284b;
+  transform: scale(0.99);
 }
 .rx .question-ai-btn:disabled {
-  background: #e8e6ec;
-  border-color: transparent;
-  color: #716b78;
+  background: #dfd8e8;
+  border: 0;
+  color: #777080;
   box-shadow: none;
   cursor: not-allowed;
 }
-.rx .question-add-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  width: 100%;
-  min-height: 44px;
-  padding: 8px 14px;
-  border-radius: 14px;
-  background: #ffffff;
-  border: 1.5px solid #d9cde6;
-  color: #37313d;
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.3;
-  text-align: center;
-  cursor: pointer;
-  transition:
-    background-color 0.15s ease,
-    border-color 0.15s ease,
-    transform 0.12s ease;
+.rx.rx-lf .question-ai-card {
+  padding: 18px 16px;
+  gap: 14px;
 }
-.rx .question-add-btn svg {
-  color: #5b457b;
+.rx.rx-lf .question-ai-card-icon {
+  width: 32px;
+  height: 32px;
 }
-.rx .question-add-btn:active {
-  background: #f7f3fb;
-  border-color: #c2b0d6;
-  transform: scale(0.99);
+.rx.rx-lf .question-ai-card-copy strong {
+  font-size: 21.5px;
+}
+.rx.rx-lf .question-ai-card-copy span {
+  font-size: 17px;
 }
 .rx.rx-lf .question-ai-btn {
-  min-height: 60px;
-  padding: 14px 18px;
-  font-size: 21px;
-}
-.rx.rx-lf .question-add-btn {
-  min-height: 50px;
-  padding: 10px 14px;
-  font-size: 18px;
+  min-height: 56px;
+  padding: 13px 18px;
+  font-size: 19.5px;
 }
 
-/* AI 整理結果卡片（3–5 個主題總結 ＋ 3–5 題可勾選精選建議） */
+/* AI 整理結果卡片（緊湊單屏排版：1 句摘要 ＋ 2 欄主題卡 ＋ 精簡勾選題目） */
 .rx .question-summary-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
 }
-.rx .question-summary-fold-btn {
+.rx .question-summary-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #2f2836;
+  line-height: 1.3;
+}
+.rx.rx-lf .question-summary-title {
+  font-size: 19.5px;
+}
+.rx .question-summary-lead {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #463c52;
+}
+.rx.rx-lf .question-summary-lead {
+  font-size: 17.5px;
+  line-height: 1.45;
+}
+.rx .question-summary-fold-btn,
+.rx .question-summary-retry-inline {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  min-height: 40px;
-  padding: 6px 12px;
+  min-height: 32px;
+  padding: 4px 10px;
   border: 1px solid #d7c7e6;
-  border-radius: 12px;
+  border-radius: 10px;
   background: #ffffff;
   color: #4b3d59;
-  font-size: 14.5px;
+  font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
+}
+.rx.rx-lf .question-summary-fold-btn,
+.rx.rx-lf .question-summary-retry-inline {
+  min-height: 40px;
+  padding: 6px 12px;
+  font-size: 16.5px;
 }
 .rx .question-summary-fold-btn svg {
   transition: transform 0.2s ease;
@@ -331,7 +497,7 @@
 .rx .question-summary-body {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
 }
 .rx .question-summary-body[hidden] {
   display: none;
@@ -339,25 +505,61 @@
 .rx .question-summary-block {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 .rx .question-summary-subhead {
   margin: 0;
-  font-size: 14.5px;
+  font-size: 13.5px;
   font-weight: 700;
   color: #4b3d59;
 }
 .rx.rx-lf .question-summary-subhead {
-  font-size: 18px;
+  font-size: 17px;
+}
+.rx .question-summary-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: 13px;
+  background: #e6dcf0;
+}
+.rx .question-summary-tab {
+  min-height: 38px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #554469;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.rx .question-summary-tab.is-active {
+  background: #ffffff;
+  color: #36254d;
+  font-weight: 700;
+  box-shadow: 0 1px 3px rgba(75, 61, 89, 0.12);
+}
+.rx.rx-lf .question-summary-tab {
+  min-height: 46px;
+  padding: 8px;
+  font-size: 16.5px;
 }
 .rx .question-theme-list {
   display: flex;
   flex-direction: column;
   gap: 0;
   margin: 0;
-  padding: 4px 14px;
+  padding: 4px 12px;
   list-style: none;
-  border-radius: 14px;
+  border-radius: 13px;
   background: #ffffff;
   border: 1px solid #e3d8ee;
 }
@@ -365,7 +567,7 @@
   display: flex;
   flex-direction: column;
   gap: 3px;
-  padding: 10px 0;
+  padding: 9px 0;
   border-bottom: 1px solid #f1ebf7;
 }
 .rx .question-theme-item:last-child {
@@ -374,39 +576,44 @@
 .rx .question-theme-title-row {
   display: flex;
   align-items: baseline;
+  justify-content: space-between;
   flex-wrap: wrap;
   gap: 6px;
 }
 .rx .question-theme-title-row strong {
-  font-size: 15.5px;
+  font-size: 15px;
   font-weight: 700;
+  line-height: 1.35;
   color: #2f2b33;
 }
 .rx .question-theme-freq {
   color: #6a5a7a;
-  font-size: 13.5px;
-  font-weight: 500;
+  font-size: 13px;
+  font-weight: 600;
 }
 .rx .question-theme-item p {
   margin: 0;
-  font-size: 14.5px;
-  line-height: 1.5;
-  color: #5c5464;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #544b5e;
+}
+.rx.rx-lf .question-theme-item {
+  padding: 11px 0;
 }
 .rx.rx-lf .question-theme-title-row strong {
-  font-size: 19px;
+  font-size: 18.5px;
 }
 .rx.rx-lf .question-theme-freq {
-  font-size: 17px;
+  font-size: 16px;
 }
 .rx.rx-lf .question-theme-item p {
-  font-size: 18px;
+  font-size: 17.5px;
 }
 
 .rx .question-ai-pick-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -414,12 +621,12 @@
 .rx .question-ai-pick-item {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
+  gap: 8px;
   width: 100%;
-  min-height: 52px;
-  padding: 12px 13px;
+  min-height: 44px;
+  padding: 8px 10px;
   border: 1.5px solid #ddd0ea;
-  border-radius: 14px;
+  border-radius: 12px;
   background: #ffffff;
   color: #373531;
   text-align: left;
@@ -436,10 +643,10 @@
   display: grid;
   place-items: center;
   flex: none;
-  width: 24px;
-  height: 24px;
-  margin-top: 2px;
-  border-radius: 7px;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  border-radius: 6px;
   border: 2px solid #9685a8;
   background: #ffffff;
   color: #ffffff;
@@ -451,35 +658,42 @@
 .rx .question-ai-pick-body {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 1px;
   min-width: 0;
   flex: 1;
 }
 .rx .question-ai-pick-tag {
   color: #65527a;
-  font-size: 13px;
+  font-size: 11.5px;
   font-weight: 600;
-  line-height: 1.3;
+  line-height: 1.25;
 }
 .rx .question-ai-pick-text {
-  font-size: var(--q-body);
-  line-height: 1.48;
+  font-size: 15px;
+  line-height: 1.4;
   font-weight: 500;
   color: #2f2b33;
 }
-.rx .question-ai-pick-state {
-  font-size: 13.5px;
-  font-weight: 600;
-  color: #6b6175;
-}
-.rx .question-ai-pick-item.is-checked .question-ai-pick-state {
-  color: #4f3a6d;
+.rx .question-ai-pick-badge {
+  flex: none;
+  align-self: center;
+  padding: 2px 7px;
+  border-radius: 8px;
+  background: #5b457b;
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.3;
 }
 .rx.rx-lf .question-ai-pick-tag {
-  font-size: 16px;
+  font-size: 15px;
 }
-.rx.rx-lf .question-ai-pick-state {
-  font-size: 17px;
+.rx.rx-lf .question-ai-pick-text {
+  font-size: 18.5px;
+}
+.rx.rx-lf .question-ai-pick-badge {
+  font-size: 14.5px;
+  padding: 3px 8px;
 }
 .rx .question-summary-loading {
   display: flex;
@@ -490,85 +704,331 @@
 .rx .question-summary .question-secondary {
   margin-top: 4px;
 }
+.rx .question-summary-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #dfd3ec;
+}
+.rx .question-summary-saved-status {
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid #e3d8ee;
+  color: #5d5169;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+}
+.rx .question-summary-saved-status.is-active {
+  border-color: #b7dec3;
+  background: #eef8f1;
+  color: #1f5c35;
+}
+.rx .question-summary-collapse-bottom {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 42px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1px solid #d5c6e4;
+  background: #ffffff;
+  color: #4b3d59;
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.rx .question-summary-collapse-bottom:active {
+  background: #f5effa;
+}
+.rx.rx-lf .question-summary-saved-status {
+  font-size: 16px;
+}
+.rx.rx-lf .question-summary-collapse-bottom {
+  min-height: 48px;
+  font-size: 17px;
+}
 
-/* 3. 「覆診問題清單」與「其他已保存問題」直式清晰清單 */
+/* 3. 「覆診問題清單」與「平時儲低的問題」直式清晰清單（右上輕量編輯 ＋ 底部單一動作鈕） */
 .rx .question-vertical-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.rx .question-unified-card.question-clinic-item,
-.rx .question-unified-card.question-other-item {
-  padding: 14px 15px 11px;
-  gap: 10px;
-  border-radius: 18px;
-  background: #ffffff;
-  border: 1px solid #e4dce9;
-  box-shadow: 0 1px 2px rgba(75, 61, 89, 0.04);
+.rx .question-unified-card.question-clinic-item {
+  padding: 11px 12px 9px;
+  gap: 8px;
+  border-radius: 16px;
+  background: #f6f4fa;
+  border: 0;
+  box-shadow: none;
 }
-.rx .question-clinic-item-row {
+.rx .question-unified-card.question-other-item {
+  padding: 11px 12px 9px;
+  gap: 8px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 0;
+  box-shadow: none;
+}
+.rx .question-clinic-item-row,
+.rx .question-other-item-row {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
+  gap: 9px;
 }
 .rx .question-item-num {
   display: grid;
   place-items: center;
   flex: none;
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
   margin-top: 2px;
   border-radius: 50%;
   background: var(--q-purple, #e8def1);
   color: #4b3d59;
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 .rx .question-clinic-item-row > p.hm-body,
-.rx .question-other-item > p.hm-body {
+.rx .question-other-item-row > p.hm-body {
   margin: 0;
   flex: 1;
   min-width: 0;
-  font-size: 17px;
-  line-height: 1.5;
+  font-size: 16px;
+  line-height: 1.46;
   color: #2f2b33;
 }
 .rx.rx-lf .question-clinic-item-row > p.hm-body,
-.rx.rx-lf .question-other-item > p.hm-body {
-  font-size: 21px;
-  line-height: 1.48;
+.rx.rx-lf .question-other-item-row > p.hm-body {
+  font-size: 20px;
+  line-height: 1.45;
 }
-.rx .question-clinic-actions {
+.rx .question-card-edit-chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 4px solid transparent;
+  margin: -4px -2px;
+  min-height: 40px;
+  padding: 4px 9px;
+  border-radius: 10px;
+  background: #f5f2f8;
+  background-clip: padding-box;
+  color: #544663;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.rx .question-card-edit-chip:active {
+  background: #e9e2f2;
+}
+.rx.rx-lf .question-card-edit-chip {
+  min-height: 48px;
+  padding: 6px 11px;
+  font-size: 16px;
+}
+.rx .question-clinic-actions,
+.rx .question-other-actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #f2ecf6;
+}
+.rx.rx-lf .question-clinic-actions,
+.rx.rx-lf .question-other-actions {
+  padding-top: 10px;
+}
+
+/* 2. 雙欄柔和粉彩卡（仿「問 AI」主題卡節奏：無邊框、柔色底、右下光暈） */
+.rx .question-bento-section {
+  gap: 8px;
+  margin-top: 0;
+}
+.rx .question-bento-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
-  padding-top: 10px;
-  border-top: 1px solid #f2ecf6;
 }
-.rx .question-other-actions {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 88px;
-  gap: 10px;
-  padding-top: 10px;
-  border-top: 1px solid #f2ecf6;
+.rx .question-bento-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 3px;
+  min-height: 92px;
+  padding: 12px 13px;
+  border: 0;
+  border-radius: 22px;
+  box-shadow: none;
+  text-align: left;
+  color: #2f2b33;
+  cursor: pointer;
+  transition: transform 0.14s ease, filter 0.14s ease;
 }
-.rx.rx-lf .question-clinic-actions {
-  gap: 12px;
-  padding-top: 12px;
+.rx .question-bento-card::before {
+  content: "";
+  position: absolute;
+  inset: auto -20% -30% auto;
+  width: 72%;
+  height: 72%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.6), transparent 70%);
+  pointer-events: none;
+  z-index: 0;
 }
-.rx.rx-lf .question-other-actions {
-  grid-template-columns: 1fr;
-  gap: 12px;
-  padding-top: 12px;
+.rx .question-bento-card:active {
+  transform: scale(0.985);
+  filter: brightness(0.98);
+}
+.rx .question-bento-card.is-sage {
+  background: #eaf3e2;
+  --bento-tone: #36643c;
+}
+.rx .question-bento-card.is-sky {
+  background: #d8ecf2;
+  --bento-tone: #21596b;
+}
+.rx .question-bento-mark,
+.rx .question-bento-go,
+.rx .question-bento-title,
+.rx .question-bento-desc {
+  position: relative;
+  z-index: 1;
+}
+.rx .question-bento-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin-bottom: 5px;
+  color: var(--bento-tone);
+}
+.rx .question-bento-go {
+  position: absolute;
+  top: 13px;
+  right: 12px;
+  color: #5c6358;
+}
+.rx .question-bento-title {
+  font-size: clamp(15px, 4.1vw, 16.5px);
+  font-weight: 700;
+  line-height: 1.25;
+  color: #262523;
+}
+.rx .question-bento-desc {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: #535952;
+  font-variant-numeric: tabular-nums;
+}
+.rx.rx-lf .question-bento-card {
+  min-height: 112px;
+  padding: 13px 14px;
+}
+.rx.rx-lf .question-bento-title {
+  font-size: clamp(17.5px, 4.7vw, 19.5px);
+}
+.rx.rx-lf .question-bento-desc {
+  font-size: 15.5px;
+}
+.rx .question-saved-drawer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 20px;
+  background: #f3f7ef;
+}
+.rx .question-clinic-eyebrow {
+  margin: 4px 4px -4px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #6b6175;
+}
+.rx.rx-lf .question-clinic-eyebrow {
+  font-size: 16px;
+}
+.rx .question-saved-box-list {
+  margin-top: 0;
+  padding: 0;
+}
+.rx .question-saved-empty {
+  margin: 0;
+  padding: 8px 6px;
+  border-radius: 0;
+  background: transparent;
+  border: 0;
+  color: #4f5e4d;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.rx.rx-lf .question-saved-empty {
+  font-size: 17px;
 }
 
-/* 4. 「其他已保存問題 · N 題 ▾」預設收合下拉區 */
+.rx .question-ai-custom-add-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 12px;
+  margin-top: 2px;
+  border-radius: 12px;
+  border: 1px solid #d5c6e5;
+  background: #ffffff;
+  color: #4b3867;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.12s ease;
+}
+.rx .question-ai-custom-add-btn:active {
+  background: #f5effb;
+  border-color: #b79fd2;
+  transform: scale(0.99);
+}
+.rx.rx-lf .question-ai-custom-add-btn {
+  min-height: 50px;
+  font-size: 17.5px;
+}
+
+/* 4. 「覆診問題清單」純白柔和底卡（拿掉邊框與強調線，靠底色與字級對比來分層） */
+.rx .question-clinic-section {
+  margin-top: 0;
+  padding: 4px;
+  border-radius: 22px;
+  background: #ffffff;
+  border: 0;
+  box-shadow: none;
+}
 .rx .question-other-section {
-  margin-top: 4px;
+  margin-top: 0;
 }
 .rx .question-other-toggle {
   display: flex;
@@ -578,13 +1038,60 @@
   width: 100%;
   min-height: 50px;
   padding: 12px 15px;
-  border: 1px solid #e4dce9;
-  border-radius: 16px;
+  border: 0;
+  border-radius: 18px;
   background: #ffffff;
   color: #2f2b33;
   text-align: left;
   cursor: pointer;
   transition: background-color 0.15s ease;
+}
+.rx .question-other-toggle.question-clinic-toggle {
+  justify-content: space-between;
+  padding: 11px 12px;
+  text-align: left;
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+}
+.rx .question-toggle-heading-group {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  flex: 1;
+}
+.rx .question-clinic-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: #543c75;
+}
+.rx .question-other-toggle.question-clinic-toggle .question-other-toggle-title {
+  justify-content: flex-start;
+  font-weight: 700;
+  color: #2b2236;
+}
+.rx .question-other-toggle.question-clinic-toggle:active {
+  background: #f7f4fa;
+}
+.rx .question-clinic-heading-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.rx .question-clinic-preview {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: #665875;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rx.rx-lf .question-clinic-preview {
+  font-size: 15.5px;
 }
 .rx .question-other-toggle:active {
   background: #f6f2fa;
@@ -618,7 +1125,8 @@
   transform: rotate(180deg);
 }
 .rx .question-other-list {
-  margin-top: 8px;
+  margin-top: 2px;
+  padding: 0 4px 4px;
 }
 
 /* 新增／編輯問題 Sheet：輸入框旁固定語音按鈕 ＋ 直接加入「覆診問題清單」勾選 */
@@ -829,167 +1337,248 @@
   min-height: 56px;
 }
 
-/* 給醫生查看：診室一頁式交接視圖（與淡紫覆診色系和諧統一） */
+/* 覆診摘要：診室單屏一頁式排版（無須下拉即可總覽數據與覆診清單） */
 .rx.question-doctor,
 .rx .question-doctor {
   background: #f6f3fa;
+  overflow: hidden;
 }
-.rx .question-doctor-header {
-  padding-top: calc(
-    24px + var(--device-safe-top, env(safe-area-inset-top, 0px))
-  );
+.rx.question-doctor-onepage .question-doctor-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: calc(10px + var(--device-safe-top, env(safe-area-inset-top, 0px))) 14px 10px;
+  flex-shrink: 0;
 }
-.rx .question-doctor-header h1 {
+.rx.question-doctor-onepage .question-doctor-header h1 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.25;
+  font-weight: 700;
   color: #2f2836;
 }
-.rx .question-doctor-header button {
+.rx.question-doctor-onepage .question-doctor-header button {
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
   border-color: #dfd3ec;
   background: #ffffff;
   color: #4b3d59;
 }
-.rx .question-doctor-scroll {
+.rx.question-doctor-onepage .question-doctor-scroll {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0 14px 8px;
+  overflow-y: auto;
   overscroll-behavior-y: contain;
   -webkit-overflow-scrolling: touch;
 }
-.rx .question-doctor-reading {
+.rx.question-doctor-onepage .question-doctor-reading {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 14px;
+  border-radius: 20px;
+  background: #ffffff;
   border: 1px solid #e6ddf0;
   box-shadow: 0 1px 4px rgba(75, 61, 89, 0.05);
 }
-.rx .question-doctor-head {
+.rx.question-doctor-onepage .question-doctor-section {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding-bottom: 14px;
-  border-bottom: 1.5px solid #e6ddf0;
-}
-.rx .question-doctor-patient {
-  margin: 0;
-  font-size: var(--q-help);
-  color: #3e3547;
-  font-weight: 500;
-}
-.rx .question-doctor-section {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding-bottom: 16px;
+  gap: 8px;
+  padding-bottom: 12px;
   border-bottom: 1px solid #ece4f4;
 }
-.rx .question-doctor-section:last-child {
+.rx.question-doctor-onepage .question-doctor-section:last-child {
+  flex: 1;
+  min-height: 0;
   padding-bottom: 0;
   border-bottom: 0;
 }
-.rx .question-doctor-sec-title {
+.rx.question-doctor-onepage .question-doctor-sec-title {
   margin: 0;
-  font-size: var(--q-heading);
+  font-size: 14.5px;
   font-weight: 700;
-  color: #3b2f4a;
-  line-height: 1.35;
+  color: #4b3d59;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
 }
-.rx .question-doctor-metrics {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.rx .question-doctor-metric {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 12px 14px;
-  border-radius: 16px;
-  background: #f7f4fb;
-  border: 1px solid #e5dbed;
-}
-.rx .question-doctor-metric-label {
-  font-size: var(--q-help);
-  font-weight: 600;
-  color: #655873;
-}
-.rx .question-doctor-metric-val-row {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
+.rx.question-doctor-onepage .question-doctor-metrics {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.35fr);
   gap: 8px;
 }
-.rx .question-doctor-metric-val-row strong {
-  font-size: var(--q-heading);
-  font-weight: 700;
-  color: #2d2438;
-  font-variant-numeric: tabular-nums;
-}
-.rx .question-doctor-metric-sub {
-  font-size: var(--q-help);
-  color: #655873;
-  font-variant-numeric: tabular-nums;
-}
-.rx .question-doctor-metric-detail {
-  margin: 2px 0 0;
-  font-size: var(--q-help);
-  color: #42384d;
-  line-height: 1.45;
-}
-.rx .question-doctor-hypo {
-  margin: 2px 0 0;
-  font-size: var(--q-help);
-  font-weight: 600;
-  color: #206a3d;
-}
-.rx .question-doctor-hypo.is-alert {
-  color: #9f1239;
-}
-.rx .question-doctor-metric-empty {
-  margin: 0;
-  font-size: var(--q-help);
-  color: #6b6175;
-}
-.rx .question-doctor-meds {
+.rx.question-doctor-onepage .question-doctor-metric {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.rx .question-doctor-meds li {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 10px 14px;
+  justify-content: space-between;
+  gap: 3px;
+  padding: 9px 11px;
   border-radius: 14px;
   background: #f7f4fb;
   border: 1px solid #e5dbed;
+  min-width: 0;
 }
-.rx .question-doctor-meds strong {
-  font-size: var(--q-body);
+.rx.question-doctor-onepage .question-doctor-metric-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+.rx.question-doctor-onepage .question-doctor-metric-label {
+  font-size: 12.5px;
   font-weight: 600;
-  color: #2d2438;
-  line-height: 1.4;
-}
-.rx .question-doctor-meds span {
-  font-size: var(--q-help);
   color: #655873;
-  line-height: 1.4;
+  line-height: 1.25;
 }
-.rx .question-doctor-q-list {
+.rx.question-doctor-onepage .question-doctor-metric-val-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.rx.question-doctor-onepage .question-doctor-metric-val-row strong {
+  font-size: 19px;
+  font-weight: 700;
+  color: #2d2438;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.rx.question-doctor-onepage .question-doctor-metric-unit {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #655873;
+}
+.rx.question-doctor-onepage .question-doctor-metric-sub {
+  font-size: 11.5px;
+  color: #655873;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+.rx.question-doctor-onepage .question-doctor-metric-detail {
+  margin: 0;
+  font-size: 11.5px;
+  color: #4a3f57;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+.rx.question-doctor-onepage .question-doctor-hypo {
+  margin: 0;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #206a3d;
+  white-space: nowrap;
+}
+.rx.question-doctor-onepage .question-doctor-hypo.is-alert {
+  color: #9f1239;
+}
+.rx.question-doctor-onepage .question-doctor-metric-empty {
+  margin: 0;
+  font-size: 13px;
+  color: #6b6175;
+  line-height: 1.35;
+}
+.rx.question-doctor-onepage .question-doctor-q-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.rx .question-doctor-reading .question-doctor-q-list li {
-  border-bottom-color: #efe8f6;
+.rx.question-doctor-onepage .question-doctor-reading .question-doctor-q-list li {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid #efe8f6;
+  font-size: 15px;
+  line-height: 1.4;
   color: #2f2836;
 }
-.rx .question-doctor-reading .question-doctor-q-list li > span {
+.rx.question-doctor-onepage .question-doctor-reading .question-doctor-q-list li:first-child {
+  padding-top: 2px;
+}
+.rx.question-doctor-onepage .question-doctor-reading .question-doctor-q-list li:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.rx.question-doctor-onepage .question-doctor-reading .question-doctor-q-list li > span {
   color: #5b457b;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
-.rx .question-doctor-tools .question-secondary {
+/* 題目 ≥ 4 題時自動微收緊間距，盡量維持一頁總覽不需下拉 */
+.rx.question-doctor-onepage[data-dense="true"] .question-doctor-reading {
+  gap: 10px;
+  padding: 12px 13px;
+}
+.rx.question-doctor-onepage[data-dense="true"] .question-doctor-section {
+  gap: 6px;
+  padding-bottom: 10px;
+}
+.rx.question-doctor-onepage[data-dense="true"] .question-doctor-reading .question-doctor-q-list li {
+  padding: 6px 0;
+  font-size: 14px;
+  line-height: 1.34;
+}
+/* 大字體模式同步保持單屏緊湊比例 */
+.rx.rx-lf.question-doctor-onepage .question-doctor-header h1 {
+  font-size: 23px;
+}
+.rx.rx-lf.question-doctor-onepage .question-doctor-sec-title {
+  font-size: 17px;
+}
+.rx.rx-lf.question-doctor-onepage .question-doctor-metric-label {
+  font-size: 14.5px;
+}
+.rx.rx-lf.question-doctor-onepage .question-doctor-metric-val-row strong {
+  font-size: 21px;
+}
+.rx.rx-lf.question-doctor-onepage .question-doctor-metric-detail,
+.rx.rx-lf.question-doctor-onepage .question-doctor-metric-sub,
+.rx.rx-lf.question-doctor-onepage .question-doctor-hypo {
+  font-size: 13.5px;
+}
+.rx.rx-lf.question-doctor-onepage .question-doctor-reading .question-doctor-q-list li {
+  font-size: 17.5px;
+  line-height: 1.38;
+  padding: 7px 0;
+}
+.rx.rx-lf.question-doctor-onepage[data-dense="true"] .question-doctor-reading .question-doctor-q-list li {
+  font-size: 16px;
+  line-height: 1.32;
+  padding: 5.5px 0;
+}
+.rx.question-doctor-onepage .question-doctor-tools {
+  display: flex;
+  gap: 10px;
+  padding: 8px 14px max(12px, env(safe-area-inset-bottom));
+  flex-shrink: 0;
+}
+.rx.question-doctor-onepage .question-doctor-tools .question-secondary {
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 13px;
   border-color: #d9cde6;
   background: #ffffff;
   color: #463857;
+  font-size: 15px;
+  font-weight: 600;
 }
-.rx .question-doctor-tools .question-secondary:active {
+.rx.question-doctor-onepage .question-doctor-tools .question-secondary:active {
   background: #f3edf9;
+}
+.rx.rx-lf.question-doctor-onepage .question-doctor-tools .question-secondary {
+  min-height: 50px;
+  font-size: 18px;
 }
 
 @media print {
@@ -1032,4 +1621,143 @@
   :is(input, select, textarea):focus-visible {
   outline: 3px solid #5b457b;
   outline-offset: 3px;
+}
+
+/* 覆診完成整理：狀態標記、情境提示卡、低調清除鈕與確認彈窗 */
+.rx .appointment-status.is-completed {
+  margin: 2px 0 0;
+  color: #1f5c35;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.rx.rx-lf .appointment-status.is-completed {
+  font-size: 16px;
+}
+
+.rx .question-postvisit-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 11px 13px;
+  border-radius: 16px;
+  background: #eef6f0;
+  border: 1px solid #bfd9c7;
+}
+.rx .question-postvisit-banner-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.rx .question-postvisit-banner-text strong {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: #1d4e31;
+  line-height: 1.35;
+}
+.rx .question-postvisit-banner-text span {
+  font-size: 13.5px;
+  color: #365944;
+  line-height: 1.4;
+}
+.rx .question-postvisit-banner-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1px solid #2b6944;
+  background: #2f724a;
+  color: #ffffff;
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.12s ease;
+}
+.rx .question-postvisit-banner-btn:active {
+  background: #245a3a;
+  transform: scale(0.99);
+}
+.rx.rx-lf .question-postvisit-banner-text strong {
+  font-size: 19px;
+}
+.rx.rx-lf .question-postvisit-banner-text span {
+  font-size: 16.5px;
+}
+.rx.rx-lf .question-postvisit-banner-btn {
+  min-height: 52px;
+  font-size: 17.5px;
+}
+
+.rx .question-postvisit-quiet-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 2px;
+  padding: 9px 14px;
+  border-radius: 16px;
+  border: 0;
+  background: rgba(255, 255, 255, 0.72);
+  color: #5b4d6b;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.12s ease;
+}
+.rx .question-postvisit-quiet-btn:active {
+  background: #efe7f7;
+  transform: scale(0.99);
+}
+.rx.rx-lf .question-postvisit-quiet-btn {
+  min-height: 52px;
+  font-size: 17.5px;
+}
+
+.rx .question-other-clear-all-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 40px;
+  margin-top: 2px;
+  padding: 6px 12px;
+  border-radius: 11px;
+  border: 1px solid #eed6dc;
+  background: #fdf6f8;
+  color: #8f233f;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: background-color 0.14s ease;
+}
+.rx .question-other-clear-all-btn:active {
+  background: #f9e6eb;
+}
+.rx.rx-lf .question-other-clear-all-btn {
+  min-height: 48px;
+  font-size: 16.5px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rx .question-ai-btn,
+  .rx .question-bento-card,
+  .rx .question-ai-custom-add-btn,
+  .rx .question-other-toggle,
+  .rx .question-other-chevron,
+  .rx .appointment-doctor-cta,
+  .rx .appointment-compact-info-btn,
+  .rx .question-postvisit-banner-btn,
+  .rx .question-postvisit-quiet-btn,
+  .rx .question-other-clear-all-btn {
+    transition: none;
+  }
 }

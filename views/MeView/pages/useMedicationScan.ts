@@ -30,39 +30,47 @@ export function useMedicationScan(profile: UserProfile, setProfile: (p: UserProf
                     if (result && result.medications && result.medications.length > 0) {
                         const existing = profile.medicationDetails || [];
                         const newMeds = [...existing];
+                        const recognizedNames: string[] = [];
+                        const addedNames: string[] = [];
 
                         result.medications.forEach(m => {
                             const trimmedName = m.name.trim();
                             if (!trimmedName) return;
-                            const idx = newMeds.findIndex(existingMed => 
+                            recognizedNames.push(trimmedName);
+                            const exists = newMeds.some(existingMed =>
                                 existingMed.name.toLowerCase() === trimmedName.toLowerCase()
                             );
-                            if (idx >= 0) {
-                                // 更新現有劑量或用法
-                                newMeds[idx] = {
-                                    ...newMeds[idx],
-                                    dosage: m.dosage || newMeds[idx].dosage || '',
-                                    usage: m.usage || newMeds[idx].usage || ''
-                                };
-                            } else {
+                            if (!exists) {
                                 newMeds.push({
                                     name: trimmedName,
-                                    dosage: m.dosage || '',
-                                    usage: m.usage || ''
+                                    dosage: '',
+                                    usage: ''
                                 });
+                                addedNames.push(trimmedName);
                             }
                         });
 
-                        setProfile({
-                            ...profile,
-                            medicationDetails: newMeds,
-                            medications: newMeds.map(m => m.name).join('、')
-                        });
-
-                        setScanFeedback({
-                            type: 'success',
-                            message: `已成功辨識並添加 ${result.medications.length} 種藥物：${result.medications.map(m => m.name).join('、')}`
-                        });
+                        if (addedNames.length > 0) {
+                            setProfile({
+                                ...profile,
+                                medicationDetails: newMeds,
+                                medications: newMeds.map(m => m.name).join('、')
+                            });
+                            setScanFeedback({
+                                type: 'success',
+                                message: `已成功辨識並添加 ${addedNames.length} 種藥物：${addedNames.join('、')}`
+                            });
+                        } else if (recognizedNames.length > 0) {
+                            setScanFeedback({
+                                type: 'success',
+                                message: `已辨識藥物：${recognizedNames.join('、')}（已在清單中）`
+                            });
+                        } else {
+                            setScanFeedback({
+                                type: 'error',
+                                message: '未能從相片中清晰辨識出藥名，請嘗試拍攝清晰的藥袋標籤或手動輸入。'
+                            });
+                        }
                     } else {
                         setScanFeedback({
                             type: 'error',

@@ -151,7 +151,7 @@ export function DoctorView({
         const text = lines.join('\n');
         if (navigator.share) {
             try {
-                await navigator.share({ title: '給醫生查看', text });
+                await navigator.share({ title: '給醫生看', text });
                 return;
             } catch (e) {
                 if ((e as { name?: string })?.name === 'AbortError') return; /* 使用者取消分享 */
@@ -160,79 +160,83 @@ export function DoctorView({
         }
         try {
             await navigator.clipboard.writeText(text);
-            setShareNote({ tone: 'success', text: '已複製摘要，可貼上傳給醫生或家人。' });
+            setShareNote({ tone: 'success', text: '已複製內容，可貼上傳給醫生或家人。' });
         } catch {
-            setShareNote({ tone: 'warn', text: '未能分享或複製摘要，請直接把這一頁給醫生查看。' });
+            setShareNote({ tone: 'warn', text: '未能分享或複製內容，請直接把這一頁給醫生看。' });
         }
     };
 
+    const isDense = questions.length >= 4;
+
     return createPortal(
         <div
-            className={`rx${isLargeFont ? ' rx-lf' : ''} questions-scope question-doctor`}
+            className={`rx${isLargeFont ? ' rx-lf' : ''} questions-scope question-doctor question-doctor-onepage`}
+            data-dense={isDense ? 'true' : undefined}
             role="dialog"
             aria-modal="true"
-            aria-label="給醫生查看"
+            aria-label="給醫生看"
             style={{ position: 'fixed', inset: 0, zIndex: 80, display: 'flex', flexDirection: 'column' }}
         >
             <header className="question-doctor-header">
                 <button type="button" onClick={onBack} aria-label="返回編輯">
-                    <ChevronLeft width={24} height={24} aria-hidden />
+                    <ChevronLeft width={22} height={22} aria-hidden />
                 </button>
-                <h1 className="hm-cardtitle">給醫生查看</h1>
+                <h1 className="hm-cardtitle">給醫生看</h1>
             </header>
             <div className="question-doctor-scroll">
                 <article className="question-doctor-reading">
-                    {/* 1. 近期關鍵數據摘要（最新 HbA1c、近 30 天血糖範圍與低血糖次數） */}
-                    <section className="question-doctor-section" aria-label="近期健康數據摘要">
+                    {/* 1. 近期關鍵數據摘要（雙欄精簡一頁排版：HbA1c ＋ 近 30 天指尖血糖） */}
+                    <section className="question-doctor-section question-doctor-metrics-sec" aria-label="近期健康數據摘要">
                         <h3 className="question-doctor-sec-title">近期關鍵數據</h3>
                         <div className="question-doctor-metrics">
-                            <div className="question-doctor-metric">
-                                <span className="question-doctor-metric-label">最新糖化血色素 (HbA1c)</span>
+                            <div className="question-doctor-metric question-doctor-metric-a1c">
+                                <span className="question-doctor-metric-label">最新 HbA1c</span>
                                 {clinical.latestHbA1c ? (
-                                    <div className="question-doctor-metric-val-row">
-                                        <strong>{clinical.latestHbA1c.value.toFixed(1)}%</strong>
+                                    <>
+                                        <div className="question-doctor-metric-val-row">
+                                            <strong>{clinical.latestHbA1c.value.toFixed(1)}%</strong>
+                                        </div>
                                         {clinical.latestHbA1c.date && (
                                             <span className="question-doctor-metric-sub">{clinical.latestHbA1c.date}</span>
                                         )}
-                                    </div>
+                                    </>
                                 ) : (
                                     <p className="question-doctor-metric-empty">暫無紀錄</p>
                                 )}
                             </div>
 
-                            <div className="question-doctor-metric">
-                                <span className="question-doctor-metric-label">近 30 天指尖血糖</span>
+                            <div className="question-doctor-metric question-doctor-metric-bg">
+                                <div className="question-doctor-metric-top">
+                                    <span className="question-doctor-metric-label">近 30 天血糖</span>
+                                    {clinical.glucose30 && (
+                                        <span
+                                            className={`question-doctor-hypo${clinical.glucose30.hypoCount > 0 ? ' is-alert' : ''}`}
+                                        >
+                                            低糖 {clinical.glucose30.hypoCount} 次
+                                        </span>
+                                    )}
+                                </div>
                                 {clinical.glucose30 ? (
                                     <>
                                         <div className="question-doctor-metric-val-row">
                                             <strong>
                                                 {clinical.glucose30.count === 1
-                                                    ? `${clinical.glucose30.avg} mmol/L`
-                                                    : `${clinical.glucose30.min}–${clinical.glucose30.max} mmol/L`}
+                                                    ? `${clinical.glucose30.avg}`
+                                                    : `${clinical.glucose30.min}–${clinical.glucose30.max}`}
                                             </strong>
-                                            <span className="question-doctor-metric-sub">
-                                                共 {clinical.glucose30.count} 次 · 平均 {clinical.glucose30.avg}
-                                            </span>
+                                            <span className="question-doctor-metric-unit">mmol/L</span>
                                         </div>
-                                        {(clinical.glucose30.fastingRange || clinical.glucose30.postMealRange) && (
-                                            <p className="question-doctor-metric-detail">
-                                                {[
-                                                    clinical.glucose30.fastingRange ? `空腹／餐前 ${clinical.glucose30.fastingRange}` : '',
-                                                    clinical.glucose30.postMealRange ? `餐後 2 小時 ${clinical.glucose30.postMealRange}` : '',
-                                                ].filter(Boolean).join(' · ')} mmol/L
-                                            </p>
-                                        )}
-                                        <p
-                                            className={`question-doctor-hypo${clinical.glucose30.hypoCount > 0 ? ' is-alert' : ''}`}
-                                        >
-                                            低血糖（&lt; 4.0 mmol/L）：{clinical.glucose30.hypoCount} 次
+                                        <p className="question-doctor-metric-detail">
+                                            {clinical.glucose30.count} 次 · 均 {clinical.glucose30.avg}
+                                            {clinical.glucose30.fastingRange ? ` · 空腹 ${clinical.glucose30.fastingRange}` : ''}
+                                            {clinical.glucose30.postMealRange ? ` · 餐後 ${clinical.glucose30.postMealRange}` : ''}
                                         </p>
                                     </>
                                 ) : (
                                     <p className="question-doctor-metric-empty">
                                         近 30 天暫無紀錄
                                         {clinical.latestOldGlucose
-                                            ? `（較早紀錄：${clinical.latestOldGlucose.value} mmol/L${clinical.latestOldGlucose.date ? `，${clinical.latestOldGlucose.date}` : ''}）`
+                                            ? `（較早 ${clinical.latestOldGlucose.value}）`
                                             : ''}
                                     </p>
                                 )}
@@ -240,8 +244,8 @@ export function DoctorView({
                         </div>
                     </section>
 
-                    {/* 2. 覆診問題清單 */}
-                    <section className="question-doctor-section" aria-label="覆診問題清單">
+                    {/* 2. 覆診問題清單（一頁式緊湊編號列表） */}
+                    <section className="question-doctor-section question-doctor-q-sec" aria-label="覆診問題清單">
                         <h3 className="question-doctor-sec-title">
                             覆診問題清單{questions.length > 0 ? `（${questions.length} 題）` : ''}
                         </h3>

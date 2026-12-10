@@ -1,10 +1,11 @@
-import React from 'react';
+import React, {useState} from 'react';
 import type {HomeViewProps} from './types';
 import {useHomeViewModel} from './useHomeViewModel';
 import {GreetingCard} from './GreetingCard';
 import {AskAiButton} from './AskAiButton';
 import {ClinicCard} from './ClinicCard';
 import {LatestGlucoseCard} from './LatestGlucoseCard';
+import {DoctorView} from '../SavedQuestionsView/DoctorView';
 
 /**
  * 首頁 — the reference HomeView structure (home-page / home-content): header,
@@ -13,6 +14,7 @@ import {LatestGlucoseCard} from './LatestGlucoseCard';
  */
 export const HomeView: React.FC<HomeViewProps> = (props) => {
     const vm = useHomeViewModel(props);
+    const [doctorViewOpen, setDoctorViewOpen] = useState(false);
     const rx = `rx${vm.isLargeFont ? ' rx-lf' : ''}`;
 
     return (
@@ -20,9 +22,22 @@ export const HomeView: React.FC<HomeViewProps> = (props) => {
             <div className="home-content">
                 <GreetingCard vm={vm} />
                 <AskAiButton vm={vm} />
-                <ClinicCard vm={vm} isLargeFont={vm.isLargeFont} />
+                <ClinicCard
+                    vm={vm}
+                    isLargeFont={vm.isLargeFont}
+                    onOpenDoctorView={() => setDoctorViewOpen(true)}
+                />
                 <LatestGlucoseCard vm={vm} />
             </div>
+            {doctorViewOpen && (
+                <DoctorView
+                    questions={vm.nextClinicQuestions}
+                    glucoseRecords={vm.glucoseRecords}
+                    hba1cRecords={vm.hba1cRecords}
+                    isLargeFont={vm.isLargeFont}
+                    onBack={() => setDoctorViewOpen(false)}
+                />
+            )}
         </div>
     );
 };

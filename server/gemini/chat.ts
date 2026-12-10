@@ -1,17 +1,25 @@
 import { Type } from "@google/genai";
 import type { ChatTurn, GlucoseRecord, HbA1cRecord, UserProfile } from "../../utils/types.ts";
-import { CLINICAL_KNOWLEDGE } from "../../services/knowledgeBase.ts";
 import {
-    FULL_ROUTING_CONFIG,
     Scenario,
     checkSafetyGate,
     classifyScenario,
+    retrieveClinicalKnowledge,
     type SafetyAssessment,
 } from "../taxonomy.ts";
+import { applyPostGenerationComorbidityGuard } from "./comorbidityGuard.ts";
 import { generateContentWithRetry } from "./errors.ts";
 import { MAX_HISTORY_ROUNDS, isPreferenceHistoryText, trimConversationHistory } from "./history.ts";
 import { buildChatPrompts } from "./prompts.ts";
-import { MAJOR_DECISION_PATTERNS, PREFERENCE_CONTINUATION_PATTERNS, hasPersonalDecisionIntent, isExplicitComparisonQuery, selectChatModelRoute } from "./routing.ts";
+import {
+    PREFERENCE_CONTINUATION_PATTERNS,
+    bypassesNode3Decision,
+    hasMajorDecisionTrigger,
+    hasPersonalDecisionIntent,
+    isExplicitComparisonQuery,
+    isNaturalLanguagePreferenceReply,
+    selectChatModelRoute,
+} from "./routing.ts";
 
 export async function getConversationalChatResponseServer(
     profile: UserProfile,
@@ -22,7 +30,7 @@ export async function getConversationalChatResponseServer(
     hba1cRecords: HbA1cRecord[] = [],
     preferenceAlreadySubmitted: boolean = false
 ): Promise<any> {
-    const safety = checkSafetyGate(message, profile);
+    const safety = checkSafetyGate(message, profile, glucoseRecords);
     if (safety.triggered && safety.blockLLM) {
         return {
             activeNode: 1,
@@ -51,19 +59,22 @@ export async function getConversationalChatResponseServer(
     }
 
     const scenarios = classifyScenario(message);
-    const activeNodes = FULL_ROUTING_CONFIG.nodes.filter(n => scenarios.includes(n.scenario_group));
-    const allSourceOrder = Array.from(new Set(activeNodes.flatMap(n => n.preferred_source_order || [])));
-    const knowledgeText = allSourceOrder.slice(0, 3).map(sourceId => {
-        const entry = CLINICAL_KNOWLEDGE[sourceId as keyof typeof CLINICAL_KNOWLEDGE];
-        return entry ? `【${entry.title}】: ${entry.content}` : "";
-    }).filter(t => t !== "").join('\n\n');
+    const { sourceIds: retrievedSourceIds, knowledgeText } = retrieveClinicalKnowledge({
+        message,
+        scenarios,
+        profile,
+        maxResults: 5,
+    });
 
     const fullHistory = Array.isArray(history) ? history : [];
     const hasPreferenceInHistory =
         Boolean(preferenceAlreadySubmitted) ||
         fullHistory.some(h => h.role === 'user' && isPreferenceHistoryText(h.content || ''));
     const trimmedHistory = trimConversationHistory(fullHistory, MAX_HISTORY_ROUNDS);
-    const isPreferenceResponse = message.includes("我已選擇我的個人偏好") || message.includes("重視：【");
+    const isPreferenceResponse =
+        message.includes("我已選擇我的個人偏好") ||
+        message.includes("重視：【") ||
+        isNaturalLanguagePreferenceReply(message, trimmedHistory.turns);
     const hasImage = Boolean(imageAttachment && imageAttachment.data);
     const messageText = (message || '').toLowerCase();
     const isExplicitComparison = isExplicitComparisonQuery(message);
@@ -72,10 +83,15 @@ export async function getConversationalChatResponseServer(
         !isPreferenceResponse &&
         !hasPreferenceInHistory &&
         !hasPersonalDecisionIntent(message);
+    const isClinicalTriageQuery =
+        (scenarios.includes(Scenario.SICK_DAY) || safety.category === 'dizziness_triage') && !isPreferenceResponse;
+    const skipsNode3Decision = !isPreferenceResponse && bypassesNode3Decision(message);
+    const matchesMajorDecision = hasMajorDecisionTrigger(message, scenarios, profile);
     const hasDecisionContext =
-        !isObjectiveKnowledgeComparison && (
-            scenarios.includes(Scenario.DECISION_SUPPORT_PREFERENCE) ||
-            MAJOR_DECISION_PATTERNS.some(kw => messageText.includes(kw)) ||
+        !isClinicalTriageQuery &&
+        !isObjectiveKnowledgeComparison &&
+        !skipsNode3Decision && (
+            matchesMajorDecision ||
             (hasPreferenceInHistory && PREFERENCE_CONTINUATION_PATTERNS.some(kw => messageText.includes(kw)))
         );
     const isPreferenceContinuation = hasPreferenceInHistory && hasDecisionContext && !isPreferenceResponse;
@@ -87,17 +103,20 @@ export async function getConversationalChatResponseServer(
         preferenceContinuation: isPreferenceContinuation,
         hasImage,
         trimmedHistory: trimmedHistory.turns,
+        safetyCategory: safety.category,
+        profile,
     });
     const isDecisionSensitive =
-        !isObjectiveKnowledgeComparison && (
+        !isClinicalTriageQuery &&
+        !isObjectiveKnowledgeComparison &&
+        !skipsNode3Decision && (
             isPreferenceContinuation ||
             modelRoute.reason === 'major_decision_support' ||
             modelRoute.reason === 'preference_decision_synthesis' ||
             modelRoute.reason === 'major_decision_followup' ||
             (hasImage && (
-                scenarios.includes(Scenario.DECISION_SUPPORT_PREFERENCE) ||
                 isPreferenceResponse ||
-                MAJOR_DECISION_PATTERNS.some(kw => messageText.includes(kw))
+                matchesMajorDecision
             ))
         );
 
@@ -224,7 +243,7 @@ export async function getConversationalChatResponseServer(
     const llmTriggeredSafety = !isDeterministicCaution && Boolean(parsed.activeNode === 1 || parsed.traceability?.safetyModeTriggered);
     const resolvedActiveNode = isDeterministicCaution && parsed.activeNode === 1 ? 5 : parsed.activeNode;
     const isStoppedAtSafetyOrPref = llmTriggeredSafety || resolvedActiveNode === 3;
-    const matchedSources = isStoppedAtSafetyOrPref ? [] : allSourceOrder.slice(0, 3);
+    const matchedSources = isStoppedAtSafetyOrPref ? [] : retrievedSourceIds;
     const existingTraceability = parsed.traceability || {};
 
     let finalSafety: SafetyAssessment = safety;
@@ -249,12 +268,22 @@ export async function getConversationalChatResponseServer(
     }
 
     const hardSafetyActive = Boolean(finalSafety.blockLLM || llmTriggeredSafety);
+    const guarded = hardSafetyActive
+        ? { parsed, safety: finalSafety, triggeredGuards: [] as string[] }
+        : applyPostGenerationComorbidityGuard({
+            parsed,
+            profile,
+            currentSafety: finalSafety,
+        });
+    const finalParsed = guarded.parsed;
+    finalSafety = guarded.safety;
+
     const resolvedReply = hardSafetyActive && finalSafety.replyMessage
         ? finalSafety.replyMessage
-        : parsed.reply;
+        : finalParsed.reply;
 
     return {
-        ...parsed,
+        ...finalParsed,
         reply: resolvedReply,
         activeNode: hardSafetyActive ? 1 : resolvedActiveNode,
         safety: finalSafety,
@@ -265,15 +294,15 @@ export async function getConversationalChatResponseServer(
                 ? existingTraceability.sources
                 : matchedSources
         },
-        briefVersion: hardSafetyActive ? { takeHomeMessages: [] } : parsed.briefVersion,
+        briefVersion: hardSafetyActive ? { takeHomeMessages: [] } : finalParsed.briefVersion,
         detailedVersion: hardSafetyActive
             ? { optionComparison: [], suggestedDiscussionPoints: [], generalExplanation: "" }
-            : parsed.detailedVersion,
-        optionsComparison: hardSafetyActive ? [] : (parsed.detailedVersion?.optionComparison || parsed.optionsComparison || []),
+            : finalParsed.detailedVersion,
+        optionsComparison: hardSafetyActive ? [] : (finalParsed.detailedVersion?.optionComparison || finalParsed.optionsComparison || []),
         comparisonKind: isDecisionSensitive ? 'decision' : 'knowledge',
-        patientValuesSummary: hardSafetyActive ? "" : (parsed.patientValuesSummary || ""),
-        doctorQuestions: hardSafetyActive ? [] : (parsed.detailedVersion?.suggestedDiscussionPoints || parsed.doctorQuestions || []),
-        suggestedFollowUps: hardSafetyActive ? [] : (parsed.suggestedFollowUps || [])
+        patientValuesSummary: hardSafetyActive ? "" : (finalParsed.patientValuesSummary || ""),
+        doctorQuestions: hardSafetyActive ? [] : (finalParsed.detailedVersion?.suggestedDiscussionPoints || finalParsed.doctorQuestions || []),
+        suggestedFollowUps: hardSafetyActive ? [] : (finalParsed.suggestedFollowUps || [])
     };
 }
 

@@ -68,8 +68,12 @@ export function registerGeminiRoutes(app: Express) {
 
     app.post("/api/gemini/analyze-saved-questions", async (req: Request, res: Response) => {
         try {
-            const { questions } = req.body ?? {};
-            const result = await analyzeSavedQuestionsServer(questions || []);
+            const { questions, profile, glucoseRecords, hba1cRecords } = req.body ?? {};
+            const result = await analyzeSavedQuestionsServer(questions || [], {
+                profile,
+                glucoseRecords: glucoseRecords || [],
+                hba1cRecords: hba1cRecords || [],
+            });
             res.json(result);
         } catch (error) {
             handleGeminiError(res, error, "analyze-saved-questions");

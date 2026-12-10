@@ -159,7 +159,7 @@
   letter-spacing: 0;
   line-height: 1;
 }
-.ds-consult-header-action:active {
+.ds-consult-header-action:not(:disabled):active {
   background: #292e2c0d;
 }
 .large-font .ds-consult-header-action.ds-control {
@@ -169,21 +169,62 @@
   min-height: 48px !important;
   border-radius: 24px;
 }
-.ds-consult-header .ds-consult-newchat {
-  width: 44px;
-  min-width: 44px;
+.ds-consult-header .ds-consult-font-toggle {
+  width: auto;
+  min-width: 0;
   height: 44px;
   min-height: 44px;
-  padding: 0;
+  padding: 0 14px;
   border-radius: 22px;
-  white-space: normal;
+  white-space: nowrap;
 }
-.large-font .ds-consult-header .ds-consult-newchat.ds-control {
-  width: 48px;
-  min-width: 48px;
+.large-font .ds-consult-header .ds-consult-font-toggle.ds-control {
+  width: auto;
+  min-width: 0;
   height: 48px;
   min-height: 48px !important;
+  padding: 0 16px;
   border-radius: 24px;
+}
+.large-font .ds-consult-header .ds-consult-font-toggle .ds-consult-header-aa {
+  font-size: 17px;
+}
+.ds-consult-header .ds-consult-newchat {
+  width: auto;
+  min-width: 0;
+  height: 44px;
+  min-height: 44px;
+  padding: 0 14px;
+  gap: 6px;
+  border-radius: 22px;
+  font-family: var(--font-sans, "Noto Sans TC", sans-serif);
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1;
+  color: #4f4b46;
+  white-space: nowrap;
+}
+.ds-consult-header .ds-consult-newchat svg {
+  width: 17px;
+  height: 17px;
+}
+.ds-consult-header .ds-consult-newchat:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+.large-font .ds-consult-header .ds-consult-newchat.ds-control {
+  width: auto;
+  min-width: 0;
+  height: 48px;
+  min-height: 48px !important;
+  padding: 0 16px;
+  gap: 7px;
+  border-radius: 24px;
+  font-size: 17px;
+}
+.large-font .ds-consult-header .ds-consult-newchat.ds-control svg {
+  width: 19px;
+  height: 19px;
 }
 
 /* =============================================================================

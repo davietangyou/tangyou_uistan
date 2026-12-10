@@ -6,19 +6,20 @@ import {Icon} from '../../components/ui';
 /** Detailed explanation and doctor-question disclosures, plus the legacy comparison fallback. */
 export function AnswerDetails({vm, msg, index}: {vm: ConsultViewModel; msg: ChatMessage; index: number}) {
     const {chatSavedQs, expandedDetailedSections, expandedDiscussionPoints, renderBulletPoints, saveDoctorQuestions, setChatSavedQs, setExpandedDetailedSections, setExpandedDiscussionPoints, showToast} = vm;
+    const msgKey = msg.id || index.toString();
+    const isDetailedExpanded = expandedDetailedSections[msgKey] ?? true;
     return (
         <>
-            {/* 4. 詳細說明 (Detailed Version) - 輕量摺疊（僅在非偏好詢問階段且有文字解說時展示） */}
+            {/* 4. 詳細說明 (Detailed Version) - 預設展開並保留收合鍵（僅在非偏好詢問階段且有文字解說時展示） */}
             {msg.activeNode !== 3 && msg.activeNode !== 1 && !msg.safety?.blockLLM && msg.detailedVersion?.generalExplanation && msg.detailedVersion.generalExplanation.trim().length > 0 && (
                 <div className="ds-consult-fold">
                     <button
                         type="button"
-                        aria-expanded={!!expandedDetailedSections[msg.id || index.toString()]}
+                        aria-expanded={isDetailedExpanded}
                         onClick={() => {
-                            const msgId = msg.id || index.toString();
                             setExpandedDetailedSections(prev => ({
                                 ...prev,
-                                [msgId]: !prev[msgId]
+                                [msgKey]: !(prev[msgKey] ?? true)
                             }));
                         }}
                         className="ds-consult-disclosure ds-control"
@@ -28,12 +29,12 @@ export function AnswerDetails({vm, msg, index}: {vm: ConsultViewModel; msg: Chat
                             <span className="t-label">詳細說明</span>
                         </span>
                         <span className="ds-consult-disclosure-state t-caption">
-                            {expandedDetailedSections[msg.id || index.toString()] ? '收合' : '點擊查看'}
+                            {isDetailedExpanded ? '收合' : '點擊查看'}
                             <Icon name="expand" size={18} className="ds-consult-chevron" />
                         </span>
                     </button>
 
-                    {expandedDetailedSections[msg.id || index.toString()] && (
+                    {isDetailedExpanded && (
                         <div className="ds-consult-fold-body ds-consult-md t-body">
                             <ReactMarkdown
                                 components={{
@@ -91,7 +92,7 @@ export function AnswerDetails({vm, msg, index}: {vm: ConsultViewModel; msg: Chat
                                                 if (isSaved) return;
                                                 saveDoctorQuestions([q]);
                                                 setChatSavedQs(prev => ({ ...prev, [msg.id + "-det-" + qIdx]: true }));
-                                                showToast("已儲存至「已儲存問題」");
+                                                showToast("已儲存至「平時儲低的問題」");
                                             }}
                                             aria-disabled={isSaved || undefined}
                                             className={`ds-consult-save ds-control${isSaved ? ' is-saved' : ''}`}

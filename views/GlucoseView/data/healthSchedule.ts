@@ -48,6 +48,38 @@ export function calendarRangeDays(start, end) {
     if (dateRangeError(start, end)) return 0;
     return Math.round((Date.parse(end) - Date.parse(start)) / 864e5) + 1;
 }
+function buildScheduleDay(date: string, rawItems: any[]) {
+    const items = [...rawItems].sort(
+        (a, b) =>
+            (b.time || "").localeCompare(a.time || "") ||
+            b.timestamp - a.timestamp ||
+            `${a.kind}:${a.id}`.localeCompare(`${b.kind}:${b.id}`),
+    );
+    const readings = {
+        fasting: [],
+        preMeal: [],
+        postMeal: [],
+        bedtimeOther: [],
+    };
+    for (const item of items) {
+        if (item.kind === "glucose" && item.value > 0) {
+            readings[clinicalPartForTimeType(item.timeType)].push(item);
+        }
+    }
+    const hba1cItems = items.filter((item) => item.kind === "hba1c");
+    const symptomItems = items.filter((item) => item.kind === "glucose" && item.symptoms.length > 0);
+    const hba1cValues = hba1cItems.map((item) => `${item.value}%`);
+    const symptomNames = [...new Set<string>(symptomItems.flatMap((item) => item.symptoms))];
+    return {
+        date,
+        readings,
+        more: items.filter((item) => item.kind === "hba1c" || item.symptoms.length > 0),
+        hba1cCount: hba1cItems.length,
+        symptomCount: symptomItems.length,
+        hba1cValues,
+        symptomNames,
+    };
+}
 export function buildHealthScheduleRange(groups, start, end) {
     const byDate = new Map<string, any[]>(groups.map((group) => [group.date, group.items]));
     return Array.from(
@@ -56,38 +88,14 @@ export function buildHealthScheduleRange(groups, start, end) {
         },
         (_, offset) => {
             const date = shiftCalendarDate(end, -offset);
-            const items = [...(byDate.get(date) ?? [])].sort(
-                (a, b) =>
-                    (b.time || "").localeCompare(a.time || "") ||
-                    b.timestamp - a.timestamp ||
-                    `${a.kind}:${a.id}`.localeCompare(`${b.kind}:${b.id}`),
-            );
-            const readings = {
-                fasting: [],
-                preMeal: [],
-                postMeal: [],
-                bedtimeOther: [],
-            };
-            for (const item of items) {
-                if (item.kind === "glucose" && item.value > 0) {
-                    readings[clinicalPartForTimeType(item.timeType)].push(item);
-                }
-            }
-            const hba1cItems = items.filter((item) => item.kind === "hba1c");
-            const symptomItems = items.filter((item) => item.kind === "glucose" && item.symptoms.length > 0);
-            const hba1cValues = hba1cItems.map((item) => `${item.value}%`);
-            const symptomNames = [...new Set<string>(symptomItems.flatMap((item) => item.symptoms))];
-            return {
-                date,
-                readings,
-                more: items.filter((item) => item.kind === "hba1c" || item.symptoms.length > 0),
-                hba1cCount: hba1cItems.length,
-                symptomCount: symptomItems.length,
-                hba1cValues,
-                symptomNames,
-            };
+            return buildScheduleDay(date, byDate.get(date) ?? []);
         },
     );
+}
+export function buildRecordedScheduleDays(groups) {
+    return groups
+        .map((group) => buildScheduleDay(group.date, group.items ?? []))
+        .filter((day) => !isScheduleDayEmpty(day));
 }
 export function isScheduleDayEmpty(day) {
     if (day.more.length > 0) return false;

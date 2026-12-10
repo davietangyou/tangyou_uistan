@@ -115,8 +115,21 @@ export function ChoiceRows({ options, value, onChange, ariaLabel, layout = 'rows
         <div role="radiogroup" aria-label={ariaLabel} className={layout === 'segments' ? 'profile-segments' : 'profile-choice-list'}>
             {options.map((opt) => (
                 <label key={opt.id} className="profile-choice profile-radio" data-verify={opt.verify}>
-                    <input type="radio" name={name} checked={value === opt.id} onChange={() => onChange(opt.id)} aria-label={opt.label} />
-                    <span>{opt.label}</span>
+                    <input
+                        type="radio"
+                        name={name}
+                        checked={value === opt.id}
+                        onChange={() => onChange(opt.id)}
+                        aria-label={opt.description ? `${opt.label}，${opt.description}` : opt.label}
+                    />
+                    {opt.description ? (
+                        <span className="profile-option-copy">
+                            <span>{opt.label}</span>
+                            <span className="profile-help">{opt.description}</span>
+                        </span>
+                    ) : (
+                        <span>{opt.label}</span>
+                    )}
                     <span className="profile-choice-mark" aria-hidden="true"><Check width={16} height={16} /></span>
                 </label>
             ))}

@@ -6,13 +6,16 @@
  * option-values.normalized.json.
  */
 
-/** 日常飲食習慣 (multi-select) → profile.dietHabits */
+/** 日常飲食習慣 (multi-select, NONE mutually exclusive) → profile.dietHabits */
 export const DIET_HABIT_OPTIONS = [
-    { id: 'OUTSIDE_EATING', title: '經常出街食飯 (外食為主)' },
-    { id: 'REFINED_CARB', title: '主食偏好精製澱粉 (如白飯、麵包、河粉、粥)' },
-    { id: 'SUGARY_DRINK', title: '習慣飲含糖飲品 (如奶茶、凍檸茶、汽水)' },
-    { id: 'MIDNIGHT_SNACK', title: '有食宵夜或睡前點心習慣' },
-    { id: 'HOME_COOK', title: '飲食定時定量，家中自煮為主' }
+    { id: 'OUTSIDE_EATING', title: '經常在外吃飯' },
+    { id: 'REFINED_CARB', title: '常吃白飯、粉麵或麵包' },
+    { id: 'SUGARY_DRINK', title: '常喝奶茶、汽水等甜飲品' },
+    { id: 'MIDNIGHT_SNACK', title: '習慣吃宵夜或睡前小食' },
+    { id: 'LOW_VEG', title: '平時較少吃蔬菜' },
+    { id: 'HIGH_FAT_MEAT', title: '常吃肥肉、燒味或餐肉' },
+    { id: 'LOW_PROTEIN', title: '平時較少吃魚、肉、蛋或豆腐' },
+    { id: 'NONE', title: '以上都沒有，飲食大致均衡' },
 ] as const;
 
 /** 每週運動日數 → profile.exerciseDaysPerWeek */

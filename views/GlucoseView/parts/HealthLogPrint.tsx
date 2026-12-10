@@ -2,6 +2,11 @@ import { createPortal } from "react-dom";
 import { slotLabelFor } from "../data/constants";
 import { useViewActive } from "../../../components/shell/viewPane";
 
+function fmtDmy(iso: string) {
+    const parts = iso.split("-");
+    return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : iso.replaceAll("-", "/");
+}
+
 export function HealthLogPrint({ groups, start, end, symptomFilter }) {
     const active = useViewActive();
     const entries = groups.flatMap((group) => group.items);
@@ -10,7 +15,7 @@ export function HealthLogPrint({ groups, start, end, symptomFilter }) {
         <article className="health-log-print">
             <h1>糖友導航 · 健康紀錄</h1>
             <p>
-                日期範圍：{start.replaceAll("-", "/")} – {end.replaceAll("-", "/")}（包括起止日期）
+                日期範圍：{fmtDmy(start)} – {fmtDmy(end)}（包括起止日期）
             </p>
             {symptomFilter && <p>症狀篩選：{symptomFilter}</p>}
             <p>共 {entries.length} 筆紀錄 · 血糖單位 mmol/L · 糖化 HbA1c 單位 %</p>
@@ -37,7 +42,7 @@ export function HealthLogPrint({ groups, start, end, symptomFilter }) {
                               ].filter(Boolean);
                         return (
                             <tr key={record.id}>
-                                <td>{record.date.replaceAll("-", "/")}</td>
+                                <td>{fmtDmy(record.date)}</td>
                                 <td>{record.time || "時間未記錄"}</td>
                                 <td>
                                     {hba1c ? (

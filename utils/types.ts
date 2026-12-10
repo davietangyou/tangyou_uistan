@@ -58,6 +58,9 @@ export interface UserProfile {
     clinicTypeOther?: string;
     // === 新增：風險與偏好標誌 (對應流程圖 Phase A) ===
     isInsulinUser: boolean; // 改為 non-optional
+    usesDiabetesMeds?: 'yes' | 'no' | 'unknown';
+    insulinStatus?: 'yes' | 'no' | 'unknown';
+    diabetesComplicationsStatus?: 'yes' | 'no' | 'unknown';
     hasCaregiverSupport: boolean; // 改為 non-optional
     hasNoCaregiverSupport?: boolean;
     hasHypoHistory?: boolean;
@@ -217,7 +220,7 @@ export interface ChatSafety {
     triggered: boolean;
     blockLLM: boolean;
     severity: 'NONE' | 'CAUTION' | 'URGENT' | 'EMERGENCY';
-    category?: 'acute_hypoglycemia' | 'cardio_stroke' | 'dka_hhs' | 'foot_wound' | 'mental_health' | 'high_risk_unwell';
+    category?: 'acute_hypoglycemia' | 'cardio_stroke' | 'hypertensive_crisis' | 'dizziness_triage' | 'dka_hhs' | 'foot_wound' | 'mental_health' | 'high_risk_unwell' | 'comorbidity_guard';
     title?: string;
     message?: string;
     replyMessage?: string;

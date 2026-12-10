@@ -17,10 +17,11 @@ export const ConsultView: React.FC<ConsultViewProps> = (props) => {
     } = vm;
     const {isLargeFont, setIsLargeFont} = props;
 
-    const NewChatIcon = uiIcons.newChat;
+    const ClearChatIcon = uiIcons.trash;
     const LoadingIcon = uiIcons.loading;
     const Chevron = uiIcons.forward;
     const CloseIcon = uiIcons.close;
+    const hasConversation = chatMessages.length > 1;
 
     if (loading) return (
         <div className="ds-root ds-consult ds-consult-busy" role="status" aria-live="polite">
@@ -79,25 +80,30 @@ export const ConsultView: React.FC<ConsultViewProps> = (props) => {
                         type="button"
                         onClick={() => setIsLargeFont(!isLargeFont)}
                         data-verify="font-toggle"
-                        className="ds-consult-header-action ds-control"
+                        aria-pressed={!!isLargeFont}
+                        className="ds-consult-header-action ds-consult-font-toggle ds-control"
                         aria-label={isLargeFont ? '切換至標準字' : '切換至放大字'}
                         title={isLargeFont ? '切換至標準字型' : '切換至老友大字'}
                     >
-                        <span className="ds-consult-header-aa" aria-hidden="true">Aa</span>
+                        <span className="ds-consult-header-aa" aria-hidden="true">
+                            Aa {isLargeFont ? '放大' : '標準'}
+                        </span>
                     </button>
                 )}
                 <button
                     type="button"
+                    disabled={!hasConversation}
                     onClick={() => {
-                        if (chatMessages.length <= 1) return;
-                        confirmThen('開始新對話？', '目前畫面上的問答會被清空，無法恢復。', '開始新對話', handleClearChatHistory);
+                        if (!hasConversation) return;
+                        confirmThen('清除目前對話？', '目前畫面上的問答會被清空，並重新開始新對話。', '清除對話', handleClearChatHistory);
                     }}
                     data-verify="chat-new"
                     className="ds-consult-header-action ds-consult-newchat ds-control"
-                    aria-label="開始新對話"
-                    title="開始新對話"
+                    aria-label="清除對話"
+                    title="清除對話"
                 >
-                    <NewChatIcon size={22} strokeWidth={UI_ICON_DEFAULTS.strokeWidth} aria-hidden="true" />
+                    <ClearChatIcon size={17} strokeWidth={UI_ICON_DEFAULTS.strokeWidth} aria-hidden="true" />
+                    <span>清除對話</span>
                 </button>
             </div>
 

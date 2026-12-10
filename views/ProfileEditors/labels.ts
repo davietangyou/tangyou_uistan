@@ -19,25 +19,26 @@ export const YES_NO_UNKNOWN: Option[] = [
     { id: 'unknown', label: '不清楚' },
 ];
 
-/** dietHabits ids are the same in both apps; these are the reference's shorter labels. */
+/** 8 unified HK-tailored diet habits (HOME_COOK removed; NONE at bottom is mutually exclusive). */
 export const DIET_HABIT_LABELS: Option[] = [
     { id: 'OUTSIDE_EATING', label: '經常在外吃飯' },
     { id: 'REFINED_CARB', label: '常吃白飯、粉麵或麵包' },
     { id: 'SUGARY_DRINK', label: '常喝奶茶、汽水等甜飲品' },
     { id: 'MIDNIGHT_SNACK', label: '習慣吃宵夜或睡前小食' },
-    { id: 'HOME_COOK', label: '多數在家煮' },
+    { id: 'LOW_VEG', label: '平時較少吃蔬菜' },
+    { id: 'HIGH_FAT_MEAT', label: '常吃肥肉、燒味或餐肉' },
+    { id: 'LOW_PROTEIN', label: '平時較少吃魚、肉、蛋或豆腐' },
+    { id: 'NONE', label: '以上都沒有，飲食大致均衡' },
 ];
 
-/** exerciseTypes ids are the same in both apps. */
+/** Streamlined clinical exercise categories (same stored ids for compatibility). */
 export const EXERCISE_TYPE_LABELS: Option[] = [
     { id: 'WALK', label: '散步／快步行' },
-    { id: 'RESISTANCE', label: '深蹲／掌上壓等肌力活動' },
-    { id: 'TAICHI', label: '太極／八段錦／氣功' },
-    { id: 'SWIM', label: '游泳／水中健體' },
-    { id: 'CYCLE', label: '健身單車／慢跑' },
-    { id: 'STRETCH', label: '拉筋／椅子操' },
-    { id: 'HIKE', label: '郊遊遠足／行山' },
-    { id: 'OTHER', label: '其他活動／沒有固定項目' },
+    { id: 'RESISTANCE', label: '肌力／抗阻訓練（深蹲、彈力帶、舉輕物）' },
+    { id: 'TAICHI', label: '太極／拉筋／椅子操（低衝擊平衡）' },
+    { id: 'SWIM', label: '游泳／水中健體／健身單車（無負重）' },
+    { id: 'HIKE', label: '行山／慢跑（較高衝擊活動）' },
+    { id: 'OTHER', label: '其他活動' },
 ];
 
 export const EXERCISE_DAYS: Option[] = [
@@ -56,7 +57,19 @@ export const EXERCISE_MINUTES: Option[] = [
 ];
 
 export const EXERCISE_INTENSITY: Option[] = [
-    { id: 'LIGHT', label: '輕度' },
-    { id: 'MODERATE', label: '中等' },
-    { id: 'VIGOROUS', label: '高強度' },
+    {
+        id: 'LIGHT',
+        label: '輕度',
+        description: '呼吸平穩、不太流汗，可輕鬆聊天及唱歌（如慢步、拉筋）',
+    },
+    {
+        id: 'MODERATE',
+        label: '中等',
+        description: '呼吸和心跳比平常快一些、會微微流汗，持續 10 分鐘以上還能順暢聊天但無法唱歌（如快步走、太極）',
+    },
+    {
+        id: 'VIGOROUS',
+        label: '高強度',
+        description: '呼吸急促、出汗較多，難以完整說出一句話（如慢跑、急步上坡）',
+    },
 ];

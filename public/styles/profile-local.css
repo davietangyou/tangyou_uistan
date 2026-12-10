@@ -125,3 +125,65 @@ html[data-keyboard] .rx.profile-editor .profile-setup-progress {
   padding: 8px 16px calc(env(safe-area-inset-bottom, 0px) + 12px);
   gap: 8px;
 }
+/* 我的藥物 entry card inside 糖尿病相關 (shown when 是否口服糖尿藥物 = 是) */
+.rx.profile-editor .profile-dm-med-entry {
+  grid-template-columns: 42px minmax(0, 1fr) auto;
+  align-items: center;
+  min-height: 62px;
+  padding: 12px 14px;
+  border: 1.5px solid #d5e0d1;
+  border-radius: 18px;
+  background: #f8faf6;
+  transition: transform 0.14s ease-out, background-color 0.14s ease-out;
+}
+.rx.profile-editor .profile-dm-med-entry:active {
+  transform: scale(0.985);
+  background: #eef4eb;
+}
+.rx.profile-editor .profile-dm-med-entry .profile-directory-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+}
+.rx.profile-editor .profile-dm-med-entry .profile-directory-end {
+  grid-column: auto;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
+  color: var(--ui-muted, #596153);
+}
+.rx.rx-lf.profile-editor .profile-dm-med-entry {
+  min-height: 68px;
+  padding: 14px 16px;
+}
+/* Descriptive radio cards (e.g. 活動強度 with body-sensation guidance) */
+.rx.profile-editor .profile-radio:has(.profile-option-copy) {
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+}
+.rx.profile-editor .profile-radio > .profile-option-copy {
+  flex: 1 1 auto;
+  word-break: normal;
+  overflow-wrap: break-word;
+  gap: 4px;
+}
+.rx.profile-editor .profile-radio > .profile-option-copy > span:first-child {
+  font-weight: 600;
+}
+.rx.profile-editor .profile-radio > .profile-option-copy > .profile-help {
+  line-height: 1.45;
+}
+/* 8-option HK diet habit list: compact vertical rhythm + clear separation for bottom exclusive "以上都沒有" */
+.rx.profile-editor .lifestyle-diet .profile-choice-list {
+  gap: 10px;
+}
+.rx.profile-editor .lifestyle-diet .profile-choice {
+  min-height: 56px;
+}
+.rx.profile-editor .lifestyle-diet .profile-choice:last-child {
+  margin-top: 4px;
+}
+.rx.profile-editor .lifestyle-diet .profile-choice:last-child:not(:has(input:checked)) {
+  background: #f8faf6;
+}

@@ -53,7 +53,7 @@ export function SetupFlow({ profile, setProfile, initialStep, isLargeFont, onClo
     return (
         <RxLargeFont.Provider value={!!isLargeFont}>
             <SetupChrome.Provider value={{ step, total: SETUP_TOTAL, error, go: (intent, submit) => { action.current = intent; submit(intent); } }}>
-                <Editor key={step} profile={profile} ui={ui} onBack={() => {}} onSave={save} />
+                <Editor key={step} profile={profile} ui={ui} onBack={() => {}} onSave={save} onUpdateProfile={setProfile} />
             </SetupChrome.Provider>
         </RxLargeFont.Provider>
     );

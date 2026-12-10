@@ -330,7 +330,7 @@ export function SymptomRecordTab({ records, onSave, onToast, onSwitchToLog }) {
                     recent.map((record) => (
                         <article key={record.id}>
                             <p>
-                                {toDateStr(record.timestamp).slice(5).replace("-", "/")} {toTimeStr(record.timestamp)} ·{" "}
+                                {toDateStr(record.timestamp).slice(5).split("-").reverse().join("/")} {toTimeStr(record.timestamp)} ·{" "}
                                 {slotLabelFor(record.timeType, record.mealTag)}
                             </p>
                             <p>{record.symptoms.join("、")}</p>

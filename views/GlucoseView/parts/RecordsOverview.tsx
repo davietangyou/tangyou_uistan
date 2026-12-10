@@ -2,7 +2,7 @@ import React, { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } f
 import { CalendarDays as CalendarIcon, ChevronDown as ChevronDownIcon, Expand, Plus } from "lucide-react";
 import { appConfirm } from "../../../components/ui";
 import { RecordEmpty } from "./RecordEmpty";
-import { buildHealthScheduleRange, calendarRangeDays, DAY_PARTS, groupScheduleRows, shiftCalendarDate } from "../data/healthSchedule";
+import { buildRecordedScheduleDays, DAY_PARTS, shiftCalendarDate } from "../data/healthSchedule";
 import { dateRangeError } from "../data/dateRange";
 import { HealthLogPrint } from "./HealthLogPrint";
 import { DeviceModal } from "./DeviceModal";
@@ -44,17 +44,23 @@ function startOfToday() {
     d.setHours(0, 0, 0, 0);
     return d.getTime();
 }
-function fmtMd(ts) {
+function fmtDm(ts: number) {
     const d = new Date(ts);
-    return `${d.getMonth() + 1}/${d.getDate()}`;
+    const day = String(d.getDate()).padStart(2, "0");
+    const mo = String(d.getMonth() + 1).padStart(2, "0");
+    return `${day}/${mo}`;
 }
-function makeXTicks(start, end, count) {
-    const ticks = [];
-    const span = end - start;
-    for (let i = 0; i < count; i++) {
-        ticks.push(start + (span * i) / (count - 1));
-    }
-    return ticks;
+function fmtIsoDm(iso: string) {
+    const parts = iso.split("-");
+    return parts.length === 3 ? `${parts[2]}/${parts[1]}` : iso.replaceAll("-", "/");
+}
+function fmtIsoDmy(iso: string) {
+    const parts = iso.split("-");
+    return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : iso.replaceAll("-", "/");
+}
+function fmtIsoCompact(iso: string) {
+    const currentYear = String(new Date().getFullYear());
+    return iso.startsWith(`${currentYear}-`) ? fmtIsoDm(iso) : fmtIsoDmy(iso);
 }
 function computeStats(records) {
     const valued = records.filter((r) => r.value > 0);
@@ -95,7 +101,7 @@ function PrimarySegmentedTabs({ value, onChange, focus }: { value: string; onCha
     const opts = [
         {
             id: "analysis",
-            label: "控糖指標",
+            label: "血糖與糖化",
         },
         {
             id: "symptom",
@@ -103,7 +109,7 @@ function PrimarySegmentedTabs({ value, onChange, focus }: { value: string; onCha
         },
         {
             id: "log",
-            label: "數據日誌",
+            label: "歷史紀錄",
         },
     ];
     return (
@@ -149,7 +155,7 @@ function PrimarySegmentedTabs({ value, onChange, focus }: { value: string; onCha
                         data-voice-avoid
                         onClick={() => onChange(o.id)}
                         className={[
-                            "min-h-[60px] flex-1 rounded-[18px] px-1 hm-body font-semibold transition-colors duration-150",
+                            "min-h-[48px] flex-1 rounded-[18px] px-1 hm-body font-semibold transition-colors duration-150",
                             active ? "text-ink" : "text-ink-soft hover:text-ink",
                         ].join(" ")}
                     >
@@ -178,7 +184,7 @@ function recordDateLabel(timestamp) {
         ? "今天"
         : date.toDateString() === yesterday.toDateString()
           ? "昨天"
-          : localDate(date).replaceAll("-", "/");
+          : fmtIsoCompact(localDate(date));
 }
 const WEEKDAY_ZH = ["週日", "週一", "週二", "週三", "週四", "週五", "週六"];
 function fmtDateHeader(ts) {
@@ -187,7 +193,7 @@ function fmtDateHeader(ts) {
     const mo = String(d.getMonth() + 1).padStart(2, "0");
     const day = String(d.getDate()).padStart(2, "0");
     const wd = WEEKDAY_ZH[d.getDay()];
-    return `${y}/${mo}/${day} ${wd}`;
+    return `${day}/${mo}/${y} ${wd}`;
 }
 const STATUS_META = {
     low: {
@@ -206,7 +212,7 @@ const STATUS_META = {
         label: "偏高",
     },
 };
-/** The record saved last: the 數據日誌 path to it (tab → cell → 查看／編輯) carries the rec-expand-* verify hooks. */
+/** The record saved last: the 歷史紀錄 path to it (tab → cell → 查看／編輯) carries the rec-expand-* verify hooks. */
 export interface VerifyFocus {
     kind: "glucose" | "hba1c";
     id: string;
@@ -226,7 +232,7 @@ export interface RecordsOverviewProps {
     onToast: (message: string) => void;
 }
 
-/** 紀錄 tab body (reference GlucoseView): 血糖與糖化 / 症狀紀錄 / 數據日誌. */
+/** 紀錄 tab body (reference GlucoseView): 血糖與糖化 / 症狀紀錄 / 歷史紀錄. */
 export function RecordsOverview({
     verifyFocus,
     onFullscreenChange,
@@ -280,16 +286,42 @@ export function RecordsOverview({
     const curve = useMemo(() => {
         const days = CURVE_RANGES.find((r) => r.id === curveRange)?.days ?? 7;
         const start = today0 - (days - 1) * DAY;
-        const points = glucoseRecordsInCalendarRange(records, days, today0).map((r) => ({
-            ts: r.timestamp,
-            value: r.value,
-        }));
-        const tickCount = 7;
+        const points = glucoseRecordsInCalendarRange(records, days, today0)
+            .filter((r) => r.timestamp <= domainEnd)
+            .map((r) => ({
+                ts: r.timestamp,
+                value: r.value,
+            }))
+            .sort((a, b) => a.ts - b.ts);
+        const byDate = new Map<string, number[]>();
+        for (const p of points) {
+            const key = localDate(new Date(p.ts));
+            const list = byDate.get(key);
+            if (list) list.push(p.ts);
+            else byDate.set(key, [p.ts]);
+        }
+        const dayTicks = [...byDate.values()].map((list) => (list[0] + list[list.length - 1]) / 2);
+        let chartStart = start;
+        let chartEnd = domainEnd;
+        if (points.length > 0) {
+            const minTs = points[0].ts;
+            const maxTs = points[points.length - 1].ts;
+            if (dayTicks.length === 1) {
+                const pad = minTs === maxTs ? DAY / 2 : Math.max((maxTs - minTs) * 0.25, 3600e3);
+                chartStart = minTs - pad;
+                chartEnd = maxTs + pad;
+            } else {
+                chartStart = minTs;
+                chartEnd = maxTs;
+            }
+        }
         return {
             points,
             start,
-            ...glucoseTrendAxis(points.filter((point) => point.ts <= domainEnd)),
-            xTicks: makeXTicks(start, domainEnd, tickCount),
+            domainStart: chartStart,
+            domainEnd: chartEnd,
+            ...glucoseTrendAxis(points),
+            xTicks: dayTicks,
         };
     }, [records, curveRange, today0, domainEnd]);
     const hba1cTrend = useMemo(() => buildHbA1cTrendModel(hba1cRecords), [hba1cRecords]);
@@ -405,14 +437,14 @@ export function RecordsOverview({
                                                     compact
                                                     overview
                                                     points={curve.points}
-                                                    domainStart={curve.start}
-                                                    domainEnd={domainEnd}
+                                                    domainStart={curve.domainStart}
+                                                    domainEnd={curve.domainEnd}
                                                     yMin={0}
                                                     yMax={curve.yMax}
                                                     yTicks={curve.yTicks}
                                                     xTicks={curve.xTicks}
                                                     formatY={(value) => `${value}`}
-                                                    formatX={fmtMd}
+                                                    formatX={fmtDm}
                                                     formatValue={(value) => `${value.toFixed(1)} mmol/L`}
                                                     ariaLabel={`血糖趨勢，共 ${curve.points.length} 筆，單位 mmol/L`}
                                                 />
@@ -467,7 +499,7 @@ export function RecordsOverview({
                                                     <strong>{hba1cRecords[0].value}</strong>
                                                     <span>%</span>
                                                 </div>
-                                                <p>{hba1cRecords[0].date.replaceAll("-", "/")}</p>
+                                                <p>{fmtIsoCompact(hba1cRecords[0].date)}</p>
                                                 <button
                                                     type="button"
                                                     className="record-expand"
@@ -493,7 +525,7 @@ export function RecordsOverview({
                                                 yTicks={hba1cTrend.yTicks}
                                                 xTicks={hba1cTrend.xTicks}
                                                 formatY={(value) => `${value}`}
-                                                formatX={fmtMd}
+                                                formatX={fmtDm}
                                                 formatValue={(value) => `${value}%`}
                                                 ariaLabel={`實測 HbA1c 趨勢，共 ${hba1cRecords.length} 次紀錄`}
                                             />
@@ -596,14 +628,14 @@ export function RecordsOverview({
                             className="analysis-glucose-chart"
                             latestValueLabel
                             points={curve.points}
-                            domainStart={curve.start}
-                            domainEnd={domainEnd}
+                            domainStart={curve.domainStart}
+                            domainEnd={curve.domainEnd}
                             yMin={0}
                             yMax={curve.yMax}
                             yTicks={curve.yTicks}
                             xTicks={curve.xTicks}
                             formatY={(v) => `${v}`}
-                            formatX={fmtMd}
+                            formatX={fmtDm}
                             formatValue={(v) => `${v.toFixed(1)} mmol/L`}
                             ariaLabel="全屏血糖趨勢"
                             stretch
@@ -617,14 +649,14 @@ export function RecordsOverview({
                         presentation="glucose"
                         className="hba1c-chart"
                         points={hba1cTrend.points}
-                        domainStart={hba1cTrend.domainStart}
-                        domainEnd={hba1cTrend.domainEnd}
+                        domainStart={hba1cTrend.xTicks.length > 1 ? hba1cTrend.xTicks[0] : hba1cTrend.domainStart}
+                        domainEnd={hba1cTrend.xTicks.length > 1 ? hba1cTrend.xTicks.at(-1) : hba1cTrend.domainEnd}
                         yMin={hba1cTrend.yMin}
                         yMax={hba1cTrend.yMax}
                         yTicks={hba1cTrend.yTicks}
                         xTicks={hba1cTrend.xTicks}
                         formatY={(value) => `${value}%`}
-                        formatX={fmtMd}
+                        formatX={fmtDm}
                         formatValue={(value) => `${value}%`}
                         ariaLabel={`全屏糖化趨勢，共 ${hba1cTrend.points.length} 次實測紀錄`}
                         stretch
@@ -652,7 +684,6 @@ function LogList({ focus, groups, onOpenHbA1c, onOpenRecord, onDeleteRecord, onT
     const dateTriggerRef = useRef(null);
     const [selection, setSelection] = useState(null);
     const [tableScrolled, setTableScrolled] = useState(false);
-    const [expandedGaps, setExpandedGaps] = useState<Record<string, boolean>>({});
 
     const detailRef = useRef(null);
     const previousFilter = useRef(symptomFilter);
@@ -666,32 +697,19 @@ function LogList({ focus, groups, onOpenHbA1c, onOpenRecord, onDeleteRecord, onT
         setPage(0);
         setDatePickerOpen(false);
         setSelection(null);
-        setExpandedGaps({});
     }, [symptomFilter, groups, today]);
     const rangeGroups = useMemo(() => groups.filter((group) => group.date >= range.start && group.date <= range.end), [groups, range]);
-    const totalDays = calendarRangeDays(range.start, range.end);
-    const pageEnd = shiftCalendarDate(range.end, -31 * page);
-    const pageStart = [range.start, shiftCalendarDate(pageEnd, -30)].sort().at(-1);
-    const days = useMemo(() => buildHealthScheduleRange(rangeGroups, pageStart, pageEnd), [rangeGroups, pageStart, pageEnd]);
-    const scheduleRows = useMemo(() => groupScheduleRows(days), [days]);
-    const toggleGap = (gapId: string) => {
-        setExpandedGaps((prev) => ({
-            ...prev,
-            [gapId]: !prev[gapId],
-        }));
-    };
-    const formatGapRange = (startDate: string, endDate: string) => {
-        const sameYear = startDate.slice(0, 4) === endDate.slice(0, 4);
-        const fmt = (d: string) => (sameYear ? d.slice(5).replace("-", "/") : d.replaceAll("-", "/"));
-        return `${fmt(startDate)} – ${fmt(endDate)}`;
-    };
+    const allDays = useMemo(() => buildRecordedScheduleDays(rangeGroups), [rangeGroups]);
+    const totalDays = allDays.length;
+    const pageCount = Math.max(1, Math.ceil(totalDays / 31));
+    const safePage = Math.min(page, pageCount - 1);
+    const days = useMemo(() => allDays.slice(safePage * 31, (safePage + 1) * 31), [allDays, safePage]);
     const selectedDay = days.find((day) => day.date === selection?.date);
     const detailItems =
         selectedDay && selection ? (selection.part === "more" ? selectedDay.more : selectedDay.readings[selection.part]) : [];
     const movePage = (next) => {
-        setPage(Math.max(0, next));
+        setPage(Math.max(0, Math.min(pageCount - 1, next)));
         setSelection(null);
-        setExpandedGaps({});
     };
     const applyRange = () => {
         const error = dateRangeError(draftRange.start, draftRange.end);
@@ -707,7 +725,6 @@ function LogList({ focus, groups, onOpenHbA1c, onOpenRecord, onDeleteRecord, onT
         });
         setPage(0);
         setSelection(null);
-        setExpandedGaps({});
         setDatePickerOpen(false);
     };
     const openDatePicker = () => {
@@ -727,7 +744,7 @@ function LogList({ focus, groups, onOpenHbA1c, onOpenRecord, onDeleteRecord, onT
         });
         setRangeError(null);
     };
-    const rangeLabel = `${range.start.replaceAll("-", "/")} – ${range.end.replaceAll("-", "/")}`;
+    const rangeLabel = `${fmtIsoDmy(range.start)} – ${fmtIsoDmy(range.end)}`;
     const select = (date, part) => {
         setSelection((previous) =>
             previous?.date === date && previous.part === part
@@ -762,7 +779,7 @@ function LogList({ focus, groups, onOpenHbA1c, onOpenRecord, onDeleteRecord, onT
         root.scrollTo({ top: Math.max(0, Math.min(wanted, pageEnd)), behavior });
     }, [selection]);
     const confirmDelete = async (record) => {
-        const ok = await appConfirm("刪除後無法復原，這筆紀錄將從數據日誌及統計中移除。", {
+        const ok = await appConfirm("刪除後無法復原，這筆紀錄將從歷史紀錄及統計中移除。", {
             title: "刪除這筆症狀紀錄？",
             confirmLabel: "確定刪除",
             cancelLabel: "取消",
@@ -815,201 +832,171 @@ function LogList({ focus, groups, onOpenHbA1c, onOpenRecord, onDeleteRecord, onT
                         <span className="schedule-range-label">日期範圍</span>
                         <span className="schedule-range-value">
                             <time dateTime={range.start}>
-                                {range.start.slice(0, 4) !== range.end.slice(0, 4) && `${range.start.slice(0, 4)}年`}
-                                {Number(range.start.slice(5, 7))}月{Number(range.start.slice(8))}日
+                                {range.start.slice(0, 4) !== range.end.slice(0, 4)
+                                    ? fmtIsoDmy(range.start)
+                                    : fmtIsoDm(range.start)}
                             </time>{" "}
                             —{" "}
                             <time dateTime={range.end}>
-                                {range.start.slice(0, 4) !== range.end.slice(0, 4) && `${range.end.slice(0, 4)}年`}
-                                {Number(range.end.slice(5, 7))}月{Number(range.end.slice(8))}日
+                                {range.start.slice(0, 4) !== range.end.slice(0, 4)
+                                    ? fmtIsoDmy(range.end)
+                                    : fmtIsoDm(range.end)}
                             </time>
                         </span>
                     </span>
                     <ChevronDownIcon width={20} height={20} aria-hidden="true" />
                 </button>
             </div>
-            {rangeGroups.length === 0 && (
+            {days.length === 0 ? (
                 <p role="status" className="schedule-notice">
                     {symptomFilter ? `所選日期內沒有包含「${symptomFilter}」的紀錄，試試調整日期或清除篩選。` : "所選日期範圍內未有紀錄。"}
                 </p>
-            )}
-            {totalDays > 31 && (
-                <nav className="schedule-pagination" aria-label="表格分頁">
-                    <p aria-live="polite">
-                        目前顯示 {pageStart.replaceAll("-", "/")} – {pageEnd.replaceAll("-", "/")}
+            ) : (
+                <>
+                    {totalDays > 31 && (
+                        <nav className="schedule-pagination" aria-label="表格分頁">
+                            <p aria-live="polite">
+                                目前顯示 {fmtIsoDmy(days[days.length - 1].date)} – {fmtIsoDmy(days[0].date)}
+                            </p>
+                            <button type="button" onClick={() => movePage(safePage + 1)} disabled={safePage + 1 >= pageCount}>
+                                較早日期
+                            </button>
+                            <span>
+                                第 {safePage + 1} / {pageCount} 頁
+                            </span>
+                            <button type="button" onClick={() => movePage(safePage - 1)} disabled={safePage === 0}>
+                                較近日期
+                            </button>
+                        </nav>
+                    )}
+                    <p id="schedule-scroll-hint" className="schedule-summary-meta">
+                        <span>共 {rangeGroups.reduce((count, group) => count + group.items.length, 0)} 筆紀錄 · mmol/L</span>
+                        <span>左右查看時段 →</span>
                     </p>
-                    <button type="button" onClick={() => movePage(page + 1)} disabled={(page + 1) * 31 >= totalDays}>
-                        較早日期
-                    </button>
-                    <span>
-                        第 {page + 1} / {Math.ceil(totalDays / 31)} 頁
-                    </span>
-                    <button type="button" onClick={() => movePage(page - 1)} disabled={page === 0}>
-                        較近日期
-                    </button>
-                </nav>
-            )}
-            <p id="schedule-scroll-hint" className="schedule-summary-meta">
-                <span>共 {rangeGroups.reduce((count, group) => count + group.items.length, 0)} 筆紀錄 · mmol/L</span>
-                <span>左右查看時段 →</span>
-            </p>
-            <div
-                className="schedule-scroll"
-                data-scrolled={tableScrolled || void 0}
-                onScroll={(event) => setTableScrolled(event.currentTarget.scrollLeft > 0)}
-                role="region"
-                aria-label="所選日期健康紀錄表格"
-                aria-describedby="schedule-scroll-hint"
-                tabIndex={0}
-            >
-                <table className="schedule-table">
-                    <caption className="sr-only">所選日期健康紀錄，日期由近至遠；血糖單位 mmol/L</caption>
-                    <thead>
-                        <tr>
-                            <th scope="col">日期</th>
-                            {DAY_PARTS.map((part) => (
-                                <th key={part.id} scope="col" aria-label={`${part.label}血糖`}>
-                                    {part.label}
-                                </th>
-                            ))}
-                            <th scope="col">糖化血色素／症狀</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {scheduleRows.map((row) => {
-                            const renderDayRow = (day, rowClassName?: string) => (
-                                <tr key={day.date} className={rowClassName}>
-                                    <th scope="row">
-                                        <time dateTime={day.date}>
-                                            <span>{day.date.slice(0, 4)}</span>
-                                            <strong>{day.date.slice(5).replace("-", "/")}</strong>
-                                        </time>
-                                        <span>{fmtDateHeader(new Date(day.date + "T12:00:00").getTime()).split(" ")[1]}</span>
-                                    </th>
-                                    {DAY_PARTS.map((part) => {
-                                        const entries = day.readings[part.id];
-                                        const latest = entries[0];
-                                        const meta = latest ? STATUS_META[glucoseStatus(latest.value, latest.timeType)] : null;
-                                        return (
-                                            <td key={part.id}>
-                                                {latest && meta ? (
-                                                    <button
-                                                        type="button"
-                                                        className="schedule-reading"
-                                                        aria-label={`${day.date} ${part.label}血糖 ${latest.value.toFixed(1)}，${meta.label}，共 ${entries.length} 次，查看紀錄`}
-                                                        aria-expanded={selection?.date === day.date && selection.part === part.id}
-                                                        data-verify={
-                                                            focus?.kind === "glucose" &&
-                                                            entries.some((entry) => entry.id === focus.id) &&
-                                                            !(selection?.date === day.date && selection.part === part.id)
-                                                                ? "rec-expand-glucose"
-                                                                : undefined
-                                                        }
-                                                        aria-controls="schedule-detail"
-                                                        onClick={() => select(day.date, part.id)}
-                                                    >
-                                                        <strong
-                                                            style={{
-                                                                color: meta.value,
-                                                            }}
-                                                        >
-                                                            {latest.value.toFixed(1)}
-                                                        </strong>
-                                                        <span>{latest.time}</span>
-                                                        <span
-                                                            className="schedule-status"
-                                                            style={{
-                                                                color: meta.labelColor,
-                                                            }}
-                                                        >
-                                                            {meta.label}
-                                                        </span>
-                                                    </button>
-                                                ) : (
-                                                    <span className="schedule-missing" aria-label={symptomFilter ? "無符合紀錄" : "未有紀錄"}>
-                                                        —
-                                                    </span>
-                                                )}
-                                            </td>
-                                        );
-                                    })}
-                                    <td>
-                                        {day.more.length ? (
-                                            <button
-                                                type="button"
-                                                className="schedule-more"
-                                                aria-expanded={selection?.date === day.date && selection.part === "more"}
-                                                data-verify={
-                                                    focus?.kind === "hba1c" &&
-                                                    day.more.some((entry) => entry.kind === "hba1c" && entry.id === focus.id) &&
-                                                    !(selection?.date === day.date && selection.part === "more")
-                                                        ? "rec-expand-hba1c"
-                                                        : undefined
-                                                }
-                                                aria-controls="schedule-detail"
-                                                onClick={() => select(day.date, "more")}
-                                            >
-                                                {day.hba1cValues.length > 0 && (
-                                                    <span className="schedule-hba1c">糖化 {day.hba1cValues.join("、")}</span>
-                                                )}
-                                                {day.symptomNames.length > 0 && (
-                                                    <span className="schedule-symptom">
-                                                        {day.symptomNames.slice(0, 2).join("、")}
-                                                        {day.symptomNames.length > 2 ? ` 等${day.symptomNames.length}項` : ""}
-                                                    </span>
-                                                )}
-                                                <span>{selection?.date === day.date && selection.part === "more" ? "收起" : "展開"}紀錄</span>
-                                            </button>
-                                        ) : (
-                                            <span className="schedule-missing" aria-label={symptomFilter ? "無符合紀錄" : "未有紀錄"}>
-                                                —
-                                            </span>
-                                        )}
-                                    </td>
+                    <div
+                        className="schedule-scroll"
+                        data-scrolled={tableScrolled || void 0}
+                        onScroll={(event) => setTableScrolled(event.currentTarget.scrollLeft > 0)}
+                        role="region"
+                        aria-label="所選日期健康紀錄表格"
+                        aria-describedby="schedule-scroll-hint"
+                        tabIndex={0}
+                    >
+                        <table className="schedule-table">
+                            <caption className="sr-only">所選日期健康紀錄，日期由近至遠；血糖單位 mmol/L</caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col">日期</th>
+                                    {DAY_PARTS.map((part) => (
+                                        <th key={part.id} scope="col" aria-label={`${part.label}血糖`}>
+                                            {part.label}
+                                        </th>
+                                    ))}
+                                    <th scope="col">糖化血色素／症狀</th>
                                 </tr>
-                            );
-                            if (row.kind === "day") {
-                                return renderDayRow(row.day);
-                            }
-                            const isExpanded = !!expandedGaps[row.id];
-                            return (
-                                <React.Fragment key={row.id}>
-                                    <tr className="schedule-gap-row" data-expanded={isExpanded || undefined}>
-                                        <td colSpan={DAY_PARTS.length + 2} className="schedule-gap-cell">
-                                            <button
-                                                type="button"
-                                                className="schedule-gap-toggle"
-                                                aria-expanded={isExpanded}
-                                                onClick={() => toggleGap(row.id)}
-                                            >
-                                                <span className="schedule-gap-summary">
-                                                    {formatGapRange(row.startDate, row.endDate)} · 連續 {row.days.length} 天
-                                                    {symptomFilter ? "無符合紀錄" : "未有紀錄"}
+                            </thead>
+                            <tbody>
+                                {days.map((day) => (
+                                    <tr key={day.date}>
+                                        <th scope="row">
+                                            <time dateTime={day.date}>
+                                                <span>{day.date.slice(0, 4)}</span>
+                                                <strong>{fmtIsoDm(day.date)}</strong>
+                                            </time>
+                                            <span>{fmtDateHeader(new Date(day.date + "T12:00:00").getTime()).split(" ")[1]}</span>
+                                        </th>
+                                        {DAY_PARTS.map((part) => {
+                                            const entries = day.readings[part.id];
+                                            const latest = entries[0];
+                                            const meta = latest ? STATUS_META[glucoseStatus(latest.value, latest.timeType)] : null;
+                                            return (
+                                                <td key={part.id}>
+                                                    {latest && meta ? (
+                                                        <button
+                                                            type="button"
+                                                            className="schedule-reading"
+                                                            aria-label={`${fmtIsoDmy(day.date)} ${part.label}血糖 ${latest.value.toFixed(1)}，${meta.label}，共 ${entries.length} 次，查看紀錄`}
+                                                            aria-expanded={selection?.date === day.date && selection.part === part.id}
+                                                            data-verify={
+                                                                focus?.kind === "glucose" &&
+                                                                entries.some((entry) => entry.id === focus.id) &&
+                                                                !(selection?.date === day.date && selection.part === part.id)
+                                                                    ? "rec-expand-glucose"
+                                                                    : undefined
+                                                            }
+                                                            aria-controls="schedule-detail"
+                                                            onClick={() => select(day.date, part.id)}
+                                                        >
+                                                            <strong
+                                                                style={{
+                                                                    color: meta.value,
+                                                                }}
+                                                            >
+                                                                {latest.value.toFixed(1)}
+                                                            </strong>
+                                                            <span>{latest.time}</span>
+                                                            <span
+                                                                className="schedule-status"
+                                                                style={{
+                                                                    color: meta.labelColor,
+                                                                }}
+                                                            >
+                                                                {meta.label}
+                                                            </span>
+                                                        </button>
+                                                    ) : (
+                                                        <span className="schedule-missing" aria-label={symptomFilter ? "無符合紀錄" : "未有紀錄"}>
+                                                            —
+                                                        </span>
+                                                    )}
+                                                </td>
+                                            );
+                                        })}
+                                        <td>
+                                            {day.more.length ? (
+                                                <button
+                                                    type="button"
+                                                    className="schedule-more"
+                                                    aria-expanded={selection?.date === day.date && selection.part === "more"}
+                                                    data-verify={
+                                                        focus?.kind === "hba1c" &&
+                                                        day.more.some((entry) => entry.kind === "hba1c" && entry.id === focus.id) &&
+                                                        !(selection?.date === day.date && selection.part === "more")
+                                                            ? "rec-expand-hba1c"
+                                                            : undefined
+                                                    }
+                                                    aria-controls="schedule-detail"
+                                                    onClick={() => select(day.date, "more")}
+                                                >
+                                                    {day.hba1cValues.length > 0 && (
+                                                        <span className="schedule-hba1c">糖化 {day.hba1cValues.join("、")}</span>
+                                                    )}
+                                                    {day.symptomNames.length > 0 && (
+                                                        <span className="schedule-symptom">
+                                                            {day.symptomNames.slice(0, 2).join("、")}
+                                                            {day.symptomNames.length > 2 ? ` 等${day.symptomNames.length}項` : ""}
+                                                        </span>
+                                                    )}
+                                                    <span>{selection?.date === day.date && selection.part === "more" ? "收起" : "展開"}紀錄</span>
+                                                </button>
+                                            ) : (
+                                                <span className="schedule-missing" aria-label={symptomFilter ? "無符合紀錄" : "未有紀錄"}>
+                                                    —
                                                 </span>
-                                                <span className="schedule-gap-action">
-                                                    {isExpanded ? "收起" : "展開"}
-                                                    <ChevronDownIcon
-                                                        width={16}
-                                                        height={16}
-                                                        aria-hidden="true"
-                                                        className={isExpanded ? "schedule-gap-chevron is-open" : "schedule-gap-chevron"}
-                                                    />
-                                                </span>
-                                            </button>
+                                            )}
                                         </td>
                                     </tr>
-                                    {isExpanded && row.days.map((day) => renderDayRow(day, "schedule-gap-expanded-day"))}
-                                </React.Fragment>
-                            );
-                        })}
-                    </tbody>
-                </table>
-            </div>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                </>
+            )}
             {selection && (
                 <section id="schedule-detail" className="schedule-detail" ref={detailRef} aria-label="紀錄詳情">
                     <header data-voice-avoid>
                         <h2>
-                            {selection.date.replaceAll("-", "/")} ·{" "}
+                            {fmtIsoDmy(selection.date)} ·{" "}
                             {selection.part === "more" ? "糖化血色素／症狀" : `${DAY_PARTS.find((part) => part.id === selection.part)?.label}血糖`}
                         </h2>
                     </header>

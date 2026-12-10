@@ -28,8 +28,20 @@ export function AboutPage({ onClose }: { onClose: () => void }) {
     const [doc, setDoc] = useState<AboutDocument | null>(null);
     const previous = useRef<AboutDocument | null>(null);
     const scope = useRef<HTMLDivElement>(null);
+    const versionTapRef = useRef<{ count: number; lastMs: number }>({ count: 0, lastMs: 0 });
     const content = doc ? ABOUT_DOCUMENTS[doc] : null;
     const closeDoc = useNestedBack(doc !== null, () => setDoc(null));
+
+    const handleVersionTap = () => {
+        const now = Date.now();
+        const prev = versionTapRef.current;
+        const count = now - prev.lastMs < 2500 ? prev.count + 1 : 1;
+        versionTapRef.current = { count, lastMs: now };
+        if (count >= 5) {
+            versionTapRef.current = { count: 0, lastMs: 0 };
+            window.dispatchEvent(new CustomEvent('open-review-packet', { detail: 'ALL' }));
+        }
+    };
 
     useLayoutEffect(() => {
         scope.current?.scrollTo({ top: 0 });
@@ -75,7 +87,7 @@ export function AboutPage({ onClose }: { onClose: () => void }) {
                                     ))}
                                 </div>
                                 <dl className="profile-section about-metadata">
-                                    <div><dt>版本</dt><dd>{APP_VERSION}</dd></div>
+                                    <div onClick={handleVersionTap}><dt>版本</dt><dd>{APP_VERSION}</dd></div>
                                     <div><dt>開發者團隊</dt><dd></dd></div>
                                 </dl>
                                 {/* O3: the locked disclaimer, visible here (the shell footer is hidden on every tab). */}

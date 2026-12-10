@@ -62,41 +62,81 @@
    ============================================================================= */
 .ds-records-rx.rx .record-overview.glucose-scope[data-record-tab],
 .ds-records-rx.rx.record-overview.glucose-scope[data-record-tab] {
-  padding: 6px 16px 8px;
-  gap: 8px;
+  padding: 4px 16px 0;
+  gap: 6px;
+}
+.ds-records-rx.rx .glucose-scope[data-record-tab] .record-tabs button {
+  padding: 6px 2px;
+  white-space: nowrap;
+  font-size: clamp(14.5px, 4.4vw, var(--record-control));
 }
 .ds-records-rx.rx .record-analysis {
-  gap: 8px;
+  gap: 6px;
 }
 .ds-records-rx.rx .record-measurement-card {
   min-height: 0;
-  padding: 12px 14px;
-  gap: 6px;
+  padding: 10px 14px;
+  gap: 4px;
   border-radius: 22px;
 }
-.ds-records-rx.rx .record-latest-row {
+.ds-records-rx.rx .record-measure-tabs {
+  min-height: 44px;
+  padding: 4px;
+}
+.ds-records-rx.rx .record-measure-tabs > button {
   min-height: 48px;
+  margin-block: -6px;
+  border-block: 6px solid transparent;
+  background-clip: padding-box;
+}
+.ds-records-rx.rx.rx-lf .record-measure-tabs > button {
+  min-height: 56px;
+  margin-block: -10px;
+  border-block: 10px solid transparent;
+  background-clip: padding-box;
+}
+.ds-records-rx.rx .record-latest-row {
+  min-height: 44px;
 }
 .ds-records-rx.rx .record-latest-value strong {
-  font-size: 32px;
+  font-size: 30px;
+  line-height: 1.15;
+}
+.ds-records-rx.rx.rx-lf .record-latest-row {
+  grid-template-columns: auto minmax(0, 1fr) 48px;
+  min-height: 48px;
+}
+.ds-records-rx.rx.rx-lf .record-latest-row p {
+  grid-row: auto;
+  grid-column: auto;
+  font-size: 18px;
+  line-height: 24px;
+}
+.ds-records-rx.rx.rx-lf .record-expand {
+  grid-row: auto;
+  grid-column: auto;
+}
+.ds-records-rx.rx.rx-lf .record-latest-value strong {
+  font-size: 38px;
+  line-height: 1.15;
 }
 .ds-records-rx.rx .record-chart-tools {
-  min-height: 40px;
+  min-height: 36px;
 }
 .ds-records-rx.rx .record-chart-tools > button {
   min-height: 48px;
-  border-block: 4px solid transparent;
-  margin-block: -4px;
+  border-block: 6px solid transparent;
+  margin-block: -6px;
   background-clip: padding-box;
 }
 .ds-records-rx.rx.rx-lf .record-chart-tools > button {
   min-height: 56px;
-  border-block: 8px solid transparent;
-  margin-block: -8px;
+  border-block: 10px solid transparent;
+  margin-block: -10px;
 }
 .ds-records-rx.rx .record-summary-stats {
   min-height: 0;
-  padding-top: 8px;
+  padding-top: 6px;
 }
 .ds-records-rx.rx .record-summary-stats > h2 {
   min-height: 0;
@@ -104,18 +144,21 @@
 }
 .ds-records-rx.rx .record-stats-trigger {
   min-height: 48px;
-  border-block: 6px solid transparent;
-  margin-block: -6px;
+  border-block: 7px solid transparent;
+  margin-block: -7px;
   background-clip: padding-box;
 }
 .ds-records-rx.rx.rx-lf .record-stats-trigger {
   min-height: 56px;
-  border-block: 10px solid transparent;
-  margin-block: -10px;
+  border-block: 11px solid transparent;
+  margin-block: -11px;
 }
 .ds-records-rx.rx .record-stat-columns-glucose {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
+}
+.ds-records-rx.rx .record-stat-columns-glucose > div {
+  line-height: 22px;
 }
 .ds-records-rx.rx .record-stat-columns-glucose span {
   white-space: nowrap;
@@ -126,6 +169,7 @@
 }
 .ds-records-rx.rx.rx-lf .record-stat-columns-glucose strong {
   font-size: clamp(20px, 5.5vw, 24px);
+  line-height: 30px;
 }
 .ds-records-rx.rx .symptom-overview {
   gap: 8px;
@@ -407,15 +451,15 @@
 
 /* HbA1c / glucose HK Reference Framework guideline note */
 .rx .hba1c-guideline-note {
-  margin: 8px 0 0;
-  font-size: 13px;
-  line-height: 1.45;
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.35;
   color: #596153;
   text-wrap: pretty;
 }
 .rx.rx-lf .hba1c-guideline-note {
-  font-size: 17px;
-  line-height: 1.5;
+  font-size: 15.5px;
+  line-height: 1.38;
 }
 
 /* BasicInfoEditor BMI reference source and 65+ elderly reminder */

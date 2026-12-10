@@ -17,7 +17,7 @@ export { loadLargeFontPreference, persistLargeFontPreference } from './font';
 export { applyDataEpoch, DATA_EPOCH } from './dataEpoch';
 export { loadChatMessages, persistChatMessages, clearChatMessages } from './chatMessages';
 export { loadReminders, persistReminders, loadTakenLogs, persistTakenLogs, autoTriggeredStorageKey, hasAutoTriggered, markAutoTriggered } from './reminders';
-export { toggleNextClinicQuestionOnProfile, addSavedDoctorQuestion, deleteSavedDoctorQuestion, deleteQuestionByText, editSavedDoctorQuestion, editQuestionByText, saveNextClinicDate, saveNextClinicDetails, addNextClinicQuestion } from './questions';
+export { toggleNextClinicQuestionOnProfile, addSavedDoctorQuestion, deleteSavedDoctorQuestion, deleteQuestionByText, editSavedDoctorQuestion, editQuestionByText, saveNextClinicDate, saveNextClinicDetails, addNextClinicQuestion, completeClinicVisitQuestions } from './questions';
 export { timeOfDayGreeting, personalGreeting } from './greeting';
 export { clinicDateReminder } from './clinicDate';
 export type { DateReminderStatus } from './clinicDate';

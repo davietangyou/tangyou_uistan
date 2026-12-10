@@ -4,7 +4,7 @@ function fmtFullDate(ts) {
     const d = new Date(ts);
     const mo = String(d.getMonth() + 1).padStart(2, "0");
     const day = String(d.getDate()).padStart(2, "0");
-    return `${d.getFullYear()}-${mo}-${day}`;
+    return `${day}/${mo}/${d.getFullYear()}`;
 }
 export function RangeTrendChart({
     presentation,
@@ -72,13 +72,13 @@ export function RangeTrendChart({
             resize?.disconnect();
         };
     }, [refined, compact, overview]);
-    const H = refined ? (overview ? 108 : compact ? 164 : 240) * fontScale : 196;
+    const H = refined ? (overview ? 96 : compact ? 164 : 240) * fontScale : 196;
     const PAD = refined
         ? compact
             ? {
-                  top: (overview ? 8 : 14) * fontScale,
+                  top: (overview ? 6 : 14) * fontScale,
                   right: (overview ? 46 : 38) * fontScale,
-                  bottom: (overview ? 30 : 40) * fontScale,
+                  bottom: (overview ? 26 : 40) * fontScale,
                   left: Math.max(42, ...yTicks.map((tick) => formatY(tick).length * 9 + 8)) * fontScale,
               }
             : {
@@ -186,9 +186,9 @@ export function RangeTrendChart({
             )}
             {displayTicks.map((ts, i) => {
                 const x = xPos(ts);
-                const singleOverview = overview && displayTicks.length === 1;
-                const lastOverview = overview && !singleOverview && i === displayTicks.length - 1;
-                const anchor = singleOverview
+                const singleTick = displayTicks.length === 1;
+                const lastOverview = overview && !singleTick && i === displayTicks.length - 1;
+                const anchor = singleTick
                     ? "middle"
                     : lastOverview
                       ? "end"
@@ -201,8 +201,8 @@ export function RangeTrendChart({
                             : "middle";
                 return (
                     <text key={ts}
-                        x={refined && compact ? x - (singleOverview ? 0 : lastOverview ? 3 : 12) * fontScale : x}
-                        y={refined && compact ? H - (overview ? 8 : 7) * fontScale : H - 12}
+                        x={refined && compact ? x - (singleTick ? 0 : lastOverview ? 3 : 12) * fontScale : x}
+                        y={refined && compact ? H - (overview ? 6 : 7) * fontScale : H - 12}
                         textAnchor={anchor}
                         fontSize={refined ? (compact ? 16 : 18) * fontScale : 11}
                         fill="var(--chart-label, var(--color-text-muted))"

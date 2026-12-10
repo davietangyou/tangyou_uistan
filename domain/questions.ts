@@ -143,3 +143,36 @@ export function addNextClinicQuestion(profile: UserProfile, text: string): UserP
         savedDoctorQuestions: updatedSaved
     };
 }
+
+/**
+ * Clear current clinic visit questions after a visit is finished.
+ * By default (clearAllSaved = false), questions that were in nextClinicQuestions
+ * are removed from both nextClinicQuestions and savedDoctorQuestions (so they don't
+ * bounce back into the general saved list), while un-selected saved questions stay preserved.
+ */
+export function completeClinicVisitQuestions(
+    profile: UserProfile,
+    options: { clearAllSaved?: boolean } = {}
+): UserProfile {
+    const { clearAllSaved = false } = options;
+    if (clearAllSaved) {
+        return {
+            ...profile,
+            nextClinicQuestions: [],
+            savedDoctorQuestions: [],
+        };
+    }
+
+    const clinicSet = new Set(
+        (profile.nextClinicQuestions || []).map((q) => q.trim()).filter(Boolean)
+    );
+    const remainingSaved = (profile.savedDoctorQuestions || []).filter(
+        (q) => !clinicSet.has(q.trim())
+    );
+
+    return {
+        ...profile,
+        nextClinicQuestions: [],
+        savedDoctorQuestions: remainingSaved,
+    };
+}

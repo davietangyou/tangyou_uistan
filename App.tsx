@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import {Layout} from './components/Layout';
 import {View} from './utils/types';
 import {useAppLogic} from './hooks/useAppLogic';
@@ -9,18 +9,34 @@ import {ViewRouter} from './components/ViewRouter';
 import {AppDialogHost, FlashToastHost} from './components/ui';
 import {useTabScrollMemory} from './components/useTabScrollMemory';
 
+const LazyReviewPacketPage = React.lazy(() => import('./review/ReviewPacketPage'));
+
+type ReviewPacketMode = 'E1' | 'E2' | 'E3' | 'E4' | 'E5' | 'ALL';
+
+function normalizePacketMode(raw: string | null): ReviewPacketMode | null {
+    if (!raw) return null;
+    const upper = raw.trim().toUpperCase();
+    if (upper === 'ALL' || upper === 'E1' || upper === 'E2' || upper === 'E3' || upper === 'E4' || upper === 'E5') {
+        return upper;
+    }
+    return null;
+}
+
+function getReviewPacketMode(): ReviewPacketMode | null {
+    if (typeof window === 'undefined') return null;
+    const fromSearch = normalizePacketMode(new URLSearchParams(window.location.search).get('review_packet'));
+    if (fromSearch) return fromSearch;
+    const hash = window.location.hash.replace(/^#/, '');
+    if (hash) {
+        const fromHash = normalizePacketMode(new URLSearchParams(hash).get('review_packet'));
+        if (fromHash) return fromHash;
+    }
+    return null;
+}
+
 // 依賴說明：lucide-react 自階段三起由外殼（components/ui/icons.ts）使用。motion 原只被未掛載的 MedicationReminders 使用，該組件已於階段十一刪除；依賴仍列在 package.json（未改動）。
 
-/**
- * App Component
- *
- * 應用程式的主入口點。
- * 職責：
- * 1. 初始化核心業務邏輯 Hook (useAppLogic)。
- * 2. 負責路由調度 (根據 View 狀態渲染對應的視圖組件)。
- * 3. 渲染全局 UI 元素 (Layout, 導航欄, Toast 提示)。
- */
-const App: React.FC = () => {
+const NormalApp: React.FC = () => {
     // 1. 獲取所有應用狀態和方法
     // useAppLogic 內部整合了 Profile, Glucose, Consult 等所有邏輯
     const logic = useAppLogic();
@@ -63,6 +79,65 @@ const App: React.FC = () => {
             )}
         </Layout>
     );
+};
+
+/**
+ * App Component
+ *
+ * 應用程式的主入口點。
+ * 若 URL 帶有隱藏參數 ?review_packet=E1..E5|ALL，則僅載入對應臨床評審頁面，完全不影響正常 App 使用。
+ */
+const App: React.FC = () => {
+    const [reviewPacketMode, setReviewPacketMode] = useState<ReviewPacketMode | null>(() => getReviewPacketMode());
+
+    useEffect(() => {
+        const syncFromUrl = () => setReviewPacketMode(getReviewPacketMode());
+        const onHiddenOpen = (e: Event) => {
+            const detail = (e as CustomEvent<string | null>).detail;
+            if (detail === null) {
+                const url = new URL(window.location.href);
+                url.searchParams.delete('review_packet');
+                url.hash = '';
+                window.history.replaceState(null, '', url.pathname + url.search);
+                setReviewPacketMode(null);
+                return;
+            }
+            const next = normalizePacketMode(detail || 'ALL');
+            if (next) {
+                const url = new URL(window.location.href);
+                url.searchParams.set('review_packet', next);
+                window.history.pushState(null, '', url.pathname + url.search);
+                setReviewPacketMode(next);
+            }
+        };
+        const onKeyDown = (e: KeyboardEvent) => {
+            if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'e') {
+                e.preventDefault();
+                window.dispatchEvent(new CustomEvent('open-review-packet', { detail: 'ALL' }));
+            }
+        };
+
+        window.addEventListener('popstate', syncFromUrl);
+        window.addEventListener('hashchange', syncFromUrl);
+        window.addEventListener('open-review-packet', onHiddenOpen);
+        window.addEventListener('keydown', onKeyDown);
+        return () => {
+            window.removeEventListener('popstate', syncFromUrl);
+            window.removeEventListener('hashchange', syncFromUrl);
+            window.removeEventListener('open-review-packet', onHiddenOpen);
+            window.removeEventListener('keydown', onKeyDown);
+        };
+    }, []);
+
+    if (reviewPacketMode) {
+        return (
+            <Suspense fallback={<div style={{ padding: 24, fontFamily: 'sans-serif' }}>載入評審手冊中…</div>}>
+                <LazyReviewPacketPage mode={reviewPacketMode} />
+            </Suspense>
+        );
+    }
+
+    return <NormalApp />;
 };
 
 export default App;

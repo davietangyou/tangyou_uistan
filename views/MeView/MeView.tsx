@@ -145,7 +145,7 @@ export const MeView: React.FC<MeViewProps> = ({ profile, setProfile, setView, is
                         </section>
                     </div>
                 </div>
-                {Editor && <Editor key={editing} profile={profile} ui={ui} onBack={() => setEditing(null)} onSave={(next, uiPatch) => save(next, uiPatch)} />}
+                {Editor && <Editor key={editing} profile={profile} ui={ui} onBack={() => setEditing(null)} onSave={(next, uiPatch) => save(next, uiPatch)} onUpdateProfile={setProfile} />}
                 {page === 'medication' && <MedicationPage profile={profile} setProfile={setProfile} large={isLargeFont} onClose={() => setPage(null)} />}
                 {page === 'about' && <AboutPage onClose={() => setPage(null)} />}
             </div>

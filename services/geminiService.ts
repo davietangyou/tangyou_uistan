@@ -73,7 +73,14 @@ export async function getConversationalChatResponse(
     });
 }
 
-export async function analyzeSavedQuestions(questions: string[]): Promise<{
+export async function analyzeSavedQuestions(
+    questions: string[],
+    context?: {
+        profile?: UserProfile;
+        glucoseRecords?: GlucoseRecord[];
+        hba1cRecords?: HbA1cRecord[];
+    },
+): Promise<{
     summary: string;
     categories?: {
         categoryName: string;
@@ -88,6 +95,9 @@ export async function analyzeSavedQuestions(questions: string[]): Promise<{
 }> {
     return postGeminiApi("/api/gemini/analyze-saved-questions", {
         questions,
+        profile: context?.profile,
+        glucoseRecords: context?.glucoseRecords,
+        hba1cRecords: context?.hba1cRecords,
     });
 }
 

@@ -27,7 +27,7 @@ export function UserBubble({msg}: {msg: ChatMessage}) {
                     <div className="ds-consult-prefsent">
                         <div className="ds-consult-prefsent-head t-body-strong">
                             <Icon name="target" size={18} />
-                            <span>已確認我的控糖偏好考量：</span>
+                            <span>我最在意嘅事：</span>
                         </div>
                         <div className="ds-consult-prefsent-chips">
                             {(() => {

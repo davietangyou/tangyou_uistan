@@ -24,7 +24,7 @@ export function LatestGlucoseCard({vm}: {vm: HomeViewModel}) {
     const status = latest ? glucoseStatus(latest.value, latest.timeType) : null;
     const now = new Date();
     const measured = latest ? new Date(latest.timestamp) : null;
-    const date = measured && (dayKey(measured) === dayKey(now) ? '今天' : `${measured.getMonth() + 1}/${measured.getDate()}`);
+    const date = measured && (dayKey(measured) === dayKey(now) ? '今天' : `${pad(measured.getDate())}/${pad(measured.getMonth() + 1)}`);
     const time = measured && `${pad(measured.getHours())}:${pad(measured.getMinutes())}`;
     const [entryOpen, setEntryOpen] = useState(false);
     const [entryKey, setEntryKey] = useState(0);

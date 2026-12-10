@@ -11,7 +11,7 @@ export const ABOUT_DOCUMENTS: Record<AboutDocument, { title: string; intro: stri
         title: '有關糖友導航',
         intro: '糖友導航（DiaGuide HK）協助整理日常健康紀錄，準備覆診時想問醫生的問題。',
         sections: [
-            { title: '記下身體變化', text: '儲存血糖、實測糖化 HbA1c 及症狀紀錄，按日期查看趨勢和數據日誌。' },
+            { title: '記下身體變化', text: '儲存血糖、實測糖化 HbA1c 及症狀紀錄，按日期查看趨勢和歷史紀錄。' },
             { title: '準備覆診', text: '整理想問醫生的問題，記下覆診安排；可將所選日期的健康紀錄列印或儲存為 PDF。' },
             { title: '貼近日常使用', text: '提供放大字、語音輸入及選填的個人檔案；藥物清單可手動加入或拍照辨識。' },
         ],
@@ -32,7 +32,7 @@ export const ABOUT_DOCUMENTS: Record<AboutDocument, { title: string; intro: stri
         title: '開發者備註',
         intro: '本版本',
         sections: [
-            { title: '健康紀錄', text: '紀錄頁分為控糖指標、症狀紀錄及數據日誌；數據日誌支援自選日期範圍，以及列印或儲存為 PDF。' },
+            { title: '健康紀錄', text: '紀錄頁分為血糖與糖化、症狀紀錄及歷史紀錄；歷史紀錄支援自選日期範圍，以及列印或儲存為 PDF。' },
             { title: '個人檔案與首次導航', text: '首次資料設定改為五個步驟，與「我的資料」共用相同表單；每個部分可獨立儲存，並顯示完成進度。新增「我的藥物」頁。' },
             { title: '介面與操作', text: '統一五個頁面的底部導航、放大字及觸控尺寸；刪除覆診問題後可在提示中復原。' },
         ],

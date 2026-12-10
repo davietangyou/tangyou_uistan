@@ -6,6 +6,13 @@ import type { UserProfile } from '../utils/types';
 import { STORAGE_KEYS } from './storageKeys';
 import { readString, writeJson } from './storage';
 import { calculateBmi } from './bmi';
+import { loadProfileUi, type LivingArrangement } from './uiState';
+
+const LIVING_LABELS: Record<LivingArrangement, string> = {
+    with_others: '與家人/其他人同住',
+    care_home: '居於安老院舍／護老院',
+    alone: '獨居',
+};
 
 export function emptyProfile(): UserProfile {
     return {
@@ -57,6 +64,14 @@ export function loadProfileFromStorage(): UserProfile {
         if (dmYears) {
             conditionDetails.DM = { ...(conditionDetails.DM || {}), years: dmYears };
         }
+        const ui = loadProfileUi();
+        const livingSituation = parsed.livingSituation
+            || (ui.livingArrangement ? LIVING_LABELS[ui.livingArrangement] : '');
+        const usesDiabetesMeds = parsed.usesDiabetesMeds || ui.usesDiabetesMeds;
+        const insulinStatus = parsed.insulinStatus
+            || (parsed.isInsulinUser ? 'yes' : ui.insulinUnknown ? 'unknown' : undefined);
+        const diabetesComplicationsStatus = parsed.diabetesComplicationsStatus || ui.diabetesComplicationsStatus;
+
         // 賦予預設值以防舊數據缺失新欄位
         return {
             diabetesType: parsed.diabetesType || 'UNKNOWN',
@@ -68,9 +83,16 @@ export function loadProfileFromStorage(): UserProfile {
             nextClinicQuestions: parsed.nextClinicQuestions || [],
             bmi: parsed.bmi || '',
             ...parsed,
+            livingSituation,
+            ...(usesDiabetesMeds ? { usesDiabetesMeds } : {}),
+            ...(insulinStatus ? { insulinStatus } : {}),
+            ...(diabetesComplicationsStatus ? { diabetesComplicationsStatus } : {}),
             yearsWithDiabetes: dmYears,
             conditionDetails: conditionDetails,
-            clinicTypes: parsed.clinicTypes || (parsed.clinicType ? [parsed.clinicType] : [])
+            clinicTypes: parsed.clinicTypes || (parsed.clinicType ? [parsed.clinicType] : []),
+            dietHabits: Array.isArray(parsed.dietHabits)
+                ? parsed.dietHabits.filter((id: string) => id !== 'HOME_COOK')
+                : []
         };
     }
     return emptyProfile();

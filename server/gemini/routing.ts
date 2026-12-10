@@ -1,14 +1,37 @@
 import { ThinkingLevel } from "@google/genai";
-import type { ChatTurn } from "../../utils/types.ts";
+import type { ChatTurn, UserProfile } from "../../utils/types.ts";
 import { Scenario, type ScenarioValue } from "../taxonomy.ts";
+import { analyzeComorbidityComplexity } from "./comorbidityGuard.ts";
 import { getFastModel, getTextModel, getVisionModel } from "./env.ts";
 
 export const MAJOR_DECISION_PATTERNS = [
-    '打針', '打胰島素', '胰島素', 'insulin', '控糖針', '排糖針', '轉針', '換針', '注射',
+    '開始打針', '開始打胰島素', '轉打針', '轉打胰島素', '控糖針', '排糖針', '轉針', '換針', '停針', '減針',
     'cgm', '連續血糖儀', '動態血糖', '無痛血糖', '感應器',
     '換藥', '加藥', '停藥', '減藥', '調整劑量', '加劑量', '減劑量',
-    '要不要打', '應唔應該打', '要唔要打', '唔想打針', '驚打針',
+    '要不要打', '應唔應該打', '要唔要打', '打唔打針', '打唔打胰島素', '唔想打針', '不想打針', '驚打針', '怕打針',
     '利弊', '方案比較', '點揀好', '點決定', '加藥定打針', '換藥定打針', '篤手指定cgm'
+];
+
+const BARE_INJECTION_THERAPY_NOUNS = [
+    '打針', '打针', '打胰島素', '打胰岛素', '胰島素', '胰岛素', 'insulin', '注射'
+];
+
+const PRACTICAL_MED_OPERATION_PATTERNS = [
+    // Missed / late / duplicate dosing
+    '漏打', '漏咗打', '漏了打', '補打', '补打', '忘記打', '忘记打', '唔記得打', '打重覆', '重複打', '打多咗', '打多了',
+    '漏食', '漏咗食', '漏服', '補服', '补服', '補食', '食多一粒', '食多粒', '忘記食藥', '唔記得食藥',
+    // Vision / dose-reading / pen operation safety
+    '睇錯', '看錯', '看错', '睇唔清', '看不清', '視力', '视力', '老花', '度數', '度数', '刻度', '點睇劑量', '調劑量', '擰幾多',
+    // Injection technique, site care & storage
+    '針頭', '针头', '針嘴', '针嘴', '筆針', '笔针', '硬塊', '硬块', '輪換', '轮换',
+    '打邊度', '打哪裡', '打哪里', '點打', '怎麼打', '怎么打', '雪櫃', '冰箱', '保存', '開封', '开封', '過期', '过期', '漏液', '滲血', '瘀青'
+];
+
+const EXPLICIT_THERAPY_CHOICE_OR_SWITCH_PATTERNS = [
+    '要不要打', '要唔要打', '應唔應該打', '應不應該打', '打唔打針', '打唔打胰島素',
+    '開始打針', '開始打胰島素', '轉打針', '轉打胰島素', '轉針', '換針', '停針', '減針',
+    '換藥', '加藥', '停藥', '減藥', '加藥定打針', '換藥定打針', '篤手指定cgm',
+    '點揀好', '點選擇', '點決定', '方案比較', '應唔應該換', '應唔應該轉', '要不要換', '要不要轉'
 ];
 
 export const PREFERENCE_CONTINUATION_PATTERNS = [
@@ -28,6 +51,119 @@ const PERSONAL_DECISION_INTENT_PATTERNS = [
 export function hasPersonalDecisionIntent(message: string): boolean {
     const text = (message || '').toLowerCase();
     return PERSONAL_DECISION_INTENT_PATTERNS.some(kw => text.includes(kw));
+}
+
+/**
+ * Detects practical medication/insulin administration, dosing accuracy, vision/reading,
+ * missed-dose, storage, or injection-technique questions that require direct Node 5
+ * clinical safety guidance rather than Node 3 therapy-initiation SDM questionnaires.
+ */
+export function isPracticalMedOperationQuery(message: string): boolean {
+    const text = (message || '').toLowerCase();
+    if (!text) return false;
+    if (!PRACTICAL_MED_OPERATION_PATTERNS.some(kw => text.includes(kw))) {
+        return false;
+    }
+    // If the user explicitly asks to switch/start/choose between therapies at the same time,
+    // allow therapy decision handling instead of treating it as purely operational.
+    return !EXPLICIT_THERAPY_CHOICE_OR_SWITCH_PATTERNS.some(kw => text.includes(kw));
+}
+
+const DOCTOR_COMMUNICATION_PREP_PATTERNS = [
+    '點樣同醫生傾', '點同醫生傾', '點樣同醫生講', '點同醫生講',
+    '怎麼跟醫生說', '怎么跟医生说', '怎麼和醫生說', '怎么和医生说',
+    '怎麼同醫生溝通', '怎麼和醫生溝通', '怎么和医生沟通',
+    '點問醫生', '怎麼問醫生', '怎么问医生', '覆診點問', '覆診時可以問',
+    '問醫生嘅問題', '問醫生的問題', '问医生的问题', '覆診問題清單'
+];
+
+const SELF_MED_MODIFICATION_BOUNDARY_REGEX =
+    /(?:(?:可唔可以|可以|能不能|能否|可否|係咪可以|是不是可以|得唔得)\s*(?:自己|自行)[^，。！？?]{0,14}(?:停|減|加|改|轉|換|繼續食舊藥|繼續食原有|唔食|不吃|唔打|不打))|(?:(?:自己|自行)\s*(?:停藥|停药|減藥|减药|加藥|加药|調藥|调药|改藥|改药|停針|停针|繼續食舊藥|继续吃旧药|停類固醇|停西藥))/;
+
+/**
+ * Detects requests explicitly asking how to talk to a doctor or prepare consultation questions.
+ * These should go directly to Node 5 with concrete suggestedDiscussionPoints instead of stopping at Node 3.
+ */
+export function isDoctorCommunicationPrepQuery(message: string): boolean {
+    const text = (message || '').trim().toLowerCase();
+    if (!text) return false;
+    return (
+        DOCTOR_COMMUNICATION_PREP_PATTERNS.some(kw => text.includes(kw)) ||
+        /(?:幫我整理|帮我整理|準備|准备).{0,8}(?:覆診|复诊|問醫生|问医生).{0,6}(?:問題|问题)/.test(text)
+    );
+}
+
+/**
+ * Detects medication adherence / self-modification safety boundary questions
+ * (e.g., asking whether one can unilaterally stop/adjust meds or just keep old meds without review).
+ * These require an immediate Node 5 clinical safety response rather than being silenced at Node 3.
+ */
+export function isSelfMedModificationBoundaryQuery(message: string): boolean {
+    const text = (message || '').trim().toLowerCase();
+    if (!text) return false;
+    return SELF_MED_MODIFICATION_BOUNDARY_REGEX.test(text);
+}
+
+export function bypassesNode3Decision(message: string): boolean {
+    return (
+        isPracticalMedOperationQuery(message) ||
+        isSelfMedModificationBoundaryQuery(message) ||
+        isDoctorCommunicationPrepQuery(message)
+    );
+}
+
+export function hasMajorDecisionTrigger(
+    message: string,
+    scenarios: ScenarioValue[],
+    profile?: Partial<UserProfile>
+): boolean {
+    const text = (message || '').toLowerCase();
+    if (!text) return false;
+    if (bypassesNode3Decision(message)) {
+        return false;
+    }
+
+    if (
+        scenarios.includes(Scenario.DECISION_SUPPORT_PREFERENCE) ||
+        MAJOR_DECISION_PATTERNS.some(kw => text.includes(kw))
+    ) {
+        return true;
+    }
+
+    // Bare insulin/injection mentions only indicate a major initiation decision when the user
+    // is NOT already on insulin and expresses personal decision/hesitation intent.
+    const mentionsInjection = BARE_INJECTION_THERAPY_NOUNS.some(kw => text.includes(kw));
+    if (mentionsInjection && !profile?.isInsulinUser && hasPersonalDecisionIntent(message)) {
+        return true;
+    }
+
+    return false;
+}
+
+const PREF_PROMPT_ASSISTANT_REGEX = /(?:揀\s*1|揀一兩樣|最在意|最擔心邊幾樣|最重視邊幾樣|個人偏好|偏好選項)/;
+const NATURAL_PREFERENCE_EXPRESSION_PATTERNS = [
+    '最重視', '最在意', '最關心', '最想', '最怕', '最擔心', '我重視', '我在意',
+    '唔想成日', '不想天天', '好擔心低血糖', '擔心低血糖', '怕低血糖', '怕副作用', '怕痛', '方便', '費用', '價錢'
+];
+
+/**
+ * Detects when an elder answers a prior Node 3 preference-exploration prompt using
+ * natural Cantonese/Chinese text (or voice input) rather than tapping the UI card.
+ */
+export function isNaturalLanguagePreferenceReply(message: string, trimmedHistory: ChatTurn[]): boolean {
+    const text = (message || '').trim().toLowerCase();
+    if (!text || trimmedHistory.length === 0) return false;
+    if (isPracticalMedOperationQuery(message)) return false;
+
+    const lastAssistant = [...trimmedHistory].reverse().find(t => t.role === 'assistant');
+    const lastUser = [...trimmedHistory].reverse().find(t => t.role === 'user');
+    const priorAskedPreference = Boolean(
+        (lastAssistant && PREF_PROMPT_ASSISTANT_REGEX.test(lastAssistant.content || '')) ||
+        (lastUser && MAJOR_DECISION_PATTERNS.some(kw => (lastUser.content || '').toLowerCase().includes(kw)))
+    );
+    if (!priorAskedPreference) return false;
+
+    return NATURAL_PREFERENCE_EXPRESSION_PATTERNS.some(kw => text.includes(kw));
 }
 
 const MED_THERAPY_DOMAIN_KEYWORDS = [
@@ -147,8 +283,10 @@ export function selectChatModelRoute(params: {
     preferenceContinuation?: boolean;
     hasImage: boolean;
     trimmedHistory: ChatTurn[];
+    safetyCategory?: string;
+    profile?: Partial<UserProfile>;
 }): ChatModelRoute {
-    const { message, scenarios, isPreferenceResponse, preferenceContinuation, hasImage, trimmedHistory } = params;
+    const { message, scenarios, isPreferenceResponse, preferenceContinuation, hasImage, trimmedHistory, safetyCategory, profile } = params;
     const text = (message || '').toLowerCase();
 
     if (hasImage) {
@@ -178,10 +316,52 @@ export function selectChatModelRoute(params: {
         };
     }
 
-    if (
-        scenarios.includes(Scenario.DECISION_SUPPORT_PREFERENCE) ||
-        MAJOR_DECISION_PATTERNS.some(kw => text.includes(kw))
-    ) {
+    if (safetyCategory === 'dizziness_triage') {
+        return {
+            model: getTextModel(),
+            thinkingLevel: ThinkingLevel.LOW,
+            tier: 'deep',
+            reason: 'dizziness_clinical_triage',
+        };
+    }
+
+    if (scenarios.includes(Scenario.SICK_DAY)) {
+        return {
+            model: getTextModel(),
+            thinkingLevel: ThinkingLevel.LOW,
+            tier: 'deep',
+            reason: 'sick_day_clinical_guidance',
+        };
+    }
+
+    if (isPracticalMedOperationQuery(message)) {
+        return {
+            model: getTextModel(),
+            thinkingLevel: ThinkingLevel.LOW,
+            tier: 'deep',
+            reason: 'medication_operation_safety',
+        };
+    }
+
+    if (isSelfMedModificationBoundaryQuery(message)) {
+        return {
+            model: getTextModel(),
+            thinkingLevel: ThinkingLevel.LOW,
+            tier: 'deep',
+            reason: 'medication_adherence_safety',
+        };
+    }
+
+    if (isDoctorCommunicationPrepQuery(message)) {
+        return {
+            model: getTextModel(),
+            thinkingLevel: ThinkingLevel.LOW,
+            tier: 'deep',
+            reason: 'doctor_communication_prep',
+        };
+    }
+
+    if (hasMajorDecisionTrigger(message, scenarios, profile)) {
         return {
             model: getTextModel(),
             thinkingLevel: ThinkingLevel.LOW,
@@ -201,6 +381,25 @@ export function selectChatModelRoute(params: {
             thinkingLevel: ThinkingLevel.LOW,
             tier: 'deep',
             reason: 'major_decision_followup',
+        };
+    }
+
+    // Complex / high-risk multimorbidity queries (e.g. CKD, heart disease, stroke, liver/cancer, or >= 2 high-impact comorbidities)
+    // upgrade to deep reasoning model so conflicting clinical constraints are synthesized reliably.
+    const cx = analyzeComorbidityComplexity(profile);
+    const isClinicalGuidanceScenario =
+        scenarios.includes(Scenario.DIET_ADVICE) ||
+        scenarios.includes(Scenario.MEDICATION_ADHERENCE) ||
+        scenarios.includes(Scenario.EXERCISE) ||
+        scenarios.includes(Scenario.CARDIO_BP) ||
+        scenarios.includes(Scenario.HYPOGLYCEMIA) ||
+        scenarios.includes(Scenario.GLUCOSE_INTERPRETATION);
+    if (cx.requiresDeepModel && isClinicalGuidanceScenario) {
+        return {
+            model: getTextModel(),
+            thinkingLevel: ThinkingLevel.LOW,
+            tier: 'deep',
+            reason: 'complex_comorbidity_safety',
         };
     }
 

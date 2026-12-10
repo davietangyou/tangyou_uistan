@@ -41,7 +41,6 @@ import {
     ShieldCheck,
     Sparkles,
     Square,
-    SquarePen,
     Star,
     Sun,
     Syringe,
@@ -99,7 +98,7 @@ export const uiIcons = {
     tapHint: Pointer,
     privacy: ShieldCheck,
     // Stage 5 (問 AI)
-    newChat: SquarePen,
+    newChat: Trash2,
     camera: Camera,
     compare: Scale,
     insight: Lightbulb,

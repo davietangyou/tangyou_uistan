@@ -3,6 +3,7 @@ export const DIABETES_COMPLICATIONS = [
     {id: 'DM_KIDNEY', label: '慢性腎病（如糖尿腎）'},
     {id: 'DM_NEURO', label: '周邊神經病變（如手腳麻痺）'},
     {id: 'DM_FOOT', label: '糖尿腳（足部潰瘍）'},
+    {id: 'DM_OTHER', label: '其他'},
 ];
 
 export const DIABETES_COMPLICATION_IDS: readonly string[] = DIABETES_COMPLICATIONS.map((c) => c.id);

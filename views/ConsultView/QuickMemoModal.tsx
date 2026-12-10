@@ -103,7 +103,7 @@ export function QuickMemoModal({vm}: {vm: ConsultViewModel}) {
                                 saveDoctorQuestions([quickMemoInput.trim()]);
                                 setQuickMemoInput('');
                                 setIsQuickMemoOpen(false);
-                                showToast("已儲存至「已儲存問題」");
+                                showToast("已儲存至「平時儲低的問題」");
                             }}
                             disabled={!quickMemoInput.trim()}
                             className={`ds-consult-primary ds-control${canSave ? '' : ' is-idle'}`}

@@ -1,12 +1,14 @@
-import {CalendarDays, FileText} from 'lucide-react';
+import {CalendarDays, ChevronRight, FileText} from 'lucide-react';
 import {View} from '../../utils/types';
 import {BottomSheet} from '../../components/ui';
+import {localTodayYmd, normalizeClinicDateYmd} from '../../domain/clinicDate';
 import type {ClinicCardModel} from './useClinicCardModel';
 
 /** zh-HK long date, as the reference appointmentDateLabel: 2026年9月18日星期五. */
 export function appointmentDateLabel(date: string): string {
-    if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return '';
-    const d = new Date(`${date}T12:00:00`);
+    const normalized = normalizeClinicDateYmd(date);
+    if (!normalized) return '';
+    const d = new Date(`${normalized}T12:00:00`);
     if (Number.isNaN(d.getTime())) return '';
     return new Intl.DateTimeFormat('zh-HK', {year: 'numeric', month: 'long', day: 'numeric', weekday: 'long'}).format(d);
 }
@@ -19,18 +21,33 @@ export function appointmentDateLabel(date: string): string {
  */
 /** 2026/09/18（五）, as the reference questions variant. */
 function compactDateLabel(date: string): string {
-    const d = new Date(`${date}T12:00:00`);
+    const normalized = normalizeClinicDateYmd(date);
+    if (!normalized) return '';
+    const d = new Date(`${normalized}T12:00:00`);
     const wd = new Intl.DateTimeFormat('zh-HK', {weekday: 'narrow'}).format(d);
-    return `${date.replaceAll('-', '/')}（${wd}）`;
+    return `${normalized.replaceAll('-', '/')}（${wd}）`;
 }
 
 function summaryDateLabel(date: string): string {
-    if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return '';
-    const d = new Date(`${date}T12:00:00`);
+    const normalized = normalizeClinicDateYmd(date);
+    if (!normalized) return '';
+    const d = new Date(`${normalized}T12:00:00`);
     if (Number.isNaN(d.getTime())) return '';
     const md = new Intl.DateTimeFormat('zh-HK', {year: 'numeric', month: 'long', day: 'numeric'}).format(d);
     const wd = new Intl.DateTimeFormat('zh-HK', {weekday: 'narrow'}).format(d);
     return `${md}（${wd}）`;
+}
+
+function calendarParts(date: string): { month: string; day: string; weekday: string } | null {
+    const normalized = normalizeClinicDateYmd(date);
+    if (!normalized) return null;
+    const d = new Date(`${normalized}T12:00:00`);
+    if (Number.isNaN(d.getTime())) return null;
+    return {
+        month: `${d.getMonth() + 1}月`,
+        day: String(d.getDate()),
+        weekday: new Intl.DateTimeFormat('zh-HK', { weekday: 'short' }).format(d),
+    };
 }
 
 export function ClinicCard({
@@ -62,63 +79,84 @@ export function ClinicCard({
         setTempLocation(nextClinicLocation);
         setIsEditingDate(false);
     };
+    const label = appointmentDateLabel(nextClinicDate);
+    const cal = calendarParts(nextClinicDate);
+    const status = label ? clinicStatus : undefined;
+    const active = status === 'scheduled';
+    const completed = status === 'completed';
+    const isVisitToday = Boolean(label && active && dateReminderStatus === 'TODAY');
+
     const openEditor = () => {
-        setTempDate(nextClinicDate || new Date().toISOString().split('T')[0]);
-        setTempTime(nextClinicTime);
+        const normalized = normalizeClinicDateYmd(nextClinicDate);
+        setTempDate(completed ? '' : (normalized || localTodayYmd()));
+        setTempTime(completed ? '' : nextClinicTime);
         setTempLocation(nextClinicLocation);
         setIsEditingDate(true);
     };
-    const label = appointmentDateLabel(nextClinicDate);
-    const status = label ? clinicStatus : undefined;
-    const active = status === 'scheduled';
 
     const metaParts = [nextClinicTime, nextClinicLocation].filter(Boolean);
 
     return (
-        <section className={`care-card care-lilac appointment-card ${compact ? 'appointment-compact' : 'appointment-summary'}`} aria-label="下次覆診">
+        <section className={compact ? 'appointment-card appointment-compact' : 'care-card care-lilac appointment-card appointment-summary'} aria-label="下次覆診">
             {compact ? (
-                <>
-                    <div className="appointment-compact-top">
-                        <div className="appointment-compact-info">
+                <div className="appointment-compact-row">
+                    <button
+                        type="button"
+                        className="appointment-compact-info-btn"
+                        data-verify={hook('edit')}
+                        onClick={openEditor}
+                        aria-label={completed ? '設定下次覆診日期' : '修改下次覆診日期'}
+                    >
+                        <span className={`appointment-cal-badge${!cal ? ' is-empty' : ''}${completed ? ' is-completed' : ''}`} aria-hidden>
+                            {cal ? (
+                                <>
+                                    <span className="appointment-cal-month">{cal.month}</span>
+                                    <span className="appointment-cal-day">{cal.day}</span>
+                                </>
+                            ) : (
+                                <CalendarDays size={20} strokeWidth={1.85} />
+                            )}
+                        </span>
+                        <span className="appointment-compact-main">
                             <span className="appointment-compact-label">
-                                <CalendarDays size={15} aria-hidden />
-                                下次覆診
+                                <span>{completed ? '最近覆診（已完成）' : '下次覆診'}</span>
+                                <span className="appointment-compact-edit-hint" aria-hidden>
+                                    · {completed ? '設新日期' : label ? '修改' : '設定'}
+                                </span>
                             </span>
-                            <p className="appointment-date appointment-compact-date">
+                            <span className="appointment-date appointment-compact-date">
                                 {label ? (
                                     <time dateTime={nextClinicDate} aria-label={label}>{compactDateLabel(nextClinicDate)}</time>
                                 ) : (
-                                    '尚未設定'
+                                    '尚未設定日期'
                                 )}
-                            </p>
-                        </div>
-                        <button
-                            type="button"
-                            className="appointment-compact-edit"
-                            data-verify={hook('edit')}
-                            onClick={openEditor}
-                            aria-label="修改下次覆診日期"
-                        >
-                            修改
-                        </button>
-                    </div>
-                    {label && metaParts.length > 0 && (
-                        <p className="appointment-compact-meta">{metaParts.join(' · ')}</p>
-                    )}
-                    {label && dateReminderStatus === 'PAST' && <p className="care-warning">這個覆診日期已過，請更新下次安排。</p>}
-                    {label && dateReminderStatus === 'TODAY' && <p className="appointment-status">今天覆診</p>}
+                            </span>
+                            {label && metaParts.length > 0 && (
+                                <span className="appointment-compact-meta">{metaParts.join(' · ')}</span>
+                            )}
+                            {label && completed && (
+                                <span className="appointment-status is-completed">已完成今次覆診</span>
+                            )}
+                            {label && !completed && dateReminderStatus === 'PAST' && (
+                                <span className="care-warning">覆診日期已過，輕觸可更新</span>
+                            )}
+                            {label && !completed && dateReminderStatus === 'TODAY' && (
+                                <span className="appointment-status">今天覆診</span>
+                            )}
+                        </span>
+                    </button>
                     {onOpenDoctorView && (
                         <button
                             type="button"
                             className="appointment-doctor-cta"
-                            aria-label="給醫生查看覆診摘要與問題清單"
+                            aria-label="給醫生看"
                             onClick={onOpenDoctorView}
                         >
-                            <FileText size={16} strokeWidth={2} aria-hidden />
-                            <span>給醫生查看（摘要與清單）</span>
+                            <FileText size={15} strokeWidth={2} aria-hidden />
+                            <span>給醫生看</span>
                         </button>
                     )}
-                </>
+                </div>
             ) : (
                 <>
                     <div className="appointment-heading-and-date">
@@ -142,6 +180,18 @@ export function ClinicCard({
                         </p>
                     </div>
                     {label && metaParts.length > 0 && <p className="appointment-meta-line">{metaParts.join(' · ')}</p>}
+                    {isVisitToday && onOpenDoctorView && (
+                        <button
+                            type="button"
+                            className="appointment-home-doctor-cta"
+                            data-verify="home-clinic-doctor-view"
+                            onClick={onOpenDoctorView}
+                        >
+                            <FileText size={18} strokeWidth={2} aria-hidden />
+                            <span>給醫生看</span>
+                            <ChevronRight size={18} strokeWidth={2} aria-hidden />
+                        </button>
+                    )}
                     <div className="appointment-actions">
                         <button
                             type="button"
@@ -153,7 +203,7 @@ export function ClinicCard({
                             {active && label ? '修改資料' : label ? '設定新覆診' : '新增覆診'}
                         </button>
                         <button type="button" className="care-secondary" onClick={() => setView(View.SavedQuestions)}>
-                            覆診清單
+                            覆診問題清單
                         </button>
                     </div>
                 </>

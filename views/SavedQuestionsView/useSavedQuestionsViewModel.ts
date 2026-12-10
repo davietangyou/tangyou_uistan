@@ -16,6 +16,8 @@ export function useSavedQuestionsViewModel({
     profile,
     setProfile,
     setView,
+    glucoseRecords = [],
+    hba1cRecords = [],
     isLargeFont = false
 }: SavedQuestionsViewProps) {
     const savedQuestions = profile.savedDoctorQuestions || [];
@@ -60,7 +62,11 @@ export function useSavedQuestionsViewModel({
         setAnalysisLoading(true);
         setAnalysisError(null);
         try {
-            const res = await analyzeSavedQuestions(list);
+            const res = await analyzeSavedQuestions(list, {
+                profile,
+                glucoseRecords,
+                hba1cRecords,
+            });
             setAnalysisResult(res);
         } catch (e) {
             console.error("AI 總結載入失敗", e);

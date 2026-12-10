@@ -11,18 +11,36 @@ export const LIVING_ARRANGEMENT_OPTIONS: { id: LivingArrangement; label: string 
     { id: 'alone', label: '獨居' },
 ];
 
+function livingIdFromText(text?: string): LivingArrangement | null {
+    if (!text) return null;
+    if (/院舍|護老院|care_home/i.test(text)) return 'care_home';
+    if (/獨居|独居|alone/i.test(text)) return 'alone';
+    if (/同住|家人|with_others/i.test(text)) return 'with_others';
+    return null;
+}
+
 export function CareEditor({ profile, ui, onBack, onSave }: EditorProps) {
-    const [living, setLiving] = useState<LivingArrangement | null>(ui.livingArrangement ?? null);
+    const [living, setLiving] = useState<LivingArrangement | null>(
+        ui.livingArrangement ?? livingIdFromText(profile.livingSituation),
+    );
     const [needsCare, setNeedsCare] = useState<string | null>(
         profile.hasCaregiverSupport ? 'caregiver' : profile.hasNoCaregiverSupport ? 'alone' : null,
     );
-    const save = (intent: EditorIntent = 'save') => onSave(
-        needsCare
-            ? { ...profile, hasCaregiverSupport: needsCare === 'caregiver', hasNoCaregiverSupport: needsCare === 'alone' }
-            : profile,
-        living ? { livingArrangement: living } : undefined,
-        intent,
-    );
+    const save = (intent: EditorIntent = 'save') => {
+        const livingLabel = living ? LIVING_ARRANGEMENT_OPTIONS.find((o) => o.id === living)?.label || '' : '';
+        const nextProfile = {
+            ...profile,
+            ...(livingLabel ? { livingSituation: livingLabel } : {}),
+            ...(needsCare
+                ? { hasCaregiverSupport: needsCare === 'caregiver', hasNoCaregiverSupport: needsCare === 'alone' }
+                : {}),
+        };
+        onSave(
+            nextProfile,
+            living ? { livingArrangement: living } : undefined,
+            intent,
+        );
+    };
     return (
         <EditorShell title="家庭照顧支持" onBack={onBack} onSave={save}>
             <FormSectionCard>

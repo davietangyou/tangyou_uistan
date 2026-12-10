@@ -8,6 +8,7 @@ import {Navigation} from './components/Navigation';
 import {ViewRouter} from './components/ViewRouter';
 import {AppDialogHost, FlashToastHost} from './components/ui';
 import {useTabScrollMemory} from './components/useTabScrollMemory';
+import {forgetAllSubPages} from './components/shell/subPageHistory';
 
 const LazyReviewPacketPage = React.lazy(() => import('./review/ReviewPacketPage'));
 
@@ -104,6 +105,8 @@ const App: React.FC = () => {
             }
             const next = normalizePacketMode(detail || 'ALL');
             if (next) {
+                // Open sub-pages unmount with the normal app; don't let their quiet history.back() undo the push below.
+                forgetAllSubPages();
                 const url = new URL(window.location.href);
                 url.searchParams.set('review_packet', next);
                 window.history.pushState(null, '', url.pathname + url.search);

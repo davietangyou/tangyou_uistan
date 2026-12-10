@@ -76,6 +76,22 @@ export function pushSubPage(id: string, close: () => void) {
     stack.push({id, close, pushed});
 }
 
+/**
+ * The hidden review page (App.tsx, ?review_packet=…) replaces the whole normal app, so every open sub-page
+ * unmounts and its cleanup schedules a quiet drop. Forget them first, WITHOUT history.back(): otherwise that
+ * drop would pop the review entry App just pushed and the review page would close at once. The leftover
+ * sub-page history entries stay in the browser history (same URL) and are harmless.
+ */
+export function forgetAllSubPages() {
+    for (const entry of stack) {
+        if (entry.dropTimer !== undefined) {
+            window.clearTimeout(entry.dropTimer);
+            entry.dropTimer = undefined;
+        }
+    }
+    stack.length = 0;
+}
+
 /** A sub-page closed by itself (saved, or its page was left): drop its entry quietly. */
 export function dropSubPage(id: string) {
     const entry = stack.find((e) => e.id === id);

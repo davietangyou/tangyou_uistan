@@ -64,7 +64,7 @@
       "foundIn": "anywhere",
       "foundInSource": true,
       "id": "disclaimer_consult",
-      "value": "專業聲明：資訊來源基於香港醫學臨床指引與 ADA 標準。所有對話僅供共同決策 (SDM) 及覆診前備忘，不作直接個體化臨床診斷。"
+      "value": "專業聲明：建議主要圍繞糖尿病及相關日常管理，參考香港官方醫療相關機構公開指引，僅供覆診前備忘及與醫生商討參考，不作個別醫療診斷或治療依據。"
     },
     {
       "foundIn": "anywhere",
@@ -82,7 +82,7 @@
       "foundIn": "anywhere",
       "foundInSource": true,
       "id": "comparison_decision_title",
-      "value": "治療方案利弊考量（供覆診與醫生商討）"
+      "value": "方案利弊考量（覆診參考）"
     },
     {
       "foundIn": "anywhere",
@@ -94,13 +94,13 @@
       "foundIn": "anywhere",
       "foundInSource": true,
       "id": "comparison_decision_pros",
-      "value": "👍 優勢效益 (Pros)"
+      "value": "👍 優勢效益"
     },
     {
       "foundIn": "anywhere",
       "foundInSource": true,
       "id": "comparison_decision_cons",
-      "value": "⚠️ 顧慮隱憂 (Cons)"
+      "value": "⚠️ 顧慮隱憂"
     },
     {
       "foundIn": "anywhere",
@@ -113,6 +113,24 @@
       "foundInSource": true,
       "id": "comparison_knowledge_cons",
       "value": "⚠️ 注意事項／限制"
+    },
+    {
+      "foundIn": "anywhere",
+      "foundInSource": true,
+      "id": "consult_font_toggle",
+      "value": "Aa 放大／Aa 標準"
+    },
+    {
+      "foundIn": "anywhere",
+      "foundInSource": true,
+      "id": "home_clinic_questions_button",
+      "value": "覆診問題清單"
+    },
+    {
+      "foundIn": "anywhere",
+      "foundInSource": true,
+      "id": "home_clinic_doctor_view_button",
+      "value": "給醫生看"
     },
     {
       "foundIn": "anywhere",

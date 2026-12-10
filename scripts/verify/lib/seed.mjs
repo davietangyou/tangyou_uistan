@@ -39,7 +39,8 @@ export function buildSeed(now = Date.now()) {
         otherConditions: '',
         conditions: ['DM', 'HT'],
         conditionDetails: { DM: { years: '12' }, HT: { years: '8' } },
-        dietHabits: ['HOME_COOK'],
+        // 2026-12-10: HOME_COOK is retired by the 1212 iteration (dropped on load), so the seed uses a current id.
+        dietHabits: ['OUTSIDE_EATING'],
         favoriteFoods: '叉燒飯、奶茶',
         exerciseWeekly: 'UNDER_150',
         exerciseDaysPerWeek: '3-4',

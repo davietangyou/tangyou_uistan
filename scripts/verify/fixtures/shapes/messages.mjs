@@ -155,9 +155,10 @@ export const SHAPE_CASES = [
     {
         id: 'comparison-decision',
         expectPresent: [
-            '治療方案利弊考量（供覆診與醫生商討）',
-            '優勢效益 (Pros)',
-            '顧慮隱憂 (Cons)',
+            // 2026-12-10 rebaseline of the 1903 wording (1212 archive §6.3).
+            '方案利弊考量（覆診參考）',
+            '優勢效益',
+            '顧慮隱憂',
             '【夾具】方案甲',
             '【夾具】方案甲優點一行',
             '重點速覽',

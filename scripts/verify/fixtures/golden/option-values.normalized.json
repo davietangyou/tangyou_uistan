@@ -158,7 +158,14 @@
       "PRIVATE": "私家診所 / 家庭醫生",
       "SOPC": "醫管局專科門診"
     },
-    "clinicTypeIds": ["GOPC", "SOPC", "DHC", "PRIVATE", "NONE", "OTHER"],
+    "clinicTypeIds": [
+      "GOPC",
+      "SOPC",
+      "DHC",
+      "PRIVATE",
+      "NONE",
+      "OTHER"
+    ],
     "conditions": {
       "common": [
         {
@@ -174,10 +181,6 @@
           "label": "高膽固醇"
         },
         {
-          "id": "CT",
-          "label": "白內障"
-        },
-        {
           "id": "HD",
           "label": "心臟病"
         },
@@ -189,20 +192,24 @@
       "noneId": "NONE",
       "other": [
         {
-          "id": "CA",
-          "label": "癌症"
+          "id": "GT",
+          "label": "痛風"
         },
         {
-          "id": "RD",
-          "label": "呼吸系統疾病"
+          "id": "CT",
+          "label": "白內障"
         },
         {
           "id": "OA",
           "label": "退化性關節炎"
         },
         {
-          "id": "TD",
-          "label": "甲狀腺疾病"
+          "id": "ASTHMA",
+          "label": "哮喘"
+        },
+        {
+          "id": "COPD",
+          "label": "慢性阻塞性肺病"
         },
         {
           "id": "GD",
@@ -211,6 +218,18 @@
         {
           "id": "LD",
           "label": "肝病"
+        },
+        {
+          "id": "TD",
+          "label": "甲狀腺疾病"
+        },
+        {
+          "id": "CA",
+          "label": "癌症"
+        },
+        {
+          "id": "MH",
+          "label": "抑鬱／焦慮"
         },
         {
           "id": "OT",
@@ -243,23 +262,35 @@
     "dietHabits": [
       {
         "id": "OUTSIDE_EATING",
-        "title": "經常出街食飯 (外食為主)"
+        "title": "經常在外吃飯"
       },
       {
         "id": "REFINED_CARB",
-        "title": "主食偏好精製澱粉 (如白飯、麵包、河粉、粥)"
+        "title": "常吃白飯、粉麵或麵包"
       },
       {
         "id": "SUGARY_DRINK",
-        "title": "習慣飲含糖飲品 (如奶茶、凍檸茶、汽水)"
+        "title": "常喝奶茶、汽水等甜飲品"
       },
       {
         "id": "MIDNIGHT_SNACK",
-        "title": "有食宵夜或睡前點心習慣"
+        "title": "習慣吃宵夜或睡前小食"
       },
       {
-        "id": "HOME_COOK",
-        "title": "飲食定時定量，家中自煮為主"
+        "id": "LOW_VEG",
+        "title": "平時較少吃蔬菜"
+      },
+      {
+        "id": "HIGH_FAT_MEAT",
+        "title": "常吃肥肉、燒味或餐肉"
+      },
+      {
+        "id": "LOW_PROTEIN",
+        "title": "平時較少吃魚、肉、蛋或豆腐"
+      },
+      {
+        "id": "NONE",
+        "title": "以上都沒有，飲食大致均衡"
       }
     ],
     "exerciseDaysPerWeek": [
@@ -346,148 +377,158 @@
         "label": "其他運動 / 暫無特定項目"
       }
     ],
-    "genders": ["男", "女", "其他"],
+    "genders": [
+      "男",
+      "女",
+      "其他"
+    ],
     "medications": [
       {
-        "category": "Biguanides (雙胍類)",
+        "category": "Biguanides",
         "meds": [
           {
             "class": "Biguanides",
             "classZh": "雙胍類",
-            "label": "Metformin / Glucophage (美福明 / 雙胍)",
+            "label": "Metformin (Glucophage)",
             "name": "Metformin (Glucophage)"
           },
           {
             "class": "Biguanides",
             "classZh": "雙胍類",
-            "label": "Metformin XR / Glucophage XR (美福明緩釋片)",
+            "label": "Metformin XR (Glucophage XR)",
             "name": "Metformin XR (Glucophage XR)"
           }
         ]
       },
       {
-        "category": "Sulfonylureas (磺酰脲類促泌劑)",
+        "category": "Sulfonylureas",
         "meds": [
           {
             "class": "Sulfonylureas",
             "classZh": "磺酰脲類",
-            "label": "Gliclazide / Diamicron (格列齊特 / 達美康)",
+            "label": "Gliclazide (Diamicron)",
             "name": "Gliclazide (Diamicron)"
           },
           {
             "class": "Sulfonylureas",
             "classZh": "磺酰脲類",
-            "label": "Gliclazide MR / Diamicron MR (達美康緩釋片)",
+            "label": "Gliclazide MR (Diamicron MR)",
             "name": "Gliclazide MR (Diamicron MR)"
           },
           {
             "class": "Sulfonylureas",
             "classZh": "磺酰脲類",
-            "label": "Glipizide / Minidiab (格列吡嗪)",
+            "label": "Glipizide (Minidiab)",
             "name": "Glipizide (Minidiab)"
           },
           {
             "class": "Sulfonylureas",
             "classZh": "磺酰脲類",
-            "label": "Glimepiride / Amaryl (格列美脲)",
+            "label": "Glimepiride (Amaryl)",
             "name": "Glimepiride (Amaryl)"
+          },
+          {
+            "class": "Sulfonylureas",
+            "classZh": "磺酰脲類",
+            "label": "Glibenclamide",
+            "name": "Glibenclamide"
           }
         ]
       },
       {
-        "category": "DPP-4 Inhibitors (DPP-4 抑制劑)",
+        "category": "DPP-4 Inhibitors",
         "meds": [
           {
             "class": "DPP-4 Inhibitors",
             "classZh": "DPP-4 抑制劑",
-            "label": "Sitagliptin / Januvia (西格列汀 / 捷諾維)",
+            "label": "Sitagliptin (Januvia)",
             "name": "Sitagliptin (Januvia)"
           },
           {
             "class": "DPP-4 Inhibitors",
             "classZh": "DPP-4 抑制劑",
-            "label": "Linagliptin / Trajenta (利格列汀 / 糖適平)",
+            "label": "Linagliptin (Trajenta)",
             "name": "Linagliptin (Trajenta)"
           },
           {
             "class": "DPP-4 Inhibitors",
             "classZh": "DPP-4 抑制劑",
-            "label": "Vildagliptin / Galvus (維格列汀 / 佳維樂)",
+            "label": "Vildagliptin (Galvus)",
             "name": "Vildagliptin (Galvus)"
           },
           {
             "class": "DPP-4 Inhibitors",
             "classZh": "DPP-4 抑制劑",
-            "label": "Alogliptin / Nesina (阿格列汀)",
+            "label": "Alogliptin (Nesina)",
             "name": "Alogliptin (Nesina)"
           },
           {
             "class": "DPP-4 Inhibitors",
             "classZh": "DPP-4 抑制劑",
-            "label": "Saxagliptin / Onglyza (沙格列汀)",
+            "label": "Saxagliptin (Onglyza)",
             "name": "Saxagliptin (Onglyza)"
           }
         ]
       },
       {
-        "category": "SGLT-2 Inhibitors (SGLT-2 抑制劑 / 排糖藥)",
+        "category": "SGLT-2 Inhibitors",
         "meds": [
           {
             "class": "SGLT-2 Inhibitors",
             "classZh": "SGLT-2 抑制劑",
-            "label": "Empagliflozin / Jardiance (恩格列淨 / 恩排糖)",
+            "label": "Empagliflozin (Jardiance)",
             "name": "Empagliflozin (Jardiance)"
           },
           {
             "class": "SGLT-2 Inhibitors",
             "classZh": "SGLT-2 抑制劑",
-            "label": "Dapagliflozin / Forxiga (達格列淨 / 安達糖)",
+            "label": "Dapagliflozin (Forxiga)",
             "name": "Dapagliflozin (Forxiga)"
-          },
-          {
-            "class": "SGLT-2 Inhibitors",
-            "classZh": "SGLT-2 抑制劑",
-            "label": "Canagliflozin / Invokana (卡格列淨)",
-            "name": "Canagliflozin (Invokana)"
           }
         ]
       },
       {
-        "category": "GLP-1 Receptor Agonists (GLP-1 激動劑)",
+        "category": "GLP-1 & Dual GIP/GLP-1 Receptor Agonists",
         "meds": [
           {
             "class": "GLP-1 RA",
             "classZh": "GLP-1 激動劑",
-            "label": "Semaglutide / Ozempic / Rybelsus (司美格魯肽)",
-            "name": "Semaglutide (Ozempic / Rybelsus)"
+            "label": "Semaglutide (Ozempic)",
+            "name": "Semaglutide (Ozempic)"
           },
           {
             "class": "GLP-1 RA",
             "classZh": "GLP-1 激動劑",
-            "label": "Dulaglutide / Trulicity (度拉糖肽)",
+            "label": "Semaglutide Oral (Rybelsus)",
+            "name": "Semaglutide Oral (Rybelsus)"
+          },
+          {
+            "class": "GLP-1 RA",
+            "classZh": "GLP-1 激動劑",
+            "label": "Dulaglutide (Trulicity)",
             "name": "Dulaglutide (Trulicity)"
           },
           {
             "class": "GLP-1 RA",
             "classZh": "GLP-1 激動劑",
-            "label": "Liraglutide / Victoza (利拉魯肽 / 諾和力)",
+            "label": "Liraglutide (Victoza)",
             "name": "Liraglutide (Victoza)"
           },
           {
-            "class": "GLP-1 RA",
-            "classZh": "GLP-1 激動劑",
-            "label": "Tirzepatide / Mounjaro (替爾泊肽 GIP/GLP-1)",
+            "class": "GIP/GLP-1 RA",
+            "classZh": "雙重腸泌素激動劑",
+            "label": "Tirzepatide (Mounjaro)",
             "name": "Tirzepatide (Mounjaro)"
           }
         ]
       },
       {
-        "category": "Oral Combination Drugs (HA 常用口服複方)",
+        "category": "Oral Combination Drugs",
         "meds": [
           {
             "class": "Combinations",
             "classZh": "口服複方",
-            "label": "Janumet (Metformin + Sitagliptin 捷諾達)",
+            "label": "Janumet (Metformin + Sitagliptin)",
             "name": "Janumet (Metformin + Sitagliptin)"
           },
           {
@@ -499,25 +540,25 @@
           {
             "class": "Combinations",
             "classZh": "口服複方",
-            "label": "Galvus Met (Metformin + Vildagliptin 宜妥達)",
+            "label": "Galvus Met (Metformin + Vildagliptin)",
             "name": "Galvus Met (Metformin + Vildagliptin)"
           },
           {
             "class": "Combinations",
             "classZh": "口服複方",
-            "label": "Trajenta Duo (Metformin + Linagliptin 歐唐寧)",
+            "label": "Trajenta Duo (Metformin + Linagliptin)",
             "name": "Trajenta Duo (Metformin + Linagliptin)"
           },
           {
             "class": "Combinations",
             "classZh": "口服複方",
-            "label": "Synjardy (Metformin + Empagliflozin 恩排糖複方)",
+            "label": "Synjardy (Metformin + Empagliflozin)",
             "name": "Synjardy (Metformin + Empagliflozin)"
           },
           {
             "class": "Combinations",
             "classZh": "口服複方",
-            "label": "Xigduo XR (Metformin XR + Dapagliflozin 安達糖複方)",
+            "label": "Xigduo XR (Metformin XR + Dapagliflozin)",
             "name": "Xigduo XR (Metformin XR + Dapagliflozin)"
           },
           {
@@ -529,90 +570,117 @@
         ]
       },
       {
-        "category": "Thiazolidinediones & Others (增敏劑及其他口服藥)",
+        "category": "Thiazolidinediones & Alpha-Glucosidase Inhibitors",
         "meds": [
           {
             "class": "TZDs",
             "classZh": "胰島素增敏劑",
-            "label": "Pioglitazone / Actos (吡格列酮)",
+            "label": "Pioglitazone (Actos)",
             "name": "Pioglitazone (Actos)"
           },
           {
             "class": "Alpha-glucosidase",
             "classZh": "葡萄糖苷酶抑制劑",
-            "label": "Acarbose / Glucobay (阿卡波糖 / 拜糖平)",
+            "label": "Acarbose (Glucobay)",
             "name": "Acarbose (Glucobay)"
           }
         ]
       },
       {
-        "category": "Insulins (香港 HA 常用胰島素針劑)",
+        "category": "Insulins — Short & Rapid-Acting",
         "meds": [
           {
             "class": "Insulins",
-            "classZh": "胰島素",
-            "label": "Insulin Glargine (Lantus / Toujeo 長效基礎)",
-            "name": "Insulin Glargine (Lantus / Toujeo)"
+            "classZh": "短效胰島素",
+            "label": "Insulin Neutral Human (Actrapid / Humulin R)",
+            "name": "Insulin Neutral Human (Actrapid / Humulin R)"
           },
           {
             "class": "Insulins",
-            "classZh": "胰島素",
-            "label": "Insulin Degludec (Tresiba 超長效基礎)",
-            "name": "Insulin Degludec (Tresiba)"
-          },
-          {
-            "class": "Insulins",
-            "classZh": "胰島素",
-            "label": "Insulin Detemir (Levemir 長效基礎)",
-            "name": "Insulin Detemir (Levemir)"
-          },
-          {
-            "class": "Insulins",
-            "classZh": "胰島素",
-            "label": "Insulin NPH / Isophane (Humulin N / Insulatard 中效)",
-            "name": "Insulin NPH / Isophane (Humulin N / Insulatard)"
-          },
-          {
-            "class": "Insulins",
-            "classZh": "胰島素",
-            "label": "Insulin Aspart (NovoRapid 諾和速效)",
+            "classZh": "速效胰島素",
+            "label": "Insulin Aspart (NovoRapid)",
             "name": "Insulin Aspart (NovoRapid)"
           },
           {
             "class": "Insulins",
-            "classZh": "胰島素",
-            "label": "Insulin Lispro (Humalog 優泌樂速效)",
+            "classZh": "速效胰島素",
+            "label": "Insulin Lispro (Humalog)",
             "name": "Insulin Lispro (Humalog)"
           },
           {
             "class": "Insulins",
-            "classZh": "胰島素",
-            "label": "Insulin Glulisine (Apidra 艾倍得速效)",
+            "classZh": "速效胰島素",
+            "label": "Insulin Glulisine (Apidra)",
             "name": "Insulin Glulisine (Apidra)"
+          }
+        ]
+      },
+      {
+        "category": "Insulins — Intermediate, Long & Ultra-Long-Acting",
+        "meds": [
+          {
+            "class": "Insulins",
+            "classZh": "中效胰島素",
+            "label": "Insulin Isophane Human (Protaphane / Insulatard / Humulin N)",
+            "name": "Insulin Isophane Human (Protaphane / Insulatard / Humulin N)"
           },
           {
             "class": "Insulins",
-            "classZh": "胰島素",
-            "label": "Regular Insulin (Actrapid / Humulin R 短效常規)",
-            "name": "Regular Human Insulin (Actrapid / Humulin R)"
+            "classZh": "長效基礎胰島素",
+            "label": "Insulin Glargine (Lantus / Toujeo / Basaglar)",
+            "name": "Insulin Glargine (Lantus / Toujeo / Basaglar)"
           },
           {
             "class": "Insulins",
-            "classZh": "胰島素",
-            "label": "NovoMix 30 (雙相門冬胰島素 30)",
-            "name": "Biphasic Insulin Aspart 30 (NovoMix 30)"
+            "classZh": "超長效基礎胰島素",
+            "label": "Insulin Degludec (Tresiba)",
+            "name": "Insulin Degludec (Tresiba)"
+          }
+        ]
+      },
+      {
+        "category": "Insulins — Premixed & Co-Formulation",
+        "meds": [
+          {
+            "class": "Insulins",
+            "classZh": "預混人胰島素",
+            "label": "Mixtard 30 / Humulin 70/30 (Biphasic Isophane)",
+            "name": "Mixtard 30 / Humulin 70/30 (Biphasic Isophane)"
           },
           {
             "class": "Insulins",
-            "classZh": "胰島素",
-            "label": "Humalog Mix 25/50 (優泌樂預混型)",
-            "name": "Biphasic Insulin Lispro (Humalog Mix 25/50)"
+            "classZh": "預混速效胰島素",
+            "label": "NovoMix 30 (Biphasic Insulin Aspart 30)",
+            "name": "NovoMix 30 (Biphasic Insulin Aspart 30)"
           },
           {
             "class": "Insulins",
-            "classZh": "胰島素",
-            "label": "Mixtard 30 (雙相等糖胰島素 30)",
-            "name": "Biphasic Isophane Insulin (Mixtard 30)"
+            "classZh": "預混速效胰島素",
+            "label": "Humalog Mix 25 (Biphasic Insulin Lispro 25)",
+            "name": "Humalog Mix 25 (Biphasic Insulin Lispro 25)"
+          },
+          {
+            "class": "Insulins",
+            "classZh": "預混速效胰島素",
+            "label": "Humalog Mix 50 (Biphasic Insulin Lispro 50)",
+            "name": "Humalog Mix 50 (Biphasic Insulin Lispro 50)"
+          },
+          {
+            "class": "Insulins",
+            "classZh": "雙相基礎速效胰島素",
+            "label": "Ryzodeg 70/30 (Insulin Degludec + Aspart)",
+            "name": "Ryzodeg 70/30 (Insulin Degludec + Aspart)"
+          }
+        ]
+      },
+      {
+        "category": "Hypoglycaemia Emergency",
+        "meds": [
+          {
+            "class": "Hypoglycaemia",
+            "classZh": "嚴重低血糖急救針",
+            "label": "Glucagon (GlucaGen)",
+            "name": "Glucagon (GlucaGen)"
           }
         ]
       }
@@ -639,6 +707,10 @@
         "value": "OTHER"
       }
     ],
-    "onboardingGenders": ["男", "女", "其他"]
+    "onboardingGenders": [
+      "男",
+      "女",
+      "其他"
+    ]
   }
 }

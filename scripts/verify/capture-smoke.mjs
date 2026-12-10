@@ -280,8 +280,9 @@ async function glucose(cdp) {
     const s = await waitStorage(cdp, (x) => J(x, 'dia_glucose', []).length === before + 1, 'glucose +1');
     const rec = J(s, 'dia_glucose', []).find((r) => String(r.value) === '8.1');
     check('glucose', 'added +1', Boolean(rec));
-    // default 時段 at the frozen 09:30 HK clock: 餐後2小時 / 早餐 (computed by the app, stored with the record)
-    check('glucose', 'default period stored', rec && rec.timeType === '餐後2小時' && rec.mealTag === '早餐', rec && { timeType: rec.timeType, mealTag: rec.mealTag });
+    // default 時段 at the frozen 09:30 HK clock: 餐後2小時 (computed by the app, stored with the record).
+    // 2026-12-10 rebaseline: since 1903 the 時段 slots carry no meal (起床空腹／午晚餐前／餐後 2 小時／睡前／其他), so no mealTag is stored.
+    check('glucose', 'default period stored', rec && rec.timeType === '餐後2小時' && !rec.mealTag, rec && { timeType: rec.timeType, mealTag: rec.mealTag });
     check('glucose', 'timestamp = frozen now', rec && rec.timestamp === VERIFY_NOW_MS, rec && rec.timestamp);
     const del = H('rec-delete', rec?.id);
     await reveal(cdp, del, H('rec-expand-glucose'));
@@ -330,8 +331,12 @@ async function questions(cdp) {
     const s = await waitStorage(cdp, (x) => (J(x, 'dia_profile', {}).savedDoctorQuestions || [])[0] === text, 'question added');
     const list = J(s, 'dia_profile', {}).savedDoctorQuestions;
     check('questions', 'added first, others kept', list[0] === text && list.length === 3, list);
-    const del = H('q-delete', 0);
-    await reveal(cdp, del, H('q-list-expand'));
+    // 2026-12-10 rebaseline: since 1903 刪除 lives in the 編輯問題 sheet (card 編輯 → 刪除這條問題 → confirm).
+    const target = '[data-verify-tmp="q-target-edit"]';
+    await waitFor(cdp, `(() => { const li = [...document.querySelectorAll('li')].find((n) => n.textContent.includes(${JSON.stringify(text)}) && n.querySelector('[data-verify="q-edit"]')); if (!li) return false; li.querySelector('[data-verify="q-edit"]').setAttribute('data-verify-tmp', 'q-target-edit'); return true; })()`, { what: 'q-edit for the new question' });
+    await tap(cdp, target);
+    const del = H('q-delete');
+    await waitHook(cdp, del);
     await tap(cdp, del);
     await tap(cdp, H('confirm-cancel'));
     check('questions', 'cancel keeps question', (J(await storage(cdp), 'dia_profile', {}).savedDoctorQuestions || []).includes(text));

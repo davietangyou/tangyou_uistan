@@ -251,7 +251,9 @@ body:has(.ds-home-rx) .ds-shell-mic {
   line-height: 1.3;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: transform 120ms ease, opacity 120ms ease;
+  transition:
+    transform 120ms ease,
+    opacity 120ms ease;
 }
 .ds-home-rx .appointment-summary .appointment-home-doctor-cta:active {
   transform: scale(0.988);

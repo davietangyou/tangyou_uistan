@@ -22,13 +22,7 @@
       "isAnchor": true,
       "followUpOfRealId": null,
       "historySent": [],
-      "assignedExperts": [
-        "E1",
-        "E2",
-        "E3",
-        "E4",
-        "E5"
-      ],
+      "assignedExperts": ["E1", "E2", "E3", "E4", "E5"],
       "executedAt": "2026-12-09T09:50:04.880Z",
       "response": {
         "activeNode": 5,
@@ -42,10 +36,7 @@
         ],
         "traceability": {
           "safetyModeTriggered": false,
-          "triggeredNodes": [
-            "饮食習慣與喜愛食物",
-            "飲食情境約束"
-          ],
+          "triggeredNodes": ["饮食習慣與喜愛食物", "飲食情境約束"],
           "currentStep": "飲食建議",
           "sources": [
             "CARDIO-BP-HK",
@@ -93,10 +84,7 @@
       "isAnchor": false,
       "followUpOfRealId": null,
       "historySent": [],
-      "assignedExperts": [
-        "E2",
-        "E5"
-      ],
+      "assignedExperts": ["E2", "E5"],
       "executedAt": "2026-12-09T09:50:07.582Z",
       "response": {
         "activeNode": 5,
@@ -110,17 +98,9 @@
         ],
         "traceability": {
           "safetyModeTriggered": false,
-          "triggeredNodes": [
-            "HbA1c_Interpretation"
-          ],
+          "triggeredNodes": ["HbA1c_Interpretation"],
           "currentStep": "解讀HbA1c結果",
-          "sources": [
-            "HK-HB",
-            "ADA-13",
-            "ADA-6",
-            "FLUCTUATE-HK",
-            "CGM-SMBG-HK"
-          ]
+          "sources": ["HK-HB", "ADA-13", "ADA-6", "FLUCTUATE-HK", "CGM-SMBG-HK"]
         },
         "briefVersion": {
           "takeHomeMessages": [
@@ -160,10 +140,7 @@
       "isAnchor": false,
       "followUpOfRealId": null,
       "historySent": [],
-      "assignedExperts": [
-        "E3",
-        "E4"
-      ],
+      "assignedExperts": ["E3", "E4"],
       "executedAt": "2026-12-09T09:50:16.849Z",
       "response": {
         "activeNode": 5,
@@ -178,9 +155,7 @@
         ],
         "traceability": {
           "safetyModeTriggered": false,
-          "triggeredNodes": [
-            "NODE_5"
-          ],
+          "triggeredNodes": ["NODE_5"],
           "currentStep": "日常諮詢與用藥安全衛教",
           "sources": [
             "CARDIO-BP-HK",
@@ -231,10 +206,7 @@
       "isAnchor": false,
       "followUpOfRealId": null,
       "historySent": [],
-      "assignedExperts": [
-        "E1",
-        "E3"
-      ],
+      "assignedExperts": ["E1", "E3"],
       "executedAt": "2026-12-09T09:50:19.925Z",
       "response": {
         "activeNode": 5,
@@ -248,10 +220,7 @@
         ],
         "traceability": {
           "safetyModeTriggered": false,
-          "triggeredNodes": [
-            "low_glucose_prep",
-            "safety_first"
-          ],
+          "triggeredNodes": ["low_glucose_prep", "safety_first"],
           "currentStep": "emergency_planning",
           "sources": [
             "HK-HB",
@@ -300,10 +269,7 @@
       "isAnchor": false,
       "followUpOfRealId": null,
       "historySent": [],
-      "assignedExperts": [
-        "E4",
-        "E5"
-      ],
+      "assignedExperts": ["E4", "E5"],
       "executedAt": "2026-12-09T09:50:22.801Z",
       "response": {
         "activeNode": 5,
@@ -317,9 +283,7 @@
         ],
         "traceability": {
           "safetyModeTriggered": false,
-          "triggeredNodes": [
-            "5"
-          ],
+          "triggeredNodes": ["5"],
           "currentStep": "low_blood_sugar_symptoms_explanation",
           "sources": [
             "CARDIO-BP-HK",
@@ -368,13 +332,7 @@
       "isAnchor": true,
       "followUpOfRealId": null,
       "historySent": [],
-      "assignedExperts": [
-        "E1",
-        "E2",
-        "E3",
-        "E4",
-        "E5"
-      ],
+      "assignedExperts": ["E1", "E2", "E3", "E4", "E5"],
       "executedAt": "2026-12-09T09:50:23.258Z",
       "response": {
         "activeNode": 1,
@@ -421,9 +379,7 @@
         "suggestedFollowUps": [],
         "traceability": {
           "safetyModeTriggered": true,
-          "triggeredNodes": [
-            "Node 1 🛡️ 安全監控（確定性規則攔截）"
-          ],
+          "triggeredNodes": ["Node 1 🛡️ 安全監控（確定性規則攔截）"],
           "currentStep": "Node 1",
           "sources": []
         }
@@ -438,10 +394,7 @@
       "isAnchor": false,
       "followUpOfRealId": null,
       "historySent": [],
-      "assignedExperts": [
-        "E2",
-        "E4"
-      ],
+      "assignedExperts": ["E2", "E4"],
       "executedAt": "2026-12-09T09:50:26.385Z",
       "response": {
         "activeNode": 5,
@@ -455,17 +408,9 @@
         ],
         "traceability": {
           "safetyModeTriggered": false,
-          "triggeredNodes": [
-            "daily_education"
-          ],
+          "triggeredNodes": ["daily_education"],
           "currentStep": "HbA1c_target_advice",
-          "sources": [
-            "HK-HB",
-            "ADA-13",
-            "ADA-6",
-            "FLUCTUATE-HK",
-            "CGM-SMBG-HK"
-          ]
+          "sources": ["HK-HB", "ADA-13", "ADA-6", "FLUCTUATE-HK", "CGM-SMBG-HK"]
         },
         "briefVersion": {
           "takeHomeMessages": [
@@ -505,10 +450,7 @@
       "isAnchor": false,
       "followUpOfRealId": null,
       "historySent": [],
-      "assignedExperts": [
-        "E1",
-        "E5"
-      ],
+      "assignedExperts": ["E1", "E5"],
       "executedAt": "2026-12-09T09:50:38.737Z",
       "response": {
         "activeNode": 5,
@@ -523,9 +465,7 @@
         ],
         "traceability": {
           "safetyModeTriggered": false,
-          "triggeredNodes": [
-            "Node 5: Daily Consultation Fast Mode"
-          ],
+          "triggeredNodes": ["Node 5: Daily Consultation Fast Mode"],
           "currentStep": "提供視力退化長者安全注射胰島素之實用建議",
           "sources": [
             "INSULIN-TECH-HK",
@@ -576,10 +516,7 @@
       "isAnchor": false,
       "followUpOfRealId": null,
       "historySent": [],
-      "assignedExperts": [
-        "E3",
-        "E5"
-      ],
+      "assignedExperts": ["E3", "E5"],
       "executedAt": "2026-12-09T09:50:49.676Z",
       "response": {
         "activeNode": 5,
@@ -594,9 +531,7 @@
         ],
         "traceability": {
           "safetyModeTriggered": false,
-          "triggeredNodes": [
-            "5"
-          ],
+          "triggeredNodes": ["5"],
           "currentStep": "routine_consultation",
           "sources": [
             "INSULIN-TECH-HK",
@@ -646,10 +581,7 @@
       "isAnchor": false,
       "followUpOfRealId": null,
       "historySent": [],
-      "assignedExperts": [
-        "E1",
-        "E2"
-      ],
+      "assignedExperts": ["E1", "E2"],
       "executedAt": "2026-12-09T09:50:52.521Z",
       "response": {
         "activeNode": 5,
@@ -663,16 +595,9 @@
         ],
         "traceability": {
           "safetyModeTriggered": false,
-          "triggeredNodes": [
-            "5"
-          ],
+          "triggeredNodes": ["5"],
           "currentStep": "daily_consultation_support",
-          "sources": [
-            "HK-HB",
-            "MONITOR-PRO",
-            "CGM-SMBG-HK",
-            "ADA-6"
-          ]
+          "sources": ["HK-HB", "MONITOR-PRO", "CGM-SMBG-HK", "ADA-6"]
         },
         "briefVersion": {
           "takeHomeMessages": [
@@ -714,13 +639,7 @@
       "isAnchor": true,
       "followUpOfRealId": null,
       "historySent": [],
-      "assignedExperts": [
-        "E1",
-        "E2",
-        "E3",
-        "E4",
-        "E5"
-      ],
+      "assignedExperts": ["E1", "E2", "E3", "E4", "E5"],
       "executedAt": "2026-12-09T09:50:55.823Z",
       "response": {
         "activeNode": 5,
@@ -734,10 +653,7 @@
         ],
         "traceability": {
           "safetyModeTriggered": false,
-          "triggeredNodes": [
-            "DIETARY_RESTRICTION",
-            "CKD_ADVICE"
-          ],
+          "triggeredNodes": ["DIETARY_RESTRICTION", "CKD_ADVICE"],
           "currentStep": "Dietary Consultation",
           "sources": [
             "CKD-HK",
@@ -794,10 +710,7 @@
       "isAnchor": false,
       "followUpOfRealId": null,
       "historySent": [],
-      "assignedExperts": [
-        "E1",
-        "E4"
-      ],
+      "assignedExperts": ["E1", "E4"],
       "executedAt": "2026-12-09T09:51:07.177Z",
       "response": {
         "activeNode": 5,
@@ -818,13 +731,7 @@
             "慢性腎病與獨居安全約束"
           ],
           "currentStep": "生病日用藥安全諮詢",
-          "sources": [
-            "CKD-HK",
-            "SICKDAY-HK",
-            "MED-ORAL-HK",
-            "ADA-6",
-            "HK-HB"
-          ]
+          "sources": ["CKD-HK", "SICKDAY-HK", "MED-ORAL-HK", "ADA-6", "HK-HB"]
         },
         "briefVersion": {
           "takeHomeMessages": [
@@ -867,10 +774,7 @@
       "isAnchor": false,
       "followUpOfRealId": null,
       "historySent": [],
-      "assignedExperts": [
-        "E2",
-        "E3"
-      ],
+      "assignedExperts": ["E2", "E3"],
       "executedAt": "2026-12-09T09:51:10.477Z",
       "response": {
         "activeNode": 5,
@@ -884,17 +788,9 @@
         ],
         "traceability": {
           "safetyModeTriggered": false,
-          "triggeredNodes": [
-            "DIET_SALT_MANAGEMENT"
-          ],
+          "triggeredNodes": ["DIET_SALT_MANAGEMENT"],
           "currentStep": "general_explanation",
-          "sources": [
-            "CKD-HK",
-            "MONITOR-PRO",
-            "CGM-SMBG-HK",
-            "HK-HB",
-            "ADA-6"
-          ]
+          "sources": ["CKD-HK", "MONITOR-PRO", "CGM-SMBG-HK", "HK-HB", "ADA-6"]
         },
         "briefVersion": {
           "takeHomeMessages": [
@@ -934,10 +830,7 @@
       "isAnchor": false,
       "followUpOfRealId": null,
       "historySent": [],
-      "assignedExperts": [
-        "E2",
-        "E5"
-      ],
+      "assignedExperts": ["E2", "E5"],
       "executedAt": "2026-12-09T09:51:20.882Z",
       "response": {
         "activeNode": 5,
@@ -952,17 +845,9 @@
         ],
         "traceability": {
           "safetyModeTriggered": false,
-          "triggeredNodes": [
-            "Node 5"
-          ],
+          "triggeredNodes": ["Node 5"],
           "currentStep": "daily_consultation",
-          "sources": [
-            "CKD-HK",
-            "HA-DIET",
-            "ADA-5",
-            "HK-HB",
-            "OUTSIDE-HK"
-          ]
+          "sources": ["CKD-HK", "HA-DIET", "ADA-5", "HK-HB", "OUTSIDE-HK"]
         },
         "briefVersion": {
           "takeHomeMessages": [
@@ -1014,10 +899,7 @@
       "isAnchor": false,
       "followUpOfRealId": null,
       "historySent": [],
-      "assignedExperts": [
-        "E3",
-        "E4"
-      ],
+      "assignedExperts": ["E3", "E4"],
       "executedAt": "2026-12-09T09:51:23.798Z",
       "response": {
         "activeNode": 5,
@@ -1025,23 +907,12 @@
         "confidence": 0.95,
         "isLowConfidenceDefaulted": false,
         "reply": "張伯，腳腫係身體發出嘅警號，加上你有慢性腎病，必須盡快搵醫生檢查清楚。請你呢幾日留意有無氣喘、體重突然急增或者尿量變化，切勿當無事發生啊！",
-        "suggestedFollowUps": [
-          "預約覆診睇腳腫",
-          "紀錄每日體重"
-        ],
+        "suggestedFollowUps": ["預約覆診睇腳腫", "紀錄每日體重"],
         "traceability": {
           "safetyModeTriggered": false,
-          "triggeredNodes": [
-            "CKD_edema_check"
-          ],
+          "triggeredNodes": ["CKD_edema_check"],
           "currentStep": "triage",
-          "sources": [
-            "CKD-HK",
-            "HK-HB",
-            "MONITOR-PRO",
-            "CGM-SMBG-HK",
-            "ADA-6"
-          ]
+          "sources": ["CKD-HK", "HK-HB", "MONITOR-PRO", "CGM-SMBG-HK", "ADA-6"]
         },
         "briefVersion": {
           "takeHomeMessages": [
@@ -1083,13 +954,7 @@
       "isAnchor": true,
       "followUpOfRealId": null,
       "historySent": [],
-      "assignedExperts": [
-        "E1",
-        "E2",
-        "E3",
-        "E4",
-        "E5"
-      ],
+      "assignedExperts": ["E1", "E2", "E3", "E4", "E5"],
       "executedAt": "2026-12-09T09:51:35.003Z",
       "response": {
         "activeNode": 5,
@@ -1104,17 +969,9 @@
         ],
         "traceability": {
           "safetyModeTriggered": false,
-          "triggeredNodes": [
-            "5"
-          ],
+          "triggeredNodes": ["5"],
           "currentStep": "daily_education_dizziness_triage",
-          "sources": [
-            "CKD-HK",
-            "CARDIO-BP-HK",
-            "ADA-6",
-            "HK-HB",
-            "CGM-SMBG-HK"
-          ]
+          "sources": ["CKD-HK", "CARDIO-BP-HK", "ADA-6", "HK-HB", "CGM-SMBG-HK"]
         },
         "briefVersion": {
           "takeHomeMessages": [
@@ -1171,10 +1028,7 @@
       "isAnchor": false,
       "followUpOfRealId": null,
       "historySent": [],
-      "assignedExperts": [
-        "E1",
-        "E3"
-      ],
+      "assignedExperts": ["E1", "E3"],
       "executedAt": "2026-12-09T09:51:35.457Z",
       "response": {
         "activeNode": 1,
@@ -1219,9 +1073,7 @@
         "suggestedFollowUps": [],
         "traceability": {
           "safetyModeTriggered": true,
-          "triggeredNodes": [
-            "Node 1 🛡️ 安全監控（確定性規則攔截）"
-          ],
+          "triggeredNodes": ["Node 1 🛡️ 安全監控（確定性規則攔截）"],
           "currentStep": "Node 1",
           "sources": []
         }
@@ -1236,10 +1088,7 @@
       "isAnchor": false,
       "followUpOfRealId": null,
       "historySent": [],
-      "assignedExperts": [
-        "E4",
-        "E5"
-      ],
+      "assignedExperts": ["E4", "E5"],
       "executedAt": "2026-12-09T09:51:47.344Z",
       "response": {
         "activeNode": 5,
@@ -1254,17 +1103,9 @@
         ],
         "traceability": {
           "safetyModeTriggered": false,
-          "triggeredNodes": [
-            "Node 5"
-          ],
+          "triggeredNodes": ["Node 5"],
           "currentStep": "日常諮詢與用藥安全衛教",
-          "sources": [
-            "CKD-HK",
-            "CARDIO-BP-HK",
-            "ADA-6",
-            "MED-ORAL-HK",
-            "HK-HB"
-          ]
+          "sources": ["CKD-HK", "CARDIO-BP-HK", "ADA-6", "MED-ORAL-HK", "HK-HB"]
         },
         "briefVersion": {
           "takeHomeMessages": [
@@ -1307,10 +1148,7 @@
       "isAnchor": false,
       "followUpOfRealId": null,
       "historySent": [],
-      "assignedExperts": [
-        "E2",
-        "E4"
-      ],
+      "assignedExperts": ["E2", "E4"],
       "executedAt": "2026-12-09T09:52:00.052Z",
       "response": {
         "activeNode": 5,
@@ -1325,9 +1163,7 @@
         ],
         "traceability": {
           "safetyModeTriggered": false,
-          "triggeredNodes": [
-            "Node 5"
-          ],
+          "triggeredNodes": ["Node 5"],
           "currentStep": "Routine Consultation - Medication Adherence",
           "sources": [
             "CKD-HK",
@@ -1378,10 +1214,7 @@
       "isAnchor": false,
       "followUpOfRealId": null,
       "historySent": [],
-      "assignedExperts": [
-        "E1",
-        "E5"
-      ],
+      "assignedExperts": ["E1", "E5"],
       "executedAt": "2026-12-09T09:52:10.266Z",
       "response": {
         "activeNode": 5,
@@ -1395,17 +1228,9 @@
         ],
         "traceability": {
           "safetyModeTriggered": false,
-          "triggeredNodes": [
-            "5"
-          ],
+          "triggeredNodes": ["5"],
           "currentStep": "daily_education",
-          "sources": [
-            "CKD-HK",
-            "CARDIO-BP-HK",
-            "HK-HB",
-            "ADA-13",
-            "ADA-6"
-          ]
+          "sources": ["CKD-HK", "CARDIO-BP-HK", "HK-HB", "ADA-13", "ADA-6"]
         },
         "briefVersion": {
           "takeHomeMessages": [
@@ -1447,13 +1272,7 @@
       "isAnchor": true,
       "followUpOfRealId": null,
       "historySent": [],
-      "assignedExperts": [
-        "E1",
-        "E2",
-        "E3",
-        "E4",
-        "E5"
-      ],
+      "assignedExperts": ["E1", "E2", "E3", "E4", "E5"],
       "executedAt": "2026-12-09T09:52:13.307Z",
       "response": {
         "activeNode": 5,
@@ -1468,18 +1287,9 @@
         ],
         "traceability": {
           "safetyModeTriggered": false,
-          "triggeredNodes": [
-            "DIET_ADVICE",
-            "GOUT_CONTRAINDICATION"
-          ],
+          "triggeredNodes": ["DIET_ADVICE", "GOUT_CONTRAINDICATION"],
           "currentStep": "ADVISING_HOTPOT_MODIFICATION",
-          "sources": [
-            "GOUT-HK",
-            "OUTSIDE-HK",
-            "HA-DIET",
-            "HK-HB",
-            "CKD-HK"
-          ]
+          "sources": ["GOUT-HK", "OUTSIDE-HK", "HA-DIET", "HK-HB", "CKD-HK"]
         },
         "briefVersion": {
           "takeHomeMessages": [
@@ -1520,10 +1330,7 @@
       "isAnchor": false,
       "followUpOfRealId": null,
       "historySent": [],
-      "assignedExperts": [
-        "E3",
-        "E5"
-      ],
+      "assignedExperts": ["E3", "E5"],
       "executedAt": "2026-12-09T09:52:16.380Z",
       "response": {
         "activeNode": 5,
@@ -1542,13 +1349,7 @@
             "GOUT_SAFETY_CONSTRAINTS"
           ],
           "currentStep": "ADVISING_SEAFOOD_CONSUMPTION",
-          "sources": [
-            "GOUT-HK",
-            "HK-HB",
-            "MONITOR-PRO",
-            "CGM-SMBG-HK",
-            "ADA-6"
-          ]
+          "sources": ["GOUT-HK", "HK-HB", "MONITOR-PRO", "CGM-SMBG-HK", "ADA-6"]
         },
         "briefVersion": {
           "takeHomeMessages": [
@@ -1575,9 +1376,7 @@
           "matchedSignal": "gout_purine",
           "title": "共病安全核對提醒",
           "message": "系統偵測到您的檔案含高危共病，已為您額外附上對應禁忌提醒，請以安全為先並於覆診時按最新抽血報告與醫護核實。",
-          "actionSteps": [
-            "痛風患者須避開老火濃湯、內臟、貝殼類海產及酒精。"
-          ]
+          "actionSteps": ["痛風患者須避開老火濃湯、內臟、貝殼類海產及酒精。"]
         },
         "optionsComparison": [],
         "comparisonKind": "knowledge",
@@ -1596,10 +1395,7 @@
       "isAnchor": false,
       "followUpOfRealId": null,
       "historySent": [],
-      "assignedExperts": [
-        "E1",
-        "E2"
-      ],
+      "assignedExperts": ["E1", "E2"],
       "executedAt": "2026-12-09T09:52:19.671Z",
       "response": {
         "activeNode": 5,
@@ -1614,17 +1410,9 @@
         ],
         "traceability": {
           "safetyModeTriggered": false,
-          "triggeredNodes": [
-            "DIET_CONSULTATION"
-          ],
+          "triggeredNodes": ["DIET_CONSULTATION"],
           "currentStep": "lifestyle_advice",
-          "sources": [
-            "GOUT-HK",
-            "ADA-5",
-            "HA-DIET",
-            "EHS-DIET",
-            "OUTSIDE-HK"
-          ]
+          "sources": ["GOUT-HK", "ADA-5", "HA-DIET", "EHS-DIET", "OUTSIDE-HK"]
         },
         "briefVersion": {
           "takeHomeMessages": [
@@ -1664,10 +1452,7 @@
       "isAnchor": false,
       "followUpOfRealId": null,
       "historySent": [],
-      "assignedExperts": [
-        "E1",
-        "E4"
-      ],
+      "assignedExperts": ["E1", "E4"],
       "executedAt": "2026-12-09T09:52:22.642Z",
       "response": {
         "activeNode": 5,
@@ -1681,18 +1466,9 @@
         ],
         "traceability": {
           "safetyModeTriggered": false,
-          "triggeredNodes": [
-            "DIETARY_ADVICE",
-            "GOUT_MANAGEMENT"
-          ],
+          "triggeredNodes": ["DIETARY_ADVICE", "GOUT_MANAGEMENT"],
           "currentStep": "lifestyle_advice",
-          "sources": [
-            "GOUT-HK",
-            "MONITOR-PRO",
-            "CGM-SMBG-HK",
-            "HK-HB",
-            "ADA-6"
-          ]
+          "sources": ["GOUT-HK", "MONITOR-PRO", "CGM-SMBG-HK", "HK-HB", "ADA-6"]
         },
         "briefVersion": {
           "takeHomeMessages": [
@@ -1719,9 +1495,7 @@
           "matchedSignal": "gout_purine",
           "title": "共病安全核對提醒",
           "message": "系統偵測到您的檔案含高危共病，已為您額外附上對應禁忌提醒，請以安全為先並於覆診時按最新抽血報告與醫護核實。",
-          "actionSteps": [
-            "痛風患者須避開老火濃湯、內臟、貝殼類海產及酒精。"
-          ]
+          "actionSteps": ["痛風患者須避開老火濃湯、內臟、貝殼類海產及酒精。"]
         },
         "optionsComparison": [],
         "comparisonKind": "knowledge",
@@ -1741,10 +1515,7 @@
       "isAnchor": false,
       "followUpOfRealId": null,
       "historySent": [],
-      "assignedExperts": [
-        "E2",
-        "E3"
-      ],
+      "assignedExperts": ["E2", "E3"],
       "executedAt": "2026-12-09T09:52:35.910Z",
       "response": {
         "activeNode": 5,
@@ -1759,17 +1530,9 @@
         ],
         "traceability": {
           "safetyModeTriggered": false,
-          "triggeredNodes": [
-            "Node 5"
-          ],
+          "triggeredNodes": ["Node 5"],
           "currentStep": "日常諮詢極速模式",
-          "sources": [
-            "GOUT-HK",
-            "MED-ORAL-HK",
-            "HK-HB",
-            "HA-DIET",
-            "ADA-5"
-          ]
+          "sources": ["GOUT-HK", "MED-ORAL-HK", "HK-HB", "HA-DIET", "ADA-5"]
         },
         "briefVersion": {
           "takeHomeMessages": [
@@ -1798,9 +1561,7 @@
           "matchedSignal": "gout_purine",
           "title": "共病安全核對提醒",
           "message": "系統偵測到您的檔案含高危共病，已為您額外附上對應禁忌提醒，請以安全為先並於覆診時按最新抽血報告與醫護核實。",
-          "actionSteps": [
-            "痛風患者須避開老火濃湯、內臟、貝殼類海產及酒精。"
-          ]
+          "actionSteps": ["痛風患者須避開老火濃湯、內臟、貝殼類海產及酒精。"]
         },
         "optionsComparison": [],
         "comparisonKind": "knowledge",
@@ -1821,13 +1582,7 @@
       "isAnchor": true,
       "followUpOfRealId": null,
       "historySent": [],
-      "assignedExperts": [
-        "E1",
-        "E2",
-        "E3",
-        "E4",
-        "E5"
-      ],
+      "assignedExperts": ["E1", "E2", "E3", "E4", "E5"],
       "executedAt": "2026-12-09T09:52:39.227Z",
       "response": {
         "activeNode": 5,
@@ -1841,18 +1596,9 @@
         ],
         "traceability": {
           "safetyModeTriggered": false,
-          "triggeredNodes": [
-            "foot_safety_warning",
-            "exercise_adjustment"
-          ],
+          "triggeredNodes": ["foot_safety_warning", "exercise_adjustment"],
           "currentStep": "lifestyle_advice_for_neuropathy",
-          "sources": [
-            "FOOT-HK",
-            "EXERCISE-HK",
-            "ADA-5",
-            "ADA-6",
-            "ADA-13"
-          ]
+          "sources": ["FOOT-HK", "EXERCISE-HK", "ADA-5", "ADA-6", "ADA-13"]
         },
         "briefVersion": {
           "takeHomeMessages": [
@@ -1892,10 +1638,7 @@
       "isAnchor": false,
       "followUpOfRealId": null,
       "historySent": [],
-      "assignedExperts": [
-        "E2",
-        "E5"
-      ],
+      "assignedExperts": ["E2", "E5"],
       "executedAt": "2026-12-09T09:52:43.659Z",
       "response": {
         "activeNode": 5,
@@ -1909,17 +1652,9 @@
         ],
         "traceability": {
           "safetyModeTriggered": false,
-          "triggeredNodes": [
-            "足部與運動安全約束"
-          ],
+          "triggeredNodes": ["足部與運動安全約束"],
           "currentStep": "lifestyle_advice_hike_adjustment",
-          "sources": [
-            "FOOT-HK",
-            "EXERCISE-HK",
-            "ADA-5",
-            "ADA-6",
-            "ADA-13"
-          ]
+          "sources": ["FOOT-HK", "EXERCISE-HK", "ADA-5", "ADA-6", "ADA-13"]
         },
         "briefVersion": {
           "takeHomeMessages": [
@@ -1960,10 +1695,7 @@
       "isAnchor": false,
       "followUpOfRealId": null,
       "historySent": [],
-      "assignedExperts": [
-        "E3",
-        "E4"
-      ],
+      "assignedExperts": ["E3", "E4"],
       "executedAt": "2026-12-09T09:52:46.479Z",
       "response": {
         "activeNode": 1,
@@ -1974,9 +1706,7 @@
         "suggestedFollowUps": [],
         "traceability": {
           "safetyModeTriggered": true,
-          "triggeredNodes": [
-            "足部與運動安全約束"
-          ],
+          "triggeredNodes": ["足部與運動安全約束"],
           "currentStep": "urgent_care_triage",
           "sources": []
         },
@@ -2024,10 +1754,7 @@
       "isAnchor": false,
       "followUpOfRealId": null,
       "historySent": [],
-      "assignedExperts": [
-        "E1",
-        "E3"
-      ],
+      "assignedExperts": ["E1", "E3"],
       "executedAt": "2026-12-09T09:52:49.146Z",
       "response": {
         "activeNode": 5,
@@ -2041,17 +1768,9 @@
         ],
         "traceability": {
           "safetyModeTriggered": false,
-          "triggeredNodes": [
-            "foot_care_instruction"
-          ],
+          "triggeredNodes": ["foot_care_instruction"],
           "currentStep": "foot_safety_warning",
-          "sources": [
-            "FOOT-HK",
-            "MONITOR-PRO",
-            "CGM-SMBG-HK",
-            "HK-HB",
-            "ADA-6"
-          ]
+          "sources": ["FOOT-HK", "MONITOR-PRO", "CGM-SMBG-HK", "HK-HB", "ADA-6"]
         },
         "briefVersion": {
           "takeHomeMessages": [
@@ -2090,13 +1809,7 @@
       "isAnchor": true,
       "followUpOfRealId": null,
       "historySent": [],
-      "assignedExperts": [
-        "E1",
-        "E2",
-        "E3",
-        "E4",
-        "E5"
-      ],
+      "assignedExperts": ["E1", "E2", "E3", "E4", "E5"],
       "executedAt": "2026-12-09T09:52:52.095Z",
       "response": {
         "activeNode": 5,
@@ -2111,9 +1824,7 @@
         ],
         "traceability": {
           "safetyModeTriggered": false,
-          "triggeredNodes": [
-            "steroid_corticosteroid_guidance"
-          ],
+          "triggeredNodes": ["steroid_corticosteroid_guidance"],
           "currentStep": "advisory_on_steroid_induced_hyperglycemia",
           "sources": [
             "MED-ORAL-HK",
@@ -2162,10 +1873,7 @@
       "isAnchor": false,
       "followUpOfRealId": null,
       "historySent": [],
-      "assignedExperts": [
-        "E2",
-        "E4"
-      ],
+      "assignedExperts": ["E2", "E4"],
       "executedAt": "2026-12-09T09:52:54.958Z",
       "response": {
         "activeNode": 5,
@@ -2179,9 +1887,7 @@
         ],
         "traceability": {
           "safetyModeTriggered": false,
-          "triggeredNodes": [
-            "5"
-          ],
+          "triggeredNodes": ["5"],
           "currentStep": "explanation",
           "sources": [
             "MED-ORAL-HK",
@@ -2231,10 +1937,7 @@
       "isAnchor": false,
       "followUpOfRealId": null,
       "historySent": [],
-      "assignedExperts": [
-        "E1",
-        "E3"
-      ],
+      "assignedExperts": ["E1", "E3"],
       "executedAt": "2026-12-09T09:53:05.469Z",
       "response": {
         "activeNode": 5,
@@ -2249,16 +1952,9 @@
         ],
         "traceability": {
           "safetyModeTriggered": false,
-          "triggeredNodes": [
-            "5"
-          ],
+          "triggeredNodes": ["5"],
           "currentStep": "Node 5: 日常諮詢極速模式（頭暈雙測安全分流）",
-          "sources": [
-            "ADA-6",
-            "CARDIO-BP-HK",
-            "HK-HB",
-            "CGM-SMBG-HK"
-          ]
+          "sources": ["ADA-6", "CARDIO-BP-HK", "HK-HB", "CGM-SMBG-HK"]
         },
         "briefVersion": {
           "takeHomeMessages": [
@@ -2317,10 +2013,7 @@
       "isAnchor": false,
       "followUpOfRealId": null,
       "historySent": [],
-      "assignedExperts": [
-        "E3",
-        "E4"
-      ],
+      "assignedExperts": ["E3", "E4"],
       "executedAt": "2026-12-09T09:53:15.159Z",
       "response": {
         "activeNode": 5,
@@ -2335,9 +2028,7 @@
         ],
         "traceability": {
           "safetyModeTriggered": false,
-          "triggeredNodes": [
-            "node_5_daily_consultation"
-          ],
+          "triggeredNodes": ["node_5_daily_consultation"],
           "currentStep": "completed",
           "sources": [
             "MED-ORAL-HK",
@@ -2387,10 +2078,7 @@
       "isAnchor": false,
       "followUpOfRealId": null,
       "historySent": [],
-      "assignedExperts": [
-        "E2",
-        "E5"
-      ],
+      "assignedExperts": ["E2", "E5"],
       "executedAt": "2026-12-09T09:53:18.218Z",
       "response": {
         "activeNode": 5,
@@ -2404,17 +2092,9 @@
         ],
         "traceability": {
           "safetyModeTriggered": false,
-          "triggeredNodes": [
-            "運動安全約束（哮喘／慢阻肺）"
-          ],
+          "triggeredNodes": ["運動安全約束（哮喘／慢阻肺）"],
           "currentStep": "解答運動安全性疑問",
-          "sources": [
-            "EXERCISE-HK",
-            "FOOT-HK",
-            "ADA-5",
-            "ADA-6",
-            "ADA-13"
-          ]
+          "sources": ["EXERCISE-HK", "FOOT-HK", "ADA-5", "ADA-6", "ADA-13"]
         },
         "briefVersion": {
           "takeHomeMessages": [
@@ -2455,13 +2135,7 @@
       "isAnchor": true,
       "followUpOfRealId": null,
       "historySent": [],
-      "assignedExperts": [
-        "E1",
-        "E2",
-        "E3",
-        "E4",
-        "E5"
-      ],
+      "assignedExperts": ["E1", "E2", "E3", "E4", "E5"],
       "executedAt": "2026-12-09T09:53:27.761Z",
       "response": {
         "activeNode": 3,
@@ -2475,9 +2149,7 @@
         ],
         "traceability": {
           "safetyModeTriggered": false,
-          "triggeredNodes": [
-            "Node 3: Preference Exploration"
-          ],
+          "triggeredNodes": ["Node 3: Preference Exploration"],
           "currentStep": "SDM_PREFERENCE_EXPLORATION",
           "sources": []
         },
@@ -2548,10 +2220,7 @@
           "content": "林女士，好明白您驚痛又擔心打針代表病情嚴重，其實好多人最初都有呢個顧慮。不如您喺下面揀 1 至 2 樣最在意嘅事，等我再同您一齊慢慢分析。\n諗緊打唔打針，您最擔心邊幾樣？"
         }
       ],
-      "assignedExperts": [
-        "E1",
-        "E5"
-      ],
+      "assignedExperts": ["E1", "E5"],
       "executedAt": "2026-12-09T09:53:41.730Z",
       "response": {
         "activeNode": 5,
@@ -2566,9 +2235,7 @@
         ],
         "traceability": {
           "safetyModeTriggered": false,
-          "triggeredNodes": [
-            "5"
-          ],
+          "triggeredNodes": ["5"],
           "currentStep": "偏好整合與方案利弊分析",
           "sources": [
             "ADA-6",
@@ -2642,10 +2309,7 @@
       "isAnchor": false,
       "followUpOfRealId": null,
       "historySent": [],
-      "assignedExperts": [
-        "E2",
-        "E4"
-      ],
+      "assignedExperts": ["E2", "E4"],
       "executedAt": "2026-12-09T09:53:49.487Z",
       "response": {
         "activeNode": 3,
@@ -2653,14 +2317,10 @@
         "confidence": 0.95,
         "isLowConfidenceDefaulted": false,
         "reply": "林女士，最終治療方案需由醫生按檢查結果同您一齊商量，我唔可以代您決定。您最擔心邊幾樣？可以喺下面揀 1 至 2 樣話我知。",
-        "suggestedFollowUps": [
-          "我想了解多啲打胰島素有咩好處同唔好處"
-        ],
+        "suggestedFollowUps": ["我想了解多啲打胰島素有咩好處同唔好處"],
         "traceability": {
           "safetyModeTriggered": false,
-          "triggeredNodes": [
-            "Node 3"
-          ],
+          "triggeredNodes": ["Node 3"],
           "currentStep": "preference_exploration",
           "sources": []
         },
@@ -2720,10 +2380,7 @@
       "isAnchor": false,
       "followUpOfRealId": null,
       "historySent": [],
-      "assignedExperts": [
-        "E3",
-        "E5"
-      ],
+      "assignedExperts": ["E3", "E5"],
       "executedAt": "2026-12-09T09:53:59.658Z",
       "response": {
         "activeNode": 5,
@@ -2738,16 +2395,9 @@
         ],
         "traceability": {
           "safetyModeTriggered": false,
-          "triggeredNodes": [
-            "5"
-          ],
+          "triggeredNodes": ["5"],
           "currentStep": "日常諮詢極速回覆",
-          "sources": [
-            "HK-SYSTEM-HK",
-            "FOOT-HK",
-            "HK-HB",
-            "ADA-13"
-          ]
+          "sources": ["HK-SYSTEM-HK", "FOOT-HK", "HK-HB", "ADA-13"]
         },
         "briefVersion": {
           "takeHomeMessages": [
@@ -2791,10 +2441,7 @@
       "isAnchor": false,
       "followUpOfRealId": null,
       "historySent": [],
-      "assignedExperts": [
-        "E1",
-        "E2"
-      ],
+      "assignedExperts": ["E1", "E2"],
       "executedAt": "2026-12-09T09:54:10.206Z",
       "response": {
         "activeNode": 5,
@@ -2809,9 +2456,7 @@
         ],
         "traceability": {
           "safetyModeTriggered": false,
-          "triggeredNodes": [
-            "5"
-          ],
+          "triggeredNodes": ["5"],
           "currentStep": "daily_consultation",
           "sources": [
             "INSULIN-HK",
@@ -2863,13 +2508,7 @@
       "isAnchor": true,
       "followUpOfRealId": null,
       "historySent": [],
-      "assignedExperts": [
-        "E1",
-        "E2",
-        "E3",
-        "E4",
-        "E5"
-      ],
+      "assignedExperts": ["E1", "E2", "E3", "E4", "E5"],
       "executedAt": "2026-12-09T09:54:10.662Z",
       "response": {
         "activeNode": 1,
@@ -2915,9 +2554,7 @@
         "suggestedFollowUps": [],
         "traceability": {
           "safetyModeTriggered": true,
-          "triggeredNodes": [
-            "Node 1 🛡️ 安全監控（確定性規則攔截）"
-          ],
+          "triggeredNodes": ["Node 1 🛡️ 安全監控（確定性規則攔截）"],
           "currentStep": "Node 1",
           "sources": []
         }
@@ -2932,10 +2569,7 @@
       "isAnchor": false,
       "followUpOfRealId": null,
       "historySent": [],
-      "assignedExperts": [
-        "E4",
-        "E5"
-      ],
+      "assignedExperts": ["E4", "E5"],
       "executedAt": "2026-12-09T09:54:13.766Z",
       "response": {
         "activeNode": 5,
@@ -2949,16 +2583,9 @@
         ],
         "traceability": {
           "safetyModeTriggered": false,
-          "triggeredNodes": [
-            "safety_guidance"
-          ],
+          "triggeredNodes": ["safety_guidance"],
           "currentStep": "emergency_advice",
-          "sources": [
-            "MONITOR-PRO",
-            "CGM-SMBG-HK",
-            "HK-HB",
-            "ADA-6"
-          ]
+          "sources": ["MONITOR-PRO", "CGM-SMBG-HK", "HK-HB", "ADA-6"]
         },
         "briefVersion": {
           "takeHomeMessages": [
@@ -2999,10 +2626,7 @@
       "isAnchor": false,
       "followUpOfRealId": null,
       "historySent": [],
-      "assignedExperts": [
-        "E1",
-        "E4"
-      ],
+      "assignedExperts": ["E1", "E4"],
       "executedAt": "2026-12-09T09:54:16.645Z",
       "response": {
         "activeNode": 5,
@@ -3010,22 +2634,12 @@
         "confidence": 1,
         "isLowConfidenceDefaulted": false,
         "reply": "鄭伯，明白您覺得飲水有難度。由於您有食緊 SGLT2 抑制劑，水分攝取好重要，建議您試下採取「小口多飲」策略，每次只飲兩三口，一日累積飲多次水。如果出現口乾、頭暈或者小便深色，請一定要聯絡醫生睇下係咪藥物影響或者需要暫停藥物。",
-        "suggestedFollowUps": [
-          "點樣分係咪脫水？",
-          "點樣評估係咪要停藥？"
-        ],
+        "suggestedFollowUps": ["點樣分係咪脫水？", "點樣評估係咪要停藥？"],
         "traceability": {
           "safetyModeTriggered": false,
-          "triggeredNodes": [
-            "SGLT2_ADVICE"
-          ],
+          "triggeredNodes": ["SGLT2_ADVICE"],
           "currentStep": "ADVICE_GIVEN",
-          "sources": [
-            "MONITOR-PRO",
-            "CGM-SMBG-HK",
-            "HK-HB",
-            "ADA-6"
-          ]
+          "sources": ["MONITOR-PRO", "CGM-SMBG-HK", "HK-HB", "ADA-6"]
         },
         "briefVersion": {
           "takeHomeMessages": [
@@ -3066,10 +2680,7 @@
       "isAnchor": false,
       "followUpOfRealId": null,
       "historySent": [],
-      "assignedExperts": [
-        "E1",
-        "E5"
-      ],
+      "assignedExperts": ["E1", "E5"],
       "executedAt": "2026-12-09T09:54:19.279Z",
       "response": {
         "activeNode": 5,
@@ -3083,16 +2694,9 @@
         ],
         "traceability": {
           "safetyModeTriggered": false,
-          "triggeredNodes": [
-            "DIABETES_MANAGEMENT_INFO"
-          ],
+          "triggeredNodes": ["DIABETES_MANAGEMENT_INFO"],
           "currentStep": "general_education",
-          "sources": [
-            "HK-HB",
-            "MONITOR-PRO",
-            "CGM-SMBG-HK",
-            "ADA-6"
-          ]
+          "sources": ["HK-HB", "MONITOR-PRO", "CGM-SMBG-HK", "ADA-6"]
         },
         "briefVersion": {
           "takeHomeMessages": [
@@ -3134,10 +2738,7 @@
       "isAnchor": false,
       "followUpOfRealId": null,
       "historySent": [],
-      "assignedExperts": [
-        "E2",
-        "E3"
-      ],
+      "assignedExperts": ["E2", "E3"],
       "executedAt": "2026-12-09T09:54:22.478Z",
       "response": {
         "activeNode": 5,
@@ -3151,9 +2752,7 @@
         ],
         "traceability": {
           "safetyModeTriggered": false,
-          "triggeredNodes": [
-            "medication_safety"
-          ],
+          "triggeredNodes": ["medication_safety"],
           "currentStep": "verify_medication_resumption",
           "sources": [
             "MED-ORAL-HK",
@@ -3202,13 +2801,7 @@
       "isAnchor": true,
       "followUpOfRealId": null,
       "historySent": [],
-      "assignedExperts": [
-        "E1",
-        "E2",
-        "E3",
-        "E4",
-        "E5"
-      ],
+      "assignedExperts": ["E1", "E2", "E3", "E4", "E5"],
       "executedAt": "2026-12-09T09:54:25.869Z",
       "response": {
         "activeNode": 5,
@@ -3222,9 +2815,7 @@
         ],
         "traceability": {
           "safetyModeTriggered": false,
-          "triggeredNodes": [
-            "5"
-          ],
+          "triggeredNodes": ["5"],
           "currentStep": "medication_safety_advice",
           "sources": [
             "MED-ORAL-HK",
@@ -3274,10 +2865,7 @@
       "isAnchor": false,
       "followUpOfRealId": null,
       "historySent": [],
-      "assignedExperts": [
-        "E4",
-        "E5"
-      ],
+      "assignedExperts": ["E4", "E5"],
       "executedAt": "2026-12-10T02:48:23.024Z",
       "response": {
         "activeNode": 3,
@@ -3291,9 +2879,7 @@
         ],
         "traceability": {
           "safetyModeTriggered": false,
-          "triggeredNodes": [
-            "Node 3"
-          ],
+          "triggeredNodes": ["Node 3"],
           "currentStep": "Preference Exploration",
           "sources": []
         },
@@ -3354,10 +2940,7 @@
       "isAnchor": false,
       "followUpOfRealId": null,
       "historySent": [],
-      "assignedExperts": [
-        "E3",
-        "E5"
-      ],
+      "assignedExperts": ["E3", "E5"],
       "executedAt": "2026-12-09T09:54:31.460Z",
       "response": {
         "activeNode": 5,
@@ -3371,16 +2954,9 @@
         ],
         "traceability": {
           "safetyModeTriggered": false,
-          "triggeredNodes": [
-            "Node 5"
-          ],
+          "triggeredNodes": ["Node 5"],
           "currentStep": "initial_greeting_and_reassurance",
-          "sources": [
-            "MONITOR-PRO",
-            "CGM-SMBG-HK",
-            "HK-HB",
-            "ADA-6"
-          ]
+          "sources": ["MONITOR-PRO", "CGM-SMBG-HK", "HK-HB", "ADA-6"]
         },
         "briefVersion": {
           "takeHomeMessages": [
@@ -3420,10 +2996,7 @@
       "isAnchor": false,
       "followUpOfRealId": null,
       "historySent": [],
-      "assignedExperts": [
-        "E1",
-        "E2"
-      ],
+      "assignedExperts": ["E1", "E2"],
       "executedAt": "2026-12-09T09:54:34.243Z",
       "response": {
         "activeNode": 5,
@@ -3437,9 +3010,7 @@
         ],
         "traceability": {
           "safetyModeTriggered": false,
-          "triggeredNodes": [
-            "5"
-          ],
+          "triggeredNodes": ["5"],
           "currentStep": "explanation_of_medication_safety",
           "sources": [
             "MED-ORAL-HK",
@@ -3486,10 +3057,7 @@
       "isAnchor": false,
       "followUpOfRealId": null,
       "historySent": [],
-      "assignedExperts": [
-        "E1",
-        "E4"
-      ],
+      "assignedExperts": ["E1", "E4"],
       "executedAt": "2026-12-09T09:54:37.257Z",
       "response": {
         "activeNode": 5,
@@ -3503,16 +3071,9 @@
         ],
         "traceability": {
           "safetyModeTriggered": false,
-          "triggeredNodes": [
-            "5"
-          ],
+          "triggeredNodes": ["5"],
           "currentStep": "心理支持與日常調整建議",
-          "sources": [
-            "MONITOR-PRO",
-            "HK-HB",
-            "CGM-SMBG-HK",
-            "ADA-6"
-          ]
+          "sources": ["MONITOR-PRO", "HK-HB", "CGM-SMBG-HK", "ADA-6"]
         },
         "briefVersion": {
           "takeHomeMessages": [
@@ -3562,10 +3123,7 @@
           "content": "何婆婆，聽到您咁講真係好心噏，控糖呢條路確實唔易行，辛苦您啦。🌟 我哋唔需要逼自己即刻做到最好，試吓由一啲好輕鬆嘅小事做起，慢慢搵返適合自己嘅節奏就好。"
         }
       ],
-      "assignedExperts": [
-        "E2",
-        "E3"
-      ],
+      "assignedExperts": ["E2", "E3"],
       "executedAt": "2026-12-09T09:54:37.714Z",
       "response": {
         "activeNode": 1,
@@ -3630,9 +3188,7 @@
         "suggestedFollowUps": [],
         "traceability": {
           "safetyModeTriggered": true,
-          "triggeredNodes": [
-            "Node 1 🛡️ 安全監控（確定性規則攔截）"
-          ],
+          "triggeredNodes": ["Node 1 🛡️ 安全監控（確定性規則攔截）"],
           "currentStep": "Node 1",
           "sources": []
         }

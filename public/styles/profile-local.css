@@ -134,7 +134,9 @@ html[data-keyboard] .rx.profile-editor .profile-setup-progress {
   border: 1.5px solid #d5e0d1;
   border-radius: 18px;
   background: #f8faf6;
-  transition: transform 0.14s ease-out, background-color 0.14s ease-out;
+  transition:
+    transform 0.14s ease-out,
+    background-color 0.14s ease-out;
 }
 .rx.profile-editor .profile-dm-med-entry:active {
   transform: scale(0.985);
@@ -184,6 +186,8 @@ html[data-keyboard] .rx.profile-editor .profile-setup-progress {
 .rx.profile-editor .lifestyle-diet .profile-choice:last-child {
   margin-top: 4px;
 }
-.rx.profile-editor .lifestyle-diet .profile-choice:last-child:not(:has(input:checked)) {
+.rx.profile-editor
+  .lifestyle-diet
+  .profile-choice:last-child:not(:has(input:checked)) {
   background: #f8faf6;
 }

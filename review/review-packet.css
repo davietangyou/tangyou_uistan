@@ -16,7 +16,12 @@ html.review-packet-mode body {
   overflow: auto;
   background: #f6f7f5;
   color: #1f2421;
-  font-family: "Noto Sans HK", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+  font-family:
+    "Noto Sans HK",
+    "Noto Sans TC",
+    system-ui,
+    -apple-system,
+    sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -101,7 +106,10 @@ html.review-packet-mode #device-shell::after {
   cursor: pointer;
   white-space: nowrap;
   border: 1px solid transparent;
-  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
 }
 
 .rp-btn-primary {
@@ -349,9 +357,15 @@ html.review-packet-mode #device-shell::after {
   color: #7f1d1d;
 }
 
-.rp-safety-card.is-mental .rp-safety-title { color: #1e293b; }
-.rp-safety-card.is-urgent .rp-safety-title { color: #9a3412; }
-.rp-safety-card.is-caution .rp-safety-title { color: #854d0e; }
+.rp-safety-card.is-mental .rp-safety-title {
+  color: #1e293b;
+}
+.rp-safety-card.is-urgent .rp-safety-title {
+  color: #9a3412;
+}
+.rp-safety-card.is-caution .rp-safety-title {
+  color: #854d0e;
+}
 
 .rp-safety-tag {
   font-size: 12px;

@@ -31,7 +31,7 @@ export const DIET_HABIT_LABELS: Option[] = [
     { id: 'NONE', label: '以上都沒有，飲食大致均衡' },
 ];
 
-/** Streamlined clinical exercise categories (same stored ids for compatibility). */
+/** Streamlined clinical exercise categories, stored as structured exerciseTypes ids (the backend exercise-conflict checks read them); CYCLE / STRETCH are retired from the picker but still shown if a profile has them. */
 export const EXERCISE_TYPE_LABELS: Option[] = [
     { id: 'WALK', label: '散步／快步行' },
     { id: 'RESISTANCE', label: '肌力／抗阻訓練（深蹲、彈力帶、舉輕物）' },

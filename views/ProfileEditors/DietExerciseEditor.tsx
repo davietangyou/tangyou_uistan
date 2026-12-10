@@ -4,6 +4,10 @@
  * exerciseTypes, exerciseTypesOther, and exerciseWeekly from the existing calculateExerciseFromHabits.
  * 運動強度 stays (we already collect it; the reference has no such row). Picking 每週幾天 preselects
  * 約 30 分鐘 and 中等, exactly as our earlier lifestyle card did, so exerciseWeekly is derived as before.
+ * 1212: diet options are the 8 clinical ones (HOME_COOK retired); 活動 uses the clinical-impact labels.
+ * 2026-12-10: 活動 is picked again as structured exerciseTypes ids (常見 + 更多活動) so the backend's
+ * comorbidity exercise-conflict checks (RESISTANCE / HIKE with OA or 糖尿上眼) keep working; the 1212
+ * free-text box stays as the optional 補充 and is stored as OTHER + exerciseTypesOther.
  */
 import { useState } from 'react';
 import { Activity, ChevronDown, Utensils } from 'lucide-react';
@@ -24,6 +28,17 @@ const LEGACY_ACTIVITY_NAMES: Record<string, string> = {
     HIKE: '行山／慢跑',
 };
 const name = (list: { id: string; label: string }[], id?: string) => list.find((o) => o.id === id)?.label ?? '';
+
+/** 常見 activities shown directly; the rest sit under 更多活動 (1903 layout, 1212 clinical labels). */
+const COMMON = ['WALK', 'TAICHI', 'SWIM'];
+const PICKABLE = EXERCISE_TYPE_LABELS.filter((o) => o.id !== 'OTHER');
+/** Ids no longer offered by the 1212 labels (CYCLE, STRETCH) stay visible (and can be unticked) if a profile has them. */
+function moreOptions(selected: string[]) {
+    const legacy = selected
+        .filter((id) => id !== 'OTHER' && !PICKABLE.some((o) => o.id === id))
+        .map((id) => ({ id, label: LEGACY_ACTIVITY_NAMES[id] || id }));
+    return [...PICKABLE.filter((o) => !COMMON.includes(o.id)), ...legacy];
+}
 
 function initialActivityText(p: UserProfile) {
     const parts = (p.exerciseTypes || [])
@@ -57,7 +72,8 @@ export function DietExerciseEditor({ profile, onBack, onSave }: EditorProps) {
     const [draft, setDraft] = useState<UserProfile>(() => ({
         ...profile,
         dietHabits: (profile.dietHabits || []).filter((id) => id !== 'HOME_COOK'),
-        exerciseTypesOther: initialActivityText(profile),
+        exerciseTypes: (profile.exerciseTypes || []).filter((id) => id !== 'OTHER'),
+        exerciseTypesOther: (profile.exerciseTypesOther || '').trim(),
     }));
     const [dietOpen, setDietOpen] = useState(true);
     const [activityOpen, setActivityOpen] = useState(true);
@@ -76,6 +92,12 @@ export function DietExerciseEditor({ profile, onBack, onSave }: EditorProps) {
                     : [...withoutNone, id],
             };
         });
+    const toggleActivity = (id: string) =>
+        setDraft((p) => {
+            const cur = p.exerciseTypes || [];
+            return { ...p, exerciseTypes: cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id] };
+        });
+    const pickedTypes = draft.exerciseTypes || [];
     const noActivity = !draft.exerciseDaysPerWeek || draft.exerciseDaysPerWeek === '0';
 
     const save = (intent: EditorIntent = 'save') => {
@@ -84,11 +106,12 @@ export function DietExerciseEditor({ profile, onBack, onSave }: EditorProps) {
         const intensity = days === '0' ? undefined : draft.exerciseIntensity;
         const changedActivity = days !== (profile.exerciseDaysPerWeek || '') || mins !== (profile.exerciseMinutesPerSession || '') || intensity !== profile.exerciseIntensity;
         const activityText = days === '0' ? '' : (draft.exerciseTypesOther || '').trim();
+        const pickedIds = days === '0' ? [] : (draft.exerciseTypes || []).filter((id) => id !== 'OTHER');
         const next: UserProfile = {
             ...profile,
             dietHabits: (draft.dietHabits || []).filter((id) => id !== 'HOME_COOK'),
             favoriteFoods: (draft.favoriteFoods || '').trim(),
-            exerciseTypes: activityText ? ['OTHER'] : [],
+            exerciseTypes: activityText ? [...pickedIds, 'OTHER'] : pickedIds,
             exerciseTypesOther: activityText,
         };
         if (changedActivity) {
@@ -150,13 +173,24 @@ export function DietExerciseEditor({ profile, onBack, onSave }: EditorProps) {
                                 <Field label="活動強度">
                                     <ChoiceRows ariaLabel="活動強度" layout="rows" options={EXERCISE_INTENSITY} value={draft.exerciseIntensity} onChange={(v) => patch({ exerciseIntensity: v as UserProfile['exerciseIntensity'] })} />
                                 </Field>
+                                <Field label="通常做甚麼？（可多選）">
+                                    <CardMultiSelect ariaLabel="常見活動" options={PICKABLE.filter((o) => COMMON.includes(o.id))} selected={pickedTypes} onToggle={toggleActivity} />
+                                </Field>
+                                <details className="lifestyle-details">
+                                    <summary>
+                                        更多活動
+                                        {pickedTypes.some((id) => !COMMON.includes(id)) && <span className="profile-help">有已選項目</span>}
+                                        <ChevronDown width={20} height={20} aria-hidden="true" />
+                                    </summary>
+                                    <CardMultiSelect ariaLabel="更多活動" options={moreOptions(pickedTypes)} selected={pickedTypes} onToggle={toggleActivity} />
+                                </details>
                                 <details className="lifestyle-details">
                                     <summary>
                                         補充常做的活動（選填）{(draft.exerciseTypesOther || '').trim() && <span className="profile-help">已填寫</span>}
                                         <ChevronDown width={20} height={20} aria-hidden="true" />
                                     </summary>
-                                    <Field label="平時常做甚麼活動？">
-                                        <TextArea value={draft.exerciseTypesOther || ''} onChange={(e) => patch({ exerciseTypesOther: e.target.value })} placeholder="例如：快步走、太極、舉水樽、行山" />
+                                    <Field label="還有其他常做的活動？">
+                                        <TextArea value={draft.exerciseTypesOther || ''} onChange={(e) => patch({ exerciseTypesOther: e.target.value })} placeholder="例如：跳舞、乒乓球、舉水樽" />
                                     </Field>
                                 </details>
                             </>

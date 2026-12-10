@@ -52,6 +52,14 @@ export function CareEditor({ profile, ui, onBack, onSave }: EditorProps) {
                         options={LIVING_ARRANGEMENT_OPTIONS}
                     />
                 </Field>
+                {/* 2026-12-10 (L-M1): with 居住 empty, 「不需要」照顧 is treated as 獨居 for safety, so invite the elder to fill it in. */}
+                {!living && (
+                    <p className="profile-help care-living-nudge" role="note" data-verify="pf-care-living-nudge">
+                        {needsCare === 'alone'
+                            ? '未選擇居住情況時，「不需要」照顧會當作獨居處理，問 AI 時的安全提醒會較謹慎。如與家人同住或住在院舍，請在上面選擇。'
+                            : '選擇居住情況，問 AI 時的提醒會更貼合你的生活（例如獨居時如何備糖及聯絡家人）。'}
+                    </p>
+                )}
                 <Field label="你日常生活需要其他人照顧你嗎？">
                     <ChoiceRows
                         ariaLabel="你日常生活需要其他人照顧你嗎？"

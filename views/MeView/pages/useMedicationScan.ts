@@ -32,34 +32,44 @@ export function useMedicationScan(profile: UserProfile, setProfile: (p: UserProf
                         const newMeds = [...existing];
                         const recognizedNames: string[] = [];
                         const addedNames: string[] = [];
+                        const updatedNames: string[] = [];
 
                         result.medications.forEach(m => {
                             const trimmedName = m.name.trim();
                             if (!trimmedName) return;
                             recognizedNames.push(trimmedName);
-                            const exists = newMeds.some(existingMed =>
+                            const idx = newMeds.findIndex(existingMed =>
                                 existingMed.name.toLowerCase() === trimmedName.toLowerCase()
                             );
-                            if (!exists) {
+                            if (idx >= 0) {
+                                // 同名藥物：更新現有劑量或用法（業務明細「識別結果的合併規則」）；未辨識到的部分保留原值。
+                                const cur = newMeds[idx];
+                                const nextDosage = (m.dosage || '').trim() || cur.dosage || '';
+                                const nextUsage = (m.usage || '').trim() || cur.usage || '';
+                                if (nextDosage !== (cur.dosage || '') || nextUsage !== (cur.usage || '')) {
+                                    newMeds[idx] = { ...cur, dosage: nextDosage, usage: nextUsage };
+                                    updatedNames.push(cur.name);
+                                }
+                            } else {
                                 newMeds.push({
                                     name: trimmedName,
-                                    dosage: '',
-                                    usage: ''
+                                    dosage: (m.dosage || '').trim(),
+                                    usage: (m.usage || '').trim()
                                 });
                                 addedNames.push(trimmedName);
                             }
                         });
 
-                        if (addedNames.length > 0) {
+                        if (addedNames.length > 0 || updatedNames.length > 0) {
                             setProfile({
                                 ...profile,
                                 medicationDetails: newMeds,
                                 medications: newMeds.map(m => m.name).join('、')
                             });
-                            setScanFeedback({
-                                type: 'success',
-                                message: `已成功辨識並添加 ${addedNames.length} 種藥物：${addedNames.join('、')}`
-                            });
+                            const parts: string[] = [];
+                            if (addedNames.length > 0) parts.push(`已成功辨識並添加 ${addedNames.length} 種藥物：${addedNames.join('、')}`);
+                            if (updatedNames.length > 0) parts.push(`已更新該藥物的劑量與用法：${updatedNames.join('、')}`);
+                            setScanFeedback({ type: 'success', message: parts.join('；') });
                         } else if (recognizedNames.length > 0) {
                             setScanFeedback({
                                 type: 'success',

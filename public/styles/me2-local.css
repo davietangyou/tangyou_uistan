@@ -229,9 +229,9 @@ html[data-keyboard] .rx.ds-ref-page-layer {
 }
 .rx .med-overview-page .med-back-button {
   flex: none;
-  width: 44px;
-  height: 44px;
-  min-height: 44px;
+  width: 48px;
+  height: 48px;
+  min-height: 48px;
   border-radius: 999px;
   box-shadow: 0 2px 6px rgba(32, 48, 34, 0.08);
 }
@@ -326,7 +326,7 @@ html[data-keyboard] .rx.ds-ref-page-layer {
   gap: 4px;
   border: 4px solid transparent;
   margin-block: -4px;
-  min-height: 44px;
+  min-height: 48px;
   padding: 4px 11px;
   border-radius: 12px;
   background: #e3efe0;
@@ -341,7 +341,7 @@ html[data-keyboard] .rx.ds-ref-page-layer {
   background: #d5e6d0;
 }
 .rx.rx-lf .med-overview-page .med-list-quick-add {
-  min-height: 52px;
+  min-height: 56px;
   padding: 5px 13px;
   font-size: 16.5px;
 }
@@ -368,6 +368,32 @@ html[data-keyboard] .rx.ds-ref-page-layer {
   gap: 11px;
   min-width: 0;
   flex: 1;
+}
+/* 2026-12-10: the card body opens 藥物詳情 again (dosage / usage view & edit); 刪除 stays on the card. */
+.rx .med-overview-page button.med-overview-open {
+  min-height: 48px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.rx.rx-lf .med-overview-page button.med-overview-open {
+  min-height: 56px;
+}
+.rx .med-overview-page .med-overview-open .med-overview-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+.rx .med-overview-page .med-overview-open-chevron {
+  flex: none;
+  color: #8a968b;
 }
 .rx .med-overview-page .med-overview-card .med-icon-peach {
   width: 38px;
@@ -409,7 +435,7 @@ html[data-keyboard] .rx.ds-ref-page-layer {
   gap: 4px;
   border: 4px solid transparent;
   margin-block: -4px;
-  min-height: 44px;
+  min-height: 48px;
   padding: 0 11px;
   border-radius: 12px;
   background: #fdf2f4;
@@ -430,7 +456,7 @@ html[data-keyboard] .rx.ds-ref-page-layer {
   transform: scale(0.98);
 }
 .rx.rx-lf .med-overview-page .med-card-delete-btn {
-  min-height: 50px;
+  min-height: 56px;
   padding: 0 13px;
   font-size: 16px;
 }
@@ -588,6 +614,142 @@ html[data-keyboard] .rx.ds-ref-page-layer {
 .rx .med-details-page .med-secondary-zone {
   margin-top: 8px;
   padding-top: 16px;
+}
+/* Optional dosage & usage/frequency tap-first controls (新增藥物 & 藥物詳情編輯) */
+.rx .ds-med-opt-field {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.rx .ds-med-field-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: var(--med-ink, #171c23);
+}
+.rx .ds-med-optional-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(56, 99, 65, 0.1);
+  color: #3d5c3b;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.rx.rx-lf .ds-med-optional-tag {
+  font-size: 15px;
+}
+.rx .ds-med-text-input {
+  width: 100%;
+  min-height: 50px;
+  padding: 11px 14px;
+  border: 1.5px solid #b6c2b0;
+  border-radius: 15px;
+  background: #ffffff;
+  color: #171c23;
+  font: inherit;
+  line-height: 1.45;
+}
+.rx .ds-med-text-input::placeholder {
+  color: #7c8578;
+}
+.rx .ds-med-text-input:focus {
+  outline: none;
+  border-color: #386341;
+  box-shadow: 0 0 0 3px rgba(56, 99, 65, 0.16);
+}
+.rx.rx-lf .ds-med-text-input {
+  min-height: 56px;
+  font-size: 20px;
+}
+.rx .ds-med-chip-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.rx .ds-med-chip-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.rx .ds-med-chip-group-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #5a6656;
+  line-height: 1.3;
+}
+.rx.rx-lf .ds-med-chip-group-label {
+  font-size: 16px;
+}
+.rx .ds-med-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.rx .ds-med-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 7px 14px;
+  border: 1.5px solid #c3d1bd;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #2f3b2e;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease,
+    transform 120ms ease;
+}
+.rx .ds-med-chip:active {
+  transform: scale(0.96);
+}
+.rx .ds-med-unit-chip {
+  min-width: 58px;
+  padding-inline: 13px;
+}
+.rx .ds-med-chip.is-selected {
+  background: #386341;
+  border-color: #386341;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(56, 99, 65, 0.22);
+}
+.rx.rx-lf .ds-med-chip {
+  min-height: 50px;
+  padding: 9px 16px;
+  font-size: 18px;
+  border-radius: 15px;
+}
+.rx.rx-lf .ds-med-unit-chip {
+  min-width: 68px;
+}
+.rx .ds-med-hero-dosage {
+  margin: 4px 0 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #355436;
+}
+.rx.rx-lf .ds-med-hero-dosage {
+  font-size: 19px;
+}
+.rx .ds-med-hero-empty {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #5b6857;
+}
+.rx.rx-lf .ds-med-hero-empty {
+  font-size: 17px;
 }
 .rx .ds-med-nested-footer {
   margin-top: 12px;

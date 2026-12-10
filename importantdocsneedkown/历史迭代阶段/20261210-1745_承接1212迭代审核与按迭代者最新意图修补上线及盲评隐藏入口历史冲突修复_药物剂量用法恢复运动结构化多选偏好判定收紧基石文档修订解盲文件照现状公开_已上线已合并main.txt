@@ -1,0 +1,359 @@
+================================================================================
+历史迭代阶段工作归档 · 承接 20261210-1212 的代码审核、按迭代者最新意图修补并上线，以及盲评隐藏入口历史冲突修复
+================================================================================
+
+归档时间：2026-12-10 17:45（UTC+8，北京／香港时间）
+归档文件路径：importantdocsneedkown/历史迭代阶段/20261210-1745_承接1212迭代审核与按迭代者最新意图修补上线及盲评隐藏入口历史冲突修复_药物剂量用法恢复运动结构化多选偏好判定收紧基石文档修订解盲文件照现状公开_已上线已合并main.txt
+呼应与承接的阶段：
+  - 直接承接：20261210-1212_AIStudio香港长者临床安全共病防线与SDM路由精修_50题五专家BIBD盲评交付体系v1_2及问AI首页覆诊长者体验迭代.txt（下文简称「1212 归档」）
+  - 前序维护阶段：20261202-2313_承接1903迭代上线体验测试与原意对照分级后A类九项顺原意修补_同药按部分合并单位剂量拦截分享降级复制语音即时状态换页收起提示旧偏好问卷只读_已上线已合并main.txt（下文简称「2313 归档」）
+代码基线：main @ 1bbe32d（1212 迭代由 Davie 从 Google AI Studio 同步回灌本地仓库后的 main，共 4 个提交 d6a572d／2812202／7df973d／1bbe32d，提交时间 2026-12-10 14:39–14:47 UTC+8；相对前一提交 c472128 改动 101 个文件）
+本阶段终点：main @ d10dbfb（已推送至 origin；生产 Worker tangyou-app 版本 c75ca177-4ef8-4642-9db4-f62c15ef8031，详见第九节）
+运行环境：云端 Linux 工作机上的本仓库克隆（/workspace/tangyou_uistan）。审核在独立副本（/workspace/tangyou_audit 为 1bbe32d，/workspace/tangyou_audit_base 为基线 c472128）中进行；修补后的自检与浏览器实测分别在本地开发服务与线上域名 https://tangyou-app.alphathought.org 进行。
+迭代时间窗：两遍代码审核与解决方案设计在 2026-12-10 15:12–15:47（UTC+8）完成；Davie 作出决定后，修补提交时间为 2026-12-10 16:11–16:21（UTC+8）；盲评入口修复提交时间为 17:13（UTC+8），17:43（UTC+8）发布。
+代码变动总量（1bbe32d → d10dbfb，共 23 个文件，新增 1038 行、删除 251 行）：
+  - 应用代码与样式 10 个：App.tsx、components/shell/subPageHistory.ts、server/gemini/routing.ts、views/MeView/pages/MedicationPage.tsx、views/MeView/pages/useMedicationScan.ts、views/ProfileEditors/CareEditor.tsx、views/ProfileEditors/DietExerciseEditor.tsx、views/ProfileEditors/labels.ts、views/SavedQuestionsView/QuestionSummary.tsx、public/styles/me2-local.css；
+  - 基石文档 2 个（经 Davie 授权修订）：《本项目剥离UI后用于UI重构的核心业务明细.txt》、《UI模仿模式主导者系统提示词备份（v2-20261128）.md》（下称「UI 契约」）；
+  - 校验脚本与黄金快照 9 个（scripts/verify/）；
+  - 依赖登记 2 个（package.json、package-lock.json）。
+  - 新增文件 0 个；删除文件 0 个。
+提交清单（均在 main 上，已推送）：
+  f2b15d2  fix(meds): 恢復「我的藥物」劑量／用法錄入、藥物詳情編輯與拍照同名合併（2313 一1 mergeUsage、三4 isUnitOnlyDosage），保留 1212 嵌入模式、完成返回與卡片刪除；新增與刪除鈕觸控尺寸回到 48/56px（S1、L6）
+  151cb04  fix(profile): 運動項目恢復結構化多選（常見＋更多活動，沿用 1212 臨床標籤），自由文字保留為選填補充並以 OTHER 並存，令 RESISTANCE／HIKE 與退化性關節炎、糖尿上眼的運動衝突提醒重新生效；HOME_COOK 按 1212 意圖維持移除（S2）
+  2d845a0  fix(chat): 熱修 M-S4——自然語言偏好回覆只在上一輪助手確實問過 Node 3 偏好時成立，病假日訊息與新問句不再被當作偏好，保住病假日／頭暈軟分流；鎖定 50 題完整請求零差異（後端其餘維持 v1.2 凍結）
+  968e258  docs(业务明细): 經 Davie 授權，按 1212 迭代者最新意圖修訂「AI 整理問題」規格——請求附 profile／glucoseRecords／hba1cRecords，輸出 1 句摘要、3-4 類別、3-4 問並可補最多 1 條安全題（N1，代碼保持 1212 版本）
+  90ab2ff  docs+verify(M3): 經 Davie 授權保留 1212「問 AI」免責聲明新文字，同步修訂 UI 契約與業務明細原文；lockedCopy 按 1212 歸檔 §6.3 重設基線（免責聲明、1903 方案利弊標題、Aa 放大／標準、覆診問題清單、給醫生看）；check-source 登記兩項已審核例外
+  8c07fcb  test(verify): 按 1212 歸檔 §6.3 重設基線——黃金快照（logic／locked-copy／option-values／domain）更新至 1903＋1212 已確認的行為；冒煙流程跟上 1903 介面（時段不再帶餐別、刪除問題改在編輯表單內）、對比卡標題新文字、種子檔案不再用已退役的 HOME_COOK；觸控尺寸黃金值不改（仍為已知的既有缺口）
+  8ee1d55  feat(care): 家庭照顧支持未選居住情況時顯示溫和提示，說明「不需要」照顧會當作獨居處理並邀請補填（L-M1，邏輯不變）
+  3c594c2  fix(a11y): AI 整理區分頁補齊 aria-controls／aria-labelledby、漫遊 tabIndex 與方向鍵切換（N3）
+  f4a4fbd  chore(deps): exceljs 只供 scripts/review 使用，移到 devDependencies（L3；lockfile 只改 dev 標記，版本不變）
+  d10dbfb  fix(review): 從子頁面（關於頁連點版本號／子頁面或彈層中按 Ctrl+Shift+E）進入隱藏盲評頁時不再被立即退回
+对比链接：https://github.com/davietangyou/tangyou_uistan/compare/1bbe32d...d10dbfb
+当前验证态：lint（tsc --noEmit）、build 通过；scripts/verify 中 contracts、source、domain 通过，冒烟 12 个功能流程全部 ok，仅触控尺寸门仍报既有缺口；盲评交付校验全部通过；锁定 50 题完整请求零差异；线上两次发布后均已实测（详见第八、九节）。
+
+
+================================================================================
+一、阶段定位与完整脉络
+================================================================================
+
+1212 归档记录了 AI Studio 中完成的一轮大迭代：临床安全共病防线、SDM 路由精修与 50 题×5 专家 BIBD 盲评交付体系（v1.2）。该迭代经 Davie 同步回灌为本仓库 main 的 1bbe32d。回灌时生产环境仍是 2313 阶段发布的 Worker 版本 b2b5e86a（代码 4e0c691），从未运行过 1bbe32d：生产首页引用的主包 `index-BepLsRw_.js` 与 c472128 构建产物的文件名逐字相同，而 1bbe32d 构建出的是 `index-DH7mDeVR.js`。因此本阶段的任务是：在把 1212 迭代送上生产之前，先弄清它相对基线改了什么、哪些改动偏离了既有约定或迭代者自己写下的意图，并由 Davie 决定如何处理。
+
+全阶段按时间顺序分为六步：
+
+1. 第一遍代码审核（审核报告 v1）
+   对照基线 c472128 审阅 1bbe32d，形成问题清单。
+2. 第二遍代码审核（审核报告 v2，本阶段的权威问题清单）
+   逐条重读 v1 结论的源码并主动寻找反证；把 v1 中写死路径、未真正与基线比对的探针改为参数化重跑；对 101 个文件逐一给出结论。结论为：严重 3 项（S1、S2、S3），中等 5 项（M-S4、M2、M3、M4、N1），轻微与存疑 13 项；撤回 v1 的 L7、L8，L9 并入 N1。
+3. 解决方案设计
+   《20261210-1212_问题解决方案.md》为每项给出候选方案、与迭代者意图的关系、对冻结边界的影响与验收方式，并列出 8 个需要 Davie 拍板的点。
+4. Davie 的决定
+   Davie 说明自己是代码维护负责人、不是迭代者，要求逐条解释；随后给出各项决定，并确立一条总原则（见第二节）。
+5. 修补、自检与第一次发布
+   9 个提交（f2b15d2 … f4a4fbd）完成修补、基石文档修订与校验基线重设，自检通过后发布为 Worker 版本 44139458，main 推送至 f4a4fbd。
+6. 线上验收与入口修复、第二次发布
+   线上逐处点验确认 6 项改动到位，同时发现「關於」页连点版本号进入「全部」盲评模式的入口失效。定位原因后以 d10dbfb 修复，发布为 Worker 版本 c75ca177，线上复测 18/18 通过。
+   本归档经 Davie 显式授权写入。
+
+审核与方案文档（均在仓库之外，不入库）：
+- /workspace/tangyou_test/20261210-1212_迭代代码审核报告.md（v1）
+- /workspace/tangyou_test/20261210-1212_迭代代码审核报告_v2.md（v2）
+- /workspace/tangyou_test/20261210-1212_问题解决方案.md
+
+
+================================================================================
+二、判断原则与 Davie 的决定
+================================================================================
+
+1. Davie 确立的总原则（2026-12-10）
+   - Davie 是代码维护负责人，不是迭代者。
+   - 遇到分歧时，先复核这是不是迭代者的最新意图；如果是，就尊重迭代者的最新意图。
+   - 为贴合迭代者的新意图而需要修订「只读」基石文档（业务明细、UI 契约）时，Davie 明确授权按迭代者新意图修订。
+   本阶段凡属「代码与基石文档原文不一致」的项，都按这条原则处理：先看 1212 归档与代码本身能否说明迭代者的意图，再决定是恢复旧约定还是修订基石文档以登记新意图。
+
+2. 八个拍板点与 Davie 的决定
+   1) main 是否在专家评分回收之前就部署到生产？
+      决定：可以先发布。线上后端除 M-S4 热修外维持专家所评的 v1.2；M-S4 的误差方向是过松（病假日提问会漏掉软分流），且对锁定 50 题零差异，因此作为热修随本次上线。M2 的误差方向是过严，不带上。
+   2) 生产环境是否保留「全部」（ALL）盲评模式？
+      决定：要在线上开放全部模式。
+   3) HOME_COOK（「多數在家煮」）对新用户是否还提供？
+      决定：Davie 说明线上用户目前只有他和迭代者两人；按迭代者的做法移除。
+   4) N1「AI 整理問題」：
+      决定：尊重迭代者的新意图，只要确定符合迭代者的新意图即可。经复核，1212 归档未登记这项改动，但 1212 整体方向是按个人档案定制、长者减负，判断符合其意图，代码保持 1212 版本，业务明细按新意图修订。
+   5) M3「問 AI」免责声明：
+      决定：同上。新文案把依据改为「香港官方醫療相關機構公開指引」，与 1212 把临床知识库整体换成香港指引的方向一致，判断是迭代者有意改写，保留新文案，并修订 UI 契约、业务明细与 lockedCopy 基准。
+   6) L-M1「不需要人照顧」在居住未填时被推定为独居：
+      决定：按建议处理，即维持从严，并在前端「家庭照顧支持」编辑器加一句补填居住情况的提示。
+   7) L-M6「給醫生看」字号：
+      决定：只要确定符合迭代者的新意图即可。按 1212 版本保留。
+   8) N4 趋势图横轴：
+      决定：同上，按 1212 版本保留（横轴贴合数据跨度）。
+
+3. 余下三件事的决定
+   - 线上开放「全部」模式时解盲总表怎么处理：完全照现状公开，接受被下载的风险。这与 1212 归档 §6.3（L300）「公网生产发布前宜移除或隔离 `public/review-packet/` 内的解盲文件」的建议不同；Davie 在知悉风险后明确选择照现状公开。已提醒：向外部专家发包时，最好不要把「全部」模式的链接给他们。
+   - 是否可以修订只读基石文档：可以，按迭代者新意图修订。
+   - 修完后发布到正式域名：修完并自检通过就直接上线。
+
+4. 关于盲评冻结边界
+   1212 归档 §5.1 写明：在 5 位专家回收评分之前，v1.2 跑批快照、盲评数据包与后端 AI 回复逻辑宜维持冻结，纯前端 UI／无障碍改进可独立推进。本阶段后端只改了 `server/gemini/routing.ts` 一处（M-S4 热修），并以锁定 50 题完整请求零差异证明未触及冻结；盲评产物（`review/`、`public/review-packet/`、`scripts/review/`）本阶段未改动。
+
+
+================================================================================
+三、逐项修补：做了什么，以及为何与迭代者意图一致
+================================================================================
+
+（编号沿用审核报告 v2。）
+
+--------------------------------------------------------------------------------
+S1、L6. 「我的藥物」剂量、用法的录入、编辑与查看能力被整体删除
+--------------------------------------------------------------------------------
+- 现象（v2）：1212 重写了 `MedicationPage.tsx`，文件头注明只收集药名，新增药物一律写入空的 dosage、usage；「藥物詳情」屏被删除；拍照识药（`useMedicationScan.ts`）丢弃识别出的剂量、用法，同名药不再更新。2313 的一1（同名药按部分合并 `mergeUsage`）与三4（只有单位的剂量拦截 `isUnitOnlyDosage`）因此失效，两个函数只剩定义、没有调用方。添加、刪除按钮触控尺寸退步（L6）。
+- 与迭代者意图：1212 归档未登记删除剂量用法；相反，1212 归档 3.2 仍写有「选填剂量与用法时机的合规科普」，语音输入地图（L243）也把「新增自订药物名称与剂量／用法补充（`MedicationPage.tsx`、`MedDosageUsageFields.tsx`）」列为现有输入位置；后端 `profileContext.ts` 仍把 dosage、usage 注入 AI 上下文。据此判断，删除录入更像页面重写时的副作用，而不是迭代者的产品决定；恢复它与迭代者自己的后端意图一致。
+- 改动（f2b15d2）：
+  * views/MeView/pages/MedicationPage.tsx：恢复「新增藥物」中选填的剂量／用法字段；恢复 `{kind:'details'}` 藥物詳情屏，点总览卡进入详情编辑；同名药走 `mergeUsage`，剂量只有单位时由 `isUnitOnlyDosage` 拦下并提示「請在單位前補上數字（例如 500mg），或清空劑量。」；恢复 `data-verify="med-edit-save"`。1212 新增的嵌入模式（从「糖尿病資料」打开，带「完成返回」底栏，`med-done-return`）、新页头与卡片上的「刪除」全部保留。
+  * views/MeView/pages/useMedicationScan.ts：拍照识别出剂量、用法即写入；遇到同名药更新现有剂量或用法，未识别到的部分保留原值，并提示「已更新該藥物的劑量與用法：…」。
+  * public/styles/me2-local.css：补回详情页样式，并让添加、刪除等按钮的最小高度回到 48／56px。
+- 实测：冒烟中 `me-medication` 触控项恢复为 0 个低于门槛；线上验收中加药、填剂量用法、进详情修改、同名合并均正常（第八节）。
+
+--------------------------------------------------------------------------------
+S2. 运动类型被压成自由文字，共病运动冲突约束失效；HOME_COOK 被移除
+--------------------------------------------------------------------------------
+- 现象（v2）：`DietExerciseEditor.tsx` 保存时把运动写成 `exerciseTypes: ['OTHER']` 加中文自由文字；后端 `profileContext.ts` 的运动冲突正则只认 `RESISTANCE|深蹲|舉重|重訓` 等结构化 ID，因此原选 RESISTANCE、且患退化性关节炎或糖尿上眼的用户，重新保存后两条运动冲突提醒消失。HOME_COOK 在 `domain/profile.ts` 读取时被过滤，并在挂载时回写，用户升级后第一次打开即被删除。
+- 与迭代者意图：1212 把运动标签改成按临床冲击度分类（「低衝擊平衡」「無負重」「較高衝擊」），锁定数据集中也使用结构化的 `exerciseTypes`，说明迭代者的临床设计依赖结构化 ID；饮食方面，1212 用 8 个更有临床区分度的选项取代 HOME_COOK，AI 侧也有意过滤它。所以运动结构化属于把迭代者自己的临床设计接回来；HOME_COOK 的移除属于迭代者的意图，照此保留。
+- 改动（151cb04）：
+  * views/ProfileEditors/DietExerciseEditor.tsx：新增「通常做甚麼？（可多選）」，常見活动 WALK、TAICHI、SWIM 直接显示，其余收进「更多活動」，沿用 1212 的临床标签；1212 的自由文字框保留为「補充常做的活動（選填）」。保存时 `exerciseTypes` = 已选 ID，文字非空时再并入 `'OTHER'`，`exerciseTypesOther` = 文字。1212 标签中已不再提供的 CYCLE（健身單車／慢跑）、STRETCH（拉筋／椅子操），若档案中已有则以已选、可取消的形式显示，不静默丢弃。
+  * views/ProfileEditors/labels.ts：改正注释，写明运动以结构化 ID 存储、后端运动冲突检查读取这些 ID。
+  * HOME_COOK：不恢复。编辑器与 `domain/profile.ts` 的读取过滤维持 1212 的做法。
+- 实测（本归档写成时重跑 `/workspace/tangyou_fix1212/probes/exconf_saved.mts`）：档案含 RESISTANCE、CYCLE 与 OA、DM_EYE，经编辑器重新保存后，两条冲突约束（「退化性關節炎不宜陡坡行山、跑步或深蹲」「糖尿上眼不宜憋氣舉重或高強度負重」）都在；对照的 1212 压平写法只剩前者。
+
+--------------------------------------------------------------------------------
+M-S4. 自然语言偏好回复判定过宽（后端热修）
+--------------------------------------------------------------------------------
+- 现象（v2）：`routing.ts` 的 `isNaturalLanguagePreferenceReply` 只要上一轮用户提到重大决策词、本轮出现「方便／費用／最想／最擔心」等字眼，就判为偏好回复，随之关闭病假日、头晕的软分流。反例包括紧接决策话题的「我發燒肚痛，最擔心低血糖點算」。1212 归档对该函数的定位只是承接 Node 3 偏好问句。
+- 改动（2d845a0），只改这一个函数：
+  * 去掉「上一轮用户提到决策词」这个口子，只在上一轮助手消息确实问过偏好（`PREF_PROMPT_ASSISTANT_REGEX`）时才可能成立；
+  * 本轮被分类为 sick_day（`classifyScenario` 含 `Scenario.SICK_DAY`）时不算偏好；
+  * 本轮是新的问句（`NEW_QUESTION_REGEX`：？、點樣、點算、點做、幾多、係咪、可唔可以、應唔應該、會唔會、咩、嗎）时不算偏好。
+- 实测（本归档写成时重跑 `pref_repo.mts`、`lock50_requests.mts`）：4 个反例由 true 变为 false；2 个真正的偏好陈述仍为 true；P8-Q2 仍为 true；锁定 50 题完整请求差异 0，偏好判定差异 0/50。
+- 已知代价：长者若带着问句回答偏好（例如「我最擔心低血糖，會唔會好痛？」），会回到常规路由，但偏好卡本身仍可点选。方案文档已把这一代价记为可接受。
+
+--------------------------------------------------------------------------------
+N1. 「AI 整理問題」的请求契约与输出规格被改
+--------------------------------------------------------------------------------
+- 现象（v2）：请求由只发 `questions` 改为附上 `profile`、`glucoseRecords`、`hba1cRecords`；输出由「2–3 句、3–5 类、3–5 问」改为「1 句、3–4 类、3–4 问」，前端 `.slice(0,4)`；允许 AI 补最多 1 条关键安全题。与业务明细原 L2234–2244、L2899 冲突；1212 归档未提及。
+- 决定：按迭代者新意图保留 1212 代码，修订业务明细。
+- 改动（968e258），只改文档《本项目剥离UI后用于UI重构的核心业务明细.txt》：
+  * 「AI智能總結」功能说明：补充附上个人档案、近 30 天指尖血糖及血压纪录、糖化血色素纪录作为精简临床背景；临床背景只用来令提问更具体或补充盲点，不可盖过长者原本储低的问题，无纪录的数字不可猜测；
+  * 规则要求：核心类别 3 至 4 个；建议问题 3 至 4 个；在低血糖、高龄体弱／院舍／BMI 过轻、HbA1c 上升、血压偏高或对用药／胰岛素／并发症选「不清楚」时可补最多 1 条关键安全题；整体摘要 1 句；
+  * 输出结构与流程图中的「3-5 個」同步改为「3-4 個」；
+  * API 表中 `/api/gemini/analyze-saved-questions` 的 payload 改为 `questions` / `profile` / `glucoseRecords` / `hba1cRecords`。
+  * 各处均注明「2026-12-10 依 1212 迭代者最新意圖修訂，經 Davie 授權」。
+- 线上实测：「AI 整理問題」一次真实请求正常返回，输出为 1 句摘要、3 个类别、4 条建议问题，符合 1212 规格。
+
+--------------------------------------------------------------------------------
+M3. 「問 AI」锁定免责声明被改写
+--------------------------------------------------------------------------------
+- 现象（v2）：`ChatPanel.tsx` 的免责声明由「專業聲明：資訊來源基於香港醫學臨床指引與 ADA 標準。所有對話僅供共同決策 (SDM) 及覆診前備忘，不作直接個體化臨床診斷。」改为「專業聲明：建議主要圍繞糖尿病及相關日常管理，參考香港官方醫療相關機構公開指引，僅供覆診前備忘及與醫生商討參考，不作個別醫療診斷或治療依據。」UI 契约原 L55 规定免责声明文字保持原样。
+- 决定：保留 1212 新文案，修订基石文档与锁定校验基准。
+- 改动（90ab2ff）：
+  * UI 契约：在 L55 所在段末追加修订说明，写明「問 AI」页免责声明原文改为上述新文字，此后以新文字为准保持原样，lockedCopy 已同步；
+  * 业务明细 L101「對話頁聲明」：改为新文字，并保留旧文记录；
+  * scripts/verify/lib/lockedCopy.mjs：`disclaimer_consult` 改为新文字；同时按 1212 归档 §6.3（L301）重设 1903 遗留的三条方案利弊标题（`comparison_decision_title`「方案利弊考量（覆診參考）」、`comparison_decision_pros`「👍 優勢效益」、`comparison_decision_cons`「⚠️ 顧慮隱憂」），并新增三条 1212 已确认的锁定文案：`consult_font_toggle`（Aa 放大／Aa 標準）、`home_clinic_questions_button`（覆診問題清單）、`home_clinic_doctor_view_button`（給醫生看）。锁定文案条目由 24 条增至 27 条。
+  * scripts/verify/check-source.mjs：登记两项已审核例外——sessionStorage 中的临时界面聚焦提示 `ds:focus-other-saved-questions`（不含 dia_* 数据，早于 1212、生产中已存在），以及 1212 盲评模块 `review/ReviewPacketPage.tsx` 读取自身静态 `/review-packet/` 文件（不含业务数据、不调用 /api/gemini/）。
+- 方案文档曾指出新文案「參考香港官方醫療相關機構公開指引」与知识库仍引用 ADA（如 ADA-6 的 15:15 法则）之间的出入；Davie 已决定保留新文案，本归档仅记录这一点，不作改动。
+
+--------------------------------------------------------------------------------
+L-M1. 「不需要人照顧」在居住未填时被推定为独居
+--------------------------------------------------------------------------------
+- 现象（v2）：档案选「不需要」照顾且居住未填时，「我今日有啲想嘔，食咩好？」等普通不适提问会触发 `high_risk_unwell`（URGENT，blockLLM）。业务明细 L1527 对该字段的定义本身是「獨居高風險」，与 1903 的「可自理」语义不一致，代码选择了偏严的解读，与 1212「安全急症宁严勿松」同向。
+- 决定：按建议，维持从严，前端引导补填居住情况。
+- 改动（8ee1d55）：views/ProfileEditors/CareEditor.tsx 在居住情况未选时显示一段 `role="note"` 的温和提示（`data-verify="pf-care-living-nudge"`）：若已选「不需要」照顾，提示「未選擇居住情況時，「不需要」照顧會當作獨居處理，問 AI 時的安全提醒會較謹慎。如與家人同住或住在院舍，請在上面選擇。」；否则提示选择居住情况可让问 AI 的提醒更贴合生活。后端判定逻辑不变。
+
+--------------------------------------------------------------------------------
+N3. AI 整理区 tab 无障碍语义不完整
+--------------------------------------------------------------------------------
+- 现象（v2）：`QuestionSummary.tsx` 的两个分页有 `role="tab"`、`aria-selected`，但缺 `aria-controls`，tabpanel 缺 `aria-labelledby`，不支持方向键切换。
+- 改动（3c594c2）：两个 tab 加上 id 与 `aria-controls`，并采用漫游 tabIndex；tablist 支持左右方向键与 Home／End 切换并把焦点移到新 tab；两个面板分别加上 id 与 `aria-labelledby`。
+- 线上观察：切换到「關注主題總結」分页后，另一个 tab 的 `aria-controls` 指向当时未渲染的面板（见第八节第 4 条），是否由本修补引入尚不确定。
+
+--------------------------------------------------------------------------------
+L3. exceljs 登记为运行时依赖
+--------------------------------------------------------------------------------
+- 改动（f4a4fbd）：package.json 中 `exceljs: ^4.4.0` 由 dependencies 移到 devDependencies；package-lock.json 只改 dev 标记（171 处），版本不变。exceljs 只供 `scripts/review/*` 离线脚本使用，不进入 Worker 打包。
+- 未做：方案文档同时建议同步《手动搭建与迭代应用指南》，本阶段未改该指南。
+
+--------------------------------------------------------------------------------
+校验基线重设
+--------------------------------------------------------------------------------
+- 改动（8c07fcb）：
+  * scripts/verify/fixtures/golden/ 的 logic、locked-copy、option-values、domain 四个黄金快照更新到 1903 与 1212 已确认的行为；option-values 中 HOME_COOK 被 1212 的新饮食选项（LOW_VEG、HIGH_FAT_MEAT、LOW_PROTEIN 等）取代。
+  * scripts/verify/capture-smoke.mjs：血糖流程的默认时段检查改为「1903 起時段不再帶餐別」；问题流程的删除改为 1903 起的路径（卡片「編輯」→ 编辑表单内「刪除這條問題」→ 确认）。
+  * scripts/verify/fixtures/shapes/messages.mjs：comparison-decision 的三条标题改为 1903 新文字。
+  * scripts/verify/lib/seed.mjs：种子档案的 `dietHabits` 由已退役的 HOME_COOK 改为 OUTSIDE_EATING。
+  * 冒烟的触控尺寸黄金值（smoke.normalized.json）有意不重设，让首页、問題页、問 AI 页等既有的触控尺寸缺口继续暴露。
+
+
+================================================================================
+四、按迭代者最新意图保留、本阶段未改代码的项
+================================================================================
+
+- S3 解盲文件与「全部」模式：`public/review-packet/downloads/stage1_v1X_researcher_key.xlsx`、`…_baseline50.csv`、`…_slots130.csv` 与 `public/review-packet/v1X_locked_runs.json` 照现状随静态资源公开发布，ALL 模式在生产开放。本归档写成时以只读请求核对，生产域名下 `/review-packet/v1X_locked_runs.json` 返回 200 application/json，`/review-packet/downloads/stage1_v1X_researcher_key.xlsx` 返回 200 及 xlsx 类型。Davie 明确接受被下载的风险。方案文档推荐的「解盲文件移出 public/、ALL 模式只在开发构建中存在」未采用。
+- S2 中的 HOME_COOK：按 1212 移除，不为老用户保留显示。
+- N1、M3：代码保持 1212 版本，只修订基石文档与校验基准。
+- M2 高血压危象门对回顾性、科普性、第三人称血压数值做 EMERGENCY 硬拦截：属 chat 后端，误差方向过严，放入专家评分回收后的 v1.3。
+- L-M6「給醫生看」字号：按 1212 保留。1212 在 `questions-local.css` 中以固定像素重排该页：标准模式 11.5–20px（指标单位、明细、低血糖行为 11.5px），大字模式（`.rx-lf`）13.5–23px；基线使用字号 token。该页主要读者是诊室医生，UI 契约把字体、尺寸划归设计侧。
+- N4 趋势图横轴贴合数据跨度：按 1212 保留。线上发现的日期标签重叠属显示缺陷，见第八节。
+- L-M5 页底「睇完醫生？一鍵清空」会把覆诊状态改为 completed：不修。按钮已在 1212 归档登记（L35），8 秒复原快照包含 `clinicStatus`，之后也可重新设定日期。
+- L-M7 归档对 `high_risk_unwell` 覆盖范围的描述：代码不改，只在第五节更正文档。
+- L1「詳細說明」默认展开：属 1212 归档 §5.3 第 2 项待定事项，本阶段未处理。
+- L2 检索注入与档案无关的专科知识、N2 `retrieve.ts` 心血管关键词中的「談笑用兵」：chat 后端，放入 v1.3。
+- L4 `subPageHistory` 的 500ms 时序假设：审核时未复现，只观察。本次入口修复只新增函数，未改动原有的时序逻辑。
+- L5 隐藏评审模式整树卸载正常 App：因 ALL 模式按决定保留，不处理；由此引发的入口失效另见第八节。
+
+
+================================================================================
+五、对 1212 归档的勘误与补登（M4）
+================================================================================
+
+按《00_文档总索引与信息治理规范》「已归档文件保持只读，后续新认知在新的获授权阶段文件中延续陈述」的约定，以下内容只写入本归档，不改 1212 归档原文。
+
+1. 第四节「全量清单」漏登的变更文件
+   审核报告 v2 的 M4 记为 44 个；按其第六节「登记」列逐行清点，标为「N」（第四节未列）的有 45 个，另有 2 个标为「N（正文提及）」（归档正文提到过该文件，但未列入第四节清单）。计数口径存在 1 个文件的出入，此处不作裁定，按第六节逐文件列出：
+   - 标为「N」的 45 个：
+     components/shell/subPageHistory.ts、components/ui/icons.ts、domain/index.ts、domain/options.ts、domain/profile.ts、
+     public/styles/me2-local.css、public/styles/polish.css、public/styles/profile-local.css、public/styles/questions-local.css、
+     server/gemini/savedQuestions.ts、server/http/geminiRoutes.ts、server/taxonomy.ts、server/taxonomy/retrieve.ts、server/taxonomy/routingConfig.ts、server/taxonomy/types.ts、
+     services/geminiService.ts、services/knowledgeBase.ts、utils/constants.ts、utils/types.ts、
+     views/ConsultView/ChatPanel.tsx、views/ConsultView/QuickMemoModal.tsx、views/ConsultView/UserBubble.tsx、
+     views/GlucoseView/GlucoseView.tsx、views/GlucoseView/data/hba1cTrend.ts、views/GlucoseView/data/healthSchedule.ts、views/GlucoseView/parts/HbA1cForm.tsx、views/GlucoseView/parts/HealthLogPrint.tsx、views/GlucoseView/parts/RangeTrendChart.tsx、views/GlucoseView/parts/RecordMissing.tsx、views/GlucoseView/parts/SymptomRecordTab.tsx、
+     views/HomeView/LatestGlucoseCard.tsx、views/MeView/MeView.tsx、views/MeView/pages/MedicationPage.tsx、views/MeView/pages/aboutContent.ts、views/MeView/pages/useMedicationScan.ts、
+     views/ProfileEditors/CareEditor.tsx、views/ProfileEditors/DiabetesEditor.tsx、views/ProfileEditors/DietExerciseEditor.tsx、views/ProfileEditors/SetupFlow.tsx、views/ProfileEditors/controls.tsx、views/ProfileEditors/labels.ts、views/ProfileEditors/types.ts、
+     views/SavedQuestionsView/QuestionCards.tsx、views/SavedQuestionsView/QuestionSummary.tsx、views/SavedQuestionsView/useSavedQuestionsViewModel.ts
+   - 标为「N（正文提及）」的 2 个：views/ConsultView/PreferenceCard.tsx、views/GlucoseView/parts/RecordsOverview.tsx
+   其中会改变行为或契约的重点：MedicationPage.tsx、useMedicationScan.ts（S1）；DietExerciseEditor.tsx、labels.ts、domain/options.ts、domain/profile.ts（S2）；ChatPanel.tsx（M3）；savedQuestions.ts、geminiRoutes.ts、geminiService.ts、useSavedQuestionsViewModel.ts、QuestionSummary.tsx（N1、N3）；subPageHistory.ts（L4）；questions-local.css（L-M6）；RecordsOverview.tsx（N4）。其余多为日期格式改为 DD/MM、「數據日誌」改名「歷史紀錄」、「控糖指標」改名「血糖與糖化」、RecordsOverview 取消分页、导出与透传、样式作用域内调整，方向上都在 1212 的意图之内。
+
+2. 临床知识库改写
+   `services/knowledgeBase.ts` 在 1212 中被修改：原有 13 条知识全部改写（ADA-13、ADA-6、ADA-5、HK-HB、HA-DIET、CHP-DIET、EHS-DIET、HA-SMART、TCM-HK、INSULIN-HK、MONITOR-PRO、OUTSIDE-HK、FLUCTUATE-HK），另新增 10 条（SICKDAY-HK、MED-ORAL-HK、CARDIO-BP-HK、EXERCISE-HK、CGM-SMBG-HK、INSULIN-TECH-HK、HK-SYSTEM-HK、CKD-HK、GOUT-HK、FOOT-HK）。临床含义有变，例如 ADA-6 的低血糖定义由 < 3.9 改为 < 4.0 mmol/L；`clinicalThresholds.ts` 与 `DoctorView.tsx` 同为 4.0，口径一致。该改写已进入 v1.2 锁定跑批，是专家所评的内容，不能回退。旧文件头「内容必须保持字节稳定」的声明与此次改写不符。
+
+3. `dia_profile` 存储结构扩展
+   1212 在加载时把 `livingSituation`、`usesDiabetesMeds`、`insulinStatus`、`diabetesComplicationsStatus` 并入 `dia_profile`（旧 `livingArrangement` 桥接到 `livingSituation`），并在读取时过滤 HOME_COOK。这与 1212 归档 3.2「`profile.livingSituation` 正式打通」一致，属意图之内；但与 1212 归档第四节第 3 条「未触碰 `dia_profile` … 本地存储契约」的自述相矛盾。本阶段未改 `domain/profile.ts`。
+
+4. 「給醫生看」的实际改动
+   1212 归档波次 B 写「`DoctorView.tsx` 维持诊室一页式只读交接视图」，实际是重排并改用固定小字号（见第四节 L-M6）。Davie 决定按 1212 保留。
+
+5. `high_risk_unwell` 的真实关键词范围
+   1212 归档写的是「发烧、呕吐、腹泻、完全食唔落等高风险生病日拦截」，而 `safetyGate.ts` 的关键词只有 `['好唔舒服', '很不舒服', '想嘔', '想吐', '作嘔']`；基线同样不覆盖发烧、腹泻。这不是 1212 造成的回归，而是归档对安全能力的描述过度。补充关键词属 chat 后端，放入 v1.3。
+
+6. L-M5 页底一键清空
+   会把覆诊状态改为 completed，这一点 1212 归档未登记。不修，此处补记。
+
+7. N1「AI 整理問題」
+   1212 对请求契约与输出规格的改动未在 1212 归档登记；本阶段已按迭代者新意图在业务明细中登记（第三节 N1）。
+
+8. 2313 归档的引用名
+   1212 归档开头引用 2313 归档时，使用的是旧文件名结尾「_分支未合并未发布」；2313 归档后来已按现状改名为「_已上线已合并main」。此处只作记录，不改 1212 归档。1212 归档同处「该分支所含 A 类 9 项修补在当前工作区代码中均已完整合入」的说法，在 1212 代码中对一1、三4 不成立（S1）；本阶段已恢复这两项。
+
+
+================================================================================
+六、校验基线变更与自检结果
+================================================================================
+
+1. lint 与 build：通过。
+
+2. scripts/verify：
+   - contracts：通过（锁定文案 27 条）。
+   - source：通过，0 违规（登记两项已审核例外后）。
+   - domain（TZ=Asia/Hong_Kong）：通过。
+   - 冒烟：onboarding、epoch、font、glucose、hba1c、questions、me、clinic、consult、requests、shapes、storage 12 个功能流程全部 ok。
+   - 冒烟触控尺寸门仍失败，共 5 项：std-HOME 3 个控件低于 48px（新增覆診、覆診問題清單、記錄血糖，高 42px）；home 4 个低于 56px；questions 2 个（給醫生看 48px、一鍵清空 52px）；questions-adding 1 个（55px）；consult 5 个（Aa 放大、清除對話、拍照、输入框、語音輸入，均 48px）。这些在基线已存在或属 1903 起的老问题，本阶段有意不重设其黄金值。「我的藥物」的触控项已随 S1 恢复通过。
+   - 入口修复 d10dbfb 之后重跑，结果与上述相同，无新增失败。
+
+3. 盲评交付校验（`npx tsx scripts/review/verify_review_deliverables.ts`，本归档写成时重跑）：全部通过——50 题锁定跑批与 2 对多轮串联、5 份专家评分表与盲化包、3 个工作表的解盲总表均无误。
+
+4. 锁定 50 题（本归档写成时重跑 `lock50_requests.mts`，以本地桩代替 Gemini，不发起真实 AI 调用）：1bbe32d 与当前仓库的完整请求差异 0，偏好判定差异 0/50。
+
+5. 浏览器实测：修补阶段在本地以无头浏览器核对药物、运动、居住提示等改动；线上验收见第八节。
+
+
+================================================================================
+七、零改动范围与文档治理边界
+================================================================================
+
+1. 本阶段零改动：
+   - 后端除 `server/gemini/routing.ts` 的 M-S4 热修外全部未改（含 safetyGate、profileContext、comorbidityGuard、retrieve、prompts、savedQuestions）；
+   - 盲评产物与脚本：`review/`、`public/review-packet/`、`scripts/review/`；
+   - `domain/profile.ts`（HOME_COOK 读取过滤与形状扩展维持 1212）；
+   - server.ts、server/app.ts、wrangler.jsonc、cloudflare/ 部署配置、Secret、DNS、路由。
+2. 文档：
+   - 经 Davie 授权修订两份基石文档：业务明细（N1 的 AI 整理规格、M3 的对话页声明）、UI 契约（M3 的免责声明修订说明）。
+   - 本阶段新增的历史阶段归档只有本文件一份；1212 归档及其他既有归档、00_文档总索引均未改动。
+3. 未提交 verify-results/、.env* 与 node_modules。
+
+
+================================================================================
+八、线上验收与盲评隐藏入口修复
+================================================================================
+
+1. 线上验收（第一次发布后，Davie 要求「发现问题报告问题但不修改代码」）
+   在线上域名逐处点验，本阶段的 6 项改动均到位，标准字与大字模式都试过，各页无报错、无请求失败：
+   1) 「我的藥物」：新增药物可填剂量、用法，点卡片进详情可修改，保存后卡片显示「剂量 · 用法」；同名合并正常；只有单位的剂量被拦下；
+   2) 「飲食與運動」：活动可按标签多选，「更多活動」可展开，自由文字可留空保存；
+   3) 「家庭照顧支持」：居住情况为空时显示新提示；
+   4) 「AI 整理問題」：分页切换正常，输出为 1 句摘要加建议问题（实测 4 条）；
+   5) 「問 AI」页底为 1212 新免责声明；
+   6) 「糖尿病資料 → 有服藥」中嵌入的药物页可加药并「完成返回」。
+   截图在工作机 /workspace/tangyou_live_check/shots/。
+
+2. 线上发现的问题：盲评「全部」模式的连点入口失效【中】
+   - 现象：在「我的 → 關於」连点版本号 5 次，地址先变为 `?review_packet=ALL`，随即被拉回首页。直接打开 `/?review_packet=ALL` 正常。
+   - 与迭代者意图：1212 归档波次 C 登记了 3 种零打扰隐藏入口，关于页连点版本号是其中之一，因此这是迭代者明确要求、但在真实浏览器中未实现的入口。该段代码本阶段此前未改动，1212 回灌时即如此。
+   - 根因：两套各自管理浏览器历史的逻辑相撞。
+     1) 连点 5 次后，`App.tsx` 的 `open-review-packet` 处理以 `history.pushState` 加入一条 `?review_packet=ALL` 记录，并把整个界面换成盲评页；
+     2) 界面一换，「關於」页这个子页面被卸载。子页面历史机制 `components/shell/subPageHistory.ts` 在子页面卸载时，经 `dropSubPage` 在 `setTimeout(0)` 后执行一次「安静的 `history.back()`」，删掉它当初加入的历史记录；
+     3) 此时历史最上面一条已是刚加入的盲评记录，这次后退退掉的正是它；
+     4) `App.tsx` 的 popstate 监听从地址读不到 `review_packet`，便切回正常界面，停在首页。
+     直接改链接时没有打开子页面，所以正常；在任意子页面或弹层中按 Ctrl/Cmd+Shift+E 也会出现同样问题。
+   - 为何迭代者未发现（推断，未在其环境中验证）：迭代者在 AI Studio 预览框中开发，沙盒环境里写入历史记录常会失败；`subPageHistory.ts` 中有一行注释「history unavailable (sandboxed preview)」。子页面没有成功加入历史时，就不会触发这次后退。
+
+3. 修复（d10dbfb）
+   - components/shell/subPageHistory.ts 新增 `forgetAllSubPages()`：只清空子页面堆叠，并取消待执行的安静退出计时器，不调用 `history.back()`。
+   - App.tsx 的 `open-review-packet` 进入分支，在 `pushState` 之前调用 `forgetAllSubPages()`。
+   - 共新增 19 行，原有代码一行未改；子页面平时的打开、应用内返回、手势后退逻辑不变。
+   - 对照实测（/workspace/review_entry_fix/）：同一套 18 项检查，修复前 10/18 通过，修复后 18/18 通过；修复前失败的 8 项集中在从子页面进入盲评被退回及其连带场景。
+   - 已知代价：从盲评页退回正常 App 后，浏览器历史里会多留一两条同地址的子页面记录，离开网站时可能要多按一两次后退；对正常使用没有影响。
+   - 附注：d10dbfb 的提交说明末尾写有「僅本地分支，未合併、未推送、未發布」，那是提交当时的状态；之后经 Davie 授权已合并入 main、推送并发布（第九节）。
+
+4. 线上发现、尚未处理的其他问题
+   - 【低中】血糖趋势图横轴日期标签重叠：近几天记录较密集时，最右边相邻日期（如 08/12、09/12）叠在一起看不清，四个时间范围都会出现。与 1212 把横轴改为按数据范围显示（N4）有关；Davie 已决定横轴按 1212 保留，标签重叠属显示缺陷，未修。
+   - 【低】部分按钮点击区域不到门槛：首页三个按钮、問題页、問 AI 页等，大多 42–46px 或 48–55px，见第六节；多为 1903 起的老问题。
+   - 【低】药物保存后的绿色提示条会暂时盖住返回键。
+   - 【低】大字模式下「已填寫」折成两行。
+   - 【低】「關於」页版本号仍为 2026.11.30（`views/MeView/pages/aboutContent.ts` 的 `APP_VERSION`）。
+   - 【低】「AI 整理問題」切换到「關注主題總結」分页后，另一分页的 `aria-controls` 指向已不在页面上的面板。该区域本轮由 N3 修补（3c594c2）改过，可能是这次引入，但未核实。
+
+
+================================================================================
+九、发布与合并记录
+================================================================================
+
+- 第一次发布：经 Davie 授权（「修完并自检通过就直接上线」），以 main f4a4fbd 发布，生产 Worker tangyou-app 新版本 44139458-978e-40cc-828e-57e0e6a56ed8，主包 `index-6P9pK_Xe.js`；线上程序文件与本地构建逐字节一致。回滚点为上一版 b2b5e86a-b94f-40b8-a370-c6d85cd13a2a。发布的确切时刻未留存记录；按提交时间（f4a4fbd 16:21 UTC+8）与线上验收截图起始时间（16:28 UTC+8）推断，在 16:21–16:28（UTC+8）之间。
+- 第二次发布：经 Davie 授权（「都合并到main，并发布上线吧」），2026-12-10 17:43（UTC+8），以 main d10dbfb 发布，新版本 c75ca177-4ef8-4642-9db4-f62c15ef8031，主包 `index-DNFh17GA.js`。回滚点为 44139458-978e-40cc-828e-57e0e6a56ed8。
+- 合并与推送：两批提交均直接在 main 上，main 已推送至 origin，origin/main = d10dbfb。
+- 两次发布均未改 DNS、路由、wrangler 配置与 Secret，未在仓库或对话中写入密钥。
+- 线上复测（第二次发布后，/workspace/review_entry_fix/live.out）：18/18 通过。包括：關於页连点版本号 5 次进入「全部」盲评页并停留；在關於页、基本資料编辑器、新增問題弹层、關於内嵌文档中按 Ctrl+Shift+E 进入盲评页并停留；直接打开 `?review_packet=ALL` 与 `?review_packet=E1`；从盲评页浏览器后退或点「返回正常 App」回到正常界面；關於、關於内嵌文档、我的藥物、家庭照顧编辑器、新增問題弹层的浏览器后退与应用内返回。全程无报错。本归档写成时只读请求核对，生产首页引用的主包为 `assets/index-DNFh17GA.js`。
+
+
+================================================================================
+十、开放项与供后续接手者参考的上下文
+================================================================================
+
+1. 专家评分回收之后的 v1.3 后端批次（1212 归档 §5.1 冻结解除后）：
+   - M2 高血压危象门对回顾、科普、第三人称血压数值的过严拦截；
+   - L-M7 `high_risk_unwell` 关键词补充；
+   - L2 检索注入无关专科知识、N2 「談笑用兵」关键词；
+   - 1212 归档 §5.2 的 4 项：P6-Q3 糖尿脚水泡专项指引、P9-Q4 SGLT2i 正常血糖酮酸中毒警示、口服药调整短语识别与 `PDA_ORAL_MED_OPTIONS` 隔离、`comorbidityGuard` 非饮食题偶发附加提醒。
+   方案文档建议这些项合并为一轮回归，因为它们共用 `routing.ts`、`safetyGate.ts`、`prompts.ts`。
+2. 第八节第 4 条的线上低优先级问题：趋势图横轴日期标签重叠、触控尺寸、提示条盖住返回键、「已填寫」折行、關於页版本号、AI 整理分页的 `aria-controls`。修不修由 Davie 决定；涉及呈现的，按总原则先复核是否符合迭代者最新意图。
+3. 1212 归档 §5.3 列出的 8 项前端 UI 优化项与语音缺口，仍待迭代者定夺。
+4. 解盲文件在生产公开，风险已由 Davie 接受。向外部专家发包时，避免提供「全部」模式链接。
+5. 判断方法可以复用：代码与基石文档、前序归档不一致时，先分清是「迭代者有意的新意图」还是「页面重写时的副作用」。本阶段 S1 的剂量用法、S2 的运动结构化属于后者（迭代者自己的后端仍依赖它们），N1、M3、HOME_COOK 的移除属于前者。
+6. 盲评入口的修复依赖一个前提：进入盲评页会卸载整个正常 App。若以后改为不卸载正常 App，`forgetAllSubPages()` 的必要性需重新评估。

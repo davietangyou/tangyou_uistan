@@ -68,10 +68,11 @@ export const LOCKED_COPY_SOURCES = [
         value: 'AI 輔助衛教工具 · 數據加密守護 · 非醫療診斷',
     },
     {
+        // 2026-12-10 rebaseline (Davie-authorised, 1212 iterator wording; UI contract & 业务明细 amended).
         id: 'disclaimer_consult',
         file: 'views/ConsultView/ChatPanel.tsx',
-        pattern: /專業聲明：資訊來源基於香港醫學臨床指引與 ADA 標準。所有對話僅供共同決策 \(SDM\) 及覆診前備忘，不作直接個體化臨床診斷。/,
-        value: '專業聲明：資訊來源基於香港醫學臨床指引與 ADA 標準。所有對話僅供共同決策 (SDM) 及覆診前備忘，不作直接個體化臨床診斷。',
+        pattern: /專業聲明：建議主要圍繞糖尿病及相關日常管理，參考香港官方醫療相關機構公開指引，僅供覆診前備忘及與醫生商討參考，不作個別醫療診斷或治療依據。/,
+        value: '專業聲明：建議主要圍繞糖尿病及相關日常管理，參考香港官方醫療相關機構公開指引，僅供覆診前備忘及與醫生商討參考，不作個別醫療診斷或治療依據。',
     },
     {
         id: 'safety_no_misdial',
@@ -86,10 +87,11 @@ export const LOCKED_COPY_SOURCES = [
         value: '請先點擊一下您想要輸入的空格',
     },
     {
+        // 2026-12-10 rebaseline of the 1903 wording (1212 archive §6.3).
         id: 'comparison_decision_title',
         file: 'views/ConsultView/ChatPanel.tsx',
-        pattern: /治療方案利弊考量（供覆診與醫生商討）/,
-        value: '治療方案利弊考量（供覆診與醫生商討）',
+        pattern: /方案利弊考量（覆診參考）/,
+        value: '方案利弊考量（覆診參考）',
     },
     {
         id: 'comparison_knowledge_title',
@@ -100,14 +102,14 @@ export const LOCKED_COPY_SOURCES = [
     {
         id: 'comparison_decision_pros',
         file: 'views/ConsultView/ChatPanel.tsx',
-        pattern: /優勢效益 \(Pros\)/,
-        value: '👍 優勢效益 (Pros)',
+        pattern: /'👍 優勢效益'/,
+        value: '👍 優勢效益',
     },
     {
         id: 'comparison_decision_cons',
         file: 'views/ConsultView/ChatPanel.tsx',
-        pattern: /顧慮隱憂 \(Cons\)/,
-        value: '⚠️ 顧慮隱憂 (Cons)',
+        pattern: /'⚠️ 顧慮隱憂'/,
+        value: '⚠️ 顧慮隱憂',
     },
     {
         id: 'comparison_knowledge_pros',
@@ -120,6 +122,25 @@ export const LOCKED_COPY_SOURCES = [
         file: 'views/ConsultView/ChatPanel.tsx',
         pattern: /注意事項／限制/,
         value: '⚠️ 注意事項／限制',
+    },
+    // 2026-12-10: copy approved by the work controller in the 1212 wave (archive §二, §6.3 L301).
+    {
+        id: 'consult_font_toggle',
+        file: 'views/ConsultView/ConsultView.tsx',
+        pattern: /Aa \{isLargeFont \? '放大' : '標準'\}/,
+        value: 'Aa 放大／Aa 標準',
+    },
+    {
+        id: 'home_clinic_questions_button',
+        file: 'views/HomeView/ClinicCard.tsx',
+        pattern: /覆診問題清單/,
+        value: '覆診問題清單',
+    },
+    {
+        id: 'home_clinic_doctor_view_button',
+        file: 'views/HomeView/ClinicCard.tsx',
+        pattern: /data-verify="home-clinic-doctor-view"[\s\S]*?<span>給醫生看<\/span>/,
+        value: '給醫生看',
     },
     {
         id: 'greeting_fallback_name',

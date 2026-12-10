@@ -175,11 +175,26 @@ export function QuestionSummary({
 
             <div id="question-summary-content" className="question-summary-body" hidden={!expanded}>
                 {categories.length > 0 && (
-                    <div className="question-summary-tabs" role="tablist" aria-label="AI 整理內容切換">
+                    <div
+                        className="question-summary-tabs"
+                        role="tablist"
+                        aria-label="AI 整理內容切換"
+                        onKeyDown={(e) => {
+                            // N3: arrow / Home / End keys move between the two tabs (WAI-ARIA tabs pattern).
+                            if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+                            e.preventDefault();
+                            const next = e.key === 'Home' ? 'pick' : e.key === 'End' ? 'themes' : activeTab === 'pick' ? 'themes' : 'pick';
+                            setActiveTab(next);
+                            document.getElementById(`question-summary-tab-${next}`)?.focus();
+                        }}
+                    >
                         <button
                             type="button"
                             role="tab"
+                            id="question-summary-tab-pick"
                             aria-selected={activeTab === 'pick'}
+                            aria-controls="question-summary-panel-pick"
+                            tabIndex={activeTab === 'pick' ? 0 : -1}
                             className={`question-summary-tab${activeTab === 'pick' ? ' is-active' : ''}`}
                             onClick={() => setActiveTab('pick')}
                         >
@@ -188,7 +203,10 @@ export function QuestionSummary({
                         <button
                             type="button"
                             role="tab"
+                            id="question-summary-tab-themes"
                             aria-selected={activeTab === 'themes'}
+                            aria-controls="question-summary-panel-themes"
+                            tabIndex={activeTab === 'themes' ? 0 : -1}
                             className={`question-summary-tab${activeTab === 'themes' ? ' is-active' : ''}`}
                             onClick={() => setActiveTab('themes')}
                         >
@@ -198,7 +216,7 @@ export function QuestionSummary({
                 )}
 
                 {activeTab === 'themes' && categories.length > 0 ? (
-                    <div className="question-summary-block" role="tabpanel">
+                    <div className="question-summary-block" role="tabpanel" id="question-summary-panel-themes" aria-labelledby="question-summary-tab-themes">
                         <ul className="question-theme-list">
                             {categories.map((c, i) => (
                                 <li key={`${c.categoryName}-${i}`} className="question-theme-item">
@@ -212,7 +230,10 @@ export function QuestionSummary({
                         </ul>
                     </div>
                 ) : (
-                    <div className="question-summary-block" role="tabpanel">
+                    <div
+                        className="question-summary-block"
+                        {...(categories.length > 0 ? { role: 'tabpanel', id: 'question-summary-panel-pick', 'aria-labelledby': 'question-summary-tab-pick' } : {})}
+                    >
                         <h3 className="question-summary-subhead">點選即存入下方「覆診問題清單」</h3>
                         {recommendations.length > 0 && (
                             <ul className="question-ai-pick-list">

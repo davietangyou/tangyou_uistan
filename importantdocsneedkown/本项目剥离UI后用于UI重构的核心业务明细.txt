@@ -2229,19 +2229,20 @@ HbA1c 記錄會被注入 AI 對話上下文（詳見《AI輸入輸出數據契�
 ## AI智能總結
 
 ### 功能
-輸入全部已保存的問題列表，AI歸納出高頻關注類別和精選建議問診問題。
+輸入全部已保存的問題列表，並附上長者的個人檔案（profile）、近 30 天指尖血糖及血壓紀錄（glucoseRecords）與糖化血色素紀錄（hba1cRecords）作為精簡臨床背景，AI歸納出高頻關注類別和精選建議問診問題。臨床背景只用來令提問更具體或補充關鍵盲點，不可蓋過長者原本儲低的問題；無紀錄的數字不可猜測或虛構。（2026-12-10 依 1212 迭代者最新意圖修訂，經 Davie 授權）
 
-### AI總結的規則要求
-- 統計並歸納長者最關心的3至5個核心類別話題，按出現頻率排序
-- 簡短說明每個類別的主要關注點
-- 根據類別重點精煉出3至5個最實用、切中要害、可直接向醫生開口發問的廣東話問題
-- 整體摘要使用親切的香港廣東話口語，2-3句概述
-- 文字精簡、不囉嗦
+### AI總結的規則要求（2026-12-10 依 1212 迭代者最新意圖修訂，經 Davie 授權）
+- 統計並歸納長者最關心的3至4個核心類別話題，按出現頻率排序（categoryName 約 4-8 字）
+- 簡短說明每個類別的主要關注點（description 約 10-16 字）
+- 以長者問題為主軸、配合臨床與血糖／HbA1c 摘要，精煉出3至4個可直接向醫生開口發問的簡短廣東話問題（每句約 15-30 字）
+- 安全補問：若近 30 天有低血糖、高齡體弱／院舍／BMI 過輕（<18.5），或 HbA1c 上升、血壓偏高、對用藥／胰島素／併發症選了「不清楚」，可在這 3-4 條中補最多 1 條關鍵安全題（因此建議問題可以包含 1 條長者沒有親自儲存的問題）
+- 整體摘要使用親切的香港廣東話口語，1句精簡概述（約 20-35 字）
+- 文字極精簡、不囉嗦，長者無需長捲動就能看完
 
 ### 輸出結構
-- **summary**：整體概述（繁體中文廣東話口語，2-3句）
-- **categories**（3-5個）：每個包含 categoryName（類別名稱）、description（簡要說明）、frequency（頻率標籤如"最常提問""高頻關注""經常諮詢"）
-- **recommendedQuestions**（3-5個）：每個包含 question（建議直接問醫生的廣東話問題句子）、categoryTag（所屬類別標籤）
+- **summary**：整體概述（繁體中文廣東話口語，1句）
+- **categories**（3-4個，前後端均最多顯示 4 個）：每個包含 categoryName（類別名稱）、description（簡要說明）、frequency（頻率標籤如"最常提問""高頻關注""經常諮詢"）
+- **recommendedQuestions**（3-4個，前後端均最多顯示 4 個）：每個包含 question（建議直接問醫生的廣東話問題句子）、categoryTag（所屬類別標籤）
 
 ### API失敗時的Fallback數據
 
@@ -2298,7 +2299,7 @@ AI對話產出 suggestedDiscussionPoints（保存有價值的問診問題）
     ↓ 用戶選擇性保存
 savedDoctorQuestions（保存有價值的問題）
     ↓ AI分析歸納
-AI總結（3-5個類別 + 3-5個精選建議問題）
+AI總結（3-4個類別 + 3-4個精選建議問題；2026-12-10 依 1212 迭代者意圖修訂）
     ↓ 用戶精選最重要的
 nextClinicQuestions（下次問診清單）
     ↓ 就診日期到來
@@ -2896,7 +2897,7 @@ AI 返回的 optionComparison 中 pros 和 cons 字段是以換行符（`\n`）�
 | GET `/api/health` | 服務健康檢查（返回 `ok` / `configured` / `model` / `fastModel` / `visionModel` / `transcribeModel` / `customBaseUrl`） |
 | POST `/api/gemini/chat` | AI 對話主端點（payload: `profile` / `glucoseRecords` / `hba1cRecords` / `message` / `history` / `imageAttachment` / `preferenceAlreadySubmitted`） |
 | POST `/api/gemini/transcribe-audio` | 語音轉寫（payload: `base64Audio` / `mimeType`） |
-| POST `/api/gemini/analyze-saved-questions` | 保存問題的 AI 總結（payload: `questions`） |
+| POST `/api/gemini/analyze-saved-questions` | 保存問題的 AI 總結（payload: `questions` / `profile` / `glucoseRecords` / `hba1cRecords`；2026-12-10 依 1212 迭代者意圖修訂，經 Davie 授權） |
 | POST `/api/gemini/daily-tip` | 每日控糖貼士（無 payload） |
 | POST `/api/gemini/recognize-medications` | 藥物圖片識別（payload: `imageBase64` / `mimeType`） |
 

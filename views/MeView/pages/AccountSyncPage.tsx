@@ -840,7 +840,7 @@ export const AccountSyncPage: React.FC<AccountSyncPageProps> = ({
                         )}
                     </div>
 
-                    {/* D-02 私隱條款摘要彈窗 */}
+                    {/* D-02 私隱條款摘要彈窗（與 public/privacy.html 的條款全文須保持同步修改） */}
                     <BottomSheet
                         open={privacySheetOpen}
                         onClose={() => setPrivacySheetOpen(false)}

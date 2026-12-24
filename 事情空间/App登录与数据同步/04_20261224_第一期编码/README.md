@@ -5,10 +5,10 @@
 | 所属事情 | [App 登录与数据同步](../README.md) |
 | 阶段序号 | 04 |
 | 开始时间 | 2026-12-24 18:27（北京时间） |
-| 状态 | **进行中** |
+| 状态 | **已完成**（2026-12-24，邮件验证码真机送达已获 Davie 确认） |
 | 开发分支 | `feat/login-sync-phase1`（基于 `main` `cb2aeb8`，未合入 `main`） |
 | 上一阶段 | [03 实现方案规划](../03_20261224_实现方案规划/README.md)（已完成） |
-| 下一阶段 | 第二期：前端纯本地仓储改造（待第一期在测试环境验收后再开启） |
+| 下一阶段 | [05 第二期编码](../05_20261224_第二期编码/README.md)（进行中） |
 
 ## 一、阶段目标与边界
 
@@ -32,7 +32,7 @@
 | M1 | 新建分支 `feat/login-sync-phase1` 与阶段 04 事情空间文档骨架 | 已完成 |
 | M2 | 安装依赖、定义 D1 Drizzle Schema 与初始 SQL 迁移并应用至 `tangyou-sync-staging` | 已完成 |
 | M3 | 完成 `cloudflare/auth/`、`cloudflare/sync/`（设备基础接口）与 `cloudflare/worker.ts` 边缘分流并通读白盒核查 | 已完成 |
-| M4 | 配置 `wrangler.jsonc` `env.staging`、注入测试 Secret、部署 `tangyou-app-staging` 并完成端到端黑盒验证 | 已完成（待 `mail.alphathought.org` 接入后补真机收信） |
+| M4 | 配置 `wrangler.jsonc` `env.staging`、注入测试 Secret、部署 `tangyou-app-staging` 并完成端到端黑盒验证 | 已完成（含 `mail.alphathought.org` 接入与 Davie 真机收信确认） |
 
 ## 四、目录导航
 

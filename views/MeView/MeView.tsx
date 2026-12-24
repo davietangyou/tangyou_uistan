@@ -5,7 +5,7 @@
  * The old 保存修改 bar is gone: every section saves itself.
  */
 import React, { useContext, useEffect, useState } from 'react';
-import { AlertTriangle, Check, ChevronRight, Info, Pill, Trash2, User, UserRound, Users, Utensils } from 'lucide-react';
+import { AlertTriangle, Check, ChevronRight, Cloud, Info, Pill, Trash2, User, UserRound, Users, Utensils } from 'lucide-react';
 import type { UserProfile } from '../../utils/types';
 import { View } from '../../utils/types';
 import { localStore, type ProfileUi } from '../../domain';
@@ -17,6 +17,9 @@ import type { MeViewProps } from './types';
 import { isComplete, sectionSummary, type SectionId } from './profileOverview';
 import { MedicationPage } from './pages/MedicationPage';
 import { AboutPage } from './pages/AboutPage';
+import { AccountSyncPage } from './pages/AccountSyncPage';
+import { ConflictResolutionSheet } from './pages/ConflictResolutionSheet';
+import { syncEngine, type SyncEngineStatus } from '../../services/syncEngine';
 
 const SECTIONS: { id: SectionId; title: string; icon: typeof User; tint: string; verify: string }[] = [
     { id: 'basic', title: '基本資料', icon: UserRound, tint: 'profile-tint-green', verify: 'me-open-personal' },
@@ -35,7 +38,12 @@ export const MeView: React.FC<MeViewProps> = ({ profile, setProfile, setView, is
     const active = useContext(ViewActiveContext);
     const [editing, setEditing] = useState<SectionId | null>(null);
     const [savedSection, setSavedSection] = useState<SectionId | null>(null);
-    const [page, setPage] = useState<'medication' | 'about' | null>(null);
+    const [page, setPage] = useState<'medication' | 'about' | 'account' | null>(null);
+    const [syncStatus, setSyncStatus] = useState<SyncEngineStatus>(() => syncEngine.getStatus());
+    const [conflictSheetOpen, setConflictSheetOpen] = useState(false);
+
+    useEffect(() => syncEngine.subscribe(setSyncStatus), []);
+    useEffect(() => syncEngine.onConflict((list) => { if (list.length > 0) setConflictSheetOpen(true); }), []);
     const [ui, setUi] = useState<ProfileUi>(() => localStore.loadProfileUi());
     const [setupLater, setSetupLater] = useState(() => localStore.loadSetupState()?.status === 'later');
 
@@ -121,7 +129,35 @@ export const MeView: React.FC<MeViewProps> = ({ profile, setProfile, setView, is
                         </div>
                     </div>
                     <div className="profile-more-content">
-                        <div className="profile-directory" aria-label="應用程式資訊">
+                        <div className="profile-directory" aria-label="賬戶與應用程式資訊">
+                            <button type="button" className="profile-directory-row" data-verify="me-open-account" onClick={() => setPage('account')}>
+                                <span className="profile-directory-icon profile-tint-blue" aria-hidden="true"><Cloud width={28} height={28} strokeWidth={1.8} /></span>
+                                <span className="profile-directory-copy">
+                                    <span className="profile-label">賬戶與同步</span>
+                                    <span className="profile-help">
+                                        {syncStatus.activeUserId
+                                            ? (syncStatus.conflicts.length > 0
+                                                ? `有 ${syncStatus.conflicts.length} 項資料衝突待選擇`
+                                                : syncStatus.state === 'SYNC_PAUSED_BY_FLAG'
+                                                    ? '已登入 · 雲端同步暫停'
+                                                    : syncStatus.pendingCount > 0
+                                                        ? `已登入 · 待同步 ${syncStatus.pendingCount} 項`
+                                                        : '已登入 · 雲端同步正常')
+                                            : '未登入 · 登入後可跨裝置同步'}
+                                    </span>
+                                </span>
+                                <span className="profile-directory-end"><ChevronRight width={22} height={22} aria-hidden="true" /></span>
+                            </button>
+                            {syncStatus.conflicts.length > 0 && (
+                                <button type="button" className="profile-directory-row" data-verify="me-open-conflicts" onClick={() => setConflictSheetOpen(true)}>
+                                    <span className="profile-directory-icon profile-tint-yellow" aria-hidden="true"><AlertTriangle width={28} height={28} strokeWidth={1.8} /></span>
+                                    <span className="profile-directory-copy">
+                                        <span className="profile-label">處理資料衝突</span>
+                                        <span className="profile-help">有 {syncStatus.conflicts.length} 項欄位需要選擇保留版本</span>
+                                    </span>
+                                    <span className="profile-directory-end"><ChevronRight width={22} height={22} aria-hidden="true" /></span>
+                                </button>
+                            )}
                             <button type="button" className="profile-directory-row" data-verify="me-open-about" onClick={() => setPage('about')}>
                                 <span className="profile-directory-icon profile-tint-blue" aria-hidden="true"><Info width={28} height={28} strokeWidth={1.8} /></span>
                                 <span className="profile-directory-copy"><span className="profile-label">關於糖友導航</span></span>
@@ -148,6 +184,8 @@ export const MeView: React.FC<MeViewProps> = ({ profile, setProfile, setView, is
                 {Editor && <Editor key={editing} profile={profile} ui={ui} onBack={() => setEditing(null)} onSave={(next, uiPatch) => save(next, uiPatch)} onUpdateProfile={setProfile} />}
                 {page === 'medication' && <MedicationPage profile={profile} setProfile={setProfile} large={isLargeFont} onClose={() => setPage(null)} />}
                 {page === 'about' && <AboutPage onClose={() => setPage(null)} />}
+                {page === 'account' && <AccountSyncPage onClose={() => setPage(null)} onOpenConflicts={() => setConflictSheetOpen(true)} />}
+                <ConflictResolutionSheet open={conflictSheetOpen} conflicts={syncStatus.conflicts} onClose={() => setConflictSheetOpen(false)} />
             </div>
         </RxLargeFont.Provider>
     );

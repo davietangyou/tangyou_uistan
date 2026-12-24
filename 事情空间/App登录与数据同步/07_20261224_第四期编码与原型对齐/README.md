@@ -29,8 +29,8 @@
 |---|---|---|
 | M1 | 基于 `feat/login-sync-phase3` 新建 `feat/login-sync-phase4` 并搭建阶段 07 文档骨架 | 已完成 |
 | M2 | 补齐后端 `/api/account/wipe-data`、`/api/account/delete` 与前端 `services/authApi.ts`、`SyncEngine` 账户切换/退出/删号状态机 | 已完成 |
-| M3 | 落地可点击原型界面（登录、OTP、设置页、设备管理、两种重置、注销、冲突选择弹窗、跨账号切换弹窗） | 进行中 |
-| M4 | 部署至 `tangyou-app-staging`、真机端到端黑盒验收、输出仓库外截图与迭代者对齐说明 | 待开始 |
+| M3 | 落地可点击原型界面（登录、OTP、设置页、设备管理、两种重置、注销、冲突选择弹窗、跨账号切换弹窗） | 已完成 |
+| M4 | 部署至 `tangyou-app-staging`、真机端到端黑盒验收、输出仓库外截图与迭代者对齐说明 | 进行中 |
 
 ## 三、目录导航
 

@@ -765,3 +765,421 @@ html[data-keyboard] .rx.ds-ref-page-layer {
   min-height: 60px;
   font-size: 19px;
 }
+
+/* ---- Phase 4 Prototype: Account & Sync Settings / Conflict / Switch Sheets ---- */
+.rx .acct-content {
+  max-width: 520px;
+  margin-inline: auto;
+  padding: 8px 20px 104px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.rx .acct-card {
+  background: var(--c-surface, #fff);
+  border-radius: 26px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.rx .acct-card-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--c-ink, #373531);
+}
+.rx.rx-lf .acct-card-title {
+  font-size: 22px;
+}
+.rx .acct-muted {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--c-ink-2, #6b6760);
+}
+.rx.rx-lf .acct-muted {
+  font-size: 19px;
+}
+.rx .acct-footnote {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--c-ink-3, #8a857d);
+}
+.rx.rx-lf .acct-footnote {
+  font-size: 17px;
+}
+.rx .acct-intro-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+.rx .acct-icon-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  flex-shrink: 0;
+}
+.rx .acct-tint-sky {
+  background: var(--c-sky-bg, #e6f2fa);
+  color: var(--c-sky-fg, #1c5f8a);
+}
+.rx .acct-consent-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  cursor: pointer;
+}
+.rx .acct-checkbox {
+  width: 22px;
+  height: 22px;
+  margin-top: 2px;
+  flex-shrink: 0;
+  accent-color: var(--c-action, #2c2a27);
+}
+.rx.rx-lf .acct-checkbox {
+  width: 26px;
+  height: 26px;
+}
+.rx .acct-consent-text {
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--c-ink, #373531);
+}
+.rx.rx-lf .acct-consent-text {
+  font-size: 19px;
+}
+.rx .acct-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  background: none;
+  border: none;
+  color: var(--c-focus, #2d5a43);
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.rx.rx-lf .acct-link-btn {
+  font-size: 19px;
+}
+.rx .acct-inline-link {
+  background: none;
+  border: none;
+  padding: 4px 6px;
+  color: var(--c-focus, #2d5a43);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.rx.rx-lf .acct-inline-link {
+  font-size: 18px;
+}
+.rx .acct-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--c-ink-3, #8a857d);
+  font-size: 14px;
+}
+.rx .acct-divider::before,
+.rx .acct-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--c-hairline, #e8e5df);
+}
+.rx .acct-form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.rx .acct-field-label {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--c-ink, #373531);
+}
+.rx.rx-lf .acct-field-label {
+  font-size: 19px;
+}
+.rx .acct-otp-target {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 15px;
+  color: var(--c-ink-2, #6b6760);
+}
+.rx.rx-lf .acct-otp-target {
+  font-size: 19px;
+}
+.rx .acct-error-box {
+  background: #fdf0ee;
+  color: #a63429;
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.rx.rx-lf .acct-error-box {
+  font-size: 18px;
+}
+.rx .acct-notice-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: var(--c-sage-bg, #e7f3ec);
+  color: var(--c-sage-fg, #1f5c3d);
+  border-radius: 22px;
+  padding: 16px 18px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.rx.rx-lf .acct-notice-card {
+  font-size: 19px;
+}
+.rx .acct-notice-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.rx .acct-notice-copy p {
+  margin: 0;
+}
+.rx .acct-conflict-card {
+  background: var(--c-sun-bg, #fdf4df);
+  border-radius: 24px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.rx .acct-conflict-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  color: #8a5a00;
+}
+.rx .acct-user-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.rx .acct-avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 9999px;
+  background: var(--c-action, #2c2a27);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.rx .acct-user-email {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--c-ink, #373531);
+  overflow-wrap: anywhere;
+}
+.rx.rx-lf .acct-user-email {
+  font-size: 21px;
+}
+.rx .acct-status-line {
+  margin-top: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.rx .acct-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.rx.rx-lf .acct-badge {
+  font-size: 16px;
+}
+.rx .acct-badge-ok {
+  background: var(--c-sage-bg, #e7f3ec);
+  color: var(--c-sage-fg, #1f5c3d);
+}
+.rx .acct-badge-warn {
+  background: var(--c-sun-bg, #fdf4df);
+  color: #8a5a00;
+}
+.rx .acct-badge-muted {
+  background: #f0eee9;
+  color: var(--c-ink-2, #6b6760);
+}
+.rx .acct-btn-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.rx.rx-lf .acct-btn-row {
+  grid-template-columns: 1fr;
+}
+.rx .acct-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.rx .acct-device-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.rx .acct-device-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--c-canvas, #f5f6f6);
+}
+.rx .acct-device-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--c-surface, #fff);
+  color: var(--c-ink, #373531);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.rx .acct-device-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--c-ink, #373531);
+}
+.rx.rx-lf .acct-device-name {
+  font-size: 20px;
+}
+.rx .acct-current-tag {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: var(--c-sky-bg, #e6f2fa);
+  color: var(--c-sky-fg, #1c5f8a);
+}
+.rx .acct-remove-btn {
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 1px solid #f0c9c4;
+  background: #fdf0ee;
+  color: #a63429;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.rx.rx-lf .acct-remove-btn {
+  font-size: 18px;
+  padding: 10px 16px;
+}
+.rx .acct-reset-item {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 4px;
+}
+.rx .acct-danger-card {
+  border: 1px solid #f3d5d0;
+}
+.acct-sheet-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 4px 0 8px;
+}
+.acct-conflict-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--c-sun-bg, #fdf4df);
+  color: #8a5a00;
+  font-size: 15px;
+}
+.acct-compare-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.acct-compare-card {
+  border-radius: 18px;
+  padding: 14px 16px;
+  background: var(--c-canvas, #f5f6f6);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.acct-compare-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--c-ink-2, #6b6760);
+}
+.acct-compare-value {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--c-ink, #373531);
+  overflow-wrap: anywhere;
+}
+.acct-info-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--c-sky-bg, #e6f2fa);
+  color: var(--c-sky-fg, #1c5f8a);
+  font-size: 15px;
+  line-height: 1.55;
+}
+.acct-info-banner p {
+  margin: 0;
+}
+.acct-sheet-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.acct-choice-desc {
+  margin: -4px 4px 6px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--c-ink-2, #6b6760);
+}
+.acct-privacy-body p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--c-ink, #373531);
+}

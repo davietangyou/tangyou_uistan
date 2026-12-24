@@ -1,6 +1,8 @@
 import { createPortal } from "react-dom";
 import { slotLabelFor } from "../data/constants";
 import { useViewActive } from "../../../components/shell/viewPane";
+import { syncEngine } from "../../../services/syncEngine";
+import { isFrontendSyncEnabled } from "../../../services/syncFeatureFlag";
 
 function fmtDmy(iso: string) {
     const parts = iso.split("-");
@@ -18,7 +20,18 @@ export function HealthLogPrint({ groups, start, end, symptomFilter }) {
                 日期範圍：{fmtDmy(start)} – {fmtDmy(end)}（包括起止日期）
             </p>
             {symptomFilter && <p>症狀篩選：{symptomFilter}</p>}
-            <p>共 {entries.length} 筆紀錄 · 血糖單位 mmol/L · 糖化 HbA1c 單位 %</p>
+            <p>
+                共 {entries.length} 筆紀錄 · 血糖單位 mmol/L · 糖化 HbA1c 單位 %
+                {isFrontendSyncEnabled() && (() => {
+                    const st = syncEngine.getStatus();
+                    if (st.activeUserId && st.lastSyncAt) {
+                        const d = new Date(st.lastSyncAt);
+                        const pad = (n: number) => String(n).padStart(2, '0');
+                        return ` · 資料更新至 ${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+                    }
+                    return ' · 本機離線紀錄';
+                })()}
+            </p>
             <table>
                 <caption>所選日期範圍內的全部紀錄（日期由近至遠）</caption>
                 <thead>

@@ -1033,7 +1033,8 @@ export const AccountSyncPage: React.FC<AccountSyncPageProps> = ({
                             <p>1. <strong>自願使用</strong>：你不登入也可完整使用糖友導航；只有在你主動登入後，資料才會上傳至雲端進行跨裝置同步。</p>
                             <p>2. <strong>同步範圍</strong>：個人健康檔案、血糖與糖化紀錄、諮詢對話、覆診狀態與設定進度會跟隨賬戶同步；字體大小等介面偏好僅保存在各台裝置本機。</p>
                             <p>3. <strong>儲存與安全</strong>：雲端資料存放於受存取控制的亞太區雲端資料庫（Cloudflare D1），全程 HTTPS 加密傳輸，嚴格按賬戶隔離。</p>
-                            <p>4. <strong>你的控制權</strong>：你可隨時移除已登入裝置、清空雲端所有資料，或註銷雲端賬戶（註銷時僅刪除雲端，本機資料完整保留）。</p>
+                            <p>4. <strong>你的控制權與查閱權（PDPO DPP6）</strong>：無論是否登入，你均可隨時在本頁一鍵匯出完整本機備份檔案；登入後可隨時斷開裝置或對遺失手機發出「下次連網自動清除本機紀錄」指令（離線狀態下無法物理攔截），亦可隨時清空雲端或註銷雲端賬戶（本機資料完整保留）。</p>
+                    <p>5. <strong>資料保留期限（PDPO DPP2）</strong>：雲端資料僅於賬戶有效期間保存；已刪除的血糖／糖化軟刪除紀錄將於 90 天後自動永久清理，自動合併歷史快照將於 30 天後自動清理；註銷賬戶後所有雲端資料立即永久刪除。</p>
                             <Button variant="primary" fullWidth onClick={() => setPrivacySheetOpen(false)}>
                                 我明白了
                             </Button>

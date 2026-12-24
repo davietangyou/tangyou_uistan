@@ -37,6 +37,38 @@ import {
     type SyncPushOperation,
 } from "./protocol.ts";
 
+const LAST_PRUNE_BY_USER = new Map<string, number>();
+const PRUNE_INTERVAL_MS = 24 * 60 * 60 * 1000;
+
+/** I-09：每賬號每 24 小時最多觸發一次輕量懶清理（90 天軟刪除墓碑、30 天自動合併快照、7 天冪等記錄）。 */
+async function maybePruneExpiredSyncData(env: WorkerEnv, userId: string, nowMs: number): Promise<void> {
+    const last = LAST_PRUNE_BY_USER.get(userId) || 0;
+    if (nowMs - last < PRUNE_INTERVAL_MS) return;
+    LAST_PRUNE_BY_USER.set(userId, nowMs);
+    if (!env.DB) return;
+    const tombstoneCutoff = nowMs - TOMBSTONE_RETENTION_MS;
+    const historyCutoff = nowMs - PROFILE_HISTORY_RETENTION_MS;
+    const opsCutoff = nowMs - SYNC_APPLIED_OPS_RETENTION_MS;
+    try {
+        await env.DB.batch([
+            env.DB.prepare(
+                `DELETE FROM glucose_records WHERE user_id = ? AND deleted_at IS NOT NULL AND deleted_at < ?`
+            ).bind(userId, tombstoneCutoff),
+            env.DB.prepare(
+                `DELETE FROM hba1c_records WHERE user_id = ? AND deleted_at IS NOT NULL AND deleted_at < ?`
+            ).bind(userId, tombstoneCutoff),
+            env.DB.prepare(
+                `DELETE FROM profile_field_history WHERE user_id = ? AND created_at < ?`
+            ).bind(userId, historyCutoff),
+            env.DB.prepare(
+                `DELETE FROM sync_applied_ops WHERE user_id = ? AND created_at < ?`
+            ).bind(userId, opsCutoff),
+        ]);
+    } catch {
+        // 清理失敗不影響正常同步響應
+    }
+}
+
 const MAX_OCC_RETRIES = 4;
 const OP_ID_PATTERN = /^[a-zA-Z0-9._:-]{4,128}$/;
 const ENTITY_ID_PATTERN = /^[a-zA-Z0-9._:-]{1,160}$/;
@@ -1276,6 +1308,7 @@ export async function handleSyncRequest(
     }
 
     if (pathname === "/api/sync/push") {
+        void maybePruneExpiredSyncData(env, userId, Date.now());
         if (method !== "POST") {
             return jsonResponse(405, {
                 code: "METHOD_NOT_ALLOWED",

@@ -9,6 +9,8 @@ import { ChevronLeft } from 'lucide-react';
 import type { GlucoseRecord, HbA1cRecord } from '../../utils/types';
 import { overlayRoot } from '../../components/shell/overlayRoot';
 import { Toast } from '../../components/ui';
+import { syncEngine, type SyncEngineStatus } from '../../services/syncEngine';
+import { isFrontendSyncEnabled } from '../../services/syncFeatureFlag';
 
 const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 const HYPO_THRESHOLD = 4.0;
@@ -166,6 +168,31 @@ export function DoctorView({
         }
     };
 
+    // I-08：進入診室視圖時若已登入則靜默觸發一次輕量拉取，全程零彈窗，並標註數據新鮮度
+    const syncEnabled = isFrontendSyncEnabled();
+    const [syncStatus, setSyncStatus] = useState<SyncEngineStatus>(() => syncEngine.getStatus());
+    useEffect(() => {
+        if (!syncEnabled) return;
+        const unsub = syncEngine.subscribe(setSyncStatus);
+        if (syncEngine.getStatus().activeUserId) {
+            void syncEngine.syncNow();
+        }
+        return unsub;
+    }, [syncEnabled]);
+
+    const freshnessLabel = useMemo(() => {
+        if (!syncEnabled) return null;
+        if (syncStatus.activeUserId && syncStatus.lastSyncAt) {
+            const d = new Date(syncStatus.lastSyncAt);
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const dd = String(d.getDate()).padStart(2, '0');
+            const hh = String(d.getHours()).padStart(2, '0');
+            const mi = String(d.getMinutes()).padStart(2, '0');
+            return `資料更新至 ${mm}/${dd} ${hh}:${mi}`;
+        }
+        return '本機離線紀錄';
+    }, [syncEnabled, syncStatus.activeUserId, syncStatus.lastSyncAt]);
+
     const isDense = questions.length >= 4;
 
     return createPortal(
@@ -182,6 +209,19 @@ export function DoctorView({
                     <ChevronLeft width={22} height={22} aria-hidden />
                 </button>
                 <h1 className="hm-cardtitle">給醫生看</h1>
+                {freshnessLabel && (
+                    <span
+                        data-verify="doctor-view-freshness"
+                        style={{
+                            marginLeft: 'auto',
+                            fontSize: 12,
+                            color: 'var(--c-ink-2, #4b5563)',
+                            whiteSpace: 'nowrap',
+                        }}
+                    >
+                        {freshnessLabel}
+                    </span>
+                )}
             </header>
             <div className="question-doctor-scroll">
                 <article className="question-doctor-reading">

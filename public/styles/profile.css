@@ -1271,6 +1271,39 @@
   outline-offset: 4px;
 }
 
+.ds-ob-welcome-restore {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  min-height: 46px;
+  margin-top: 4px;
+  padding: 10px 16px;
+  border: 1px solid rgba(47, 48, 51, 0.16);
+  border-radius: 14px;
+  background: transparent;
+  color: var(--c-ink-2, #4b5563);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.ds-ob-welcome-restore:hover {
+  background: rgba(47, 48, 51, 0.04);
+  color: var(--c-ink-1, #1f2937);
+}
+
+.ds-ob-welcome-restore:focus-visible {
+  outline: 3px solid var(--c-sage-700, #386341);
+  outline-offset: 3px;
+}
+
+.large-font .ds-ob-welcome-restore {
+  font-size: 19px;
+  min-height: 52px;
+}
+
 .large-font .ds-ob-welcome-title {
   font-size: 48px;
 }

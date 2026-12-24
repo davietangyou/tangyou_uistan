@@ -21,6 +21,7 @@ import { AccountSyncPage } from './pages/AccountSyncPage';
 import { ConflictResolutionSheet } from './pages/ConflictResolutionSheet';
 import { syncEngine, type SyncEngineStatus } from '../../services/syncEngine';
 import { isFrontendSyncEnabled } from '../../services/syncFeatureFlag';
+import { signOutAccount } from '../../services/authApi';
 
 const SECTIONS: { id: SectionId; title: string; icon: typeof User; tint: string; verify: string }[] = [
     { id: 'basic', title: '基本資料', icon: UserRound, tint: 'profile-tint-green', verify: 'me-open-personal' },
@@ -43,6 +44,7 @@ export const MeView: React.FC<MeViewProps> = ({ profile, setProfile, setView, is
     const [syncStatus, setSyncStatus] = useState<SyncEngineStatus>(() => syncEngine.getStatus());
     const [conflictSheetOpen, setConflictSheetOpen] = useState(false);
     const [oauthReturn, setOauthReturn] = useState(false);
+    const [fromRestore, setFromRestore] = useState(false);
     const syncUiEnabled = isFrontendSyncEnabled();
 
     useEffect(() => {
@@ -56,8 +58,9 @@ export const MeView: React.FC<MeViewProps> = ({ profile, setProfile, setView, is
     useEffect(() => {
         if (!syncUiEnabled) return;
         const onOpen = (e: Event) => {
-            const detail = (e as CustomEvent<{ fromOAuth?: boolean }>).detail;
+            const detail = (e as CustomEvent<{ fromOAuth?: boolean; fromRestore?: boolean }>).detail;
             setOauthReturn(Boolean(detail?.fromOAuth));
+            setFromRestore(Boolean(detail?.fromRestore));
             setPage('account');
         };
         window.addEventListener('ty:open-account-sync', onOpen);
@@ -91,8 +94,18 @@ export const MeView: React.FC<MeViewProps> = ({ profile, setProfile, setView, is
         setView(View.Onboarding);
     };
     const reset = () => {
-        void appConfirm('此操作會清除所有個人檔案、健康紀錄及對話紀錄，無法復原。', { title: '重置系統所有資料？', confirmLabel: '確認重置', tone: 'danger' }).then((ok) => {
-            if (ok) { localStore.clearLocalAccountData(); window.location.reload(); }
+        const loggedIn = syncUiEnabled && Boolean(syncStatus.activeUserId);
+        const msg = loggedIn
+            ? '此操作會清除這部手機上的所有個人檔案、健康紀錄及對話紀錄，並退出目前賬戶登入。你的雲端備份紀錄不受影響，日後重新登入即可取回。'
+            : '此操作會清除所有個人檔案、健康紀錄及對話紀錄，無法復原。';
+        const title = loggedIn ? '重置本機資料並退出登入？' : '重置系統所有資料？';
+        void appConfirm(msg, { title, confirmLabel: '確認重置', tone: 'danger' }).then(async (ok) => {
+            if (!ok) return;
+            if (loggedIn) {
+                try { await signOutAccount(); } catch { /* 離線時仍繼續清理本機 */ }
+            }
+            localStore.clearLocalAccountData();
+            window.location.reload();
         });
     };
 

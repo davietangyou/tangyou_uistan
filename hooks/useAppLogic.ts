@@ -15,7 +15,8 @@
 
 import {useMemo, useState} from 'react';
 import {View} from '../utils/types';
-import {loadSetupState} from '../domain';
+import {loadSetupState, loadSyncMeta, localStore} from '../domain';
+import {isFrontendSyncEnabled} from '../services/syncFeatureFlag';
 import {useSpeechFocus} from './useSpeechFocus';
 import {useConsultState} from './appLogic/useConsultState';
 import {useDataUpload} from './appLogic/useDataUpload';
@@ -38,9 +39,25 @@ export const useAppLogic = () => {
 
     // 3. Navigation State (导航与视图)
     const [view, setView] = useState<View>(() => {
-        // 首次設定：未有年齡／性別（與之前相同），或 5 步設定做到一半（dia_setup 仍是 active）。
-        if (!profile.age || !profile.gender || loadSetupState()?.status === 'active') return View.Onboarding;
-        return View.Home;
+        const setup = loadSetupState();
+        if (!isFrontendSyncEnabled()) {
+            // 特性開關關閉時，100% 維持原有首次設定門檻。
+            if (!profile.age || !profile.gender || setup?.status === 'active') return View.Onboarding;
+            return View.Home;
+        }
+        // R-01：做到一半（active）續接引導；點過「稍後填寫」或已完成、或已有任何健康紀錄／登入態，直接進入首頁。
+        if (setup?.status === 'active') return View.Onboarding;
+        if (setup?.status === 'later' || setup?.status === 'complete') return View.Home;
+        if (profile.age && profile.gender) return View.Home;
+        if (
+            localStore.loadGlucoseRecords().length > 0 ||
+            localStore.loadHbA1cRecords().length > 0 ||
+            localStore.loadChatMessages([]).length > 0 ||
+            Boolean(loadSyncMeta().active_user_id)
+        ) {
+            return View.Home;
+        }
+        return View.Onboarding;
     });
 
     // 4. Glucose State (血糖记录)

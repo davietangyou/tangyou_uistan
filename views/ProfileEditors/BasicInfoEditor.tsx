@@ -1,3 +1,4 @@
+import { isFrontendSyncEnabled } from '../../services/syncFeatureFlag';
 /** 基本資料 — reference BasicInfoEditor layout; stores our existing fields (name, age, gender, height, weight, weightUnit, bmi). */
 import { useEffect, useId, useState } from 'react';
 import { calculateBmi } from '../../domain/bmi';
@@ -33,10 +34,11 @@ export function BasicInfoEditor({ profile, onBack, onSave }: EditorProps) {
         if (a !== null && (!Number.isInteger(a) || a < 1 || a > 120)) e.age = '年齡須為 1–120 歲的整數。';
         if (h !== null && (!Number.isFinite(h) || h <= 0)) e.height = '身高須為大於零的有效數字。';
         if (w !== null && (!Number.isFinite(w) || w <= 0)) e.weight = '體重須為大於零的有效數字。';
-        // 年齡和性別仍是進入糖友導航前必填（與之前相同），其他欄位可留空。
-        if (a === null && intent !== 'back') e.age = '請填寫年齡。';
-        if (!gender && intent !== 'back') e.gender = '請選擇性別。';
-        if (Object.keys(e).length && intent !== 'back') { setErrors(e); return; }
+        // R-01：開啟同步/第二遍體驗時，「稍後填寫」（intent === 'exit'）不再被年齡與性別必填反鎖；關閉開關時維持原校驗。
+        const allowSkipRequired = isFrontendSyncEnabled() && intent === 'exit';
+        if (a === null && intent !== 'back' && !allowSkipRequired) e.age = '請填寫年齡。';
+        if (!gender && intent !== 'back' && !allowSkipRequired) e.gender = '請選擇性別。';
+        if (Object.keys(e).length && intent !== 'back' && !allowSkipRequired) { setErrors(e); return; }
         setErrors({});
         const keep = (bad: string | undefined, v: string, old: string) => (bad ? old : v.trim());
         const nextHeight = keep(e.height, height, profile.height || '');

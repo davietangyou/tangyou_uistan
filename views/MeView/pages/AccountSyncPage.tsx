@@ -77,13 +77,34 @@ function statusBadgeLabel(status: SyncEngineStatus): { text: string; tone: 'ok' 
 
 export interface AccountSyncPageProps {
     fromOAuthCallback?: boolean;
+    fromRestore?: boolean;
     onClose: () => void;
+    onGoHome?: () => void;
     onOpenConflicts: () => void;
+}
+
+function hasAnyHealthRecords(): boolean {
+    const profile = localStore.loadProfile();
+    const hasProfile = Boolean(
+        (profile.age || '').trim() ||
+            (profile.gender || '').trim() ||
+            (profile.name || '').trim() ||
+            (profile.medicationDetails && profile.medicationDetails.length > 0) ||
+            (profile.conditions && profile.conditions.length > 0)
+    );
+    return (
+        hasProfile ||
+        localStore.loadGlucoseRecords().length > 0 ||
+        localStore.loadHbA1cRecords().length > 0 ||
+        localStore.loadChatMessages([]).length > 0
+    );
 }
 
 export const AccountSyncPage: React.FC<AccountSyncPageProps> = ({
     fromOAuthCallback = false,
+    fromRestore = false,
     onClose,
+    onGoHome,
     onOpenConflicts,
 }) => {
     const [syncStatus, setSyncStatus] = useState<SyncEngineStatus>(() => syncEngine.getStatus());
@@ -113,8 +134,9 @@ export const AccountSyncPage: React.FC<AccountSyncPageProps> = ({
         privacyCheckboxRef.current?.focus({ preventScroll: true });
     };
 
-    // D-11 首次合併提示與 D-16 跨賬號切換狀態
+    // D-11 首次合併提示、I-02 換機空號預警與 D-16 跨賬號切換狀態
     const [mergeNotice, setMergeNotice] = useState<string | null>(null);
+    const [restoreOutcome, setRestoreOutcome] = useState<'none' | 'empty' | 'restored'>('none');
     const [pendingSwitchUser, setPendingSwitchUser] = useState<AuthUser | null>(null);
     const [switchBusy, setSwitchBusy] = useState(false);
 
@@ -167,12 +189,14 @@ export const AccountSyncPage: React.FC<AccountSyncPageProps> = ({
             setUser(signedInUser);
             setOtpStep('email');
             setOtpCode('');
-            if (isFirstTimeForDevice && hadLocalData) {
+            if (fromRestore) {
+                setRestoreOutcome(hasAnyHealthRecords() ? 'restored' : 'empty');
+            } else if (isFirstTimeForDevice && hadLocalData) {
                 setMergeNotice('已自動將本機資料合併至你的賬戶，其他裝置登入同一賬戶即可同步。');
             }
             await loadDevices();
         },
-        [loadDevices]
+        [fromRestore, loadDevices]
     );
 
     // 監聽會話失效（401 / 裝置被移除）：同步引擎清空 activeUserId 後立即回落至未登入提示，不遺留過期畫面
@@ -643,7 +667,76 @@ export const AccountSyncPage: React.FC<AccountSyncPageProps> = ({
                         ) : (
                             <>
                                 {/* D-11：首次登入自動合併提示 */}
-                                {mergeNotice && (
+                                {restoreOutcome === 'empty' && (
+                            <div
+                                role="status"
+                                data-verify="account-empty-restore-warning"
+                                style={{
+                                    borderRadius: 16,
+                                    border: '1px solid #f59e0b',
+                                    background: '#fffbeb',
+                                    padding: '16px 18px',
+                                    display: 'grid',
+                                    gap: 10,
+                                }}
+                            >
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600, fontSize: 15, color: '#92400e' }}>
+                                    <AlertTriangle width={18} height={18} aria-hidden="true" />
+                                    這個賬戶目前未有雲端紀錄
+                                </div>
+                                <p style={{ margin: 0, fontSize: 14, lineHeight: 1.55, color: '#78350f' }}>
+                                    如果你是換新手機來取回舊紀錄，會不會是之前用了另一個郵箱或 Google 賬號？你可以立即退出並改用另一個賬戶嘗試。
+                                </p>
+                                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                                    <Button
+                                        variant="secondary"
+                                       
+                                        onClick={async () => {
+                                            setRestoreOutcome('none');
+                                            try { await signOutAccount(); } catch { /* ignore */ }
+                                            syncEngine.onLoggedOut();
+                                            setUser(null);
+                                            setDevices([]);
+                                        }}
+                                    >
+                                        退出並改用其他賬戶
+                                    </Button>
+                                    <Button variant="ghost" onClick={() => setRestoreOutcome('none')}>
+                                        這是新賬戶，繼續使用
+                                    </Button>
+                                </div>
+                            </div>
+                        )}
+                        {restoreOutcome === 'restored' && (
+                            <div
+                                role="status"
+                                data-verify="account-restore-success"
+                                style={{
+                                    borderRadius: 16,
+                                    border: '1px solid #10b981',
+                                    background: '#ecfdf5',
+                                    padding: '16px 18px',
+                                    display: 'grid',
+                                    gap: 10,
+                                }}
+                            >
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600, fontSize: 15, color: '#065f46' }}>
+                                    <CheckCircle2 width={18} height={18} aria-hidden="true" />
+                                    已成功取回你的健康紀錄
+                                </div>
+                                <p style={{ margin: 0, fontSize: 14, lineHeight: 1.55, color: '#047857' }}>
+                                    你的血糖紀錄、個人資料及藥物清單已同步到這部手機，隨時可以開始使用。
+                                </p>
+                                {onGoHome && (
+                                    <div>
+                                        <Button variant="primary" onClick={onGoHome}>
+                                            返回首頁查看紀錄
+                                        </Button>
+                                    </div>
+                                )}
+                            </div>
+                        )}
+                        {mergeNotice && (
                                     <section className="acct-notice-card" role="status" data-verify="first-merge-notice">
                                         <CheckCircle2 width={20} height={20} aria-hidden="true" />
                                         <div className="acct-notice-copy">

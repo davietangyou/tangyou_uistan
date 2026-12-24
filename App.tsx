@@ -64,11 +64,13 @@ const NormalApp: React.FC = () => {
         if (!isFrontendSyncEnabled() || typeof window === 'undefined') return;
         const url = new URL(window.location.href);
         if (url.searchParams.get('auth_callback') !== '1') return;
+        const fromRestore = url.searchParams.get('from_restore') === '1';
         url.searchParams.delete('auth_callback');
+        url.searchParams.delete('from_restore');
         window.history.replaceState(null, '', url.pathname + url.search + url.hash);
         setView(View.Me);
         setTimeout(() => {
-            window.dispatchEvent(new CustomEvent('ty:open-account-sync', { detail: { fromOAuth: true } }));
+            window.dispatchEvent(new CustomEvent('ty:open-account-sync', { detail: { fromOAuth: true, fromRestore } }));
         }, 50);
     }, [setView]);
 

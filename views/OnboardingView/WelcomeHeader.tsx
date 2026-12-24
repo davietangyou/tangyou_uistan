@@ -1,7 +1,9 @@
 import {Disclaimer} from '../../components/Layout';
+import {isFrontendSyncEnabled} from '../../services/syncFeatureFlag';
 
-/** Quiet first screen: brand, title, one line of purpose, then 開始使用. */
-export function WelcomeHeader({onStart}: {onStart: () => void}) {
+/** Quiet first screen: brand, title, one line of purpose, then 開始使用 (plus low-key restore entry when sync is enabled). */
+export function WelcomeHeader({onStart, onRestore}: {onStart: () => void; onRestore?: () => void}) {
+    const showRestore = isFrontendSyncEnabled() && Boolean(onRestore);
     return (
         <div className="ds-root ds-onboarding is-welcome">
             <main className="ds-ob-welcome" aria-labelledby="welcome-title">
@@ -24,6 +26,16 @@ export function WelcomeHeader({onStart}: {onStart: () => void}) {
                 >
                     開始使用
                 </button>
+                {showRestore && (
+                    <button
+                        type="button"
+                        onClick={onRestore}
+                        data-verify="ob-welcome-restore"
+                        className="ds-ob-welcome-restore ds-control"
+                    >
+                        已有備份？取回紀錄
+                    </button>
+                )}
                 {/* O3: the locked disclaimer stays visible on the first screen (the shell footer is hidden). */}
                 <Disclaimer className="ds-ob-welcome-disclaimer" />
             </main>

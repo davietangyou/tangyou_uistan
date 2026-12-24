@@ -23,3 +23,28 @@ export { clinicDateReminder } from './clinicDate';
 export type { DateReminderStatus } from './clinicDate';
 export { loadClinicStatus, persistClinicStatus, loadMicOffset, persistMicOffset, loadSetupState, persistSetupState, loadProfileUi, persistProfileUi } from './uiState';
 export type { ClinicStatus, MicOffset, SetupState, ProfileUi, LivingArrangement } from './uiState';
+export {
+    SYNC_STORAGE_KEYS,
+    ACCOUNT_SCOPED_STORAGE_KEYS,
+    PROTECTED_DEVICE_KEYS,
+    generateUuidV4,
+    isUuidV4,
+    ensureDeviceId,
+    loadSyncMeta,
+    saveSyncMeta,
+    loadSyncOutbox,
+    saveSyncOutbox,
+    loadLocalDelta,
+    saveLocalDelta,
+    clearSyncTrackingKeys,
+} from './syncStorage';
+export type {
+    SyncStorageKey,
+    WriteSource,
+    SyncStateKind,
+    SyncMeta,
+    SyncOutboxOp,
+    LocalFieldDelta,
+    LocalDelta,
+} from './syncStorage';
+export { localStore } from './localStore';

@@ -17,7 +17,7 @@ import { QuestionEditorSheet } from './QuestionEditorSheet';
 import { QuestionSummary } from './QuestionSummary';
 import { DoctorView } from './DoctorView';
 import { confirmThen } from '../../components/ui';
-import { completeClinicVisitQuestions, deleteQuestionByText, persistProfile, type ClinicStatus } from '../../domain';
+import { completeClinicVisitQuestions, deleteQuestionByText, localStore, type ClinicStatus } from '../../domain';
 import { scrollRoot } from '../../components/shell/scrollRoot';
 
 const same = (a: string, b: string) => a.trim() === b.trim();
@@ -124,7 +124,7 @@ export const SavedQuestionsView: React.FC<SavedQuestionsViewProps> = (props) => 
         pendingRef.current = null;
         if (text === null) return;
         setPendingDelete(null);
-        if (leaving) persistProfile(deleteQuestionByText(latestProfile.current, text));
+        if (leaving) localStore.saveProfileDiff(latestProfile.current, deleteQuestionByText(latestProfile.current, text));
         latest.current.handleDeleteQuestionByText(text);
     }, []);
 

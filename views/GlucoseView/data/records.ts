@@ -6,7 +6,7 @@
  * file is the only translation between the two.
  */
 import type { GlucoseRecord, HbA1cRecord } from "../../../utils/types";
-import { buildGlucoseRecord, buildHbA1cRecord, emptyGlucoseDraft, sortGlucoseRecords, sortHbA1cRecords } from "../../../domain";
+import { buildGlucoseRecord, buildHbA1cRecord, emptyGlucoseDraft, localStore, sortGlucoseRecords, sortHbA1cRecords } from "../../../domain";
 
 export type TimeType = "fasting" | "preMeal" | "postMeal" | "bedtime" | "random";
 export type MealTag = "breakfast" | "lunch" | "dinner" | "other";
@@ -80,7 +80,8 @@ function buildStored(input: RxGlucoseInput): GlucoseRecord {
 }
 
 export function addGlucose(records: GlucoseRecord[], input: RxGlucoseInput): GlucoseRecord[] {
-    return sortGlucoseRecords([buildStored(input), ...records]);
+    const record: GlucoseRecord = { ...buildStored(input), id: localStore.createRecordId() };
+    return sortGlucoseRecords([record, ...records]);
 }
 
 export function updateGlucose(records: GlucoseRecord[], id: string, input: RxGlucoseInput): GlucoseRecord[] {
@@ -113,7 +114,7 @@ export function toRxHbA1c(r: HbA1cRecord & { time?: string }): RxHbA1c {
 export function saveHbA1c(records: HbA1cRecord[], input: { value: string; date: string }, id?: string): HbA1cRecord[] {
     const built = buildHbA1cRecord(input.value.trim(), input.date);
     if (!built) throw new Error("請輸入大於 0、不超過 100 的百分比。");
-    if (!id) return sortHbA1cRecords([built, ...records]);
+    if (!id) return sortHbA1cRecords([{ ...built, id: localStore.createRecordId() }, ...records]);
     const previous = records.find((r) => r.id === id);
     if (!previous) throw new Error("未能找到這筆紀錄，請重新開啟列表。");
     const next = { ...previous, value: built.value, date: built.date, timestamp: built.timestamp };

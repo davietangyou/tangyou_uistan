@@ -250,6 +250,7 @@ export interface ChatMessage {
     id: string;
     role: 'user' | 'assistant';
     content: string;
+    createdAt?: number;
     isWelcome?: boolean;
     isError?: boolean;
     imageAttachment?: ChatImageAttachment;

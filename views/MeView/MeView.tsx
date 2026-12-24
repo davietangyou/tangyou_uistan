@@ -8,7 +8,7 @@ import React, { useContext, useEffect, useState } from 'react';
 import { AlertTriangle, Check, ChevronRight, Info, Pill, Trash2, User, UserRound, Users, Utensils } from 'lucide-react';
 import type { UserProfile } from '../../utils/types';
 import { View } from '../../utils/types';
-import { clearAllStorage, loadProfileUi, loadSetupState, persistProfileUi, persistSetupState, type ProfileUi } from '../../domain';
+import { localStore, type ProfileUi } from '../../domain';
 import { appConfirm, flashToast } from '../../components/ui';
 import { ViewActiveContext } from '../../components/shell/viewPane';
 import { RxLargeFont } from '../GlucoseView/parts/DeviceModal';
@@ -36,14 +36,14 @@ export const MeView: React.FC<MeViewProps> = ({ profile, setProfile, setView, is
     const [editing, setEditing] = useState<SectionId | null>(null);
     const [savedSection, setSavedSection] = useState<SectionId | null>(null);
     const [page, setPage] = useState<'medication' | 'about' | null>(null);
-    const [ui, setUi] = useState<ProfileUi>(() => loadProfileUi());
-    const [setupLater, setSetupLater] = useState(() => loadSetupState()?.status === 'later');
+    const [ui, setUi] = useState<ProfileUi>(() => localStore.loadProfileUi());
+    const [setupLater, setSetupLater] = useState(() => localStore.loadSetupState()?.status === 'later');
 
     // Kept-alive tab: re-read the UI-only keys each time 我的 is shown (首次設定 may have written them meanwhile).
     useEffect(() => {
         if (!active) return;
-        setUi(loadProfileUi());
-        setSetupLater(loadSetupState()?.status === 'later');
+        setUi(localStore.loadProfileUi());
+        setSetupLater(localStore.loadSetupState()?.status === 'later');
     }, [active]);
 
     const doneCount = SECTIONS.filter((s) => isComplete(profile, ui, s.id)).length;
@@ -51,7 +51,7 @@ export const MeView: React.FC<MeViewProps> = ({ profile, setProfile, setView, is
 
     const save = (next: UserProfile, uiPatch?: Partial<ProfileUi>) => {
         setProfile(next);
-        if (uiPatch) { const merged = { ...ui, ...uiPatch }; persistProfileUi(merged); setUi(merged); }
+        if (uiPatch) { const merged = localStore.patchProfileUiFields(uiPatch, ui); setUi(merged); }
         setSavedSection(editing);
         setEditing(null);
         flashToast('已成功儲存修改');
@@ -59,13 +59,13 @@ export const MeView: React.FC<MeViewProps> = ({ profile, setProfile, setView, is
     const Editor = editing ? EDITORS[editing] : null;
 
     const resumeSetup = () => {
-        const s = loadSetupState();
-        persistSetupState({ step: s?.step ?? 0, status: 'active' });
+        const s = localStore.loadSetupState();
+        localStore.setSetupState({ step: s?.step ?? 0, status: 'active' });
         setView(View.Onboarding);
     };
     const reset = () => {
         void appConfirm('此操作會清除所有個人檔案、健康紀錄及對話紀錄，無法復原。', { title: '重置系統所有資料？', confirmLabel: '確認重置', tone: 'danger' }).then((ok) => {
-            if (ok) { clearAllStorage(); window.location.reload(); }
+            if (ok) { localStore.clearLocalAccountData(); window.location.reload(); }
         });
     };
 

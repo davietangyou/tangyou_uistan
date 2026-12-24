@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { clinicDateReminder, saveNextClinicDetails, loadClinicStatus, persistClinicStatus } from '../../domain';
+import { clinicDateReminder, saveNextClinicDetails, localStore } from '../../domain';
 import type { ClinicStatus } from '../../domain';
 import type { UserProfile } from '../../utils/types';
 import { View } from '../../utils/types';
@@ -40,16 +40,16 @@ export function useClinicCardModel({ profile, setProfile, setView }: {
         window.addEventListener(CLINIC_STATUS_EVENT, bump);
         return () => window.removeEventListener(CLINIC_STATUS_EVENT, bump);
     }, []);
-    const clinicStatus = useMemo(() => loadClinicStatus(nextClinicDate), [nextClinicDate, statusTick]);
+    const clinicStatus = useMemo(() => localStore.loadClinicStatus(nextClinicDate), [nextClinicDate, statusTick]);
     const setClinicStatus = (status: ClinicStatus) => {
-        persistClinicStatus(nextClinicDate, status);
+        localStore.setClinicStatus(nextClinicDate, status);
         window.dispatchEvent(new Event(CLINIC_STATUS_EVENT));
     };
 
     // 儲存修改的問診日期（如參考：儲存即回到「已安排」）
     const handleSaveDate = () => {
         const next = saveNextClinicDetails(profile, { date: tempDate, time: tempTime, location: tempLocation });
-        persistClinicStatus(next.nextClinicDate || '', 'scheduled');
+        localStore.setClinicStatus(next.nextClinicDate || '', 'scheduled');
         window.dispatchEvent(new Event(CLINIC_STATUS_EVENT));
         setProfile(next);
         setIsEditingDate(false);

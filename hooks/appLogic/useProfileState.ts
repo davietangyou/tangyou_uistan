@@ -1,30 +1,40 @@
-import {useEffect, useState} from 'react';
+import {useCallback, useRef, useState} from 'react';
+import type {SetStateAction} from 'react';
 import type {DecisionResult, UserProfile} from '../../utils/types';
 import * as DataService from '../../services/dataService';
-import {loadProfileFromStorage, persistProfile, toggleConditionOnProfile, mergeSavedDoctorQuestions} from '../../domain';
+import {localStore, toggleConditionOnProfile, mergeSavedDoctorQuestions} from '../../domain';
 
 export function useProfileState() {
-    const [profile, setProfile] = useState<UserProfile>(() => loadProfileFromStorage());
+    const [profile, setProfileRaw] = useState<UserProfile>(() => localStore.loadProfile());
+    const profileRef = useRef<UserProfile>(profile);
+    profileRef.current = profile;
 
     const [onboardingStep, setOnboardingStep] = useState(1);
 
-    useEffect(() => persistProfile(profile), [profile]);
+    const setProfile = useCallback((action: SetStateAction<UserProfile>) => {
+        const prev = profileRef.current;
+        const next = typeof action === 'function' ? action(prev) : action;
+        localStore.saveProfileDiff(prev, next);
+        profileRef.current = next;
+        setProfileRaw(next);
+    }, []);
 
     const updateProfileWithExtraction = (extracted?: DecisionResult['extractedProfileData']) => {
         if (!extracted) return;
-        const updated = DataService.applyProfileUpdate(profile, extracted);
+        const updated = DataService.applyProfileUpdate(profileRef.current, extracted);
         setProfile(updated);
     };
 
     // 切換病症狀態
     const toggleCondition = (cond: string) => {
-        setProfile(toggleConditionOnProfile(profile, cond));
+        setProfile(toggleConditionOnProfile(profileRef.current, cond));
     };
 
     // 保存醫生問題
     const saveDoctorQuestions = (questions: string[]) => {
-        const updated = mergeSavedDoctorQuestions(profile, questions);
-        if (updated === profile) return;
+        const prev = profileRef.current;
+        const updated = mergeSavedDoctorQuestions(prev, questions);
+        if (updated === prev) return;
         setProfile(updated);
     };
 

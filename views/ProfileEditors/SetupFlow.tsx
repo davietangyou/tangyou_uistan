@@ -5,7 +5,7 @@
  */
 import { useRef, useState } from 'react';
 import type { UserProfile } from '../../utils/types';
-import { loadProfileUi, persistProfileUi, persistSetupState, type ProfileUi, type SetupState } from '../../domain';
+import { localStore, type ProfileUi, type SetupState } from '../../domain';
 import { RxLargeFont } from '../GlucoseView/parts/DeviceModal';
 import { flashToast } from '../../components/ui';
 import { SetupChrome, type EditorIntent } from './EditorShell';
@@ -28,19 +28,19 @@ export function SetupFlow({ profile, setProfile, initialStep, isLargeFont, onClo
 }) {
     const [step, setStep] = useState(Math.min(SETUP_TOTAL - 1, Math.max(0, initialStep)));
     const [error, setError] = useState('');
-    const [ui, setUi] = useState<ProfileUi>(() => loadProfileUi());
+    const [ui, setUi] = useState<ProfileUi>(() => localStore.loadProfileUi());
     const action = useRef<EditorIntent>('next');
     const Editor = EDITORS[step];
 
     const save = (next: UserProfile, uiPatch?: Partial<ProfileUi>) => {
         try {
             setProfile(next);
-            if (uiPatch) { const merged = { ...ui, ...uiPatch }; persistProfileUi(merged); setUi(merged); }
+            if (uiPatch) { const merged = localStore.patchProfileUiFields(uiPatch, ui); setUi(merged); }
             const intent = action.current;
             const state: SetupState = intent === 'exit' ? { step, status: 'later' }
                 : step === SETUP_TOTAL - 1 && intent === 'next' ? { step, status: 'complete' }
                 : { step: Math.max(0, step + (intent === 'back' ? -1 : 1)), status: 'active' };
-            persistSetupState(state);
+            localStore.setSetupState(state);
             setError('');
             if (state.status === 'complete') flashToast(SETUP_DONE_TOAST);
             if (state.status !== 'active') onClose(state);

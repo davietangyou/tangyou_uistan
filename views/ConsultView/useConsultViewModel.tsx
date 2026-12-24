@@ -2,7 +2,7 @@ import {useEffect, useRef, useState} from 'react';
 import type {ConsultViewProps} from './types';
 import type { ChatTurn, ChatMessage, ChatImageAttachment } from '../../utils/types';
 import {getConversationalChatResponse} from '../../services/geminiService';
-import {loadChatMessages, persistChatMessages, clearChatMessages} from '../../domain';
+import {localStore} from '../../domain';
 import {
     createDefaultChatMessages,
     PREFERENCE_SUBMITTED_MARKER,
@@ -25,17 +25,21 @@ export function useConsultViewModel(props: ConsultViewProps) {
 
     // AI 聊天室狀態 (支援 LocalStorage 自動保存)
     const [chatInput, setChatInput] = useState('');
-    const [chatMessages, setChatMessages] = useState<ChatMessage[]>(() => loadChatMessages(DEFAULT_CHAT_MESSAGES));
+    const [chatMessages, setChatMessages] = useState<ChatMessage[]>(() => localStore.loadChatMessages(DEFAULT_CHAT_MESSAGES));
+    const chatMessagesRef = useRef<ChatMessage[]>(chatMessages);
+    chatMessagesRef.current = chatMessages;
 
-    // 當對話訊息更新時自動持久化保存
-    // 存入 localStorage 前剝離圖片 base64 和 previewUrl，防止 localStorage 溢出
-    useEffect(() => {
-        persistChatMessages(chatMessages);
-    }, [chatMessages]);
+    const appendChatMessage = (msg: ChatMessage) => {
+        const next = [...chatMessagesRef.current, msg];
+        localStore.appendChatMessages(next, [msg]);
+        chatMessagesRef.current = next;
+        setChatMessages(next);
+    };
 
     // 清空歷史對話處理
     const handleClearChatHistory = () => {
         // 重置為預設歡迎訊息
+        chatMessagesRef.current = DEFAULT_CHAT_MESSAGES;
         setChatMessages(DEFAULT_CHAT_MESSAGES);
         setChatInput('');
         setAttachedImage(null);
@@ -44,7 +48,7 @@ export function useConsultViewModel(props: ConsultViewProps) {
         setOtherCustomText({});
         setExpandedDetailedSections({});
         setExpandedDiscussionPoints({});
-        clearChatMessages();
+        localStore.clearChat();
     };
     const [chatLoading, setChatLoading] = useState(false);
     const [chatSavedQs, setChatSavedQs] = useState<Record<string, boolean>>({});
@@ -214,13 +218,14 @@ export function useConsultViewModel(props: ConsultViewProps) {
         const effectiveText = trimmedText || (imgToSend ? IMAGE_ONLY_DEFAULT_MESSAGE : "");
 
         const userMsg: ChatMessage = {
-            id: Date.now().toString(),
+            id: localStore.createRecordId(),
             role: 'user',
             content: effectiveText,
+            createdAt: Date.now(),
             imageAttachment: imgToSend
         };
 
-        setChatMessages(prev => [...prev, userMsg]);
+        appendChatMessage(userMsg);
         setChatInput('');
         setAttachedImage(null);
         setChatLoading(true);
@@ -272,9 +277,10 @@ export function useConsultViewModel(props: ConsultViewProps) {
             );
 
             const aiMsg: ChatMessage = {
-                id: (Date.now() + 1).toString(),
+                id: localStore.createRecordId(),
                 role: 'assistant',
                 content: res.reply,
+                createdAt: Date.now(),
                 optionsComparison: res.optionsComparison,
                 comparisonKind: res.comparisonKind,
                 patientValuesSummary: res.patientValuesSummary,
@@ -288,16 +294,17 @@ export function useConsultViewModel(props: ConsultViewProps) {
                 detailedVersion: res.detailedVersion
             };
 
-            setChatMessages(prev => [...prev, aiMsg]);
+            appendChatMessage(aiMsg);
         } catch (e) {
             console.error("Chat mode error:", e);
             const errorMsg: ChatMessage = {
-                id: (Date.now() + 2).toString(),
+                id: localStore.createRecordId(),
                 role: 'assistant',
                 content: CHAT_ERROR_REPLY,
+                createdAt: Date.now(),
                 isError: true
             };
-            setChatMessages(prev => [...prev, errorMsg]);
+            appendChatMessage(errorMsg);
         } finally {
             setChatLoading(false);
         }

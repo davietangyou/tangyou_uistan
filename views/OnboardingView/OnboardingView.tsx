@@ -8,6 +8,7 @@ import {WelcomeHeader} from './WelcomeHeader';
 import {SetupFlow} from '../ProfileEditors';
 import {loadSetupState, localStore} from '../../domain';
 import {View} from '../../utils/types';
+import {requestOpenAccountSync} from '../../services/syncEngine';
 
 export const OnboardingView: React.FC<OnboardingViewProps> = ({profile, setProfile, setView, isLargeFont}) => {
     const [saved] = useState(() => loadSetupState());
@@ -17,9 +18,7 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({profile, setProfi
         // 標記為稍後填寫，避免進入「我的資料」取回紀錄時被反鎖回引導頁
         localStore.setSetupState({step: 0, status: 'later'});
         setView(View.Me);
-        setTimeout(() => {
-            window.dispatchEvent(new CustomEvent('ty:open-account-sync', {detail: {fromRestore: true}}));
-        }, 50);
+        requestOpenAccountSync({fromRestore: true});
     };
 
     if (!hasStarted) {

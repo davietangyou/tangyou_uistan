@@ -1287,3 +1287,20 @@ export const syncEngine = new SyncEngine();
 if (typeof globalThis !== 'undefined') {
     (globalThis as Record<string, unknown>).__tySyncEngine = syncEngine;
 }
+
+export interface PendingAccountSyncIntent {
+    fromOAuth?: boolean;
+    fromRestore?: boolean;
+}
+let pendingAccountSyncIntent: PendingAccountSyncIntent | null = null;
+export function requestOpenAccountSync(intent: PendingAccountSyncIntent = {}): void {
+    pendingAccountSyncIntent = intent;
+    if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('ty:open-account-sync', { detail: intent }));
+    }
+}
+export function consumePendingAccountSyncOpen(): PendingAccountSyncIntent | null {
+    const next = pendingAccountSyncIntent;
+    pendingAccountSyncIntent = null;
+    return next;
+}

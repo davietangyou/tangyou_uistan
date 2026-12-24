@@ -19,7 +19,7 @@ import { MedicationPage } from './pages/MedicationPage';
 import { AboutPage } from './pages/AboutPage';
 import { AccountSyncPage } from './pages/AccountSyncPage';
 import { ConflictResolutionSheet } from './pages/ConflictResolutionSheet';
-import { syncEngine, type SyncEngineStatus } from '../../services/syncEngine';
+import { consumePendingAccountSyncOpen, syncEngine, type SyncEngineStatus } from '../../services/syncEngine';
 import { isFrontendSyncEnabled } from '../../services/syncFeatureFlag';
 import { signOutAccount } from '../../services/authApi';
 
@@ -54,11 +54,17 @@ export const MeView: React.FC<MeViewProps> = ({ profile, setProfile, setView, is
     // R-02：取消主動彈出的阻斷式衝突彈窗；極罕見的同藥劑量並發修改僅在「備份紀錄與賬戶」溫和提示
     useEffect(() => {
         if (!syncUiEnabled) return;
-        const onOpen = (e: Event) => {
-            const detail = (e as CustomEvent<{ fromOAuth?: boolean; fromRestore?: boolean }>).detail;
-            setOauthReturn(Boolean(detail?.fromOAuth));
-            setFromRestore(Boolean(detail?.fromRestore));
+        const applyIntent = (detail?: { fromOAuth?: boolean; fromRestore?: boolean } | null) => {
+            if (!detail) return;
+            setOauthReturn(Boolean(detail.fromOAuth));
+            setFromRestore(Boolean(detail.fromRestore));
             setPage('account');
+        };
+        // 消費掛載前已到達的跳轉意圖（避免懶加載 MeView chunk 慢於 50ms 丟失事件）
+        applyIntent(consumePendingAccountSyncOpen());
+        const onOpen = (e: Event) => {
+            consumePendingAccountSyncOpen();
+            applyIntent((e as CustomEvent<{ fromOAuth?: boolean; fromRestore?: boolean }>).detail || {});
         };
         window.addEventListener('ty:open-account-sync', onOpen);
         return () => window.removeEventListener('ty:open-account-sync', onOpen);

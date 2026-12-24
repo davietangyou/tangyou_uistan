@@ -2,7 +2,7 @@ import React, { Suspense, useEffect, useState } from 'react';
 import {Layout} from './components/Layout';
 import {View} from './utils/types';
 import {useAppLogic} from './hooks/useAppLogic';
-import {syncEngine} from './services/syncEngine';
+import {requestOpenAccountSync, syncEngine} from './services/syncEngine';
 import {isFrontendSyncEnabled} from './services/syncFeatureFlag';
 import {consumeRemoteWipeNotice} from './domain';
 import {flashToast} from './components/ui';
@@ -69,9 +69,7 @@ const NormalApp: React.FC = () => {
         if (!isFrontendSyncEnabled()) return;
         const onNav = () => {
             setView(View.Me);
-            setTimeout(() => {
-                window.dispatchEvent(new CustomEvent('ty:open-account-sync', { detail: {} }));
-            }, 50);
+            requestOpenAccountSync({});
         };
         window.addEventListener('ty:navigate-account-sync', onNav);
         return () => window.removeEventListener('ty:navigate-account-sync', onNav);
@@ -87,9 +85,7 @@ const NormalApp: React.FC = () => {
         url.searchParams.delete('from_restore');
         window.history.replaceState(null, '', url.pathname + url.search + url.hash);
         setView(View.Me);
-        setTimeout(() => {
-            window.dispatchEvent(new CustomEvent('ty:open-account-sync', { detail: { fromOAuth: true, fromRestore } }));
-        }, 50);
+        requestOpenAccountSync({ fromOAuth: true, fromRestore });
     }, [setView]);
 
     return (

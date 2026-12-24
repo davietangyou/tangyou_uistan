@@ -102,7 +102,7 @@ export class CloudflareEmailSender implements EmailSender {
 
         const safeOtp = escapeHtml(params.otp);
         const minutes = params.expiresInMinutes;
-        const subject = `${this.subjectPrefix}糖友登入驗證碼：${params.otp}`;
+        const subject = `${this.subjectPrefix}糖友導航登入驗證碼：${params.otp}`;
         const text = [
             "您好，",
             "",

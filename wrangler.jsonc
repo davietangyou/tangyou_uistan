@@ -44,7 +44,7 @@
   "vars": {
     // 數據上報（/chtatain-datacent/*）留在舊伺服器。Route 模式下同域 fetch 直達 DNS 源站（舊伺服器）。
     "UPLOAD_ORIGIN": "https://tangyou-app.alphathought.org",
-    "SYNC_ENABLED": "false",
+    "SYNC_ENABLED": "true",
     "BETTER_AUTH_URL": "https://tangyou-app.alphathought.org",
     "GOOGLE_CLIENT_ID": "235420385902-h39350f90sp851vrgvhvpljueoja61e0.apps.googleusercontent.com",
     "EMAIL_FROM": "noreply@mail.alphathought.org",

@@ -205,6 +205,168 @@ class SyncEngine {
         };
     }
 
+    /** 判斷本機是否存在任何賬戶域健康資料（供 D-16 跨賬號切換判斷使用）。 */
+    hasLocalAccountData(): boolean {
+        const profile = localStore.loadProfile();
+        const hasProfile = Object.entries(profile).some(
+            ([k, v]) => !DERIVED_PROFILE_FIELDS.has(k) && isNonEmptyProfileValue(v)
+        );
+        if (hasProfile) return true;
+        const ui = localStore.loadProfileUi();
+        if (Object.values(ui).some((v) => isNonEmptyProfileValue(v))) return true;
+        if (localStore.loadGlucoseRecords().length > 0) return true;
+        if (localStore.loadHbA1cRecords().length > 0) return true;
+        if (localStore.loadChatMessages([]).length > 0) return true;
+        if (localStore.loadClinicStatus(profile.nextClinicDate || '') !== undefined) return true;
+        if (localStore.loadSetupState() !== null) return true;
+        return false;
+    }
+
+    /** D-16：檢測登入的新賬戶與本機既有來源賬戶不同且本機留有資料時，需要彈出三分支選擇框。 */
+    needsAccountSwitchPrompt(newUserId: string): boolean {
+        const meta = loadSyncMeta();
+        return (
+            meta.origin_account_id !== null &&
+            meta.origin_account_id !== newUserId &&
+            this.hasLocalAccountData()
+        );
+    }
+
+    /**
+     * D-16：執行跨賬號切換選擇（merge = 合併本機資料到新賬戶；clear = 清空本機資料後拉取新賬戶）。
+     */
+    async completeAccountSwitch(
+        newUserId: string,
+        mode: 'merge' | 'clear',
+        options?: { deviceName?: string; platform?: string }
+    ): Promise<SyncEngineStatus> {
+        this.clearTimers();
+        this.conflicts.clear();
+        this.emitConflicts();
+
+        if (mode === 'clear') {
+            localStore.clearLocalAccountData();
+            localStore.emitRemoteApply(['profile', 'profile_ui', 'glucose', 'hba1c', 'chat', 'meta']);
+        }
+
+        saveSyncOutbox([]);
+        saveLocalDelta({
+            created_records: { glucose: {}, hba1c: {}, chat: {} },
+            updated_records: { glucose: {}, hba1c: {} },
+            profile_fields: {},
+            profile_ui_fields: {},
+            meta_keys: {},
+            has_local_only_deletes: false,
+        });
+        saveSyncMeta({
+            ...loadSyncMeta(),
+            origin_account_id: null,
+            origin_account_deleted: false,
+            active_user_id: null,
+            last_pulled_seq: 0,
+            known_wipe_epoch: 0,
+            known_chat_clear_epoch: 0,
+            chat_cleared_at: null,
+            field_base_seqs: {},
+            migration_state: 'idle',
+        });
+
+        return this.onLoggedIn(newUserId, options);
+    }
+
+    /** D-06 / D-15：主動退出登入，完整保留本機資料與 origin_account_id，停止同步並將未送達寫入轉入 ty_local_delta。 */
+    onLoggedOut(): SyncEngineStatus {
+        this.clearTimers();
+        this.pausedByFlag = false;
+        this.retryAttempt = 0;
+        this.lastError = null;
+        this.conflicts.clear();
+        this.emitConflicts();
+        const meta = loadSyncMeta();
+        const outbox = loadSyncOutbox();
+        const delta = loadLocalDelta();
+        for (const op of outbox) {
+            if (op.kind === 'profile_field') {
+                const target = op.namespace === 'profile' ? delta.profile_fields : delta.profile_ui_fields;
+                if (!target[op.field_key]) {
+                    target[op.field_key] = { updated_at: op.client_updated_at, base_seq: op.base_seq };
+                } else {
+                    target[op.field_key].updated_at = Math.max(target[op.field_key].updated_at, op.client_updated_at);
+                }
+            } else if (op.kind === 'glucose_upsert') {
+                delta.updated_records.glucose[op.record_id] = op.client_updated_at;
+            } else if (op.kind === 'hba1c_upsert') {
+                delta.updated_records.hba1c[op.record_id] = op.client_updated_at;
+            } else if (op.kind === 'chat_append') {
+                delta.created_records.chat[op.message_id] = op.created_at;
+            } else if (op.kind === 'meta_set') {
+                delta.meta_keys[op.meta_key] = { updated_at: op.client_updated_at };
+            }
+        }
+        saveLocalDelta(delta);
+        saveSyncOutbox([]);
+        saveSyncMeta({
+            ...meta,
+            active_user_id: null,
+            migration_state: 'idle',
+        });
+        this.emitStatus();
+        return this.getStatus();
+    }
+
+    /** D-07：雲端賬戶資料清空成功後，同步清空本機賬戶資料並更新 wipe_epoch 與游標。 */
+    onCloudDataWiped(newWipeEpoch: number, newLatestSeq: number): SyncEngineStatus {
+        this.clearTimers();
+        this.conflicts.clear();
+        this.emitConflicts();
+        localStore.clearLocalAccountData();
+        saveSyncOutbox([]);
+        const meta = loadSyncMeta();
+        saveSyncMeta({
+            ...meta,
+            last_pulled_seq: newLatestSeq,
+            known_wipe_epoch: newWipeEpoch,
+            field_base_seqs: {},
+        });
+        localStore.emitRemoteApply(['profile', 'profile_ui', 'glucose', 'hba1c', 'chat', 'meta']);
+        this.emitStatus();
+        return this.getStatus();
+    }
+
+    /** D-17：雲端註銷賬戶成功後，完整保留本機資料，僅清除雲端同步元數據與隊列。 */
+    onAccountDeleted(): SyncEngineStatus {
+        this.clearTimers();
+        this.pausedByFlag = false;
+        this.retryAttempt = 0;
+        this.lastError = null;
+        this.conflicts.clear();
+        this.emitConflicts();
+        saveSyncOutbox([]);
+        saveLocalDelta({
+            created_records: { glucose: {}, hba1c: {}, chat: {} },
+            updated_records: { glucose: {}, hba1c: {} },
+            profile_fields: {},
+            profile_ui_fields: {},
+            meta_keys: {},
+            has_local_only_deletes: false,
+        });
+        const meta = loadSyncMeta();
+        saveSyncMeta({
+            ...meta,
+            origin_account_id: null,
+            origin_account_deleted: true,
+            active_user_id: null,
+            last_pulled_seq: 0,
+            known_wipe_epoch: 0,
+            known_chat_clear_epoch: 0,
+            chat_cleared_at: null,
+            field_base_seqs: {},
+            migration_state: 'idle',
+        });
+        this.emitStatus();
+        return this.getStatus();
+    }
+
     /**
      * 登入成功後呼叫：登記設備並按 D-11（首次自動合併）或 D-15/D-18（同號重登）完成初始化同步。
      * 注意：跨賬號 A -> B 的 D-16 三分支彈窗在第四期接入，本方法默認用於 ANON_CLEAN 或同號重登。

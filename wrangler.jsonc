@@ -32,5 +32,40 @@
   "observability": { "enabled": true },
 
   // 2026-11-26 經項目主人確認後啟用 Route。保留現有橙雲 A 記錄（舊伺服器繼續作為源站，承接上報路徑），刪除該 route 即可回滾。
-  "routes": [{ "pattern": "tangyou-app.alphathought.org/*", "zone_name": "alphathought.org" }]
+  "routes": [{ "pattern": "tangyou-app.alphathought.org/*", "zone_name": "alphathought.org" }],
+
+  // 獨立預覽/測試環境（僅使用 *.workers.dev，不掛 routes、不觸碰正式域名與生產 Worker）。
+  // 注意：Wrangler 的 env 不繼承頂層 durable_objects / vars / d1_databases / send_email，須全部顯式聲明。
+  "env": {
+    "staging": {
+      "name": "tangyou-app-staging",
+      "workers_dev": true,
+      "routes": [],
+      "durable_objects": {
+        "bindings": [{ "name": "GEMINI_EGRESS", "class_name": "GeminiEgress" }]
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "tangyou-sync-staging",
+          "database_id": "008e686c-e7c7-4d90-bff7-b754929a5ecd",
+          "migrations_dir": "cloudflare/db/migrations"
+        }
+      ],
+      "send_email": [
+        {
+          "name": "EMAIL",
+          "allowed_sender_addresses": ["noreply@mail.alphathought.org"]
+        }
+      ],
+      "vars": {
+        "UPLOAD_ORIGIN": "https://tangyou-app.alphathought.org",
+        "SYNC_ENABLED": "true",
+        "BETTER_AUTH_URL": "https://tangyou-app-staging.davie12580.workers.dev",
+        "GOOGLE_CLIENT_ID": "235420385902-h39350f90sp851vrgvhvpljueoja61e0.apps.googleusercontent.com",
+        "EMAIL_FROM": "noreply@mail.alphathought.org",
+        "EMAIL_SUBJECT_PREFIX": "[测试]"
+      }
+    }
+  }
 }

@@ -65,6 +65,10 @@ export function createAuth(env: WorkerEnv) {
 
     const isHttps = baseURL.startsWith("https://");
     const db = drizzle(env.DB, { schema });
+    // Better Auth 1.7.32 的 runInBackgroundOrAwait 會吞掉 sendVerificationOTP 拋出的異常並回 200。
+    // 用每次請求獨立的閉包變量接住發信失敗，並在 hooks.after 轉為 503，確保前端拿到可讀錯誤而非誤報成功。
+    let pendingOtpSendError: EmailSendError | null = null;
+
     const emailSender = new CloudflareEmailSender({
         binding: env.EMAIL,
         fromAddress: env.EMAIL_FROM,
@@ -194,6 +198,16 @@ export function createAuth(env: WorkerEnv) {
                     }
                 }
             }),
+            after: createAuthMiddleware(async (ctx) => {
+                if (ctx.path === "/email-otp/send-verification-otp" && pendingOtpSendError) {
+                    const err = pendingOtpSendError;
+                    pendingOtpSendError = null;
+                    throw new APIError("SERVICE_UNAVAILABLE", {
+                        code: err.code,
+                        message: err.userMessage,
+                    });
+                }
+            }),
         },
         rateLimit: {
             enabled: true,
@@ -243,15 +257,13 @@ export function createAuth(env: WorkerEnv) {
                         });
                     } catch (err) {
                         if (err instanceof EmailSendError) {
-                            throw new APIError("SERVICE_UNAVAILABLE", {
-                                code: err.code,
-                                message: err.userMessage,
-                            });
+                            pendingOtpSendError = err;
+                        } else {
+                            pendingOtpSendError = new EmailSendError(
+                                "EMAIL_SEND_FAILED",
+                                "驗證碼發送服務暫時繁忙，請稍後再試或改用 Google 登入。"
+                            );
                         }
-                        throw new APIError("SERVICE_UNAVAILABLE", {
-                            code: "EMAIL_SEND_FAILED",
-                            message: "驗證碼發送服務暫時繁忙，請稍後再試或改用 Google 登入。",
-                        });
                     }
                 },
             }),

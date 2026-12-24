@@ -3,6 +3,7 @@ import {Layout} from './components/Layout';
 import {View} from './utils/types';
 import {useAppLogic} from './hooks/useAppLogic';
 import {syncEngine} from './services/syncEngine';
+import {isFrontendSyncEnabled} from './services/syncFeatureFlag';
 
 // === Components / 全局組件 ===
 import {Navigation} from './components/Navigation';
@@ -52,11 +53,24 @@ const NormalApp: React.FC = () => {
     // 每個分頁記住自己的捲動位置（階段十二，原生分頁手感）
     useTabScrollMemory(view);
 
-    // 掛載無頭同步引擎（未登入時零網絡請求，零可見 UI 改動）
+    // 掛載無頭同步引擎（開關關閉或未登入時零網絡請求，零可見 UI 改動）
     useEffect(() => {
         syncEngine.start();
         return () => syncEngine.stop();
     }, []);
+
+    // Google OAuth 回調恢復：僅當開關開啟且 URL 明確帶 ?auth_callback=1 時，自動導向「賬戶與同步」完成設備登記與 D-11/D-16 合併
+    useEffect(() => {
+        if (!isFrontendSyncEnabled() || typeof window === 'undefined') return;
+        const url = new URL(window.location.href);
+        if (url.searchParams.get('auth_callback') !== '1') return;
+        url.searchParams.delete('auth_callback');
+        window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+        setView(View.Me);
+        setTimeout(() => {
+            window.dispatchEvent(new CustomEvent('ty:open-account-sync', { detail: { fromOAuth: true } }));
+        }, 50);
+    }, [setView]);
 
     return (
         <Layout

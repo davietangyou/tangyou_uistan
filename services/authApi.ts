@@ -6,6 +6,7 @@
 import { SyncApiError } from './syncApi';
 
 export const PRIVACY_CONSENT_VERSION = 'v1.0-20261224';
+const AUTH_REQUEST_TIMEOUT_MS = 15_000;
 
 export interface AuthUser {
     id: string;
@@ -25,6 +26,12 @@ export interface AuthSessionResponse {
         expiresAt: string;
         deviceId?: string | null;
     };
+}
+
+export interface AuthSessionProbeResult {
+    session: AuthSessionResponse | null;
+    syncDisabled: boolean;
+    networkError: boolean;
 }
 
 export interface DeviceItem {
@@ -56,6 +63,56 @@ async function parseJsonSafe(res: Response): Promise<Record<string, unknown> | n
     }
 }
 
+async function fetchWithTimeout(url: string, init: RequestInit): Promise<Response> {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), AUTH_REQUEST_TIMEOUT_MS);
+    try {
+        return await fetch(url, { ...init, signal: controller.signal });
+    } catch (err) {
+        if (err instanceof Error && err.name === 'AbortError') {
+            throw new SyncApiError(408, 'TIMEOUT', '連線逾時，請檢查網絡後再試。');
+        }
+        throw new SyncApiError(0, 'NETWORK_ERROR', '網絡連線失敗，請確認已連上網絡後再試。');
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
+/** 將後端 / Better Auth 錯誤碼統一轉為長輩易懂的繁體中文提示。 */
+export function formatAuthErrorMessage(err: unknown, fallback = '操作失敗，請稍後再試。'): string {
+    if (!(err instanceof SyncApiError)) {
+        return err instanceof Error && err.message ? err.message : fallback;
+    }
+    const code = (err.code || '').toUpperCase();
+    const msgLower = (err.message || '').toLowerCase();
+
+    if (err.status === 0 || code === 'NETWORK_ERROR') {
+        return '網絡連線失敗，請確認已連上網絡後再試。';
+    }
+    if (err.status === 408 || code === 'TIMEOUT') {
+        return '連線逾時，請檢查網絡後再試。';
+    }
+    if (err.status === 503 && (code === 'SYNC_DISABLED' || msgLower.includes('sync_disabled'))) {
+        return '雲端同步服務目前暫未開啟，本機資料仍可正常使用。';
+    }
+    if (err.status === 429 || code.includes('RATE_LIMIT') || code.includes('TOO_MANY') || msgLower.includes('too many')) {
+        return '操作過於頻繁，請稍等片刻後再試。';
+    }
+    if (code === 'OTP_EXPIRED' || msgLower.includes('expired')) {
+        return '驗證碼已過期（超過 10 分鐘），請重新發送。';
+    }
+    if (code === 'MAX_ATTEMPTS_EXCEEDED' || msgLower.includes('max') && msgLower.includes('attempt')) {
+        return '輸入錯誤次數過多，請重新發送新的驗證碼。';
+    }
+    if (code === 'INVALID_OTP' || msgLower.includes('invalid otp') || msgLower.includes('invalid code')) {
+        return '驗證碼不正確，請重新核對 6 位數字。';
+    }
+    if (err.status === 401) {
+        return '登入會話已失效或裝置已被移除，請重新登入。';
+    }
+    return err.message || fallback;
+}
+
 async function requestAuthJson<T>(
     url: string,
     options: {
@@ -68,7 +125,7 @@ async function requestAuthJson<T>(
     if (options.deviceId) headers['X-Device-Id'] = options.deviceId;
     if (options.body !== undefined) headers['Content-Type'] = 'application/json';
 
-    const res = await fetch(url, {
+    const res = await fetchWithTimeout(url, {
         method: options.method ?? 'GET',
         credentials: 'include',
         headers,
@@ -88,20 +145,34 @@ async function requestAuthJson<T>(
     return (data ?? {}) as T;
 }
 
-/** 查詢當前登入會話；未登入或 401/503 時返回 null（不拋出干擾匿名使用）。 */
-export async function fetchAuthSession(): Promise<AuthSessionResponse | null> {
+/** 探測當前登入會話，並區分 SYNC_ENABLED 關閉（503）與網絡異常。 */
+export async function probeAuthSession(): Promise<AuthSessionProbeResult> {
     try {
-        const res = await fetch('/api/auth/get-session', {
+        const res = await fetchWithTimeout('/api/auth/get-session', {
             method: 'GET',
             credentials: 'include',
         });
-        if (!res.ok) return null;
         const data = await parseJsonSafe(res);
-        if (!data || !data.user || !data.session) return null;
-        return data as unknown as AuthSessionResponse;
+        if (res.status === 503 && data?.code === 'SYNC_DISABLED') {
+            return { session: null, syncDisabled: true, networkError: false };
+        }
+        if (!res.ok || !data || !data.user || !data.session) {
+            return { session: null, syncDisabled: false, networkError: false };
+        }
+        return {
+            session: data as unknown as AuthSessionResponse,
+            syncDisabled: false,
+            networkError: false,
+        };
     } catch {
-        return null;
+        return { session: null, syncDisabled: false, networkError: true };
     }
+}
+
+/** 查詢當前登入會話；未登入或 401/503 時返回 null（不拋出干擾匿名使用）。 */
+export async function fetchAuthSession(): Promise<AuthSessionResponse | null> {
+    const probed = await probeAuthSession();
+    return probed.session;
 }
 
 /** 發送 6 位郵箱驗證碼（D-08）。 */

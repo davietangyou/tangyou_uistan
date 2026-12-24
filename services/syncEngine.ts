@@ -30,6 +30,7 @@ import {
     type SyncOutboxOp,
     type SyncStateKind,
 } from '../domain';
+import { isFrontendSyncEnabled } from './syncFeatureFlag';
 import {
     calibratedNow,
     fetchSyncPull,
@@ -118,6 +119,7 @@ class SyncEngine {
 
     start(): void {
         if (this.started || typeof window === 'undefined') return;
+        if (!isFrontendSyncEnabled()) return;
         this.started = true;
 
         this.unsubLocalChange = localStore.subscribeLocalChange(() => {

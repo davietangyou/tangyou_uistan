@@ -3,7 +3,7 @@
  * 嚴格沿用既有 PageLayer / SubPageHeader / Button / Field / BottomSheet / appConfirm 設計語言，
  * 繁體中文介面，完整兼容大字體模式。
  */
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
     AlertTriangle,
     CheckCircle2,
@@ -24,6 +24,8 @@ import {
     deleteCloudAccount,
     fetchAuthSession,
     fetchDeviceList,
+    formatAuthErrorMessage,
+    probeAuthSession,
     PRIVACY_CONSENT_VERSION,
     revokeDeviceById,
     sendEmailLoginOtp,
@@ -73,14 +75,21 @@ function statusBadgeLabel(status: SyncEngineStatus): { text: string; tone: 'ok' 
 }
 
 export interface AccountSyncPageProps {
+    fromOAuthCallback?: boolean;
     onClose: () => void;
     onOpenConflicts: () => void;
 }
 
-export const AccountSyncPage: React.FC<AccountSyncPageProps> = ({ onClose, onOpenConflicts }) => {
+export const AccountSyncPage: React.FC<AccountSyncPageProps> = ({
+    fromOAuthCallback = false,
+    onClose,
+    onOpenConflicts,
+}) => {
     const [syncStatus, setSyncStatus] = useState<SyncEngineStatus>(() => syncEngine.getStatus());
     const [user, setUser] = useState<AuthUser | null>(null);
     const [loadingSession, setLoadingSession] = useState(true);
+    const [syncDisabledByServer, setSyncDisabledByServer] = useState(false);
+    const actionLockRef = useRef(false);
 
     // 登入表單狀態
     const [privacyAgreed, setPrivacyAgreed] = useState(false);
@@ -154,18 +163,37 @@ export const AccountSyncPage: React.FC<AccountSyncPageProps> = ({ onClose, onOpe
         [loadDevices]
     );
 
-    // 進入「賬戶與同步」子頁時查詢真實會話（匿名用戶未進此頁零請求；進入此頁可還原 OAuth 跳轉或既有會話）
+    // 監聽會話失效（401 / 裝置被移除）：同步引擎清空 activeUserId 後立即回落至未登入提示，不遺留過期畫面
+    useEffect(() => {
+        if (!loadingSession && user && !syncStatus.activeUserId && !pendingSwitchUser) {
+            setUser(null);
+            setDevices([]);
+            setAuthError('登入狀態已失效或這台裝置已被移除，本機資料已完整保留，如需繼續同步請重新登入。');
+        }
+    }, [loadingSession, user, syncStatus.activeUserId, pendingSwitchUser]);
+
+    // 進入「賬戶與同步」子頁時查詢真實會話（匿名用戶未進此頁零請求；並區分 503 SYNC_DISABLED 與網絡異常）
     useEffect(() => {
         let cancelled = false;
         void (async () => {
             setLoadingSession(true);
             try {
-                const session = await fetchAuthSession();
+                const probed = await probeAuthSession();
                 if (cancelled) return;
+                if (probed.syncDisabled) {
+                    setSyncDisabledByServer(true);
+                    setUser(null);
+                    return;
+                }
+                setSyncDisabledByServer(false);
+                if (probed.networkError) {
+                    setAuthError('無法連線至雲端同步服務，請檢查網絡；本機資料仍可正常離線使用。');
+                }
+                const session = probed.session;
                 if (session?.user) {
                     const currentActive = syncEngine.getStatus().activeUserId;
                     if (currentActive !== session.user.id) {
-                        await finalizeUserSignIn(session.user, false);
+                        await finalizeUserSignIn(session.user, fromOAuthCallback);
                     } else {
                         setUser(session.user);
                         await loadDevices();
@@ -180,14 +208,16 @@ export const AccountSyncPage: React.FC<AccountSyncPageProps> = ({ onClose, onOpe
         return () => {
             cancelled = true;
         };
-    }, [finalizeUserSignIn, loadDevices]);
+    }, [finalizeUserSignIn, loadDevices, fromOAuthCallback]);
 
     const handleGoogleLogin = async () => {
+        if (actionLockRef.current || authBusy) return;
         setAuthError(null);
         if (!privacyAgreed) {
             setAuthError('請先勾選同意私隱政策與雲端同步條款。');
             return;
         }
+        actionLockRef.current = true;
         setAuthBusy(true);
         try {
             const callbackURL = `${window.location.origin}${window.location.pathname}?auth_callback=1`;
@@ -198,13 +228,15 @@ export const AccountSyncPage: React.FC<AccountSyncPageProps> = ({ onClose, onOpe
             }
             setAuthError('未能取得 Google 登入連結，請稍後再試。');
         } catch (err) {
-            setAuthError(err instanceof Error ? err.message : 'Google 登入暫時不可用，請改用郵箱驗證碼。');
+            setAuthError(formatAuthErrorMessage(err, 'Google 登入暫時不可用，請改用郵箱驗證碼。'));
         } finally {
+            actionLockRef.current = false;
             setAuthBusy(false);
         }
     };
 
     const handleSendOtp = async () => {
+        if (actionLockRef.current || authBusy) return;
         setAuthError(null);
         if (!privacyAgreed) {
             setAuthError('請先勾選同意私隱政策與雲端同步條款。');
@@ -215,6 +247,7 @@ export const AccountSyncPage: React.FC<AccountSyncPageProps> = ({ onClose, onOpe
             setAuthError('請輸入有效的電郵地址。');
             return;
         }
+        actionLockRef.current = true;
         setAuthBusy(true);
         try {
             await sendEmailLoginOtp(trimmed);
@@ -222,19 +255,22 @@ export const AccountSyncPage: React.FC<AccountSyncPageProps> = ({ onClose, onOpe
             setOtpCooldown(60);
             flashToast('已發送 6 位驗證碼至你的郵箱');
         } catch (err) {
-            setAuthError(err instanceof Error ? err.message : '發送驗證碼失敗，請稍後再試。');
+            setAuthError(formatAuthErrorMessage(err, '發送驗證碼失敗，請稍後再試。'));
         } finally {
+            actionLockRef.current = false;
             setAuthBusy(false);
         }
     };
 
     const handleVerifyOtp = async () => {
+        if (actionLockRef.current || authBusy) return;
         setAuthError(null);
         const code = otpCode.replace(/\D/g, '').trim();
         if (code.length !== 6) {
             setAuthError('請輸入完整的 6 位數字驗證碼。');
             return;
         }
+        actionLockRef.current = true;
         setAuthBusy(true);
         try {
             const res = await signInWithEmailOtp(email.trim(), code);
@@ -245,8 +281,9 @@ export const AccountSyncPage: React.FC<AccountSyncPageProps> = ({ onClose, onOpe
             await finalizeUserSignIn(signedInUser, true);
             flashToast('已成功登入');
         } catch (err) {
-            setAuthError(err instanceof Error ? err.message : '驗證碼無效或已過期，請重新輸入。');
+            setAuthError(formatAuthErrorMessage(err, '驗證碼無效或已過期，請重新輸入。'));
         } finally {
+            actionLockRef.current = false;
             setAuthBusy(false);
         }
     };
@@ -285,11 +322,18 @@ export const AccountSyncPage: React.FC<AccountSyncPageProps> = ({ onClose, onOpe
     };
 
     const handleSignOut = async () => {
-        const ok = await appConfirm(
-            '退出登入後，這台裝置上的所有個人檔案、健康紀錄與對話都會完整保留，你仍可離線使用全部功能。',
-            { title: '確認退出登入？', confirmLabel: '退出登入', cancelLabel: '取消' }
-        );
+        if (actionLockRef.current || govBusy) return;
+        const pendingNote =
+            syncStatus.pendingCount > 0
+                ? `目前尚有 ${syncStatus.pendingCount} 項本機變更尚未上傳到雲端；退出登入後這些資料仍會完整保留在本機，下次重新登入同一賬戶時會繼續同步。`
+                : '退出登入後，這台裝置上的所有個人檔案、健康紀錄與對話都會完整保留，你仍可離線使用全部功能。';
+        const ok = await appConfirm(pendingNote, {
+            title: '確認退出登入？',
+            confirmLabel: '退出登入',
+            cancelLabel: '取消',
+        });
         if (!ok) return;
+        actionLockRef.current = true;
         setGovBusy(true);
         try {
             await signOutAccount();
@@ -299,6 +343,7 @@ export const AccountSyncPage: React.FC<AccountSyncPageProps> = ({ onClose, onOpe
             setMergeNotice(null);
             flashToast('已退出登入，本機資料已保留');
         } finally {
+            actionLockRef.current = false;
             setGovBusy(false);
         }
     };
@@ -359,11 +404,18 @@ export const AccountSyncPage: React.FC<AccountSyncPageProps> = ({ onClose, onOpe
     };
 
     const handleDeleteAccount = async () => {
-        const ok = await appConfirm(
-            '註銷後會永久刪除你的雲端賬戶與所有雲端同步資料，但這台裝置上的本機資料會完整保留，你仍可繼續以未登入模式使用。',
-            { title: '確認註銷雲端賬戶？', confirmLabel: '確認註銷賬戶', cancelLabel: '取消', tone: 'danger' }
+        if (actionLockRef.current || govBusy) return;
+        const step1 = await appConfirm(
+            `註銷賬戶（${user?.email || ''}）後會永久刪除你的雲端賬戶與所有雲端同步資料，但這台裝置上的本機資料會完整保留，你仍可繼續以未登入模式使用。`,
+            { title: '確認註銷雲端賬戶？', confirmLabel: '下一步：最終確認', cancelLabel: '取消', tone: 'danger' }
         );
-        if (!ok) return;
+        if (!step1) return;
+        const step2 = await appConfirm(
+            '此操作無法復原，所有雲端健康資料與裝置綁定將立即永久清除（本機資料仍保留）。確定要繼續註銷嗎？',
+            { title: '最終確認註銷賬戶', confirmLabel: '永久註銷雲端賬戶', cancelLabel: '返回取消', tone: 'danger' }
+        );
+        if (!step2) return;
+        actionLockRef.current = true;
         setGovBusy(true);
         try {
             await deleteCloudAccount(localStore.getDeviceId());
@@ -373,8 +425,9 @@ export const AccountSyncPage: React.FC<AccountSyncPageProps> = ({ onClose, onOpe
             setMergeNotice(null);
             flashToast('雲端賬戶已註銷，本機資料已保留');
         } catch (err) {
-            flashToast(err instanceof Error ? err.message : '註銷賬戶失敗，請稍後再試');
+            flashToast(formatAuthErrorMessage(err, '註銷賬戶失敗，請稍後再試'));
         } finally {
+            actionLockRef.current = false;
             setGovBusy(false);
         }
     };
@@ -390,6 +443,20 @@ export const AccountSyncPage: React.FC<AccountSyncPageProps> = ({ onClose, onOpe
                         {loadingSession ? (
                             <section className="acct-card">
                                 <p className="acct-muted">正在讀取賬戶狀態…</p>
+                            </section>
+                        ) : syncDisabledByServer ? (
+                            <section className="acct-card" data-verify="sync-disabled-card">
+                                <div className="acct-intro-head">
+                                    <span className="acct-icon-pill acct-tint-sky" aria-hidden="true">
+                                        <CloudOff width={24} height={24} />
+                                    </span>
+                                    <div>
+                                        <h2 className="acct-card-title">雲端同步服務目前暫未開啟</h2>
+                                        <p className="acct-muted">
+                                            你的個人檔案、血糖與糖化紀錄及對話均安全保存在本機，可繼續完整使用全部功能。待雲端服務重新開啟後再回來登入或同步即可。
+                                        </p>
+                                    </div>
+                                </div>
                             </section>
                         ) : !user ? (
                             <>

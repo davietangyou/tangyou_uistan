@@ -31,7 +31,7 @@ Davie 于 2026-12-24 明确了两项重要前提：
 | 04 | [第一期编码](./04_20261224_第一期编码/README.md) | 已完成（2026-12-24） | 在分支 `feat/login-sync-phase1` 完成 D1 Schema 与迁移、Better Auth（Google + 邮箱 OTP）、设备接口、独立测试 Worker `tangyou-app-staging` 与 `mail.alphathought.org` 发信真机验证 |
 | 05 | [第二期编码](./05_20261224_第二期编码/README.md) | 已完成（2026-12-24） | 在分支 `feat/login-sync-phase2` 完成前端统一纯本地仓储层改造（`LocalStore` + `ty_*` 分离 + 消除 3 处 `useEffect` 脏写与 5 处直写口 + 保护名单重置），`lint` / `verify` 零差异，`tangyou-app-staging` 17/17 黑盒验收通过 |
 | 06 | [第三期编码](./06_20261224_第三期编码/README.md) | 已完成（2026-12-24） | 在分支 `feat/login-sync-phase3` 完成后端 `/api/sync/pull` 与 `/api/sync/push`、前端 `Outbox` 与 `SyncEngine`（`D-11` 首次合并、`D-03` 冲突裁决接口、`D-04` 跨端清空对话、`D-05` 字段归属、`D-18` 未登录本机删除），零可见 UI 改动，`lint` / `verify` 零差异，`tangyou-app-staging` 双浏览器上下文 14/14 黑盒验收通过 |
-| 07 | [第四期编码与原型对齐](./07_20261224_第四期编码与原型对齐/README.md) | 进行中（2026-12-24） | 在分支 `feat/login-sync-phase4` 制作测试环境可点击原型（`P-05`），覆盖登录/OTP、首次合并、跨账号切换、冲突选择弹窗、设置页、设备管理、双重置与注销账户，待迭代者确认 |
+| 07 | [第四期编码与原型对齐](./07_20261224_第四期编码与原型对齐/README.md) | 已完成（2026-12-24） | 在分支 `feat/login-sync-phase4` 完成原型交付、匿名模式回归核查（`a718d6a`）与正式化边界加固（前端开关隐藏、超时/OTP/限流/401/503、防连点、OAuth 回调恢复、注销两步确认），7 项问题暂定定稿并收口 |
 
 ## 四、贯穿全事情的原则
 

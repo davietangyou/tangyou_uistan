@@ -20,6 +20,7 @@ import { AboutPage } from './pages/AboutPage';
 import { AccountSyncPage } from './pages/AccountSyncPage';
 import { ConflictResolutionSheet } from './pages/ConflictResolutionSheet';
 import { syncEngine, type SyncEngineStatus } from '../../services/syncEngine';
+import { isFrontendSyncEnabled } from '../../services/syncFeatureFlag';
 
 const SECTIONS: { id: SectionId; title: string; icon: typeof User; tint: string; verify: string }[] = [
     { id: 'basic', title: '基本資料', icon: UserRound, tint: 'profile-tint-green', verify: 'me-open-personal' },
@@ -41,9 +42,27 @@ export const MeView: React.FC<MeViewProps> = ({ profile, setProfile, setView, is
     const [page, setPage] = useState<'medication' | 'about' | 'account' | null>(null);
     const [syncStatus, setSyncStatus] = useState<SyncEngineStatus>(() => syncEngine.getStatus());
     const [conflictSheetOpen, setConflictSheetOpen] = useState(false);
+    const [oauthReturn, setOauthReturn] = useState(false);
+    const syncUiEnabled = isFrontendSyncEnabled();
 
-    useEffect(() => syncEngine.subscribe(setSyncStatus), []);
-    useEffect(() => syncEngine.onConflict((list) => { if (list.length > 0) setConflictSheetOpen(true); }), []);
+    useEffect(() => {
+        if (!syncUiEnabled) return;
+        return syncEngine.subscribe(setSyncStatus);
+    }, [syncUiEnabled]);
+    useEffect(() => {
+        if (!syncUiEnabled) return;
+        return syncEngine.onConflict((list) => { if (list.length > 0) setConflictSheetOpen(true); });
+    }, [syncUiEnabled]);
+    useEffect(() => {
+        if (!syncUiEnabled) return;
+        const onOpen = (e: Event) => {
+            const detail = (e as CustomEvent<{ fromOAuth?: boolean }>).detail;
+            setOauthReturn(Boolean(detail?.fromOAuth));
+            setPage('account');
+        };
+        window.addEventListener('ty:open-account-sync', onOpen);
+        return () => window.removeEventListener('ty:open-account-sync', onOpen);
+    }, [syncUiEnabled]);
     const [ui, setUi] = useState<ProfileUi>(() => localStore.loadProfileUi());
     const [setupLater, setSetupLater] = useState(() => localStore.loadSetupState()?.status === 'later');
 
@@ -130,7 +149,8 @@ export const MeView: React.FC<MeViewProps> = ({ profile, setProfile, setView, is
                     </div>
                     <div className="profile-more-content">
                         <div className="profile-directory" aria-label="賬戶與應用程式資訊">
-                            <button type="button" className="profile-directory-row" data-verify="me-open-account" onClick={() => setPage('account')}>
+                            {syncUiEnabled && (
+                            <button type="button" className="profile-directory-row" data-verify="me-open-account" onClick={() => { setOauthReturn(false); setPage('account'); }}>
                                 <span className="profile-directory-icon profile-tint-blue" aria-hidden="true"><Cloud width={28} height={28} strokeWidth={1.8} /></span>
                                 <span className="profile-directory-copy">
                                     <span className="profile-label">賬戶與同步</span>
@@ -148,7 +168,8 @@ export const MeView: React.FC<MeViewProps> = ({ profile, setProfile, setView, is
                                 </span>
                                 <span className="profile-directory-end"><ChevronRight width={22} height={22} aria-hidden="true" /></span>
                             </button>
-                            {syncStatus.conflicts.length > 0 && (
+                            )}
+                            {syncUiEnabled && syncStatus.conflicts.length > 0 && (
                                 <button type="button" className="profile-directory-row" data-verify="me-open-conflicts" onClick={() => setConflictSheetOpen(true)}>
                                     <span className="profile-directory-icon profile-tint-yellow" aria-hidden="true"><AlertTriangle width={28} height={28} strokeWidth={1.8} /></span>
                                     <span className="profile-directory-copy">
@@ -184,8 +205,8 @@ export const MeView: React.FC<MeViewProps> = ({ profile, setProfile, setView, is
                 {Editor && <Editor key={editing} profile={profile} ui={ui} onBack={() => setEditing(null)} onSave={(next, uiPatch) => save(next, uiPatch)} onUpdateProfile={setProfile} />}
                 {page === 'medication' && <MedicationPage profile={profile} setProfile={setProfile} large={isLargeFont} onClose={() => setPage(null)} />}
                 {page === 'about' && <AboutPage onClose={() => setPage(null)} />}
-                {page === 'account' && <AccountSyncPage onClose={() => setPage(null)} onOpenConflicts={() => setConflictSheetOpen(true)} />}
-                <ConflictResolutionSheet open={conflictSheetOpen} conflicts={syncStatus.conflicts} onClose={() => setConflictSheetOpen(false)} />
+                {syncUiEnabled && page === 'account' && <AccountSyncPage fromOAuthCallback={oauthReturn} onClose={() => { setPage(null); setOauthReturn(false); }} onOpenConflicts={() => setConflictSheetOpen(true)} />}
+                {syncUiEnabled && <ConflictResolutionSheet open={conflictSheetOpen} conflicts={syncStatus.conflicts} onClose={() => setConflictSheetOpen(false)} />}
             </div>
         </RxLargeFont.Provider>
     );

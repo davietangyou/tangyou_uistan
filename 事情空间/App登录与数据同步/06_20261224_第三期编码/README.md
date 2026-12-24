@@ -33,8 +33,8 @@
 |---|---|---|
 | M1 | 基于 `feat/login-sync-phase2` 新建 `feat/login-sync-phase3` 并搭建阶段 06 文档骨架 | 已完成 |
 | M2 | 实现后端 `/api/sync/pull` 与 `/api/sync/push` 并接入 `cloudflare/worker.ts`，完成白盒通读与门禁校验 | 已完成 |
-| M3 | 实现前端 `Outbox`、`SyncEngine`、`D-11` 首次合并与 `D-03` 冲突接口，完成白盒通读与门禁校验 | 进行中 |
-| M4 | 部署至 `tangyou-app-staging` 并以双浏览器上下文完成端到端黑盒验收 | 待开始 |
+| M3 | 实现前端 `Outbox`、`SyncEngine`、`D-11` 首次合并与 `D-03` 冲突接口，完成白盒通读与门禁校验 | 已完成 |
+| M4 | 部署至 `tangyou-app-staging` 并以双浏览器上下文完成端到端黑盒验收 | 进行中 |
 
 ## 三、目录导航
 

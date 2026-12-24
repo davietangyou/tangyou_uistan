@@ -1,4 +1,4 @@
-import {useCallback, useRef, useState} from 'react';
+import {useCallback, useEffect, useRef, useState} from 'react';
 import type {SetStateAction} from 'react';
 import type {DecisionResult, UserProfile} from '../../utils/types';
 import * as DataService from '../../services/dataService';
@@ -10,6 +10,13 @@ export function useProfileState() {
     profileRef.current = profile;
 
     const [onboardingStep, setOnboardingStep] = useState(1);
+
+    useEffect(() => localStore.subscribeRemoteApply((areas) => {
+        if (!areas.includes('profile') && !areas.includes('profile_ui')) return;
+        const fresh = localStore.loadProfile();
+        profileRef.current = fresh;
+        setProfileRaw(fresh);
+    }), []);
 
     const setProfile = useCallback((action: SetStateAction<UserProfile>) => {
         const prev = profileRef.current;

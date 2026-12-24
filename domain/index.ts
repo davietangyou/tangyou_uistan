@@ -47,4 +47,4 @@ export type {
     LocalFieldDelta,
     LocalDelta,
 } from './syncStorage';
-export { localStore } from './localStore';
+export { localStore, type RemoteApplyArea } from './localStore';

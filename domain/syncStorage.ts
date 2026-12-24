@@ -57,12 +57,63 @@ export interface SyncMeta {
     last_data_epoch: string | null;
 }
 
-export interface SyncOutboxOp {
-    op_id: string;
-    kind: string;
-    payload: unknown;
-    created_at: number;
-}
+export type SyncOutboxOp =
+    | {
+          op_id: string;
+          kind: 'profile_field';
+          namespace: 'profile' | 'profile_ui';
+          field_key: string;
+          value: unknown;
+          base_seq: number;
+          client_updated_at: number;
+      }
+    | {
+          op_id: string;
+          kind: 'glucose_upsert';
+          record_id: string;
+          payload: Record<string, unknown>;
+          measured_at: number;
+          client_updated_at: number;
+      }
+    | {
+          op_id: string;
+          kind: 'glucose_delete';
+          record_id: string;
+          client_updated_at: number;
+      }
+    | {
+          op_id: string;
+          kind: 'hba1c_upsert';
+          record_id: string;
+          payload: Record<string, unknown>;
+          recorded_at: number;
+          client_updated_at: number;
+      }
+    | {
+          op_id: string;
+          kind: 'hba1c_delete';
+          record_id: string;
+          client_updated_at: number;
+      }
+    | {
+          op_id: string;
+          kind: 'chat_append';
+          message_id: string;
+          payload: Record<string, unknown>;
+          created_at: number;
+      }
+    | {
+          op_id: string;
+          kind: 'chat_clear';
+          client_updated_at: number;
+      }
+    | {
+          op_id: string;
+          kind: 'meta_set';
+          meta_key: 'clinic_status' | 'setup';
+          value: unknown;
+          client_updated_at: number;
+      };
 
 export interface LocalFieldDelta {
     updated_at: number;

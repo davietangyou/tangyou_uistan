@@ -1,4 +1,4 @@
-import {useCallback, useRef, useState} from 'react';
+import {useCallback, useEffect, useRef, useState} from 'react';
 import type {SetStateAction} from 'react';
 import type {GlucoseRecord, HbA1cRecord} from '../../utils/types';
 import {
@@ -22,6 +22,19 @@ export function useRecordsState() {
 
     const [newGlucose, setNewGlucose] = useState<NewGlucoseDraft>(emptyGlucoseDraft());
     const [newHbA1c, setNewHbA1c] = useState({value: '', date: new Date().toISOString().split('T')[0]});
+
+    useEffect(() => localStore.subscribeRemoteApply((areas) => {
+        if (areas.includes('glucose')) {
+            const freshG = localStore.loadGlucoseRecords();
+            glucoseRef.current = freshG;
+            setGlucoseRecordsRaw(freshG);
+        }
+        if (areas.includes('hba1c')) {
+            const freshH = localStore.loadHbA1cRecords();
+            hba1cRef.current = freshH;
+            setHba1cRecordsRaw(freshH);
+        }
+    }), []);
 
     const setGlucoseRecords = useCallback((action: SetStateAction<GlucoseRecord[]>) => {
         const prev = glucoseRef.current;

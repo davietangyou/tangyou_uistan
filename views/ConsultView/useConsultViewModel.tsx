@@ -29,6 +29,13 @@ export function useConsultViewModel(props: ConsultViewProps) {
     const chatMessagesRef = useRef<ChatMessage[]>(chatMessages);
     chatMessagesRef.current = chatMessages;
 
+    useEffect(() => localStore.subscribeRemoteApply((areas) => {
+        if (!areas.includes('chat')) return;
+        const fresh = localStore.loadChatMessages(createDefaultChatMessages());
+        chatMessagesRef.current = fresh;
+        setChatMessages(fresh);
+    }), []);
+
     const appendChatMessage = (msg: ChatMessage) => {
         const next = [...chatMessagesRef.current, msg];
         localStore.appendChatMessages(next, [msg]);

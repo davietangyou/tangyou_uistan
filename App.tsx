@@ -2,6 +2,7 @@ import React, { Suspense, useEffect, useState } from 'react';
 import {Layout} from './components/Layout';
 import {View} from './utils/types';
 import {useAppLogic} from './hooks/useAppLogic';
+import {syncEngine} from './services/syncEngine';
 
 // === Components / 全局組件 ===
 import {Navigation} from './components/Navigation';
@@ -50,6 +51,12 @@ const NormalApp: React.FC = () => {
 
     // 每個分頁記住自己的捲動位置（階段十二，原生分頁手感）
     useTabScrollMemory(view);
+
+    // 掛載無頭同步引擎（未登入時零網絡請求，零可見 UI 改動）
+    useEffect(() => {
+        syncEngine.start();
+        return () => syncEngine.stop();
+    }, []);
 
     return (
         <Layout

@@ -1,10 +1,12 @@
 /**
- * Unified pure-local repository layer (Phase 2: zero network sync).
+ * Unified local repository layer (Phase 2 pure-local + Phase 3 Outbox & remote-apply hooks).
  *
- * Centralizes all business persistence, field-level dirty tracking (ty_local_delta),
- * UUIDv4 generation for new records, legacy chat createdAt backfilling, explicit
- * clinicStatus='scheduled' persistence, and protected local account reset that
- * preserves device-only preferences, dia_epoch, and ty_device_id.
+ * - When logged out (active_user_id === null): records changes into ty_local_delta
+ *   (D-18: deletes are local-only and never queued as cloud tombstones).
+ * - When logged in (active_user_id !== null): enqueues coalesced operations into
+ *   ty_sync_outbox while strictly preserving the earliest base_seq per profile field.
+ * - Remote pull writes pass source = 'remote' so they never bounce back into Outbox
+ *   and notify mounted React hooks via subscribeRemoteApply().
  */
 import type { ChatMessage, GlucoseRecord, HbA1cRecord, UserProfile } from '../utils/types';
 import { STORAGE_KEYS } from './storageKeys';
@@ -31,8 +33,11 @@ import {
     generateUuidV4,
     loadLocalDelta,
     loadSyncMeta,
+    loadSyncOutbox,
     saveLocalDelta,
     saveSyncMeta,
+    saveSyncOutbox,
+    type SyncOutboxOp,
     type WriteSource,
 } from './syncStorage';
 
@@ -41,6 +46,21 @@ const DERIVED_PROFILE_FIELDS = new Set<string>(['bmi']);
 
 /** Legacy numeric timestamp id pattern (e.g. Date.now().toString()). */
 const NUMERIC_TIMESTAMP_ID_RE = /^\d{10,15}$/;
+
+export type RemoteApplyArea = 'profile' | 'profile_ui' | 'glucose' | 'hba1c' | 'chat' | 'meta';
+
+const localChangeListeners = new Set<() => void>();
+const remoteApplyListeners = new Set<(areas: RemoteApplyArea[]) => void>();
+
+function notifyLocalChange(): void {
+    for (const fn of localChangeListeners) {
+        try {
+            fn();
+        } catch {
+            // Isolate listener errors from local persistence.
+        }
+    }
+}
 
 function stableEqual(a: unknown, b: unknown): boolean {
     if (Object.is(a, b)) return true;
@@ -88,7 +108,78 @@ function inferLegacyMessageCreatedAt(msg: ChatMessage): number | undefined {
     return undefined;
 }
 
+/**
+ * Coalesce a new operation into Outbox while strictly preserving the earliest base_seq
+ * for repeated edits to the same profile field before push completes.
+ */
+function enqueueOutboxOps(incoming: SyncOutboxOp[]): void {
+    if (incoming.length === 0) return;
+    let outbox = loadSyncOutbox();
+
+    for (const op of incoming) {
+        if (op.kind === 'profile_field') {
+            const idx = outbox.findIndex(
+                (o) => o.kind === 'profile_field' && o.namespace === op.namespace && o.field_key === op.field_key
+            );
+            if (idx >= 0) {
+                const prev = outbox[idx];
+                const preservedBaseSeq = prev.kind === 'profile_field' ? prev.base_seq : op.base_seq;
+                outbox[idx] = { ...op, base_seq: preservedBaseSeq };
+            } else {
+                outbox.push(op);
+            }
+        } else if (op.kind === 'glucose_upsert' || op.kind === 'glucose_delete') {
+            outbox = outbox.filter(
+                (o) => !((o.kind === 'glucose_upsert' || o.kind === 'glucose_delete') && o.record_id === op.record_id)
+            );
+            outbox.push(op);
+        } else if (op.kind === 'hba1c_upsert' || op.kind === 'hba1c_delete') {
+            outbox = outbox.filter(
+                (o) => !((o.kind === 'hba1c_upsert' || o.kind === 'hba1c_delete') && o.record_id === op.record_id)
+            );
+            outbox.push(op);
+        } else if (op.kind === 'chat_clear') {
+            outbox = outbox.filter((o) => o.kind !== 'chat_append' && o.kind !== 'chat_clear');
+            outbox.push(op);
+        } else if (op.kind === 'chat_append') {
+            if (!outbox.some((o) => o.kind === 'chat_append' && o.message_id === op.message_id)) {
+                outbox.push(op);
+            }
+        } else if (op.kind === 'meta_set') {
+            outbox = outbox.filter((o) => !(o.kind === 'meta_set' && o.meta_key === op.meta_key));
+            outbox.push(op);
+        }
+    }
+
+    saveSyncOutbox(outbox);
+}
+
 export const localStore = {
+    subscribeLocalChange(fn: () => void): () => void {
+        localChangeListeners.add(fn);
+        return () => {
+            localChangeListeners.delete(fn);
+        };
+    },
+
+    subscribeRemoteApply(fn: (areas: RemoteApplyArea[]) => void): () => void {
+        remoteApplyListeners.add(fn);
+        return () => {
+            remoteApplyListeners.delete(fn);
+        };
+    },
+
+    emitRemoteApply(areas: RemoteApplyArea[]): void {
+        if (areas.length === 0) return;
+        for (const fn of remoteApplyListeners) {
+            try {
+                fn(areas);
+            } catch {
+                // Isolate listener errors.
+            }
+        }
+    },
+
     /** Called right after applyDataEpoch() on app boot. Ensures ty_device_id exists and records DATA_EPOCH. */
     onDataEpochApplied(wiped: boolean): void {
         ensureDeviceId();
@@ -97,8 +188,6 @@ export const localStore = {
             const nextMeta = {
                 ...meta,
                 last_data_epoch: DATA_EPOCH,
-                // If an active logged-in session existed when DATA_EPOCH wiped dia_*,
-                // Phase 3 SyncEngine will pull(cursor=0) instead of treating wipe as deletes.
                 ...(wiped && meta.active_user_id ? { last_pulled_seq: 0 } : {}),
             };
             saveSyncMeta(nextMeta);
@@ -120,8 +209,8 @@ export const localStore = {
     },
 
     /**
-     * Persist profile only when actual fields changed, and record changed non-derived
-     * fields in ty_local_delta (skipping derived field 'bmi').
+     * Persist profile only when actual fields changed, and track non-derived changed fields
+     * (skipping derived field 'bmi') into Outbox (when logged in) or ty_local_delta (when logged out).
      */
     saveProfileDiff(prev: UserProfile, next: UserProfile, source: WriteSource = 'local'): UserProfile {
         if (prev === next) return next;
@@ -138,15 +227,30 @@ export const localStore = {
             if (trackable.length > 0) {
                 const now = Date.now();
                 const meta = loadSyncMeta();
-                const delta = loadLocalDelta();
-                for (const key of trackable) {
-                    const existing = delta.profile_fields[key];
-                    delta.profile_fields[key] = {
-                        updated_at: now,
-                        base_seq: existing ? existing.base_seq : (meta.field_base_seqs[`profile:${key}`] ?? 0),
-                    };
+                const nextObj = next as unknown as Record<string, unknown>;
+                if (meta.active_user_id) {
+                    const ops: SyncOutboxOp[] = trackable.map((key) => ({
+                        op_id: generateUuidV4(),
+                        kind: 'profile_field',
+                        namespace: 'profile',
+                        field_key: key,
+                        value: nextObj[key] ?? null,
+                        base_seq: meta.field_base_seqs[`profile:${key}`] ?? 0,
+                        client_updated_at: now,
+                    }));
+                    enqueueOutboxOps(ops);
+                } else {
+                    const delta = loadLocalDelta();
+                    for (const key of trackable) {
+                        const existing = delta.profile_fields[key];
+                        delta.profile_fields[key] = {
+                            updated_at: now,
+                            base_seq: existing ? existing.base_seq : (meta.field_base_seqs[`profile:${key}`] ?? 0),
+                        };
+                    }
+                    saveLocalDelta(delta);
                 }
-                saveLocalDelta(delta);
+                notifyLocalChange();
             }
         }
         return next;
@@ -178,15 +282,30 @@ export const localStore = {
         if (source === 'local') {
             const now = Date.now();
             const meta = loadSyncMeta();
-            const delta = loadLocalDelta();
-            for (const key of changed) {
-                const existing = delta.profile_ui_fields[key];
-                delta.profile_ui_fields[key] = {
-                    updated_at: now,
-                    base_seq: existing ? existing.base_seq : (meta.field_base_seqs[`profile_ui:${key}`] ?? 0),
-                };
+            const mergedObj = merged as unknown as Record<string, unknown>;
+            if (meta.active_user_id) {
+                const ops: SyncOutboxOp[] = changed.map((key) => ({
+                    op_id: generateUuidV4(),
+                    kind: 'profile_field',
+                    namespace: 'profile_ui',
+                    field_key: key,
+                    value: mergedObj[key] ?? null,
+                    base_seq: meta.field_base_seqs[`profile_ui:${key}`] ?? 0,
+                    client_updated_at: now,
+                }));
+                enqueueOutboxOps(ops);
+            } else {
+                const delta = loadLocalDelta();
+                for (const key of changed) {
+                    const existing = delta.profile_ui_fields[key];
+                    delta.profile_ui_fields[key] = {
+                        updated_at: now,
+                        base_seq: existing ? existing.base_seq : (meta.field_base_seqs[`profile_ui:${key}`] ?? 0),
+                    };
+                }
+                saveLocalDelta(delta);
             }
-            saveLocalDelta(delta);
+            notifyLocalChange();
         }
         return merged;
     },
@@ -205,9 +324,42 @@ export const localStore = {
         const prevMap = new Map(prev.map((r) => [r.id, r]));
         const nextMap = new Map(next.map((r) => [r.id, r]));
         const now = Date.now();
+        const meta = loadSyncMeta();
+
+        if (meta.active_user_id) {
+            const ops: SyncOutboxOp[] = [];
+            for (const [id, rec] of nextMap) {
+                const old = prevMap.get(id);
+                if (!old || !stableEqual(old, rec)) {
+                    ops.push({
+                        op_id: generateUuidV4(),
+                        kind: 'glucose_upsert',
+                        record_id: id,
+                        payload: rec as unknown as Record<string, unknown>,
+                        measured_at: Number(rec.timestamp) || now,
+                        client_updated_at: now,
+                    });
+                }
+            }
+            for (const id of prevMap.keys()) {
+                if (!nextMap.has(id)) {
+                    ops.push({
+                        op_id: generateUuidV4(),
+                        kind: 'glucose_delete',
+                        record_id: id,
+                        client_updated_at: now,
+                    });
+                }
+            }
+            if (ops.length > 0) {
+                enqueueOutboxOps(ops);
+                notifyLocalChange();
+            }
+            return;
+        }
+
         const delta = loadLocalDelta();
         let dirty = false;
-
         for (const [id, rec] of nextMap) {
             const old = prevMap.get(id);
             if (!old) {
@@ -223,23 +375,22 @@ export const localStore = {
                 dirty = true;
             }
         }
-
         for (const id of prevMap.keys()) {
             if (!nextMap.has(id)) {
                 if (delta.created_records.glucose[id] !== undefined) {
-                    // Created & deleted while logged out: remove from created_records so it never resurrects.
                     delete delta.created_records.glucose[id];
                     delete delta.updated_records.glucose[id];
                 } else {
-                    // D-18: logged-out delete of an existing record is local-only, never queued as cloud tombstone.
                     delete delta.updated_records.glucose[id];
                     delta.has_local_only_deletes = true;
                 }
                 dirty = true;
             }
         }
-
-        if (dirty) saveLocalDelta(delta);
+        if (dirty) {
+            saveLocalDelta(delta);
+            notifyLocalChange();
+        }
     },
 
     upsertGlucose(record: GlucoseRecord, source: WriteSource = 'local'): GlucoseRecord[] {
@@ -273,9 +424,42 @@ export const localStore = {
         const prevMap = new Map(prev.map((r) => [r.id, r]));
         const nextMap = new Map(next.map((r) => [r.id, r]));
         const now = Date.now();
+        const meta = loadSyncMeta();
+
+        if (meta.active_user_id) {
+            const ops: SyncOutboxOp[] = [];
+            for (const [id, rec] of nextMap) {
+                const old = prevMap.get(id);
+                if (!old || !stableEqual(old, rec)) {
+                    ops.push({
+                        op_id: generateUuidV4(),
+                        kind: 'hba1c_upsert',
+                        record_id: id,
+                        payload: rec as unknown as Record<string, unknown>,
+                        recorded_at: Number(rec.timestamp) || now,
+                        client_updated_at: now,
+                    });
+                }
+            }
+            for (const id of prevMap.keys()) {
+                if (!nextMap.has(id)) {
+                    ops.push({
+                        op_id: generateUuidV4(),
+                        kind: 'hba1c_delete',
+                        record_id: id,
+                        client_updated_at: now,
+                    });
+                }
+            }
+            if (ops.length > 0) {
+                enqueueOutboxOps(ops);
+                notifyLocalChange();
+            }
+            return;
+        }
+
         const delta = loadLocalDelta();
         let dirty = false;
-
         for (const [id, rec] of nextMap) {
             const old = prevMap.get(id);
             if (!old) {
@@ -291,7 +475,6 @@ export const localStore = {
                 dirty = true;
             }
         }
-
         for (const id of prevMap.keys()) {
             if (!nextMap.has(id)) {
                 if (delta.created_records.hba1c[id] !== undefined) {
@@ -304,8 +487,10 @@ export const localStore = {
                 dirty = true;
             }
         }
-
-        if (dirty) saveLocalDelta(delta);
+        if (dirty) {
+            saveLocalDelta(delta);
+            notifyLocalChange();
+        }
     },
 
     upsertHbA1c(record: HbA1cRecord, source: WriteSource = 'local'): HbA1cRecord[] {
@@ -344,21 +529,60 @@ export const localStore = {
         if (syncable.length === 0) return;
 
         const now = Date.now();
-        const delta = loadLocalDelta();
-        for (const msg of syncable) {
-            delta.created_records.chat[msg.id] = msg.createdAt ?? now;
+        const meta = loadSyncMeta();
+        if (meta.active_user_id) {
+            const ops: SyncOutboxOp[] = syncable.map((msg) => {
+                const sanitized: ChatMessage = msg.imageAttachment
+                    ? {
+                          ...msg,
+                          imageAttachment: {
+                              mimeType: msg.imageAttachment.mimeType,
+                              base64: '',
+                              previewUrl: '',
+                              name: msg.imageAttachment.name,
+                          },
+                      }
+                    : msg;
+                return {
+                    op_id: generateUuidV4(),
+                    kind: 'chat_append',
+                    message_id: msg.id,
+                    payload: sanitized as unknown as Record<string, unknown>,
+                    created_at: msg.createdAt ?? now,
+                };
+            });
+            enqueueOutboxOps(ops);
+        } else {
+            const delta = loadLocalDelta();
+            for (const msg of syncable) {
+                delta.created_records.chat[msg.id] = msg.createdAt ?? now;
+            }
+            saveLocalDelta(delta);
         }
-        saveLocalDelta(delta);
+        notifyLocalChange();
     },
 
     clearChat(source: WriteSource = 'local'): void {
         clearChatMessages();
         if (source !== 'local') return;
 
-        const delta = loadLocalDelta();
-        delta.created_records.chat = {};
-        delta.has_local_only_deletes = true;
-        saveLocalDelta(delta);
+        const now = Date.now();
+        const meta = loadSyncMeta();
+        if (meta.active_user_id) {
+            enqueueOutboxOps([
+                {
+                    op_id: generateUuidV4(),
+                    kind: 'chat_clear',
+                    client_updated_at: now,
+                },
+            ]);
+        } else {
+            const delta = loadLocalDelta();
+            delta.created_records.chat = {};
+            delta.has_local_only_deletes = true;
+            saveLocalDelta(delta);
+        }
+        notifyLocalChange();
     },
 
     // ---- Account Meta (dia_clinic_status, dia_setup) ----
@@ -367,10 +591,6 @@ export const localStore = {
         return loadClinicStatus(nextClinicDate);
     },
 
-    /**
-     * Explicitly persist clinic status including 'scheduled' when nextClinicDate is non-empty,
-     * so future cloud sync never loses a transition back to 'scheduled'.
-     */
     setClinicStatus(nextClinicDate: string, status: ClinicStatus, source: WriteSource = 'local'): void {
         if (!nextClinicDate) {
             removeKey(STORAGE_KEYS.clinicStatus);
@@ -378,9 +598,24 @@ export const localStore = {
             writeJson(STORAGE_KEYS.clinicStatus, { date: nextClinicDate, status });
         }
         if (source === 'local') {
-            const delta = loadLocalDelta();
-            delta.meta_keys.clinic_status = { updated_at: Date.now() };
-            saveLocalDelta(delta);
+            const now = Date.now();
+            const meta = loadSyncMeta();
+            if (meta.active_user_id) {
+                enqueueOutboxOps([
+                    {
+                        op_id: generateUuidV4(),
+                        kind: 'meta_set',
+                        meta_key: 'clinic_status',
+                        value: nextClinicDate ? { date: nextClinicDate, status } : null,
+                        client_updated_at: now,
+                    },
+                ]);
+            } else {
+                const delta = loadLocalDelta();
+                delta.meta_keys.clinic_status = { updated_at: now };
+                saveLocalDelta(delta);
+            }
+            notifyLocalChange();
         }
     },
 
@@ -391,19 +626,55 @@ export const localStore = {
     setSetupState(state: SetupState, source: WriteSource = 'local'): void {
         persistSetupState(state);
         if (source === 'local') {
-            const delta = loadLocalDelta();
-            delta.meta_keys.setup = { updated_at: Date.now() };
-            saveLocalDelta(delta);
+            const now = Date.now();
+            const meta = loadSyncMeta();
+            if (meta.active_user_id) {
+                enqueueOutboxOps([
+                    {
+                        op_id: generateUuidV4(),
+                        kind: 'meta_set',
+                        meta_key: 'setup',
+                        value: { step: state.step, status: state.status },
+                        client_updated_at: now,
+                    },
+                ]);
+            } else {
+                const delta = loadLocalDelta();
+                delta.meta_keys.setup = { updated_at: now };
+                saveLocalDelta(delta);
+            }
+            notifyLocalChange();
+        }
+    },
+
+    // ---- Remote-write helpers for SyncEngine (never enqueue Outbox) ----
+
+    replaceProfileRemote(next: UserProfile): void {
+        persistProfile(next);
+    },
+
+    replaceProfileUiRemote(next: ProfileUi): void {
+        persistProfileUi(next);
+    },
+
+    replaceGlucoseRecordsRemote(next: GlucoseRecord[]): void {
+        persistGlucoseRecords(sortGlucoseRecords(next));
+    },
+
+    replaceHbA1cRecordsRemote(next: HbA1cRecord[]): void {
+        persistHbA1cRecords(sortHbA1cRecords(next));
+    },
+
+    replaceChatMessagesRemote(next: ChatMessage[]): void {
+        if (next.length === 0) {
+            clearChatMessages();
+        } else {
+            persistChatMessages(next);
         }
     },
 
     // ---- Protected Local Account Reset (replaces MeView clearAllStorage) ----
 
-    /**
-     * Remove only account-scoped dia_* keys and sync tracking metadata.
-     * Strictly preserves protected device keys: dia_large_font, dia_font_v2,
-     * dia_mic_position, dia_epoch, and ty_device_id.
-     */
     clearLocalAccountData(): void {
         for (const key of ACCOUNT_SCOPED_STORAGE_KEYS) {
             try {
@@ -413,7 +684,6 @@ export const localStore = {
             }
         }
         clearSyncTrackingKeys();
-        // Keep last_data_epoch aligned so reload does not confuse this reset with an epoch wipe.
         const meta = loadSyncMeta();
         meta.last_data_epoch = DATA_EPOCH;
         saveSyncMeta(meta);

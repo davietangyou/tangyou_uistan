@@ -30,7 +30,7 @@
 | 里程碑 | 内容 | 状态 |
 |---|---|---|
 | M1 | 新建分支 `feat/login-sync-phase1` 与阶段 04 事情空间文档骨架 | 已完成 |
-| M2 | 安装依赖、定义 D1 Drizzle Schema 与初始 SQL 迁移并应用至 `tangyou-sync-staging` | 进行中 |
+| M2 | 安装依赖、定义 D1 Drizzle Schema 与初始 SQL 迁移并应用至 `tangyou-sync-staging` | 已完成 |
 | M3 | 完成 `cloudflare/auth/`、`cloudflare/sync/`（设备基础接口）与 `cloudflare/worker.ts` 边缘分流并通读白盒核查 | 待开始 |
 | M4 | 配置 `wrangler.jsonc` `env.staging`、注入测试 Secret、部署 `tangyou-app-staging` 并完成端到端黑盒验证 | 待开始 |
 
@@ -42,7 +42,8 @@
 ├─ 历史记录/                                   ← 只追加的过程记录与偏差记录
 │  ├─ README.md
 │  ├─ 索引.md
-│  └─ 20261224-1827_启动第一期编码与新建开发分支.md
+│  ├─ 20261224-1827_启动第一期编码与新建开发分支.md
+│  └─ 20261224-1829_完成D1数据模型与初始迁移并落库测试环境.md
 └─ 迭代治理元认知操作系统/                       ← 本阶段专属认知底座
    ├─ README.md
    ├─ 01_阶段认知内核.md

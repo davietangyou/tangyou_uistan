@@ -690,7 +690,7 @@ export const AccountSyncPage: React.FC<AccountSyncPageProps> = ({
                                                     )}
                                                     <span>{badge.text}</span>
                                                 </span>
-                                                <span className="acct-muted">上次同步：{formatSyncTime(syncStatus.lastSyncAt)}</span>
+                                                <span className="acct-sync-time">上次同步：{formatSyncTime(syncStatus.lastSyncAt)}</span>
                                             </div>
                                         </div>
                                     </div>
@@ -746,7 +746,7 @@ export const AccountSyncPage: React.FC<AccountSyncPageProps> = ({
                                                             <span>{dev.device_alias || dev.device_name}</span>
                                                             {dev.is_current && <span className="acct-current-tag">本機</span>}
                                                         </div>
-                                                        <p className="acct-muted">
+                                                        <p className="acct-device-meta">
                                                             {dev.platform} · 上次同步：{formatSyncTime(dev.last_sync_at)}
                                                         </p>
                                                     </div>

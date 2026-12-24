@@ -20,12 +20,35 @@
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["GeminiEgress"] }],
 
-  // 非機密變量。GEMINI_API_KEY 為機密，使用 `wrangler secret put GEMINI_API_KEY` 設置，不寫在這裡。
+  // 生產 D1 數據庫（亞太區 apac，賬戶與雲端同步）
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "tangyou-sync-prod",
+      "database_id": "39acf82f-509f-4070-8d1f-079543abcf15",
+      "migrations_dir": "cloudflare/db/migrations"
+    }
+  ],
+
+  // Cloudflare Email Service 發信綁定（用於郵箱 6 位驗證碼）
+  "send_email": [
+    {
+      "name": "EMAIL",
+      "allowed_sender_addresses": ["noreply@mail.alphathought.org"]
+    }
+  ],
+
+  // 非機密變量。GEMINI_API_KEY / BETTER_AUTH_SECRET / GOOGLE_CLIENT_SECRET 為機密，使用 `wrangler secret put` 設置，不寫在這裡。
   // 可選模型覆蓋（GEMINI_MODEL / GEMINI_FAST_MODEL / GEMINI_VISION_MODEL / GEMINI_TRANSCRIBE_MODEL / GEMINI_BASE_URL）
   // 與 .env.example 同名，需要時加到 vars 中即可。
   "vars": {
     // 數據上報（/chtatain-datacent/*）留在舊伺服器。Route 模式下同域 fetch 直達 DNS 源站（舊伺服器）。
-    "UPLOAD_ORIGIN": "https://tangyou-app.alphathought.org"
+    "UPLOAD_ORIGIN": "https://tangyou-app.alphathought.org",
+    "SYNC_ENABLED": "false",
+    "BETTER_AUTH_URL": "https://tangyou-app.alphathought.org",
+    "GOOGLE_CLIENT_ID": "235420385902-h39350f90sp851vrgvhvpljueoja61e0.apps.googleusercontent.com",
+    "EMAIL_FROM": "noreply@mail.alphathought.org",
+    "EMAIL_SUBJECT_PREFIX": ""
   },
 
   "workers_dev": true,

@@ -86,6 +86,7 @@ class SyncEngine {
     private started = false;
     private isSyncing = false;
     private queuedSync = false;
+    private inFlightPromise: Promise<SyncEngineStatus> | null = null;
     private pausedByFlag = false;
     private retryAttempt = 0;
     private lastSyncAt: number | null = null;
@@ -359,45 +360,46 @@ class SyncEngine {
         if (typeof navigator !== 'undefined' && navigator.onLine === false) {
             return this.getStatus();
         }
-        if (this.isSyncing) {
+        if (this.isSyncing && this.inFlightPromise) {
             this.queuedSync = true;
+            await this.inFlightPromise;
             return this.getStatus();
         }
 
-        this.isSyncing = true;
-        this.lastError = null;
-        this.emitStatus();
+        const runLoop = async (): Promise<SyncEngineStatus> => {
+            this.isSyncing = true;
+            try {
+                do {
+                    this.queuedSync = false;
+                    this.lastError = null;
+                    this.emitStatus();
 
-        try {
-            const deviceId = localStore.getDeviceId();
+                    const deviceId = localStore.getDeviceId();
+                    await this.pullAllPages(deviceId);
 
-            // 階段 A：分頁 Pull（直到 has_more === false）
-            await this.pullAllPages(deviceId);
+                    const needsRepull = await this.pushAllOutbox(deviceId);
+                    if (needsRepull) {
+                        await this.pullAllPages(deviceId);
+                    }
 
-            // 階段 B：分批 Push Outbox
-            const needsRepull = await this.pushAllOutbox(deviceId);
-            if (needsRepull) {
-                await this.pullAllPages(deviceId);
-            }
-
-            this.pausedByFlag = false;
-            this.retryAttempt = 0;
-            this.lastSyncAt = Date.now();
-            this.lastError = null;
-        } catch (err) {
-            this.handleSyncError(err);
-        } finally {
-            this.isSyncing = false;
-            this.emitStatus();
-            if (this.queuedSync && !this.pausedByFlag && loadSyncMeta().active_user_id) {
+                    this.pausedByFlag = false;
+                    this.retryAttempt = 0;
+                    this.lastSyncAt = Date.now();
+                    this.lastError = null;
+                } while (this.queuedSync && !this.pausedByFlag && Boolean(loadSyncMeta().active_user_id));
+            } catch (err) {
+                this.handleSyncError(err);
+            } finally {
+                this.isSyncing = false;
                 this.queuedSync = false;
-                void this.syncNow();
-            } else {
-                this.queuedSync = false;
+                this.inFlightPromise = null;
+                this.emitStatus();
             }
-        }
+            return this.getStatus();
+        };
 
-        return this.getStatus();
+        this.inFlightPromise = runLoop();
+        return this.inFlightPromise;
     }
 
     // ---- 內部實現 ----

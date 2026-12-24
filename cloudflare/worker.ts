@@ -16,10 +16,9 @@ import { handleAuthRequest } from "./auth/index.ts";
 import type { WorkerEnv } from "./env.ts";
 import { handleAccountRequest } from "./sync/account.ts";
 import { handleDevicesRequest } from "./sync/devices.ts";
+import { handleSyncRequest } from "./sync/engine.ts";
 import {
     isSyncEnabled,
-    jsonResponse,
-    PROTOCOL_VERSION,
     syncDisabledResponse,
 } from "./sync/security.ts";
 
@@ -165,11 +164,7 @@ export default {
         }
         if (matchesPrefix(pathname, "/api/sync")) {
             if (!isSyncEnabled(env)) return syncDisabledResponse();
-            return jsonResponse(501, {
-                code: "NOT_IMPLEMENTED",
-                error: "同步引擎接口將在後續分期啟用。",
-                protocol_version: PROTOCOL_VERSION,
-            });
+            return handleSyncRequest(request, env, url);
         }
 
         if (pathname === "/api" || pathname.startsWith("/api/")) {

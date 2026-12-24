@@ -316,16 +316,16 @@ class SyncEngine {
         return this.getStatus();
     }
 
-    /** D-07：雲端賬戶資料清空成功後，同步清空本機賬戶資料並更新 wipe_epoch 與游標。 */
+    /** D-07：雲端賬戶資料清空成功後，同步清空本機賬戶資料並更新 wipe_epoch 與游標（保持登入態）。 */
     onCloudDataWiped(newWipeEpoch: number, newLatestSeq: number): SyncEngineStatus {
         this.clearTimers();
         this.conflicts.clear();
         this.emitConflicts();
+        const prevMeta = loadSyncMeta();
         localStore.clearLocalAccountData();
         saveSyncOutbox([]);
-        const meta = loadSyncMeta();
         saveSyncMeta({
-            ...meta,
+            ...prevMeta,
             last_pulled_seq: newLatestSeq,
             known_wipe_epoch: newWipeEpoch,
             field_base_seqs: {},

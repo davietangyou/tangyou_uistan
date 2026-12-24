@@ -29,7 +29,7 @@ Davie 于 2026-12-24 明确了两项重要前提：
 | 02 | [本质需求打磨](./02_20261224_本质需求打磨/README.md) | 已完成（2026-12-24） | 16 项核心拍板 + 2 项暂定全部落定，经全树逻辑自洽审计与 D-18 复核，待拍板清单清零，已交接给阶段 03 |
 | 03 | [实现方案规划](./03_20261224_实现方案规划/README.md) | 已完成（2026-12-24） | 大框架与五期实施蓝图已获 Davie 认可并收口，并经二次独立深度复核打磨；P-01 至 P-05 全部拍板落盘，待拍板清单清零 |
 | 04 | [第一期编码](./04_20261224_第一期编码/README.md) | 已完成（2026-12-24） | 在分支 `feat/login-sync-phase1` 完成 D1 Schema 与迁移、Better Auth（Google + 邮箱 OTP）、设备接口、独立测试 Worker `tangyou-app-staging` 与 `mail.alphathought.org` 发信真机验证 |
-| 05 | [第二期编码](./05_20261224_第二期编码/README.md) | 进行中（2026-12-24） | 在分支 `feat/login-sync-phase2` 推进第二期前端统一纯本地数据层改造（`LocalStore` + `ty_sync_*` 分离 + 消除 `useEffect` 幽灵脏写与 `clearAllStorage()` 误删，零同步、零登录 UI） |
+| 05 | [第二期编码](./05_20261224_第二期编码/README.md) | 已完成（2026-12-24） | 在分支 `feat/login-sync-phase2` 完成前端统一纯本地仓储层改造（`LocalStore` + `ty_*` 分离 + 消除 3 处 `useEffect` 脏写与 5 处直写口 + 保护名单重置），`lint` / `verify` 零差异，`tangyou-app-staging` 17/17 黑盒验收通过 |
 
 ## 四、贯穿全事情的原则
 

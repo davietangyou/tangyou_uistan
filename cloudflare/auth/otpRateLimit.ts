@@ -1,33 +1,34 @@
 /**
- * 按郵箱維度的 OTP 發信限流（落地 D1 email_otp_rate_limits 表）。
+ * 按郵箱維度的 OTP 發信限流（落地既有的 D1 email_otp_rate_limits 表，無需新增遷移）。
  *
- * 規則（承接階段 03 02_身份认证与设备管理.md）：
- * - 同一郵箱每分鐘最多 1 次（window_kind = "1m"）
- * - 同一郵箱每小時最多 5 次（window_kind = "1h"）
+ * 規則：
+ * - 同一郵箱發信成功後 30 秒冷卻（window_kind = "30s"），冷卻期內攔截二次發送並返回剩餘秒數；
+ * - 同一郵箱每小時最多 5 次（window_kind = "1h"）；
+ * - 僅在 send_email 真正發送成功後才寫入冷卻與計數，發送失敗不計入冷卻；
  * - 表中只存規範化郵箱的 SHA-256 十六進制摘要，不落明文郵箱。
  */
 import { eq } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import * as schema from "../db/schema.ts";
 
-const ONE_MINUTE_MS = 60_000;
+export const OTP_COOLDOWN_SECONDS = 30;
+const COOLDOWN_MS = OTP_COOLDOWN_SECONDS * 1000;
 const ONE_HOUR_MS = 3_600_000;
-const MAX_PER_MINUTE = 1;
 const MAX_PER_HOUR = 5;
 
 export class EmailOtpRateLimitError extends Error {
-    readonly windowKind: "1m" | "1h";
+    readonly windowKind: "30s" | "1h";
     readonly retryAfterSeconds: number;
     readonly userMessage: string;
 
-    constructor(windowKind: "1m" | "1h", retryAfterSeconds: number) {
+    constructor(windowKind: "30s" | "1h", retryAfterSeconds: number) {
         super(`EMAIL_OTP_RATE_LIMITED_${windowKind}`);
         this.name = "EmailOtpRateLimitError";
         this.windowKind = windowKind;
         this.retryAfterSeconds = Math.max(1, Math.ceil(retryAfterSeconds));
         this.userMessage =
-            windowKind === "1m"
-                ? `發送過於頻繁，請在 ${this.retryAfterSeconds} 秒後重試。`
+            windowKind === "30s"
+                ? `驗證碼剛剛已發送，請在 ${this.retryAfterSeconds} 秒後再試。`
                 : "該郵箱一小時內發送驗證碼次數已達上限，請稍後再試或改用 Google 登入。";
     }
 }
@@ -45,10 +46,10 @@ export async function hashEmailSha256(normalizedEmail: string): Promise<string> 
 }
 
 /**
- * 校驗並寫入同一郵箱的 1 分鐘 / 1 小時雙窗口計數。
- * 若任一窗口超限，不寫入計數並拋出 EmailOtpRateLimitError。
+ * 僅校驗同一郵箱是否處於 30 秒冷卻期或 1 小時上限內（不寫入計數）。
+ * 若命中限流，拋出帶準確剩餘秒數的 EmailOtpRateLimitError。
  */
-export async function checkAndRecordEmailOtpRateLimit(
+export async function assertEmailOtpNotRateLimited(
     db: DrizzleD1Database<typeof schema>,
     rawEmail: string,
     nowMs = Date.now()
@@ -59,24 +60,35 @@ export async function checkAndRecordEmailOtpRateLimit(
         .from(schema.emailOtpRateLimits)
         .where(eq(schema.emailOtpRateLimits.emailHash, emailHash));
 
-    const minuteRow = rows.find((r) => r.windowKind === "1m");
-    const hourRow = rows.find((r) => r.windowKind === "1h");
-
-    const minuteActive = minuteRow !== undefined && nowMs - minuteRow.windowStart < ONE_MINUTE_MS;
-    if (minuteActive && minuteRow.count >= MAX_PER_MINUTE) {
-        const retryAfterSec = (minuteRow.windowStart + ONE_MINUTE_MS - nowMs) / 1000;
-        throw new EmailOtpRateLimitError("1m", retryAfterSec);
+    const cooldownRow = rows.find((r) => r.windowKind === "30s");
+    if (cooldownRow !== undefined && nowMs - cooldownRow.windowStart < COOLDOWN_MS) {
+        const retryAfterSec = (cooldownRow.windowStart + COOLDOWN_MS - nowMs) / 1000;
+        throw new EmailOtpRateLimitError("30s", retryAfterSec);
     }
 
-    const hourActive = hourRow !== undefined && nowMs - hourRow.windowStart < ONE_HOUR_MS;
-    if (hourActive && hourRow.count >= MAX_PER_HOUR) {
+    const hourRow = rows.find((r) => r.windowKind === "1h");
+    if (hourRow !== undefined && nowMs - hourRow.windowStart < ONE_HOUR_MS && hourRow.count >= MAX_PER_HOUR) {
         const retryAfterSec = (hourRow.windowStart + ONE_HOUR_MS - nowMs) / 1000;
         throw new EmailOtpRateLimitError("1h", retryAfterSec);
     }
+}
 
-    const nextMinuteStart = minuteActive ? minuteRow.windowStart : nowMs;
-    const nextMinuteCount = minuteActive ? minuteRow.count + 1 : 1;
+/**
+ * 僅在 send_email 真正發送成功後呼叫：寫入從此刻起算的 30 秒冷卻窗口並累加 1 小時計數。
+ */
+export async function recordEmailOtpSendSuccess(
+    db: DrizzleD1Database<typeof schema>,
+    rawEmail: string,
+    nowMs = Date.now()
+): Promise<void> {
+    const emailHash = await hashEmailSha256(normalizeEmail(rawEmail));
+    const rows = await db
+        .select()
+        .from(schema.emailOtpRateLimits)
+        .where(eq(schema.emailOtpRateLimits.emailHash, emailHash));
 
+    const hourRow = rows.find((r) => r.windowKind === "1h");
+    const hourActive = hourRow !== undefined && nowMs - hourRow.windowStart < ONE_HOUR_MS;
     const nextHourStart = hourActive ? hourRow.windowStart : nowMs;
     const nextHourCount = hourActive ? hourRow.count + 1 : 1;
 
@@ -85,16 +97,16 @@ export async function checkAndRecordEmailOtpRateLimit(
             .insert(schema.emailOtpRateLimits)
             .values({
                 emailHash,
-                windowKind: "1m",
-                windowStart: nextMinuteStart,
-                count: nextMinuteCount,
+                windowKind: "30s",
+                windowStart: nowMs,
+                count: 1,
                 updatedAt: nowMs,
             })
             .onConflictDoUpdate({
                 target: [schema.emailOtpRateLimits.emailHash, schema.emailOtpRateLimits.windowKind],
                 set: {
-                    windowStart: nextMinuteStart,
-                    count: nextMinuteCount,
+                    windowStart: nowMs,
+                    count: 1,
                     updatedAt: nowMs,
                 },
             }),

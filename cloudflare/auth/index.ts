@@ -18,9 +18,11 @@ import * as schema from "../db/schema.ts";
 import type { WorkerEnv } from "../env.ts";
 import { CloudflareEmailSender, EmailSendError } from "./emailSender.ts";
 import {
-    checkAndRecordEmailOtpRateLimit,
+    assertEmailOtpNotRateLimited,
     EmailOtpRateLimitError,
     normalizeEmail,
+    OTP_COOLDOWN_SECONDS,
+    recordEmailOtpSendSuccess,
 } from "./otpRateLimit.ts";
 
 const THIRTY_DAYS_SECONDS = 60 * 60 * 24 * 30;
@@ -66,8 +68,9 @@ export function createAuth(env: WorkerEnv) {
     const isHttps = baseURL.startsWith("https://");
     const db = drizzle(env.DB, { schema });
     // Better Auth 1.7.32 的 runInBackgroundOrAwait 會吞掉 sendVerificationOTP 拋出的異常並回 200。
-    // 用每次請求獨立的閉包變量接住發信失敗，並在 hooks.after 轉為 503，確保前端拿到可讀錯誤而非誤報成功。
+    // 用每次請求獨立的閉包狀態追蹤真實發信結果：只有 send_email 成功才標記 otpSentConfirmed = true 並記錄 30 秒冷卻。
     let pendingOtpSendError: EmailSendError | null = null;
+    let otpSentConfirmed = false;
 
     const emailSender = new CloudflareEmailSender({
         binding: env.EMAIL,
@@ -179,33 +182,24 @@ export function createAuth(env: WorkerEnv) {
                     (ctx.body as { email: string }).email = normalizedEmail;
                 }
 
-                // 在 Better Auth 輪換舊驗證碼之前執行按郵箱維度 D1 限流，避免超頻請求作廢已發出的有效 OTP
-                if (
-                    ctx.path === "/email-otp/send-verification-otp" &&
-                    normalizedEmail &&
-                    normalizedEmail.includes("@")
-                ) {
-                    try {
-                        await checkAndRecordEmailOtpRateLimit(db, normalizedEmail);
-                    } catch (err) {
-                        if (err instanceof EmailOtpRateLimitError) {
-                            throw new APIError("TOO_MANY_REQUESTS", {
-                                code: "EMAIL_OTP_RATE_LIMITED",
-                                message: err.userMessage,
-                            });
-                        }
-                        throw err;
-                    }
-                }
+                // 限流校驗已在 handleAuthRequest 前置執行（返回精確 429 + retry_after_seconds），此處只規範化郵箱。
             }),
             after: createAuthMiddleware(async (ctx) => {
-                if (ctx.path === "/email-otp/send-verification-otp" && pendingOtpSendError) {
-                    const err = pendingOtpSendError;
-                    pendingOtpSendError = null;
-                    throw new APIError("SERVICE_UNAVAILABLE", {
-                        code: err.code,
-                        message: err.userMessage,
-                    });
+                if (ctx.path === "/email-otp/send-verification-otp") {
+                    if (pendingOtpSendError) {
+                        const err = pendingOtpSendError;
+                        pendingOtpSendError = null;
+                        throw new APIError("SERVICE_UNAVAILABLE", {
+                            code: err.code,
+                            message: err.userMessage,
+                        });
+                    }
+                    if (!otpSentConfirmed) {
+                        throw new APIError("SERVICE_UNAVAILABLE", {
+                            code: "EMAIL_SEND_FAILED",
+                            message: "驗證碼未能確認發送成功，請稍後重試或改用 Google 登入。",
+                        });
+                    }
                 }
             }),
         },
@@ -255,6 +249,9 @@ export function createAuth(env: WorkerEnv) {
                             expiresInMinutes: OTP_EXPIRES_IN_MINUTES,
                             type,
                         });
+                        // 僅在 send_email 真實發送成功後才記錄 30 秒冷卻與 1 小時計數
+                        await recordEmailOtpSendSuccess(db, normalized);
+                        otpSentConfirmed = true;
                     } catch (err) {
                         if (err instanceof EmailSendError) {
                             pendingOtpSendError = err;
@@ -273,8 +270,62 @@ export function createAuth(env: WorkerEnv) {
 
 export async function handleAuthRequest(request: Request, env: WorkerEnv): Promise<Response> {
     try {
+        const url = new URL(request.url);
+        const isSendOtpPath =
+            request.method.toUpperCase() === "POST" &&
+            url.pathname.replace(/\/+$/, "") === "/api/auth/email-otp/send-verification-otp";
+
+        if (isSendOtpPath && env.DB) {
+            try {
+                const cloned = request.clone();
+                const body = (await cloned.json()) as { email?: unknown };
+                if (typeof body?.email === "string" && body.email.includes("@")) {
+                    const db = drizzle(env.DB, { schema });
+                    await assertEmailOtpNotRateLimited(db, body.email);
+                }
+            } catch (err) {
+                if (err instanceof EmailOtpRateLimitError) {
+                    return new Response(
+                        JSON.stringify({
+                            code: "EMAIL_OTP_RATE_LIMITED",
+                            error: err.userMessage,
+                            message: err.userMessage,
+                            retry_after_seconds: err.retryAfterSeconds,
+                        }),
+                        {
+                            status: 429,
+                            headers: {
+                                "Content-Type": "application/json; charset=utf-8",
+                                "Cache-Control": "no-store",
+                                "Retry-After": String(err.retryAfterSeconds),
+                            },
+                        }
+                    );
+                }
+                // JSON 解析失敗交給 Better Auth 返回標準 400
+            }
+        }
+
         const auth = createAuth(env);
-        return await auth.handler(request);
+        const response = await auth.handler(request);
+
+        // 僅當 send_email 真正發送成功（hooks.after 未拋 503）且回 200 時，回傳明確的發送成功標記與 30 秒冷卻時長
+        if (isSendOtpPath && response.status === 200) {
+            const headers = new Headers(response.headers);
+            headers.set("Content-Type", "application/json; charset=utf-8");
+            headers.set("Cache-Control", "no-store");
+            return new Response(
+                JSON.stringify({
+                    success: true,
+                    sent: true,
+                    cooldown_seconds: OTP_COOLDOWN_SECONDS,
+                    message: "驗證碼已發送",
+                }),
+                { status: 200, headers }
+            );
+        }
+
+        return response;
     } catch (error) {
         if (error instanceof AuthConfigError) {
             console.error(

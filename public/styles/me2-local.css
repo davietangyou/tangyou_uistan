@@ -1183,3 +1183,22 @@ html[data-keyboard] .rx.ds-ref-page-layer {
   line-height: 1.6;
   color: var(--c-ink, #373531);
 }
+
+.rx .acct-consent-highlight {
+  box-shadow: 0 0 0 2px #c84b3b;
+  background: #fff9f8;
+}
+.rx .acct-otp-sent-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--c-sage-bg, #e7f3ec);
+  color: var(--c-sage-fg, #1f5c3d);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.rx.rx-lf .acct-otp-sent-banner {
+  font-size: 18px;
+}

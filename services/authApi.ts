@@ -96,7 +96,10 @@ export function formatAuthErrorMessage(err: unknown, fallback = '操作失敗，
         return '雲端同步服務目前暫未開啟，本機資料仍可正常使用。';
     }
     if (err.status === 429 || code.includes('RATE_LIMIT') || code.includes('TOO_MANY') || msgLower.includes('too many')) {
-        return '操作過於頻繁，請稍等片刻後再試。';
+        if (err.retryAfterSeconds && err.retryAfterSeconds > 0) {
+            return `驗證碼剛剛已發送，請在 ${err.retryAfterSeconds} 秒後再試。`;
+        }
+        return err.message || '操作過於頻繁，請稍等片刻後再試。';
     }
     if (code === 'OTP_EXPIRED' || msgLower.includes('expired')) {
         return '驗證碼已過期（超過 10 分鐘），請重新發送。';
@@ -139,7 +142,16 @@ async function requestAuthJson<T>(
             (typeof data?.error === 'string' && data.error) ||
             (typeof data?.message === 'string' && data.message) ||
             `請求失敗（HTTP ${res.status}）`;
-        throw new SyncApiError(res.status, code ?? 'HTTP_ERROR', msg);
+        let retryAfterSeconds: number | undefined;
+        if (typeof data?.retry_after_seconds === 'number' && Number.isFinite(data.retry_after_seconds)) {
+            retryAfterSeconds = Math.max(1, Math.ceil(data.retry_after_seconds));
+        } else {
+            const headerRetry = Number(res.headers.get('Retry-After'));
+            if (Number.isFinite(headerRetry) && headerRetry > 0) {
+                retryAfterSeconds = Math.ceil(headerRetry);
+            }
+        }
+        throw new SyncApiError(res.status, code ?? 'HTTP_ERROR', msg, retryAfterSeconds);
     }
 
     return (data ?? {}) as T;
@@ -175,12 +187,24 @@ export async function fetchAuthSession(): Promise<AuthSessionResponse | null> {
     return probed.session;
 }
 
-/** 發送 6 位郵箱驗證碼（D-08）。 */
-export async function sendEmailLoginOtp(email: string): Promise<void> {
-    await requestAuthJson('/api/auth/email-otp/send-verification-otp', {
-        method: 'POST',
-        body: { email: email.trim(), type: 'sign-in' },
-    });
+/** 發送 6 位郵箱驗證碼（D-08）：僅在後端確認發送成功後返回冷卻秒數（默認 30 秒）。 */
+export async function sendEmailLoginOtp(email: string): Promise<{ sent: boolean; cooldownSeconds: number }> {
+    const res = await requestAuthJson<{ success?: boolean; sent?: boolean; cooldown_seconds?: number }>(
+        '/api/auth/email-otp/send-verification-otp',
+        {
+            method: 'POST',
+            body: { email: email.trim(), type: 'sign-in' },
+        }
+    );
+    const confirmed = res.sent === true || res.success === true;
+    if (!confirmed) {
+        throw new SyncApiError(503, 'EMAIL_SEND_FAILED', '驗證碼未能確認發送成功，請稍後再試。');
+    }
+    const cooldownSeconds =
+        typeof res.cooldown_seconds === 'number' && res.cooldown_seconds > 0
+            ? Math.ceil(res.cooldown_seconds)
+            : 30;
+    return { sent: true, cooldownSeconds };
 }
 
 /** 提交 6 位郵箱驗證碼完成登入（D-08）。 */

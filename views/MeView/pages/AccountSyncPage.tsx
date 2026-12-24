@@ -37,6 +37,7 @@ import {
     type AuthUser,
     type DeviceItem,
 } from '../../../services/authApi';
+import { SyncApiError } from '../../../services/syncApi';
 import { syncEngine, type SyncEngineStatus } from '../../../services/syncEngine';
 import { PageLayer } from './PageLayer';
 import { SubPageHeader } from './AboutPage';
@@ -93,13 +94,24 @@ export const AccountSyncPage: React.FC<AccountSyncPageProps> = ({
 
     // 登入表單狀態
     const [privacyAgreed, setPrivacyAgreed] = useState(false);
+    const [privacyHighlight, setPrivacyHighlight] = useState(false);
     const [privacySheetOpen, setPrivacySheetOpen] = useState(false);
+    const privacyCardRef = useRef<HTMLElement | null>(null);
+    const privacyCheckboxRef = useRef<HTMLInputElement | null>(null);
     const [email, setEmail] = useState('');
     const [otpStep, setOtpStep] = useState<'email' | 'otp'>('email');
     const [otpCode, setOtpCode] = useState('');
+    const [otpSentTo, setOtpSentTo] = useState<string | null>(null);
     const [otpCooldown, setOtpCooldown] = useState(0);
     const [authBusy, setAuthBusy] = useState(false);
     const [authError, setAuthError] = useState<string | null>(null);
+
+    const promptPrivacyConsent = () => {
+        setAuthError('請先勾選上方「私隱政策與雲端同步條款」再繼續。');
+        setPrivacyHighlight(true);
+        privacyCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        privacyCheckboxRef.current?.focus({ preventScroll: true });
+    };
 
     // D-11 首次合併提示與 D-16 跨賬號切換狀態
     const [mergeNotice, setMergeNotice] = useState<string | null>(null);
@@ -214,7 +226,7 @@ export const AccountSyncPage: React.FC<AccountSyncPageProps> = ({
         if (actionLockRef.current || authBusy) return;
         setAuthError(null);
         if (!privacyAgreed) {
-            setAuthError('請先勾選同意私隱政策與雲端同步條款。');
+            promptPrivacyConsent();
             return;
         }
         actionLockRef.current = true;
@@ -239,7 +251,11 @@ export const AccountSyncPage: React.FC<AccountSyncPageProps> = ({
         if (actionLockRef.current || authBusy) return;
         setAuthError(null);
         if (!privacyAgreed) {
-            setAuthError('請先勾選同意私隱政策與雲端同步條款。');
+            promptPrivacyConsent();
+            return;
+        }
+        if (otpCooldown > 0) {
+            setAuthError(`驗證碼剛剛已發送，請在 ${otpCooldown} 秒後再試。`);
             return;
         }
         const trimmed = email.trim();
@@ -250,11 +266,15 @@ export const AccountSyncPage: React.FC<AccountSyncPageProps> = ({
         actionLockRef.current = true;
         setAuthBusy(true);
         try {
-            await sendEmailLoginOtp(trimmed);
+            const res = await sendEmailLoginOtp(trimmed);
+            setOtpSentTo(trimmed);
             setOtpStep('otp');
-            setOtpCooldown(60);
-            flashToast('已發送 6 位驗證碼至你的郵箱');
+            setOtpCooldown(res.cooldownSeconds);
+            flashToast(`驗證碼已發送至 ${trimmed}`);
         } catch (err) {
+            if (err instanceof SyncApiError && err.status === 429 && err.retryAfterSeconds) {
+                setOtpCooldown(err.retryAfterSeconds);
+            }
             setAuthError(formatAuthErrorMessage(err, '發送驗證碼失敗，請稍後再試。'));
         } finally {
             actionLockRef.current = false;
@@ -476,15 +496,24 @@ export const AccountSyncPage: React.FC<AccountSyncPageProps> = ({
                                 </section>
 
                                 {/* D-02：私隱政策與雲端同步條款同意入口 */}
-                                <section className="acct-card" aria-label="私隱同意">
+                                <section
+                                    ref={privacyCardRef}
+                                    className={`acct-card${privacyHighlight ? ' acct-consent-highlight' : ''}`}
+                                    aria-label="私隱同意"
+                                    data-verify="privacy-consent-card"
+                                >
                                     <label className="acct-consent-row" data-verify="privacy-consent-label">
                                         <input
+                                            ref={privacyCheckboxRef}
                                             type="checkbox"
                                             className="acct-checkbox"
                                             checked={privacyAgreed}
                                             onChange={(e) => {
                                                 setPrivacyAgreed(e.target.checked);
-                                                if (e.target.checked) setAuthError(null);
+                                                if (e.target.checked) {
+                                                    setPrivacyHighlight(false);
+                                                    setAuthError(null);
+                                                }
                                             }}
                                             data-verify="privacy-consent-checkbox"
                                         />
@@ -543,18 +572,28 @@ export const AccountSyncPage: React.FC<AccountSyncPageProps> = ({
                                             <Button
                                                 variant="secondary"
                                                 fullWidth
-                                                disabled={authBusy}
+                                                disabled={authBusy || otpCooldown > 0}
                                                 onClick={() => void handleSendOtp()}
                                                 data-verify="send-otp-btn"
                                             >
                                                 <Mail width={18} height={18} aria-hidden="true" />
-                                                <span>{authBusy ? '正在發送…' : '發送 6 位驗證碼'}</span>
+                                                <span>
+                                                    {authBusy
+                                                        ? '正在發送…'
+                                                        : otpCooldown > 0
+                                                            ? `重新發送（${otpCooldown} 秒）`
+                                                            : '發送 6 位驗證碼'}
+                                                </span>
                                             </Button>
                                         </div>
                                     ) : (
                                         <div className="acct-form-stack" data-verify="otp-code-step">
+                                            <div className="acct-otp-sent-banner" role="status" data-verify="otp-sent-banner">
+                                                <CheckCircle2 width={18} height={18} aria-hidden="true" />
+                                                <span>驗證碼已發送至 <strong>{otpSentTo || email}</strong>，請查收電郵並輸入 6 位數字。</span>
+                                            </div>
                                             <div className="acct-otp-target">
-                                                <span>驗證碼已發送至 <strong>{email}</strong></span>
+                                                <span>收件郵箱：<strong>{otpSentTo || email}</strong></span>
                                                 <button
                                                     type="button"
                                                     className="acct-inline-link"
@@ -595,7 +634,7 @@ export const AccountSyncPage: React.FC<AccountSyncPageProps> = ({
                                                 onClick={() => void handleSendOtp()}
                                                 data-verify="resend-otp-btn"
                                             >
-                                                {otpCooldown > 0 ? `${otpCooldown} 秒後可重新發送` : '重新發送驗證碼'}
+                                                {otpCooldown > 0 ? `重新發送（${otpCooldown} 秒）` : '重新發送驗證碼'}
                                             </Button>
                                         </div>
                                     )}

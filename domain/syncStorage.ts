@@ -3,6 +3,7 @@
  * All storage access flows through domain/storage.ts to preserve source hygiene.
  */
 import { STORAGE_KEYS } from './storageKeys';
+import { autoTriggeredStorageKey } from './reminders';
 import { readJsonSafe, readString, removeKey, writeJson, writeString } from './storage';
 
 export const SYNC_STORAGE_KEYS = {
@@ -14,7 +15,7 @@ export const SYNC_STORAGE_KEYS = {
 
 export type SyncStorageKey = typeof SYNC_STORAGE_KEYS[keyof typeof SYNC_STORAGE_KEYS];
 
-/** Account-scoped dia_* keys cleared on local account reset / account switch / wipe. */
+/** Account-scoped dia_* keys cleared on local account reset / account switch / wipe (includes legacy unwired reminder keys). */
 export const ACCOUNT_SCOPED_STORAGE_KEYS = [
     STORAGE_KEYS.profile,
     STORAGE_KEYS.profileUi,
@@ -23,7 +24,12 @@ export const ACCOUNT_SCOPED_STORAGE_KEYS = [
     STORAGE_KEYS.chatMessages,
     STORAGE_KEYS.clinicStatus,
     STORAGE_KEYS.setup,
+    STORAGE_KEYS.reminders,
+    STORAGE_KEYS.takenLogs,
 ] as const;
+
+/** Dynamic prefix of legacy medication reminder daily auto-popup flags (see domain/reminders.ts). */
+export const LEGACY_AUTO_TRIGGERED_PREFIX = autoTriggeredStorageKey('', '').slice(0, -1);
 
 /** Device-only keys strictly protected from local reset, account switch, wipe, or sync. */
 export const PROTECTED_DEVICE_KEYS = [

@@ -10,7 +10,7 @@
  */
 import type { ChatMessage, GlucoseRecord, HbA1cRecord, UserProfile } from '../utils/types';
 import { STORAGE_KEYS } from './storageKeys';
-import { removeKey, writeJson } from './storage';
+import { listKeys, removeKey, writeJson } from './storage';
 import { DATA_EPOCH } from './dataEpoch';
 import { loadProfileFromStorage, persistProfile } from './profile';
 import { loadGlucoseRecords, persistGlucoseRecords, sortGlucoseRecords } from './glucose';
@@ -28,6 +28,7 @@ import {
 } from './uiState';
 import {
     ACCOUNT_SCOPED_STORAGE_KEYS,
+    LEGACY_AUTO_TRIGGERED_PREFIX,
     clearSyncTrackingKeys,
     ensureDeviceId,
     generateUuidV4,
@@ -682,6 +683,19 @@ export const localStore = {
             } catch {
                 // Keep going so all account keys are cleared.
             }
+        }
+        try {
+            for (const key of listKeys()) {
+                if (key.startsWith(LEGACY_AUTO_TRIGGERED_PREFIX)) {
+                    try {
+                        removeKey(key);
+                    } catch {
+                        // Keep going so all legacy reminder flags are cleared.
+                    }
+                }
+            }
+        } catch {
+            // Storage unavailable.
         }
         clearSyncTrackingKeys();
         const meta = loadSyncMeta();

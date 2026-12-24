@@ -9,9 +9,5 @@
  * - 開啟後若後端 SYNC_ENABLED 臨時關閉，所有接口回 503 SYNC_DISABLED，前端亦能平滑降級。
  */
 export function isFrontendSyncEnabled(): boolean {
-    const g = globalThis as typeof globalThis & { __TY_FORCE_SYNC_ENABLED__?: boolean };
-    if (typeof g.__TY_FORCE_SYNC_ENABLED__ === 'boolean') {
-        return g.__TY_FORCE_SYNC_ENABLED__;
-    }
     return import.meta.env.VITE_SYNC_ENABLED === 'true';
 }

@@ -17,10 +17,10 @@
 ## 二、核心框架一瞥
 
 - **边缘直连、与既有服务零干扰**：在现有 `cloudflare/worker.ts` 的边缘层截获 `/api/auth/*`、`/api/sync/*`、`/api/devices/*`、`/api/account/*` 并直连 D1（`--location=apac`）；既有 `/api/gemini/*` 与 `/api/health` 仍原样走美西单例 Durable Object `GeminiEgress`，`/chtatain-datacent/*` 仍原样走代理，Node 端 `server.ts` 与 AI Studio 工作流零受牵连。
-- **认证与设备**：Better Auth（Drizzle ORM + D1）承载 Google OAuth（保持 `trustedProviders` 为空，硬性要求 `email_verified = true`）与 6 位邮箱验证码（`emailOTP` 插件，10 分钟有效、重发旧码作废、基于 `cf-connecting-ip` + D1 限流）；设备匿名标识 `ty_device_id` 独立存于 `dia_*` 前缀之外，绕开 `dia_epoch` 启动清空陷阱。
+- **认证与设备**：Better Auth（Drizzle ORM + D1）承载 Google OAuth（保持 `trustedProviders` 为空，硬性要求 `email_verified = true`）与 6 位邮箱验证码（`emailOTP` 插件 + Cloudflare Email Service 原生 `env.EMAIL` Binding + 独立发信子域 `noreply@mail.alphathought.org`，10 分钟有效、重发旧码作废、基于 `cf-connecting-ip` + D1 限流）；30 天滑动有效期会话；设备匿名标识 `ty_device_id` 独立存于 `dia_*` 前缀之外，绕开 `dia_epoch` 启动清空陷阱。
 - **同步与状态机**：以服务端单调递增 `server_seq` 取代不可靠的客户端时钟排序；健康档案（`dia_profile` 与 `dia_profile_ui` 分命名空间）按字段追踪 `base_seq`，精准区分「先后修改（静默按字段后写者胜）」与「未同步并发改同字段（触发 `D-03` 弹窗）」；前端把现有的 `useEffect` 整对象覆盖收拢为 `LocalStore + Outbox + SyncEngine`，完整承接不登录可用、首次合并、退出/移除保留本机、`D-18` 未登录删改隔离、`D-16` 换号弹窗、`D-07` 双重置与 `D-17` 只删云端删号。
 - **五期渐进实施**：① 基础设施与身份认证 → ② 前端纯本地仓储改造 → ③ 同步引擎与核心多端合并 → ④ 边界状态机与账户治理 → ⑤ 测试域名全矩阵验收与灰度/正式发布（全程带 `SYNC_ENABLED` 开关，每期可独立验证与回滚）。
-- **待 Davie 拍板**：整理出 **5 项**涉及外部服务、DNS、测试域名与体验权衡的决定（`P-01` 至 `P-05`），集中放在 [实现方案/10_待拍板清单.md](./实现方案/10_待拍板清单.md)。
+- **拍板状态**：阶段 03 的 **5 项架构与外部服务决定（`P-01` 至 `P-05`）已全部由 Davie 拍板落盘**（详见 [实现方案/10_待拍板清单.md](./实现方案/10_待拍板清单.md)），待拍板清单已清零，待 Davie 确认整体框架后收口并决定何时开启编码实施。
 - **代码与线上资源状态**：本阶段未改动任何应用代码，未部署，未创建 D1，未触碰任何 Cloudflare 线上资源或密钥。
 
 ## 三、目录导航
@@ -31,7 +31,8 @@
 ├─ 历史记录/                                   ← 只追加的过程记录
 │  ├─ README.md
 │  ├─ 索引.md                                  ← 按需再入历史的入口
-│  └─ 20261224-1702_启动实现方案规划并沉淀首版总体架构与分期蓝图.md
+│  ├─ 20261224-1702_启动实现方案规划并沉淀首版总体架构与分期蓝图.md
+│  └─ 20261224-1716_拍板P-01至P-05全套外部服务与治理方案落盘.md
 ├─ 迭代治理元认知操作系统/                       ← 承接或演进本阶段内容前，先从这里进入
 │  ├─ README.md
 │  ├─ 01_阶段认知内核.md
@@ -48,7 +49,7 @@
    ├─ 07_环境隔离与发布治理.md
    ├─ 08_实施分期测试与回滚策略.md
    ├─ 09_需求可追溯与自洽核查.md
-   └─ 10_待拍板清单.md                         ← 5 项需 Davie 拍板的外部服务与治理选择
+   └─ 10_待拍板清单.md                         ← 已清零（5 项已拍板归档）
 ```
 
 ## 四、与上下游阶段的关系

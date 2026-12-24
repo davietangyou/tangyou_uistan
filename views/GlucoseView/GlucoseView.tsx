@@ -10,6 +10,8 @@ import {SubPage} from '../../components/shell/SubPage';
 import {Toast} from '../../components/ui';
 import {RxLargeFont, useRxClass} from './parts/DeviceModal';
 import {RecordsOverview, type VerifyFocus} from './parts/RecordsOverview';
+import {BackupNudgeBanner} from '../MeView/pages/BackupNudgeBanner';
+import {loadSyncMeta, localStore} from '../../domain';
 import {GlucoseForm} from './parts/GlucoseForm';
 import {HbA1cForm} from './parts/HbA1cForm';
 import {RecordMissing} from './parts/RecordMissing';
@@ -100,7 +102,7 @@ function Records({glucoseRecords, setGlucoseRecords, hba1cRecords, setHba1cRecor
         try {
             setGlucoseRecords(deleteGlucose(glucoseRef.current, entry.id));
             close();
-            setToast('已刪除紀錄');
+            setToast(loadSyncMeta().origin_account_id && !loadSyncMeta().active_user_id ? '已從這部手機刪除，雲端備份不受影響' : '已刪除紀錄');
         } catch {
             setToast('未能刪除，原有紀錄已保留。請再試一次。');
         }
@@ -112,6 +114,11 @@ function Records({glucoseRecords, setGlucoseRecords, hba1cRecords, setHba1cRecor
 
     return (
         <div className={`ds-root ds-records-rx ${rx}`}>
+            <BackupNudgeBanner
+                glucoseCount={glucoseRecords.length}
+                hasMedications={Boolean(localStore.loadProfile().medicationDetails?.length)}
+                onOpenBackup={() => window.dispatchEvent(new CustomEvent('ty:navigate-account-sync'))}
+            />
             <RecordsOverview
                 verifyFocus={focus}
                 records={records}

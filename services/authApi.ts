@@ -248,11 +248,43 @@ export async function fetchDeviceList(deviceId: string): Promise<DeviceItem[]> {
 }
 
 /** 移除指定裝置（D-12：撤銷其會話，該裝置本機資料保留）。 */
-export async function revokeDeviceById(currentDeviceId: string, targetDeviceId: string): Promise<void> {
+export async function updateDeviceAlias(
+    currentDeviceId: string,
+    targetDeviceId: string,
+    alias: string
+): Promise<DeviceItem> {
+    const res = await requestAuthJson<{ device: DeviceItem }>(
+        `/api/devices/${encodeURIComponent(targetDeviceId)}`,
+        {
+            method: 'PATCH',
+            deviceId: currentDeviceId,
+            body: { device_alias: alias.trim() || null },
+        }
+    );
+    return res.device;
+}
+
+export async function revokeDeviceById(
+    currentDeviceId: string,
+    targetDeviceId: string,
+    options?: { wipeLocal?: boolean }
+): Promise<void> {
     await requestAuthJson(`/api/devices/${encodeURIComponent(targetDeviceId)}`, {
         method: 'DELETE',
         deviceId: currentDeviceId,
+        body: options?.wipeLocal ? { wipe_local: true } : undefined,
     });
+}
+
+export async function ackDeviceRemoteWipe(deviceId: string): Promise<void> {
+    try {
+        await requestAuthJson('/api/devices/wipe-ack', {
+            method: 'POST',
+            deviceId,
+        });
+    } catch {
+        // 冪等確認失敗不影響本機已完成的清理
+    }
 }
 
 /** 記錄用戶對香港 PDPO 私隱政策與雲端同步條款的同意（D-02）。 */

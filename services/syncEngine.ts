@@ -1,3 +1,4 @@
+import { ackDeviceRemoteWipe } from './authApi';
 /**
  * 前端無頭同步引擎（第三期核心交付；零可見 UI 改動，為第四期衝突彈窗與登入介面預留完整狀態與回調接口）。
  *
@@ -22,6 +23,7 @@ import {
     saveLocalDelta,
     saveSyncMeta,
     saveSyncOutbox,
+    setRemoteWipeNotice,
     type ClinicStatus,
     type ProfileUi,
     type RemoteApplyArea,
@@ -614,6 +616,18 @@ class SyncEngine {
                     clearTimeout(this.retryTimer);
                     this.retryTimer = null;
                 }
+                return;
+            }
+            if (err.status === 403 && err.code === 'DEVICE_REMOTE_WIPE') {
+                // I-06：本機已被其他設備標記遺失，立即清除本機賬戶域資料（保留字號/設備ID）並重載退回歡迎頁
+                this.clearTimers();
+                const devId = localStore.getDeviceId();
+                localStore.clearLocalAccountData();
+                setRemoteWipeNotice();
+                this.lastError = err.code;
+                void ackDeviceRemoteWipe(devId).finally(() => {
+                    if (typeof window !== 'undefined') window.location.reload();
+                });
                 return;
             }
             if (err.status === 401) {

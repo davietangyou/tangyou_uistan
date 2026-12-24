@@ -8,6 +8,8 @@ export const SYNC_DEFAULT_PULL_LIMIT = 500;
 export const SYNC_MAX_PULL_LIMIT = 500;
 export const SYNC_FUTURE_CLOCK_SKEW_MS = 5 * 60 * 1000; // 允許客戶端時鐘最多領先 5 分鐘
 export const SYNC_APPLIED_OPS_RETENTION_MS = 7 * 24 * 60 * 60 * 1000; // 7 天冪等記錄保留期
+export const PROFILE_HISTORY_RETENTION_MS = 30 * 24 * 60 * 60 * 1000; // 30 天自動合併快照保留期
+export const TOMBSTONE_RETENTION_MS = 90 * 24 * 60 * 60 * 1000; // 90 天軟刪除墓碑保留期
 
 /** 檔案中的派生欄位：本地即時推導，永不獨立上雲或觸發衝突 */
 export const DERIVED_PROFILE_FIELDS = new Set<string>(["bmi"]);
@@ -224,4 +226,84 @@ export function mergeSetupState(
     if (rankL > rankR) return l;
     if (rankR > rankL) return r;
     return { status: r.status, step: Math.max(r.step, l.step) };
+}
+
+/**
+ * R-02：藥物清單（medicationDetails）智能語義合併。
+ * - 不同藥物自動去重並集，絕不互相覆蓋丟失藥物；
+ * - 同一藥物（按 id 或歸一化名稱匹配）字段互補；
+ * - 僅當同一藥物的劑量/用法/頻次在兩台設備被並發修改為不同非空值時，標記為溫和待確認衝突。
+ */
+export function mergeMedicationDetails(
+    remoteVal: unknown,
+    localVal: unknown
+): { ok: true; merged: unknown[] } | { ok: false; conflictMedNames: string[] } {
+    const remoteArr = Array.isArray(remoteVal) ? remoteVal : [];
+    const localArr = Array.isArray(localVal) ? localVal : [];
+
+    const keyOf = (item: unknown): string | null => {
+        if (!item || typeof item !== "object") return null;
+        const rec = item as Record<string, unknown>;
+        if (typeof rec.id === "string" && rec.id.trim()) return "id:" + rec.id.trim();
+        if (typeof rec.name === "string" && rec.name.trim()) return "name:" + rec.name.trim().toLowerCase();
+        return null;
+    };
+
+    const merged: unknown[] = [];
+    const byKey = new Map<string, number>();
+
+    for (const item of remoteArr) {
+        const k = keyOf(item);
+        if (k) byKey.set(k, merged.length);
+        merged.push(item);
+    }
+
+    const conflictMedNames: string[] = [];
+    const DOSAGE_KEYS = ["dosage", "dose", "frequency", "usage", "timing", "amount"];
+
+    for (const item of localArr) {
+        const k = keyOf(item);
+        if (!k || !byKey.has(k)) {
+            if (!merged.some((e) => normalizedDeepEqual(e, item))) {
+                if (k) byKey.set(k, merged.length);
+                merged.push(item);
+            }
+            continue;
+        }
+        const idx = byKey.get(k)!;
+        const remoteItem = merged[idx] as Record<string, unknown>;
+        const localItem = item as Record<string, unknown>;
+        if (normalizedDeepEqual(remoteItem, localItem)) continue;
+
+        let hasDosageConflict = false;
+        for (const dk of DOSAGE_KEYS) {
+            const rv = typeof remoteItem[dk] === "string" ? (remoteItem[dk] as string).trim() : remoteItem[dk];
+            const lv = typeof localItem[dk] === "string" ? (localItem[dk] as string).trim() : localItem[dk];
+            if (rv && lv && !normalizedDeepEqual(rv, lv)) {
+                hasDosageConflict = true;
+                break;
+            }
+        }
+        if (hasDosageConflict) {
+            const medName =
+                (typeof localItem.name === "string" && localItem.name.trim()) ||
+                (typeof remoteItem.name === "string" && remoteItem.name.trim()) ||
+                "藥物";
+            conflictMedNames.push(medName);
+        } else {
+            // 非劑量衝突：字段互補合併
+            const nextObj: Record<string, unknown> = { ...remoteItem };
+            for (const [fk, fv] of Object.entries(localItem)) {
+                if (fv !== undefined && fv !== null && fv !== "") {
+                    nextObj[fk] = fv;
+                }
+            }
+            merged[idx] = nextObj;
+        }
+    }
+
+    if (conflictMedNames.length > 0) {
+        return { ok: false, conflictMedNames };
+    }
+    return { ok: true, merged };
 }

@@ -44,6 +44,32 @@ export async function handleDevicesRequest(
     const originError = validateWriteOrigin(request, env);
     if (originError) return originError;
 
+    const preMethod = request.method.toUpperCase();
+    const prePathname = url.pathname.replace(/\/+$/, "");
+    if (prePathname === "/api/devices/wipe-ack" && preMethod === "POST") {
+        const ackDeviceId = parseDeviceId(request.headers.get("x-device-id"));
+        if (!ackDeviceId) {
+            return jsonResponse(400, {
+                code: "INVALID_DEVICE_ID",
+                error: "無效的設備標識。",
+                protocol_version: PROTOCOL_VERSION,
+            });
+        }
+        if (env.DB) {
+            try {
+                await env.DB.prepare(
+                    `UPDATE devices SET wipe_acked_at = ?, updated_at = ?
+                     WHERE device_id = ? AND status = 'revoked' AND wipe_requested_at IS NOT NULL`
+                )
+                    .bind(Date.now(), Date.now(), ackDeviceId)
+                    .run();
+            } catch {
+                // 冪等確認失敗不阻塞前端清理
+            }
+        }
+        return jsonResponse(200, { protocol_version: PROTOCOL_VERSION, acked: true });
+    }
+
     const authResult = await requireSession(request, env);
     if (authResult.response || !authResult.ctx) return authResult.response!;
     const { userId, sessionId, sessionDeviceId } = authResult.ctx;
@@ -342,12 +368,25 @@ export async function handleDevicesRequest(
                 });
             }
 
+            let wipeLocal = false;
+            try {
+                const rawText = await request.text();
+                if (rawText.trim()) {
+                    const parsed = JSON.parse(rawText) as { wipe_local?: unknown };
+                    wipeLocal = parsed?.wipe_local === true;
+                }
+            } catch {
+                // DELETE 無 body 或非 JSON 時視為普通斷開
+            }
+
             const nowMs = Date.now();
             await db.batch([
                 db
                     .update(schema.devices)
                     .set({
                         status: "revoked",
+                        wipeRequestedAt: wipeLocal ? nowMs : null,
+                        wipeAckedAt: null,
                         updatedAt: nowMs,
                     })
                     .where(
@@ -368,10 +407,11 @@ export async function handleDevicesRequest(
                     id: crypto.randomUUID(),
                     userId,
                     deviceId: targetDeviceId,
-                    eventType: "device_revoked",
+                    eventType: wipeLocal ? "device_remote_wipe_requested" : "device_revoked",
                     createdAt: nowMs,
                     metaJson: JSON.stringify({
                         actor_device_id: headerDeviceId ?? sessionDeviceId ?? null,
+                        wipe_local: wipeLocal,
                     }),
                 }),
             ]);
@@ -379,6 +419,7 @@ export async function handleDevicesRequest(
             return jsonResponse(200, {
                 protocol_version: PROTOCOL_VERSION,
                 revoked: true,
+                wipe_local: wipeLocal,
                 device_id: targetDeviceId,
             });
         }

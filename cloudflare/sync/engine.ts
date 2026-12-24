@@ -20,6 +20,9 @@ import {
     COLLECTION_PROFILE_FIELDS,
     DERIVED_PROFILE_FIELDS,
     mergeConditionDetails,
+    mergeMedicationDetails,
+    PROFILE_HISTORY_RETENTION_MS,
+    TOMBSTONE_RETENTION_MS,
     mergeSetupState,
     normalizedDeepEqual,
     sanitizeChatPayload,
@@ -708,11 +711,12 @@ async function handlePush(
                             status: "merged",
                             merged_value: merged,
                         });
-                    } else if (op.field_key === "conditionDetails") {
-                        const mergedRes = mergeConditionDetails(remoteValue, op.value);
-                        if (mergedRes.ok) {
+                    } else if (op.field_key === "medicationDetails") {
+                        // R-02：藥物清單並集合併；僅在同一藥物劑量/用法並發異值時返回溫和待確認提示
+                        const medRes = mergeMedicationDetails(remoteValue, op.value);
+                        if (medRes.ok) {
                             const seq = ++nextSeq;
-                            const valueJson = JSON.stringify(mergedRes.merged);
+                            const valueJson = JSON.stringify(medRes.merged);
                             writeStmts.push(
                                 env.DB.prepare(
                                     `UPDATE profile_fields
@@ -725,7 +729,7 @@ async function handlePush(
                                 op_id: op.op_id,
                                 server_seq: seq,
                                 status: "merged",
-                                merged_value: mergedRes.merged,
+                                merged_value: medRes.merged,
                             });
                         } else {
                             conflictsNow.push({
@@ -740,18 +744,95 @@ async function handlePush(
                                 remote_device_name: deviceNameMap.get(existing.updatedByDevice) || "另一台設備",
                             });
                         }
-                    } else {
-                        // 標量欄位並發異值 → D-03 衝突，拒絕靜默覆蓋
-                        conflictsNow.push({
+                    } else if (op.field_key === "conditionDetails") {
+                        const mergedRes = mergeConditionDetails(remoteValue, op.value);
+                        const winnerValue = mergedRes.ok
+                            ? mergedRes.merged
+                            : effAt > existing.updatedAt
+                              ? op.value
+                              : remoteValue;
+                        const loserValue = mergedRes.ok
+                            ? null
+                            : effAt > existing.updatedAt
+                              ? remoteValue
+                              : op.value;
+                        const winnerDevice = mergedRes.ok || effAt > existing.updatedAt ? deviceId : existing.updatedByDevice;
+                        const loserDevice = effAt > existing.updatedAt ? existing.updatedByDevice : deviceId;
+                        const seq = ++nextSeq;
+                        const valueJson = JSON.stringify(winnerValue ?? null);
+                        writeStmts.push(
+                            env.DB.prepare(
+                                `UPDATE profile_fields
+                                 SET value_json = ?, updated_at = ?, updated_by_device = ?, server_seq = ?
+                                 WHERE user_id = ? AND namespace = ? AND field_key = ?`
+                            ).bind(valueJson, Math.max(effAt, existing.updatedAt), winnerDevice, seq, userId, op.namespace, op.field_key)
+                        );
+                        if (loserValue !== null) {
+                            writeStmts.push(
+                                env.DB.prepare(
+                                    `INSERT INTO profile_field_history
+                                     (id, user_id, namespace, field_key, previous_value_json, next_value_json, previous_device_id, next_device_id, created_at)
+                                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+                                ).bind(
+                                    crypto.randomUUID(),
+                                    userId,
+                                    op.namespace,
+                                    op.field_key,
+                                    JSON.stringify(loserValue),
+                                    valueJson,
+                                    loserDevice,
+                                    winnerDevice,
+                                    attemptNow
+                                )
+                            );
+                        }
+                        pfMap.set(key, { ...existing, valueJson, updatedAt: Math.max(effAt, existing.updatedAt), updatedByDevice: winnerDevice, serverSeq: seq });
+                        appliedNow.push({
                             op_id: op.op_id,
-                            namespace: op.namespace,
-                            field_key: op.field_key,
-                            local_value: op.value,
-                            remote_value: remoteValue,
-                            remote_seq: existing.serverSeq,
-                            remote_updated_at: existing.updatedAt,
-                            remote_device_id: existing.updatedByDevice,
-                            remote_device_name: deviceNameMap.get(existing.updatedByDevice) || "另一台設備",
+                            server_seq: seq,
+                            status: "merged",
+                            merged_value: winnerValue,
+                        });
+                    } else {
+                        // R-02（按 V-03 先行）：普通標量欄位改為 LWW 自動收斂 + 寫入 30 天歷史快照，徹底取消阻斷式衝突彈窗
+                        const localWins = effAt > existing.updatedAt;
+                        const winnerValue = localWins ? op.value : remoteValue;
+                        const loserValue = localWins ? remoteValue : op.value;
+                        const winnerDevice = localWins ? deviceId : existing.updatedByDevice;
+                        const loserDevice = localWins ? existing.updatedByDevice : deviceId;
+                        const winnerAt = Math.max(effAt, existing.updatedAt);
+                        const seq = ++nextSeq;
+                        const valueJson = JSON.stringify(winnerValue ?? null);
+                        writeStmts.push(
+                            env.DB.prepare(
+                                `UPDATE profile_fields
+                                 SET value_json = ?, updated_at = ?, updated_by_device = ?, server_seq = ?
+                                 WHERE user_id = ? AND namespace = ? AND field_key = ?`
+                            ).bind(valueJson, winnerAt, winnerDevice, seq, userId, op.namespace, op.field_key)
+                        );
+                        writeStmts.push(
+                            env.DB.prepare(
+                                `INSERT INTO profile_field_history
+                                 (id, user_id, namespace, field_key, previous_value_json, next_value_json, previous_device_id, next_device_id, created_at)
+                                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+                            ).bind(
+                                crypto.randomUUID(),
+                                userId,
+                                op.namespace,
+                                op.field_key,
+                                JSON.stringify(loserValue ?? null),
+                                valueJson,
+                                loserDevice,
+                                winnerDevice,
+                                attemptNow
+                            )
+                        );
+                        pfMap.set(key, { ...existing, valueJson, updatedAt: winnerAt, updatedByDevice: winnerDevice, serverSeq: seq });
+                        appliedNow.push({
+                            op_id: op.op_id,
+                            server_seq: seq,
+                            status: "merged",
+                            merged_value: winnerValue,
                         });
                     }
                 }
@@ -1128,6 +1209,60 @@ export async function handleSyncRequest(
 
     const method = request.method.toUpperCase();
     const pathname = url.pathname.replace(/\/+$/, "");
+
+    if (pathname === "/api/sync/history") {
+        if (method !== "GET") {
+            return jsonResponse(405, {
+                code: "METHOD_NOT_ALLOWED",
+                error: "僅支持 GET 請求。",
+                protocol_version: PROTOCOL_VERSION,
+            });
+        }
+        const cutoff = Date.now() - PROFILE_HISTORY_RETENTION_MS;
+        try {
+            const { results } = await env.DB.prepare(
+                `SELECT id, namespace, field_key, previous_value_json, next_value_json, previous_device_id, next_device_id, created_at
+                 FROM profile_field_history
+                 WHERE user_id = ? AND created_at >= ?
+                 ORDER BY created_at DESC
+                 LIMIT 30`
+            )
+                .bind(userId, cutoff)
+                .all<{
+                    id: string;
+                    namespace: string;
+                    field_key: string;
+                    previous_value_json: string;
+                    next_value_json: string;
+                    previous_device_id: string | null;
+                    next_device_id: string;
+                    created_at: number;
+                }>();
+            const items = (results || []).map((row) => ({
+                id: row.id,
+                namespace: row.namespace,
+                field_key: row.field_key,
+                previous_value: (() => { try { return JSON.parse(row.previous_value_json); } catch { return null; } })(),
+                next_value: (() => { try { return JSON.parse(row.next_value_json); } catch { return null; } })(),
+                previous_device_id: row.previous_device_id,
+                next_device_id: row.next_device_id,
+                created_at: row.created_at,
+            }));
+            return jsonResponse(200, {
+                ok: true,
+                protocol_version: PROTOCOL_VERSION,
+                retention_days: 30,
+                items,
+            });
+        } catch {
+            return jsonResponse(200, {
+                ok: true,
+                protocol_version: PROTOCOL_VERSION,
+                retention_days: 30,
+                items: [],
+            });
+        }
+    }
 
     if (pathname === "/api/sync/pull") {
         if (method !== "GET") {

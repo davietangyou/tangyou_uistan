@@ -239,3 +239,29 @@ export async function postSyncPush(input: {
     }
     return parseApiResponse<SyncPushResponse>(response);
 }
+
+export interface ProfileFieldHistoryItem {
+    id: string;
+    namespace: 'profile' | 'profile_ui';
+    field_key: string;
+    previous_value: unknown;
+    next_value: unknown;
+    previous_device_id: string | null;
+    next_device_id: string;
+    created_at: number;
+}
+
+export async function fetchProfileHistory(
+    deviceId: string
+): Promise<{ retention_days: number; items: ProfileFieldHistoryItem[] }> {
+    const response = await fetch('/api/sync/history', {
+        method: 'GET',
+        credentials: 'include',
+        headers: {
+            Accept: 'application/json',
+            'X-Device-Id': deviceId,
+            'X-Sync-Protocol': String(SYNC_PROTOCOL_VERSION),
+        },
+    });
+    return parseApiResponse<{ retention_days: number; items: ProfileFieldHistoryItem[] }>(response);
+}

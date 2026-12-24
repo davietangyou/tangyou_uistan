@@ -125,6 +125,8 @@ export const devices = sqliteTable(
     /** active | logged_out | revoked */
     status: text("status").notNull().default("active"),
     lastSyncAt: integer("last_sync_at"),
+    wipeRequestedAt: integer("wipe_requested_at"),
+    wipeAckedAt: integer("wipe_acked_at"),
     createdAt: integer("created_at").notNull(),
     updatedAt: integer("updated_at").notNull(),
   },
@@ -318,3 +320,23 @@ export const fullSchema = {
   auditEvents,
   emailOtpRateLimits,
 };
+
+export const profileFieldHistory = sqliteTable(
+  "profile_field_history",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    namespace: text("namespace").notNull(),
+    fieldKey: text("field_key").notNull(),
+    previousValueJson: text("previous_value_json").notNull(),
+    nextValueJson: text("next_value_json").notNull(),
+    previousDeviceId: text("previous_device_id"),
+    nextDeviceId: text("next_device_id").notNull(),
+    createdAt: integer("created_at").notNull(),
+  },
+  (t) => [
+    index("idx_profile_field_history_user_created").on(t.userId, t.createdAt),
+  ]
+);

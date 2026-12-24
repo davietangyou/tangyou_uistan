@@ -51,10 +51,7 @@ export const MeView: React.FC<MeViewProps> = ({ profile, setProfile, setView, is
         if (!syncUiEnabled) return;
         return syncEngine.subscribe(setSyncStatus);
     }, [syncUiEnabled]);
-    useEffect(() => {
-        if (!syncUiEnabled) return;
-        return syncEngine.onConflict((list) => { if (list.length > 0) setConflictSheetOpen(true); });
-    }, [syncUiEnabled]);
+    // R-02：取消主動彈出的阻斷式衝突彈窗；極罕見的同藥劑量並發修改僅在「備份紀錄與賬戶」溫和提示
     useEffect(() => {
         if (!syncUiEnabled) return;
         const onOpen = (e: Event) => {
@@ -166,17 +163,17 @@ export const MeView: React.FC<MeViewProps> = ({ profile, setProfile, setView, is
                             <button type="button" className="profile-directory-row" data-verify="me-open-account" onClick={() => { setOauthReturn(false); setPage('account'); }}>
                                 <span className="profile-directory-icon profile-tint-blue" aria-hidden="true"><Cloud width={28} height={28} strokeWidth={1.8} /></span>
                                 <span className="profile-directory-copy">
-                                    <span className="profile-label">賬戶與同步</span>
+                                    <span className="profile-label">備份紀錄與賬戶</span>
                                     <span className="profile-help">
                                         {syncStatus.activeUserId
                                             ? (syncStatus.conflicts.length > 0
-                                                ? `有 ${syncStatus.conflicts.length} 項資料衝突待選擇`
+                                                ? `有 ${syncStatus.conflicts.length} 項用藥劑量待確認`
                                                 : syncStatus.state === 'SYNC_PAUSED_BY_FLAG'
-                                                    ? '已登入 · 雲端同步暫停'
+                                                    ? '已登入 · 雲端備份暫停'
                                                     : syncStatus.pendingCount > 0
-                                                        ? `已登入 · 待同步 ${syncStatus.pendingCount} 項`
-                                                        : '已登入 · 雲端同步正常')
-                                            : '未登入 · 登入後可跨裝置同步'}
+                                                        ? `有 ${syncStatus.pendingCount} 筆新紀錄待連網備份`
+                                                        : '紀錄已安全備份到雲端')
+                                            : '未開啟雲端備份 · 亦可匯出本機檔案'}
                                     </span>
                                 </span>
                                 <span className="profile-directory-end"><ChevronRight width={22} height={22} aria-hidden="true" /></span>

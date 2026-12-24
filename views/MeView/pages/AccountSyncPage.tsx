@@ -10,7 +10,9 @@ import {
     Cloud,
     CloudOff,
     Laptop,
+    History,
     LogOut,
+    Pencil,
     Mail,
     RefreshCw,
     ShieldCheck,
@@ -19,7 +21,7 @@ import {
     UserX,
 } from 'lucide-react';
 import { appConfirm, BottomSheet, Button, Field, flashToast } from '../../../components/ui';
-import { localStore } from '../../../domain';
+import { getAgreedPrivacyVersion, localStore, setAgreedPrivacyVersion } from '../../../domain';
 import {
     deleteCloudAccount,
     fetchAuthSession,
@@ -28,6 +30,7 @@ import {
     probeAuthSession,
     PRIVACY_CONSENT_VERSION,
     revokeDeviceById,
+    updateDeviceAlias,
     sendEmailLoginOtp,
     signInWithEmailOtp,
     signOutAccount,
@@ -37,11 +40,13 @@ import {
     type AuthUser,
     type DeviceItem,
 } from '../../../services/authApi';
-import { SyncApiError } from '../../../services/syncApi';
+import { fetchProfileHistory, SyncApiError, type ProfileFieldHistoryItem } from '../../../services/syncApi';
 import { syncEngine, type SyncEngineStatus } from '../../../services/syncEngine';
 import { PageLayer } from './PageLayer';
 import { SubPageHeader } from './AboutPage';
 import { AccountSwitchSheet } from './AccountSwitchSheet';
+import { LocalBackupCard } from './LocalBackupCard';
+import { PrivacyConsentSheet } from './PrivacyConsentSheet';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -61,19 +66,32 @@ function formatSyncTime(ms: number | null): string {
 
 function statusBadgeLabel(status: SyncEngineStatus): { text: string; tone: 'ok' | 'warn' | 'muted' } {
     if (status.state === 'SYNC_PAUSED_BY_FLAG') {
-        return { text: '雲端同步暫未開啟', tone: 'muted' };
+        return { text: '雲端備份暫未開啟', tone: 'muted' };
     }
     if (status.conflicts.length > 0) {
-        return { text: `有 ${status.conflicts.length} 項衝突待選擇`, tone: 'warn' };
+        return { text: `有 ${status.conflicts.length} 項用藥劑量待確認`, tone: 'warn' };
     }
     if (status.isSyncing || status.state === 'MERGING') {
-        return { text: '正在同步…', tone: 'muted' };
+        return { text: '正在備份…', tone: 'muted' };
     }
     if (status.pendingCount > 0) {
-        return { text: `待同步 ${status.pendingCount} 項`, tone: 'warn' };
+        return { text: `有 ${status.pendingCount} 筆新紀錄待連網存好`, tone: 'warn' };
     }
-    return { text: '已同步', tone: 'ok' };
+    return { text: '紀錄已安全備份', tone: 'ok' };
 }
+
+const HISTORY_FIELD_LABELS: Record<string, string> = {
+    name: '稱呼',
+    age: '年齡',
+    gender: '性別',
+    height: '身高',
+    weight: '體重',
+    diabetesType: '糖尿病類型',
+    diagnosisYear: '確診年份',
+    targetGlucose: '目標血糖',
+    nextClinicDate: '下次覆診日期',
+    conditionDetails: '長期疾病詳情',
+};
 
 export interface AccountSyncPageProps {
     fromOAuthCallback?: boolean;
@@ -113,12 +131,12 @@ export const AccountSyncPage: React.FC<AccountSyncPageProps> = ({
     const [syncDisabledByServer, setSyncDisabledByServer] = useState(false);
     const actionLockRef = useRef(false);
 
-    // 登入表單狀態
-    const [privacyAgreed, setPrivacyAgreed] = useState(false);
-    const [privacyHighlight, setPrivacyHighlight] = useState(false);
+    // 登入表單狀態（I-03：動作觸發一步私隱確認）
+    const [privacyAgreed, setPrivacyAgreed] = useState(
+        () => getAgreedPrivacyVersion() === PRIVACY_CONSENT_VERSION
+    );
+    const [pendingConsentAction, setPendingConsentAction] = useState<'google' | 'otp' | null>(null);
     const [privacySheetOpen, setPrivacySheetOpen] = useState(false);
-    const privacyCardRef = useRef<HTMLElement | null>(null);
-    const privacyCheckboxRef = useRef<HTMLInputElement | null>(null);
     const [email, setEmail] = useState('');
     const [otpStep, setOtpStep] = useState<'email' | 'otp'>('email');
     const [otpCode, setOtpCode] = useState('');
@@ -127,12 +145,14 @@ export const AccountSyncPage: React.FC<AccountSyncPageProps> = ({
     const [authBusy, setAuthBusy] = useState(false);
     const [authError, setAuthError] = useState<string | null>(null);
 
-    const promptPrivacyConsent = () => {
-        setAuthError('請先勾選上方「私隱政策與雲端同步條款」再繼續。');
-        setPrivacyHighlight(true);
-        privacyCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        privacyCheckboxRef.current?.focus({ preventScroll: true });
-    };
+    // I-06：裝置改名、遺失遠程清除彈層、高危操作郵箱二次核驗 + R-02 歷史快照
+    const [editingAliasDev, setEditingAliasDev] = useState<DeviceItem | null>(null);
+    const [aliasDraft, setAliasDraft] = useState('');
+    const [removingDev, setRemovingDev] = useState<DeviceItem | null>(null);
+    const [dangerVerify, setDangerVerify] = useState<'wipe_cloud' | 'delete_account' | null>(null);
+    const [dangerEmailInput, setDangerEmailInput] = useState('');
+    const [historyItems, setHistoryItems] = useState<ProfileFieldHistoryItem[]>([]);
+    const [showHistory, setShowHistory] = useState(false);
 
     // D-11 首次合併提示、I-02 換機空號預警與 D-16 跨賬號切換狀態
     const [mergeNotice, setMergeNotice] = useState<string | null>(null);
@@ -158,8 +178,13 @@ export const AccountSyncPage: React.FC<AccountSyncPageProps> = ({
     const loadDevices = useCallback(async () => {
         setLoadingDevices(true);
         try {
-            const list = await fetchDeviceList(localStore.getDeviceId());
+            const devId = localStore.getDeviceId();
+            const [list, hist] = await Promise.all([
+                fetchDeviceList(devId),
+                fetchProfileHistory(devId).catch(() => ({ retention_days: 30, items: [] })),
+            ]);
             setDevices(list);
+            setHistoryItems(hist.items || []);
         } catch {
             // 離線或 SYNC_ENABLED 關閉時靜默保留既有列表
         } finally {
@@ -246,11 +271,11 @@ export const AccountSyncPage: React.FC<AccountSyncPageProps> = ({
         };
     }, [finalizeUserSignIn, loadDevices, fromOAuthCallback]);
 
-    const handleGoogleLogin = async () => {
+    const handleGoogleLogin = async (bypassConsentCheck = false) => {
         if (actionLockRef.current || authBusy) return;
         setAuthError(null);
-        if (!privacyAgreed) {
-            promptPrivacyConsent();
+        if (!privacyAgreed && !bypassConsentCheck) {
+            setPendingConsentAction('google');
             return;
         }
         actionLockRef.current = true;
@@ -271,11 +296,16 @@ export const AccountSyncPage: React.FC<AccountSyncPageProps> = ({
         }
     };
 
-    const handleSendOtp = async () => {
+    const handleSendOtp = async (bypassConsentCheck = false) => {
         if (actionLockRef.current || authBusy) return;
         setAuthError(null);
-        if (!privacyAgreed) {
-            promptPrivacyConsent();
+        const preTrimmed = email.trim();
+        if (!EMAIL_RE.test(preTrimmed)) {
+            setAuthError('請輸入有效的電郵地址。');
+            return;
+        }
+        if (!privacyAgreed && !bypassConsentCheck) {
+            setPendingConsentAction('otp');
             return;
         }
         if (otpCooldown > 0) {
@@ -392,17 +422,37 @@ export const AccountSyncPage: React.FC<AccountSyncPageProps> = ({
         }
     };
 
-    const handleRemoveDevice = async (dev: DeviceItem) => {
-        const ok = await appConfirm(
-            `移除「${dev.device_alias || dev.device_name}」後，該裝置會立即退出登入並停止同步，但其本機資料會完整保留。`,
-            { title: '移除這台裝置？', confirmLabel: '確認移除', cancelLabel: '取消', tone: 'danger' }
-        );
-        if (!ok) return;
+    const handleSaveAlias = async () => {
+        if (!editingAliasDev || govBusy) return;
         setGovBusy(true);
         try {
-            await revokeDeviceById(localStore.getDeviceId(), dev.device_id);
+            const updated = await updateDeviceAlias(
+                localStore.getDeviceId(),
+                editingAliasDev.device_id,
+                aliasDraft
+            );
+            setDevices((prev) => prev.map((d) => (d.device_id === updated.device_id ? updated : d)));
+            setEditingAliasDev(null);
+            setAliasDraft('');
+            flashToast('已更新裝置名稱');
+        } catch (err) {
+            flashToast(err instanceof Error ? err.message : '更新裝置名稱失敗，請稍後再試');
+        } finally {
+            setGovBusy(false);
+        }
+    };
+
+    const executeRemoveDevice = async (dev: DeviceItem, wipeLocal: boolean) => {
+        setGovBusy(true);
+        try {
+            await revokeDeviceById(localStore.getDeviceId(), dev.device_id, { wipeLocal });
             setDevices((prev) => prev.filter((d) => d.device_id !== dev.device_id));
-            flashToast('已移除該裝置');
+            setRemovingDev(null);
+            flashToast(
+                wipeLocal
+                    ? '已標記遺失：該裝置下次連網時會自動清除本機紀錄'
+                    : '已斷開該裝置的雲端備份'
+            );
         } catch (err) {
             flashToast(err instanceof Error ? err.message : '移除裝置失敗，請稍後再試');
         } finally {
@@ -429,47 +479,43 @@ export const AccountSyncPage: React.FC<AccountSyncPageProps> = ({
         }
     };
 
-    const handleResetAllCloud = async () => {
-        const ok = await appConfirm(
-            '此操作會永久清空雲端上的所有健康檔案、血糖與糖化紀錄及對話，並讓所有已登入裝置同步清空，無法復原。',
-            { title: '重置賬戶所有資料？', confirmLabel: '確認清空雲端與所有裝置', cancelLabel: '取消', tone: 'danger' }
-        );
-        if (!ok) return;
-        setGovBusy(true);
-        try {
-            const res = await wipeCloudAccountData(localStore.getDeviceId());
-            syncEngine.onCloudDataWiped(res.account_wipe_epoch, res.latest_seq);
-            flashToast('已清空雲端與本機賬戶資料');
-        } catch (err) {
-            flashToast(err instanceof Error ? err.message : '重置賬戶資料失敗，請稍後再試');
-        } finally {
-            setGovBusy(false);
-        }
+    const handleResetAllCloud = () => {
+        setDangerEmailInput('');
+        setDangerVerify('wipe_cloud');
     };
 
-    const handleDeleteAccount = async () => {
+    const handleDeleteAccount = () => {
         if (actionLockRef.current || govBusy) return;
-        const step1 = await appConfirm(
-            `註銷賬戶（${user?.email || ''}）後會永久刪除你的雲端賬戶與所有雲端同步資料，但這台裝置上的本機資料會完整保留，你仍可繼續以未登入模式使用。`,
-            { title: '確認註銷雲端賬戶？', confirmLabel: '下一步：最終確認', cancelLabel: '取消', tone: 'danger' }
-        );
-        if (!step1) return;
-        const step2 = await appConfirm(
-            '此操作無法復原，所有雲端健康資料與裝置綁定將立即永久清除（本機資料仍保留）。確定要繼續註銷嗎？',
-            { title: '最終確認註銷賬戶', confirmLabel: '永久註銷雲端賬戶', cancelLabel: '返回取消', tone: 'danger' }
-        );
-        if (!step2) return;
+        setDangerEmailInput('');
+        setDangerVerify('delete_account');
+    };
+
+    const executeDangerVerifiedAction = async () => {
+        if (!dangerVerify || !user || govBusy) return;
+        if (dangerEmailInput.trim().toLowerCase() !== user.email.trim().toLowerCase()) {
+            flashToast('輸入的電郵地址與目前賬戶不符，請核對後再試');
+            return;
+        }
         actionLockRef.current = true;
         setGovBusy(true);
         try {
-            await deleteCloudAccount(localStore.getDeviceId());
-            syncEngine.onAccountDeleted();
-            setUser(null);
-            setDevices([]);
-            setMergeNotice(null);
-            flashToast('雲端賬戶已註銷，本機資料已保留');
+            if (dangerVerify === 'wipe_cloud') {
+                const res = await wipeCloudAccountData(localStore.getDeviceId());
+                syncEngine.onCloudDataWiped(res.account_wipe_epoch, res.latest_seq);
+                setDangerVerify(null);
+                flashToast('已清空雲端與本機賬戶資料');
+            } else {
+                await deleteCloudAccount(localStore.getDeviceId());
+                syncEngine.onAccountDeleted();
+                setDangerVerify(null);
+                setUser(null);
+                setDevices([]);
+                setHistoryItems([]);
+                setMergeNotice(null);
+                flashToast('雲端賬戶已註銷，本機資料已保留');
+            }
         } catch (err) {
-            flashToast(formatAuthErrorMessage(err, '註銷賬戶失敗，請稍後再試'));
+            flashToast(formatAuthErrorMessage(err, '操作失敗，請稍後再試'));
         } finally {
             actionLockRef.current = false;
             setGovBusy(false);
@@ -479,6 +525,7 @@ export const AccountSyncPage: React.FC<AccountSyncPageProps> = ({
     const badge = statusBadgeLabel(syncStatus);
 
     return (
+        <>
         <PageLayer onClose={onClose} label="賬戶與同步" className="profile-scope acct-page">
             {({ back }) => (
                 <div className="ds-ref-page-scroll">
@@ -519,42 +566,8 @@ export const AccountSyncPage: React.FC<AccountSyncPageProps> = ({
                                     </div>
                                 </section>
 
-                                {/* D-02：私隱政策與雲端同步條款同意入口 */}
-                                <section
-                                    ref={privacyCardRef}
-                                    className={`acct-card${privacyHighlight ? ' acct-consent-highlight' : ''}`}
-                                    aria-label="私隱同意"
-                                    data-verify="privacy-consent-card"
-                                >
-                                    <label className="acct-consent-row" data-verify="privacy-consent-label">
-                                        <input
-                                            ref={privacyCheckboxRef}
-                                            type="checkbox"
-                                            className="acct-checkbox"
-                                            checked={privacyAgreed}
-                                            onChange={(e) => {
-                                                setPrivacyAgreed(e.target.checked);
-                                                if (e.target.checked) {
-                                                    setPrivacyHighlight(false);
-                                                    setAuthError(null);
-                                                }
-                                            }}
-                                            data-verify="privacy-consent-checkbox"
-                                        />
-                                        <span className="acct-consent-text">
-                                            我已閱讀並同意《私隱政策與雲端同步條款（香港 PDPO）》，授權將我的健康資料加密同步至雲端。
-                                        </span>
-                                    </label>
-                                    <button
-                                        type="button"
-                                        className="acct-link-btn"
-                                        onClick={() => setPrivacySheetOpen(true)}
-                                        data-verify="open-privacy-sheet"
-                                    >
-                                        <ShieldCheck width={18} height={18} aria-hidden="true" />
-                                        <span>查看私隱政策與同步條款摘要</span>
-                                    </button>
-                                </section>
+                                {/* I-04：未登入也可一鍵匯出/還原本機備份檔案 */}
+                                <LocalBackupCard />
 
                                 {/* D-08：Google 登入 + 郵箱 6 位驗證碼登入 */}
                                 <section className="acct-card" aria-label="登入方式">
@@ -843,22 +856,98 @@ export const AccountSyncPage: React.FC<AccountSyncPageProps> = ({
                                                             {dev.platform} · 上次同步：{formatSyncTime(dev.last_sync_at)}
                                                         </p>
                                                     </div>
-                                                    {!dev.is_current && (
+                                                    <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
                                                         <button
                                                             type="button"
-                                                            className="acct-remove-btn"
+                                                            className="acct-inline-link"
                                                             disabled={govBusy}
-                                                            onClick={() => void handleRemoveDevice(dev)}
-                                                            data-verify="remove-device-btn"
+                                                            onClick={() => {
+                                                                setEditingAliasDev(dev);
+                                                                setAliasDraft(dev.device_alias || dev.device_name);
+                                                            }}
+                                                            data-verify="edit-device-alias-btn"
+                                                            aria-label="修改裝置名稱"
                                                         >
-                                                            移除
+                                                            <Pencil width={15} height={15} aria-hidden="true" />
+                                                            <span>改名</span>
                                                         </button>
-                                                    )}
+                                                        {!dev.is_current && (
+                                                            <button
+                                                                type="button"
+                                                                className="acct-remove-btn"
+                                                                disabled={govBusy}
+                                                                onClick={() => setRemovingDev(dev)}
+                                                                data-verify="remove-device-btn"
+                                                            >
+                                                                移除
+                                                            </button>
+                                                        )}
+                                                    </div>
                                                 </div>
                                             ))}
                                         </div>
                                     )}
                                     <p className="acct-footnote">移除裝置後，對方會退出登入，但本機資料不會被刪除。</p>
+                                </section>
+
+                                {/* I-04：已登入時同樣支援一鍵匯出/還原本機備份檔案 */}
+                                <LocalBackupCard />
+
+                                {/* R-02：30 天自動合併歷史快照（按 V-03 先行） */}
+                                <section className="acct-card" aria-label="最近自動合併紀錄" data-verify="sync-history-section">
+                                    <div className="acct-section-head">
+                                        <h2 className="acct-card-title" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                                            <History width={18} height={18} aria-hidden="true" />
+                                            最近自動合併快照（30 天內）
+                                        </h2>
+                                        {historyItems.length > 0 && (
+                                            <button
+                                                type="button"
+                                                className="acct-inline-link"
+                                                onClick={() => setShowHistory((v) => !v)}
+                                                data-verify="toggle-history-btn"
+                                            >
+                                                {showHistory ? '收起' : `查看（${historyItems.length}）`}
+                                            </button>
+                                        )}
+                                    </div>
+                                    {historyItems.length === 0 ? (
+                                        <p className="acct-muted">
+                                            多台手機同時修改資料時，系統會自動保留最新紀錄並把舊版本存底 30 天；目前沒有自動覆蓋紀錄。
+                                        </p>
+                                    ) : showHistory ? (
+                                        <div style={{ display: 'grid', gap: 10 }}>
+                                            {historyItems.map((item) => (
+                                                <div
+                                                    key={item.id}
+                                                    data-verify="sync-history-item"
+                                                    style={{
+                                                        borderRadius: 12,
+                                                        border: '1px solid var(--c-border, #e5e7eb)',
+                                                        padding: '10px 12px',
+                                                        fontSize: 13,
+                                                        lineHeight: 1.5,
+                                                        display: 'grid',
+                                                        gap: 4,
+                                                    }}
+                                                >
+                                                    <div style={{ fontWeight: 600 }}>
+                                                        {HISTORY_FIELD_LABELS[item.field_key] || item.field_key} · {formatSyncTime(item.created_at)}
+                                                    </div>
+                                                    <div style={{ color: 'var(--c-ink-2, #4b5563)' }}>
+                                                        原紀錄：{typeof item.previous_value === 'string' ? item.previous_value : JSON.stringify(item.previous_value)}
+                                                    </div>
+                                                    <div style={{ color: '#0f766e' }}>
+                                                        現保留：{typeof item.next_value === 'string' ? item.next_value : JSON.stringify(item.next_value)}
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    ) : (
+                                        <p className="acct-muted">
+                                            最近 30 天共有 {historyItems.length} 筆自動合併快照，點擊右上角「查看」即可核對舊紀錄。
+                                        </p>
+                                    )}
                                 </section>
 
                                 {/* D-02：私隱與條款 */}
@@ -961,5 +1050,126 @@ export const AccountSyncPage: React.FC<AccountSyncPageProps> = ({
                 </div>
             )}
         </PageLayer>
+            {/* I-03：動作觸發一步私隱確認層 */}
+            <PrivacyConsentSheet
+                open={pendingConsentAction !== null}
+                onClose={() => setPendingConsentAction(null)}
+                onViewFullPolicy={() => setPrivacySheetOpen(true)}
+                onConfirm={() => {
+                    const action = pendingConsentAction;
+                    setPendingConsentAction(null);
+                    setPrivacyAgreed(true);
+                    setAgreedPrivacyVersion(PRIVACY_CONSENT_VERSION);
+                    if (action === 'google') void handleGoogleLogin(true);
+                    if (action === 'otp') void handleSendOtp(true);
+                }}
+            />
+
+            {/* I-06：裝置起別名彈層 */}
+            <BottomSheet
+                open={editingAliasDev !== null}
+                onClose={() => setEditingAliasDev(null)}
+                title="替這部裝置起個易記名稱"
+                data-verify="device-alias-sheet"
+            >
+                <div style={{ display: 'grid', gap: 14, padding: '4px 0 8px' }}>
+                    <Field
+                        id="device-alias-input"
+                        label="裝置名稱（例如：爸爸的 iPhone、女兒的手機）"
+                        type="text"
+                        maxLength={40}
+                        value={aliasDraft}
+                        onChange={(e) => setAliasDraft(e.target.value)}
+                        data-verify="device-alias-input"
+                    />
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+                        <Button variant="primary" disabled={govBusy} data-verify="device-alias-save" onClick={() => void handleSaveAlias()}>
+                            儲存名稱
+                        </Button>
+                        <Button variant="ghost" onClick={() => setEditingAliasDev(null)}>
+                            取消
+                        </Button>
+                    </div>
+                </div>
+            </BottomSheet>
+
+            {/* I-06：移除裝置（區分普通斷開與手機遺失遠程清除） */}
+            <BottomSheet
+                open={removingDev !== null}
+                onClose={() => setRemovingDev(null)}
+                title={`移除「${removingDev?.device_alias || removingDev?.device_name || ''}」`}
+                data-verify="device-remove-sheet"
+            >
+                {removingDev && (
+                    <div style={{ display: 'grid', gap: 14, padding: '4px 0 8px' }}>
+                        <div style={{ display: 'grid', gap: 8 }}>
+                            <Button
+                                variant="secondary"
+                                fullWidth
+                                disabled={govBusy}
+                                data-verify="device-remove-normal"
+                                onClick={() => void executeRemoveDevice(removingDev, false)}
+                            >
+                                普通斷開（保留對方本機紀錄）
+                            </Button>
+                            <Button
+                                variant="danger"
+                                fullWidth
+                                disabled={govBusy}
+                                data-verify="device-remove-wipe"
+                                onClick={() => void executeRemoveDevice(removingDev, true)}
+                            >
+                                手機遺失：下次連網時自動清除本機紀錄
+                            </Button>
+                        </div>
+                        <p style={{ margin: 0, fontSize: 13, lineHeight: 1.55, color: 'var(--c-ink-2, #4b5563)' }}>
+                            溫馨提示：「自動清除本機紀錄」會在該遺失手機下次連網打開本應用時立即生效；若手機一直處於離線狀態且未設系統鎖屏密碼，網頁應用無法在物理層面攔截離線讀取。
+                        </p>
+                        <Button variant="ghost" fullWidth onClick={() => setRemovingDev(null)}>
+                            取消
+                        </Button>
+                    </div>
+                )}
+            </BottomSheet>
+
+            {/* I-06：高危操作（清空雲端／註銷賬戶）輸入電郵二次核驗 */}
+            <BottomSheet
+                open={dangerVerify !== null}
+                onClose={() => setDangerVerify(null)}
+                title={dangerVerify === 'wipe_cloud' ? '確認清空雲端與所有裝置資料？' : '確認永久註銷雲端賬戶？'}
+                data-verify="danger-email-verify-sheet"
+            >
+                <div style={{ display: 'grid', gap: 14, padding: '4px 0 8px' }}>
+                    <p style={{ margin: 0, fontSize: 14, lineHeight: 1.6, color: 'var(--c-ink-1, #1f2937)' }}>
+                        {dangerVerify === 'wipe_cloud'
+                            ? '此操作會永久清空雲端上的所有健康檔案、血糖與糖化紀錄及對話，並讓所有已登入裝置同步清空，無法復原。'
+                            : '註銷後會永久刪除你的雲端賬戶與所有雲端同步資料，無法復原；這部手機上的本機紀錄會為你保留。'}
+                    </p>
+                    <Field
+                        id="danger-verify-email"
+                        label={`為防止誤觸，請輸入你的電郵地址（${user?.email || ''}）以確認`}
+                        type="email"
+                        placeholder={user?.email || ''}
+                        value={dangerEmailInput}
+                        onChange={(e) => setDangerEmailInput(e.target.value)}
+                        data-verify="danger-verify-email-input"
+                    />
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+                        <Button
+                            variant="danger"
+                            disabled={govBusy || !dangerEmailInput.trim()}
+                            data-verify="danger-verify-confirm-btn"
+                            onClick={() => void executeDangerVerifiedAction()}
+                        >
+                            {govBusy ? '處理中…' : dangerVerify === 'wipe_cloud' ? '確認清空雲端資料' : '永久註銷雲端賬戶'}
+                        </Button>
+                        <Button variant="ghost" onClick={() => setDangerVerify(null)}>
+                            返回取消
+                        </Button>
+                    </div>
+                </div>
+            </BottomSheet>
+        
+        </>
     );
 };

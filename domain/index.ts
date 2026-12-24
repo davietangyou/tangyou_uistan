@@ -37,6 +37,12 @@ export {
     loadLocalDelta,
     saveLocalDelta,
     clearSyncTrackingKeys,
+    isBackupNudgeDismissed,
+    dismissBackupNudge,
+    getAgreedPrivacyVersion,
+    setAgreedPrivacyVersion,
+    setRemoteWipeNotice,
+    consumeRemoteWipeNotice,
 } from './syncStorage';
 export type {
     SyncStorageKey,
@@ -48,3 +54,5 @@ export type {
     LocalDelta,
 } from './syncStorage';
 export { localStore, type RemoteApplyArea } from './localStore';
+
+export { exportLocalBackupPayload, parseAndValidateLocalBackup, restoreLocalBackup, buildLocalBackupFilename, type LocalBackupPayload, type LocalBackupSummary } from './localBackup';

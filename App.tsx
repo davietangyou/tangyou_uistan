@@ -4,6 +4,8 @@ import {View} from './utils/types';
 import {useAppLogic} from './hooks/useAppLogic';
 import {syncEngine} from './services/syncEngine';
 import {isFrontendSyncEnabled} from './services/syncFeatureFlag';
+import {consumeRemoteWipeNotice} from './domain';
+import {flashToast} from './components/ui';
 
 // === Components / 全局組件 ===
 import {Navigation} from './components/Navigation';
@@ -56,8 +58,24 @@ const NormalApp: React.FC = () => {
     // 掛載無頭同步引擎（開關關閉或未登入時零網絡請求，零可見 UI 改動）
     useEffect(() => {
         syncEngine.start();
+        if (consumeRemoteWipeNotice()) {
+            flashToast('這部手機已被設為遺失，本機健康紀錄已自動安全清除。');
+        }
         return () => syncEngine.stop();
     }, []);
+
+    // 支援其他頁面（如一次性備份輕提示）一鍵跳轉至「備份紀錄與賬戶」
+    useEffect(() => {
+        if (!isFrontendSyncEnabled()) return;
+        const onNav = () => {
+            setView(View.Me);
+            setTimeout(() => {
+                window.dispatchEvent(new CustomEvent('ty:open-account-sync', { detail: {} }));
+            }, 50);
+        };
+        window.addEventListener('ty:navigate-account-sync', onNav);
+        return () => window.removeEventListener('ty:navigate-account-sync', onNav);
+    }, [setView]);
 
     // Google OAuth 回調恢復：僅當開關開啟且 URL 明確帶 ?auth_callback=1 時，自動導向「賬戶與同步」完成設備登記與 D-11/D-16 合併
     useEffect(() => {

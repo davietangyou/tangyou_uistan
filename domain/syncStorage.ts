@@ -11,6 +11,9 @@ export const SYNC_STORAGE_KEYS = {
     syncMeta: 'ty_sync_meta',
     syncOutbox: 'ty_sync_outbox',
     localDelta: 'ty_local_delta',
+    backupNudgeDismissed: 'ty_backup_nudge_dismissed',
+    privacyAgreedVersion: 'ty_privacy_agreed_version',
+    remoteWipeNotice: 'ty_remote_wipe_notice',
 } as const;
 
 export type SyncStorageKey = typeof SYNC_STORAGE_KEYS[keyof typeof SYNC_STORAGE_KEYS];
@@ -38,6 +41,9 @@ export const PROTECTED_DEVICE_KEYS = [
     STORAGE_KEYS.micPosition,
     STORAGE_KEYS.dataEpoch,
     SYNC_STORAGE_KEYS.deviceId,
+    SYNC_STORAGE_KEYS.backupNudgeDismissed,
+    SYNC_STORAGE_KEYS.privacyAgreedVersion,
+    SYNC_STORAGE_KEYS.remoteWipeNotice,
 ] as const;
 
 export type WriteSource = 'local' | 'remote';
@@ -289,4 +295,30 @@ export function clearSyncTrackingKeys(): void {
     } catch {
         // Storage unavailable.
     }
+}
+
+export function isBackupNudgeDismissed(): boolean {
+    return readString(SYNC_STORAGE_KEYS.backupNudgeDismissed) === '1';
+}
+
+export function dismissBackupNudge(): void {
+    writeString(SYNC_STORAGE_KEYS.backupNudgeDismissed, '1');
+}
+
+export function getAgreedPrivacyVersion(): string | null {
+    return readString(SYNC_STORAGE_KEYS.privacyAgreedVersion);
+}
+
+export function setAgreedPrivacyVersion(version: string): void {
+    writeString(SYNC_STORAGE_KEYS.privacyAgreedVersion, version);
+}
+
+export function setRemoteWipeNotice(): void {
+    writeString(SYNC_STORAGE_KEYS.remoteWipeNotice, '1');
+}
+
+export function consumeRemoteWipeNotice(): boolean {
+    const flag = readString(SYNC_STORAGE_KEYS.remoteWipeNotice) === '1';
+    if (flag) removeKey(SYNC_STORAGE_KEYS.remoteWipeNotice);
+    return flag;
 }

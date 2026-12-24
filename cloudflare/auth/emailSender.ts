@@ -114,7 +114,7 @@ export class CloudflareEmailSender implements EmailSender {
 
         const html = [
             '<div style="font-family: -apple-system, BlinkMacSystemFont, sans-serif; color: #1f2937; line-height: 1.6; max-width: 480px; margin: 0 auto; padding: 24px;">',
-            '  <h2 style="margin: 0 0 12px; font-size: 20px; color: #111827;">糖友登入驗證碼</h2>',
+            '  <h2 style="margin: 0 0 12px; font-size: 20px; color: #111827;">糖友導航 · 登入驗證碼</h2>',
             '  <p style="margin: 0 0 16px; font-size: 15px;">請在應用內輸入以下 6 位數字驗證碼完成登入：</p>',
             `  <div style="font-size: 32px; font-weight: 700; letter-spacing: 6px; color: #0f766e; background: #f0fdfa; border: 1px solid #ccfbf1; border-radius: 10px; padding: 16px 20px; text-align: center; margin: 0 0 16px;">${safeOtp}</div>`,
             `  <p style="margin: 0 0 8px; font-size: 14px; color: #4b5563;">驗證碼在 <strong>${minutes} 分鐘</strong>內有效，驗證成功或重新發送後舊碼即作廢。</p>`,

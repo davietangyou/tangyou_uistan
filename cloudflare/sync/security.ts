@@ -105,6 +105,32 @@ export async function requireSession(
         const auth = createAuth(env);
         const result = await auth.api.getSession({ headers: request.headers });
         if (!result?.session || !result?.user) {
+            // I-06：若該設備已被標記遺失且尚未確認清除，返回無 PII 的 DEVICE_REMOTE_WIPE 信號
+            const headerDeviceId = parseDeviceId(request.headers.get("x-device-id"));
+            if (headerDeviceId && env.DB) {
+                try {
+                    const wipeRow = await env.DB.prepare(
+                        `SELECT wipe_requested_at FROM devices
+                         WHERE device_id = ? AND status = 'revoked'
+                           AND wipe_requested_at IS NOT NULL AND wipe_acked_at IS NULL
+                         LIMIT 1`
+                    )
+                        .bind(headerDeviceId)
+                        .first<{ wipe_requested_at: number }>();
+                    if (wipeRow && typeof wipeRow.wipe_requested_at === "number") {
+                        return {
+                            response: jsonResponse(403, {
+                                code: "DEVICE_REMOTE_WIPE",
+                                wipe_requested_at: wipeRow.wipe_requested_at,
+                                error: "此設備已被設為遺失，本機紀錄將自動清除。",
+                                protocol_version: PROTOCOL_VERSION,
+                            }),
+                        };
+                    }
+                } catch {
+                    // 查詢失敗不阻斷正常 401 回落（如尚未執行 0002 遷移）
+                }
+            }
             return { response: jsonResponse(401, {
                     code: "SESSION_INVALID",
                     error: "請先登入後再操作。",

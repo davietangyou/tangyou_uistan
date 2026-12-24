@@ -31,7 +31,7 @@
 |---|---|---|
 | M1 | 新建分支 `feat/login-sync-phase1` 与阶段 04 事情空间文档骨架 | 已完成 |
 | M2 | 安装依赖、定义 D1 Drizzle Schema 与初始 SQL 迁移并应用至 `tangyou-sync-staging` | 已完成 |
-| M3 | 完成 `cloudflare/auth/`、`cloudflare/sync/`（设备基础接口）与 `cloudflare/worker.ts` 边缘分流并通读白盒核查 | 待开始 |
+| M3 | 完成 `cloudflare/auth/`、`cloudflare/sync/`（设备基础接口）与 `cloudflare/worker.ts` 边缘分流并通读白盒核查 | 已完成 |
 | M4 | 配置 `wrangler.jsonc` `env.staging`、注入测试 Secret、部署 `tangyou-app-staging` 并完成端到端黑盒验证 | 待开始 |
 
 ## 四、目录导航

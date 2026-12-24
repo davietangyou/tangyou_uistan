@@ -3,33 +3,25 @@
  *
  * 請求分流：
  * - 靜態前端（dist/）：由 Workers Static Assets 直接回應，SPA 導航回落到 index.html（見 wrangler.jsonc）。
- * - /api、/api/*：原樣轉交給單例 Durable Object「GeminiEgress」。DO 首次建立時帶 locationHint "wnam"（美西），
- *   其內掛載與 Node 端相同的 Express app（createApp），因此 /api/gemini/* 的路由、提示詞、回退與錯誤語義
- *   與 server.ts 一致，且對 Gemini 的出站請求固定從美國發出，避開 Gemini 不支持香港地區的限制。
+ * - /api/auth/*、/api/devices/*、/api/account/*、/api/sync/*：在邊緣層前置截獲直連亞太區 D1，
+ *   不經過美西單例 DO「GeminiEgress」；受 SYNC_ENABLED 總開關控制，關閉時統一返回 503 SYNC_DISABLED。
+ * - 其餘 /api、/api/*（含 /api/health、/api/gemini/*）：原樣轉交給單例 Durable Object「GeminiEgress」。
+ *   DO 首次建立時帶 locationHint "wnam"（美西），其內掛載與 Node 端相同的 Express app（createApp），
+ *   確保對 Gemini 的出站請求固定從美國發出，避開 Gemini 不支持香港地區的限制。
  * - /chtatain-datacent/*：數據上報仍由舊伺服器（8002 服務）處理，按 UPLOAD_ORIGIN 原樣反向代理。
  */
 import { handleAsNodeRequest } from "cloudflare:node";
 import { createApp } from "../server/app.ts";
-
-interface Fetcher {
-    fetch(request: Request): Promise<Response>;
-}
-
-interface DurableObjectStub {
-    fetch(request: Request): Promise<Response>;
-}
-
-interface DurableObjectNamespace {
-    idFromName(name: string): unknown;
-    get(id: unknown, options?: { locationHint?: string }): DurableObjectStub;
-}
-
-interface Env {
-    ASSETS: Fetcher;
-    GEMINI_EGRESS: DurableObjectNamespace;
-    /** 舊上報服務的源站，例如 https://tangyou-app.alphathought.org（Route 模式下同域 fetch 直達 DNS 源站）。 */
-    UPLOAD_ORIGIN?: string;
-}
+import { handleAuthRequest } from "./auth/index.ts";
+import type { WorkerEnv } from "./env.ts";
+import { handleAccountRequest } from "./sync/account.ts";
+import { handleDevicesRequest } from "./sync/devices.ts";
+import {
+    isSyncEnabled,
+    jsonResponse,
+    PROTOCOL_VERSION,
+    syncDisabledResponse,
+} from "./sync/security.ts";
 
 /**
  * 單例 DO 名稱與位置提示。locationHint 只在該名稱的 DO 第一次建立時生效，之後固定在該地區；
@@ -57,7 +49,7 @@ function ensureAppListening() {
  * （Node 端是每進程一份；此處是全局一份，DO 被回收後重置，與進程重啟等價）。
  */
 export class GeminiEgress {
-    constructor(_state: unknown, _env: Env) {}
+    constructor(_state: unknown, _env: WorkerEnv) {}
 
     async fetch(request: Request): Promise<Response> {
         ensureAppListening();
@@ -69,7 +61,7 @@ export class GeminiEgress {
  * DO 本身不可達（重置、過載、部署切換等）時，回應與後端既有錯誤同形的 JSON（{ error }，no-store），
  * 前端 services/geminiService.ts 按一般 API 錯誤處理。不自動重試：請求體可能已被讀取。
  */
-async function forwardToGeminiEgress(request: Request, env: Env): Promise<Response> {
+async function forwardToGeminiEgress(request: Request, env: WorkerEnv): Promise<Response> {
     try {
         const id = env.GEMINI_EGRESS.idFromName(GEMINI_EGRESS_NAME);
         const stub = env.GEMINI_EGRESS.get(id, { locationHint: GEMINI_EGRESS_LOCATION });
@@ -125,7 +117,7 @@ function buildUploadHeaders(incoming: Headers): Headers {
     return headers;
 }
 
-async function proxyUpload(request: Request, env: Env, url: URL): Promise<Response> {
+async function proxyUpload(request: Request, env: WorkerEnv, url: URL): Promise<Response> {
     const origin = (env.UPLOAD_ORIGIN || "").trim().replace(/\/+$/, "");
     if (!origin) {
         return jsonError(502, "上報服務源站未配置（UPLOAD_ORIGIN）。");
@@ -150,13 +142,40 @@ async function proxyUpload(request: Request, env: Env, url: URL): Promise<Respon
     }
 }
 
+function matchesPrefix(pathname: string, prefix: string): boolean {
+    return pathname === prefix || pathname.startsWith(`${prefix}/`);
+}
+
 export default {
-    async fetch(request: Request, env: Env): Promise<Response> {
+    async fetch(request: Request, env: WorkerEnv): Promise<Response> {
         const url = new URL(request.url);
-        if (url.pathname === "/api" || url.pathname.startsWith("/api/")) {
+        const { pathname } = url;
+
+        if (matchesPrefix(pathname, "/api/auth")) {
+            if (!isSyncEnabled(env)) return syncDisabledResponse();
+            return handleAuthRequest(request, env);
+        }
+        if (matchesPrefix(pathname, "/api/devices")) {
+            if (!isSyncEnabled(env)) return syncDisabledResponse();
+            return handleDevicesRequest(request, env, url);
+        }
+        if (matchesPrefix(pathname, "/api/account")) {
+            if (!isSyncEnabled(env)) return syncDisabledResponse();
+            return handleAccountRequest(request, env, url);
+        }
+        if (matchesPrefix(pathname, "/api/sync")) {
+            if (!isSyncEnabled(env)) return syncDisabledResponse();
+            return jsonResponse(501, {
+                code: "NOT_IMPLEMENTED",
+                error: "同步引擎接口將在後續分期啟用。",
+                protocol_version: PROTOCOL_VERSION,
+            });
+        }
+
+        if (pathname === "/api" || pathname.startsWith("/api/")) {
             return forwardToGeminiEgress(request, env);
         }
-        if (url.pathname.startsWith(UPLOAD_PATH_PREFIX)) {
+        if (pathname.startsWith(UPLOAD_PATH_PREFIX)) {
             return proxyUpload(request, env, url);
         }
         return env.ASSETS.fetch(request);

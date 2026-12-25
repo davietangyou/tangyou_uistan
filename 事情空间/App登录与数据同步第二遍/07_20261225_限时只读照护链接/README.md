@@ -1,15 +1,18 @@
 # 阶段 07 · 限时只读照护链接
 
-> 响应 Davie 在 V-04 中的拍板（选 B：现在就做限时只读照护链接），在独立分支 `feat/caregiver-readonly-link` 上完成设计、D1 迁移、Worker API、前端界面、隐私条款 v1.2 及本地黑盒自检。全程未触碰 staging 或生产环境，留待第二遍上线后或经 Davie 授权再安排独立 staging 验收与发布。
+> **当前状态：待 Davie 验收与授权上线**
+>
+> 响应 Davie 在 V-04 中的拍板（选 B：现在就做限时只读照护链接），在独立分支 `feat/caregiver-readonly-link` 上完成设计、实现、staging D1 迁移与端到端黑盒验收。C-01、C-02、C-03 三项取舍均已获 Davie 确认选 A（与当前实现一致）。生产环境 `tangyou-app` 与 `tangyou-sync-prod` 全程未触碰。
 
 ## 一、元信息
 
 - **启动时间**：2026-12-25 09:50（北京时间）
-- **本地验证完成时间**：2026-12-25 10:02（北京时间）
-- **所在分支**：`feat/caregiver-readonly-link`（基于 `feat/login-sync-second-pass` `6b7e250` 拉出）
+- **staging 验收完成时间**：2026-12-25 10:43（北京时间）
+- **所在分支**：`feat/caregiver-readonly-link`（已合入 `main` `bfa0e88` 文档更新）
+- **staging 地址**：`https://tangyou-app-staging.davie12580.workers.dev`（Worker 版本 `a96f38d4-1461-4c49-b91e-bc61e119c707`）
 - **设计文档**：[限时只读照护链接设计方案.md](./限时只读照护链接设计方案.md)
 - **历史记录**：[历史记录/索引.md](./历史记录/索引.md)
-- **本地黑盒截图路径（仓库外）**：`/workspace/tangyou_artifacts/caregiver_link/`
+- **本地与 staging 截图路径（仓库外）**：`/workspace/tangyou_artifacts/caregiver_link/`、`/workspace/tangyou_artifacts/caregiver_link_staging/`
 
 ## 二、阶段进度
 
@@ -18,14 +21,13 @@
 | 1. 需求与架构设计 | 已完成（`be0f8a4`） | 完成数据范围、安全模型、D1 迁移规划与 C-01..C-03 价值取舍 |
 | 2. D1 迁移与 Worker API | 已完成（`45e36a0`） | `0003_caregiver_links.sql` + `/api/care-links/*`（管理）与 `/api/care/view`（公开只读 + IP 限流）+ `/care` 响应头拦截 |
 | 3. 前端入口、只读页与隐私条款 v1.2 | 已完成（`aaabf98`） | `CaregiverLinksCard`、`/care` 大字只读页、`public/privacy.html` 与内置条款同步升至 `v1.2-20261225` |
-| 4. 门禁与本地黑盒自检 | 已完成 | `npm run lint` 与 `npm run verify -- --no-browser` 全绿；本地 6 项 Playwright 黑盒自检全通过，并修复自检中发现的 `/care` 零 `localStorage` 写入与独立滚动两处细节 |
+| 4. 门禁与本地黑盒自检 | 已完成（`bc0ce15`） | `npm run lint` 与 `npm run verify -- --no-browser` 全绿；本地 6 项 Playwright 黑盒自检全通过 |
+| 5. 合入 main 与拍板记录 | 已完成（`2257f23`） | 合入 `main` 阶段 08 收尾文档，记录 Davie 对 C-01..C-03 全部选 A |
+| 6. staging 迁移、部署与端到端验收 | 已完成 | `tangyou-sync-staging` 执行 `0003_caregiver_links.sql`，部署 `tangyou-app-staging`（`a96f38d4`），10 项黑盒验收全通过，测试数据已清空 |
+| 7. 生产合并与发布 | **待 Davie 验收与授权上线** | 须经 Davie 在 staging 亲测确认并明确授权后再合并 `main`、迁移生产 D1 并部署生产 |
 
-## 三、留待 staging 验收的事项
+## 三、建议 Davie 在 staging 亲测的关注点
 
-本次未部署到任何 Cloudflare 环境，以下真实云端链路留待后续 staging 验收：
-1. 在 `tangyou-sync-staging` 上执行 `0003_caregiver_links.sql` 并验证向后兼容；
-2. 真实登录账号下创建 24 小时 / 7 天照护链接、检查 D1 仅存 `token_hash` 无明文；
-3. 真实打开 `https://tangyou-app-staging.davie12580.workers.dev/care#<token>`，核验 HTTP 响应头（`X-Robots-Tag: noindex, nofollow, noarchive`、`Cache-Control: no-store, private`、`Referrer-Policy: no-referrer`）、查看计数递增与最后查看时间更新、以及撤销后立即返回 404；
-4. 核验公开查看接口每 IP 每分钟 30 次限流（触发 429 + `Retry-After`）；
-5. 核验清空云端（`wipe-all`）与注销账户（`account/delete`）时照护链接自动失效/级联清理；
-6. 在真实手机（iOS Safari / WhatsApp）上点击分享链接与 `navigator.share` 体验。
+- 在真实手机（iOS Safari / 主屏幕 PWA）登录并生成 24 小时或 7 天照护链接，通过 WhatsApp 发给另一台设备验证 `navigator.share` 与点开即看的阅读体验；
+- 体验「查看次数 / 最后查看时间」反馈与一键撤销；
+- 确认无误并授权后，即可进入生产合并与发布。

@@ -1,10 +1,11 @@
 # 阶段 06 · 测试环境部署与端到端验收
 
-> 本阶段完成 staging D1 增量迁移（`0002_second_pass.sql`）、部署测试 Worker `tangyou-app-staging`、在真实 staging 域名上执行全量端到端黑盒验收，并在验证结束后注销测试账户、确认 staging D1 零残留。按授权要求，在合并 `main` 与上线生产之前停下等待 Davie 复核。
+> 本阶段完成 staging D1 增量迁移（`0002_second_pass.sql`）、部署测试 Worker `tangyou-app-staging`、在真实 staging 域名上执行全量端到端黑盒验收，并在验证结束后注销测试账户、确认 staging D1 零残留。Davie 已于 2026-12-25 09:47 完成 8 项核验拍板，目前正在 staging 亲自测试，合并 `main` 与上线生产仍等待其亲测后的最终授权。
 
 ## 一、元信息
 
-- **完成时间**：2026-12-25 01:54（北京时间）
+- **验收完成时间**：2026-12-25 01:54（北京时间）
+- **决策拍板时间**：2026-12-25 09:47（北京时间）
 - **所在分支**：`feat/login-sync-second-pass`
 - **测试域名**：`https://tangyou-app-staging.davie12580.workers.dev`
 - **staging Worker Version ID**：`bb8ccde0-15bc-4f88-b5ef-8847c289a9ff`
@@ -30,6 +31,12 @@
 | **E2E-13** | Google OAuth 跳转地址校验 | **通过** | 同意一步隐私确认后跳转 `accounts.google.com`，`redirect_uri` 精确指向 staging 回调地址 |
 | **E2E-14** | 高危邮箱核验注销 + staging D1 零残留 | **通过** | 注销账户弹出邮箱二次核验层；核验通过后注销成功，复查 `tangyou-sync-staging` 7 张表（user/session/devices/profile_fields/glucose/hba1c/history）全部为 0 |
 
-## 三、合并 `main` 与上线生产前的待确认清单
+## 三、Davie 拍板结果与合并上线前待办
 
-详见本阶段历史记录及最终汇报，重点包括：V-01..V-05 五项先行价值取舍复核、生产 D1 `tangyou-sync-prod` 执行 `0002_second_pass.sql` 授权、以及生产部署窗口授权。
+- **已拍板确认**（详见 [20261225-0947_记录Davie上线前8项核验拍板.md](./历史记录/20261225-0947_记录Davie上线前8项核验拍板.md)）：
+  - V-01 选 A（第 3 笔血糖一次性轻提示）、V-02 选 A（年龄性别可选）、V-03 选 A（集合并集 + LWW + 30 天快照 + 同药剂量温和提示）、V-05 选 A（三批一次上线）；
+  - Magic Link 与 D-13 自助换绑邮箱确认延后；
+  - V-04 选 B（现在就做限时只读照护链接），已决定另开分支 `feat/caregiver-readonly-link` 独立推进，与第二遍分开上线。
+- **仍待执行**：
+  1. 告知上游迭代者：首次引导中年龄与性别已改为可选（V-02），尚未通知；
+  2. 待 Davie 亲测 staging 无误后，再正式授权合并 `main`、对生产 D1 `tangyou-sync-prod` 执行 `0002_second_pass.sql` 并部署生产 `tangyou-app`。

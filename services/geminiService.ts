@@ -1,12 +1,14 @@
+import { getClientHeaders, resolveApiUrl } from "../platform/runtime";
 import type { ChatTurn, ChatApiResponse, GlucoseRecord, HbA1cRecord, UserProfile } from "../utils/types";
 
 async function postGeminiApi<T>(endpoint: string, payload: Record<string, unknown>): Promise<T> {
-    const response = await fetch(endpoint, {
+    const response = await fetch(resolveApiUrl(endpoint), {
         method: "POST",
         credentials: "same-origin",
         headers: {
             "Content-Type": "application/json",
             Accept: "application/json",
+            ...getClientHeaders(),
         },
         body: JSON.stringify(payload),
     });

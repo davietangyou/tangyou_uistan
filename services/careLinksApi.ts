@@ -1,6 +1,8 @@
 /**
  * 限時只讀照護連結前端網絡層（所有 fetch 集中於 services/ 下，符合源碼衛生規則）。
  */
+import { getClientHeaders, resolveApiUrl } from '../platform/runtime';
+import { getRequestAuthInit } from '../platform/auth';
 import { localStore } from '../domain';
 
 export interface CareLinkItem {
@@ -115,8 +117,23 @@ async function parseError(res: Response, fallback: string): Promise<CareLinkApiE
     }
 }
 
+
+function careFetch(path: string, init: RequestInit, publicEndpoint = false): Promise<Response> {
+    const authInit = getRequestAuthInit({ publicEndpoint });
+    const mergedHeaders = new Headers(authInit.headers);
+    for (const [k, v] of Object.entries(getClientHeaders())) mergedHeaders.set(k, v);
+    if (init.headers) {
+        new Headers(init.headers).forEach((v, k) => mergedHeaders.set(k, v));
+    }
+    return fetch(resolveApiUrl(path), {
+        ...init,
+        ...authInit,
+        headers: mergedHeaders,
+    });
+}
+
 export async function listCareLinks(): Promise<ListCareLinksResponse> {
-    const res = await fetch('/api/care-links', {
+    const res = await careFetch('/api/care-links', {
         method: 'GET',
         credentials: 'include',
         cache: 'no-store',
@@ -134,7 +151,7 @@ export async function createCareLink(
     ttlHours: 24 | 168,
     label?: string
 ): Promise<CreateCareLinkResponse> {
-    const res = await fetch('/api/care-links', {
+    const res = await careFetch('/api/care-links', {
         method: 'POST',
         credentials: 'include',
         cache: 'no-store',
@@ -154,7 +171,7 @@ export async function createCareLink(
 }
 
 export async function revokeCareLink(id: string): Promise<void> {
-    const res = await fetch(`/api/care-links/${encodeURIComponent(id)}`, {
+    const res = await careFetch(`/api/care-links/${encodeURIComponent(id)}`, {
         method: 'DELETE',
         credentials: 'include',
         cache: 'no-store',
@@ -168,7 +185,7 @@ export async function revokeCareLink(id: string): Promise<void> {
 }
 
 export async function viewCareLinkPublic(token: string): Promise<CaregiverPublicSummary> {
-    const res = await fetch('/api/care/view', {
+    const res = await careFetch('/api/care/view', {
         method: 'POST',
         credentials: 'omit',
         cache: 'no-store',
@@ -177,7 +194,7 @@ export async function viewCareLinkPublic(token: string): Promise<CaregiverPublic
             'Content-Type': 'application/json',
         },
         body: JSON.stringify({ token }),
-    });
+    }, true);
     if (!res.ok) {
         throw await parseError(res, '這條照護連結無效、已過期或已被撤銷。');
     }

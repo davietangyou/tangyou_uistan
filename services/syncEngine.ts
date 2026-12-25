@@ -1,5 +1,6 @@
 import { ackDeviceRemoteWipe } from './authApi';
 import { safeReload } from '../platform/navigation';
+import { getDeviceInfo } from '../platform/runtime';
 /**
  * 前端無頭同步引擎（第三期核心交付；零可見 UI 改動，為第四期衝突彈窗與登入介面預留完整狀態與回調接口）。
  *
@@ -64,6 +65,12 @@ type StatusListener = (status: SyncEngineStatus) => void;
 type ConflictListener = (conflicts: SyncFieldConflict[]) => void;
 
 function detectPlatformLabel(): { deviceName: string; platform: string } {
+    const info = getDeviceInfo();
+    if (info.isNative) {
+        if (info.platform === 'ios-app') return { deviceName: 'iOS App', platform: 'ios-app' };
+        if (info.platform === 'android-app') return { deviceName: 'Android App', platform: 'android-app' };
+        return { deviceName: 'Mobile App', platform: info.platform };
+    }
     if (typeof navigator === 'undefined') {
         return { deviceName: 'Web Browser', platform: 'web' };
     }

@@ -2,6 +2,8 @@
  * 前端同步網絡層（所有 /api/sync/* 與 /api/devices/register 請求均收攏在 services/ 下，遵守源碼衛生規則）。
  * 同時從響應頭 Date / server_now 校準本機與服務端時鐘偏移量 clock_offset_ms。
  */
+import { getClientHeaders, resolveApiUrl } from '../platform/runtime';
+import { getRequestAuthInit } from '../platform/auth';
 import type { SyncOutboxOp } from '../domain';
 
 export const SYNC_PROTOCOL_VERSION = 1;
@@ -154,6 +156,17 @@ async function parseApiResponse<T>(response: Response): Promise<T> {
     return data as unknown as T;
 }
 
+
+function syncFetch(path: string, init: RequestInit): Promise<Response> {
+    const authInit = getRequestAuthInit();
+    const mergedHeaders = new Headers(authInit.headers);
+    for (const [k, v] of Object.entries(getClientHeaders())) mergedHeaders.set(k, v);
+    if (init.headers) {
+        new Headers(init.headers).forEach((v, k) => mergedHeaders.set(k, v));
+    }
+    return fetch(resolveApiUrl(path), { ...authInit, ...init, headers: mergedHeaders });
+}
+
 export async function registerDevice(input: {
     deviceId: string;
     deviceName: string;
@@ -162,7 +175,7 @@ export async function registerDevice(input: {
 }): Promise<{ ok: boolean }> {
     let response: Response;
     try {
-        response = await fetch('/api/devices/register', {
+        response = await syncFetch('/api/devices/register', {
             method: 'POST',
             credentials: 'include',
             headers: {
@@ -197,7 +210,7 @@ export async function fetchSyncPull(input: {
 
     let response: Response;
     try {
-        response = await fetch(`/api/sync/pull?${params.toString()}`, {
+        response = await syncFetch(`/api/sync/pull?${params.toString()}`, {
             method: 'GET',
             credentials: 'include',
             headers: {
@@ -219,7 +232,7 @@ export async function postSyncPush(input: {
 }): Promise<SyncPushResponse> {
     let response: Response;
     try {
-        response = await fetch('/api/sync/push', {
+        response = await syncFetch('/api/sync/push', {
             method: 'POST',
             credentials: 'include',
             headers: {
@@ -254,7 +267,7 @@ export interface ProfileFieldHistoryItem {
 export async function fetchProfileHistory(
     deviceId: string
 ): Promise<{ retention_days: number; items: ProfileFieldHistoryItem[] }> {
-    const response = await fetch('/api/sync/history', {
+    const response = await syncFetch('/api/sync/history', {
         method: 'GET',
         credentials: 'include',
         headers: {

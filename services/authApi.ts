@@ -4,6 +4,8 @@
  * 遵守源碼衛生規則：所有對 /api/auth/*、/api/devices/*、/api/account/* 的 fetch() 均收斂於此。
  */
 import { SyncApiError } from './syncApi';
+import { getClientHeaders, resolveApiUrl } from '../platform/runtime';
+import { captureAuthResponse, clearAuthToken, getRequestAuthInit } from '../platform/auth';
 
 export const PRIVACY_CONSENT_VERSION = 'v1.2-20261225';
 const AUTH_REQUEST_TIMEOUT_MS = 15_000;
@@ -66,8 +68,21 @@ async function parseJsonSafe(res: Response): Promise<Record<string, unknown> | n
 async function fetchWithTimeout(url: string, init: RequestInit): Promise<Response> {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), AUTH_REQUEST_TIMEOUT_MS);
+    const authInit = getRequestAuthInit();
+    const mergedHeaders = new Headers(authInit.headers);
+    for (const [k, v] of Object.entries(getClientHeaders())) mergedHeaders.set(k, v);
+    if (init.headers) {
+        new Headers(init.headers).forEach((v, k) => mergedHeaders.set(k, v));
+    }
     try {
-        return await fetch(url, { ...init, signal: controller.signal });
+        const res = await fetch(resolveApiUrl(url), {
+            ...authInit,
+            ...init,
+            headers: mergedHeaders,
+            signal: controller.signal,
+        });
+        await captureAuthResponse(res);
+        return res;
     } catch (err) {
         if (err instanceof Error && err.name === 'AbortError') {
             throw new SyncApiError(408, 'TIMEOUT', '連線逾時，請檢查網絡後再試。');
@@ -236,6 +251,7 @@ export async function signOutAccount(): Promise<void> {
     } catch {
         // 會話已過期或已撤銷時仍視為退出完成
     }
+    await clearAuthToken();
 }
 
 /** 獲取當前賬戶下所有已登入裝置列表（D-12）。 */

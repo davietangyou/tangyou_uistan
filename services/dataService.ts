@@ -7,29 +7,22 @@
  */
 
 import { UserProfile, DecisionResult } from "../utils/types";
-
-// === 环境判断逻辑 ===
-const isLocalEnv = () => {
-    if (typeof window === 'undefined') return false;
-    return window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-};
+import { getUploadApiBase, isNative } from "../platform/runtime";
 
 // === API 配置 ===
-const PROD_HOST = 'https://tangyou-app.alphathought.org';
-const LOCAL_HOST = 'http://localhost:8002';
 // 保持原有的长路径结构
 const API_PATH = '/chtatain-datacent/client-api/tangserv/newyshwo/vidoquse';
 
-// 根据环境动态生成 Base URL
-const API_BASE = isLocalEnv()
-    ? `${LOCAL_HOST}${API_PATH}`
-    : `${PROD_HOST}${API_PATH}`;
+// 經由 platform/runtime 取得上報基址，避免 Capacitor 原生 WebView 的 localhost 被誤判為本地開發機
+const getApiBase = () => `${getUploadApiBase()}${API_PATH}`;
+
+const isLocalEnv = () => !isNative() && getUploadApiBase().startsWith('http://localhost');
 
 // 调试日志，方便确认当前连接的地址
-console.log(`[DataService] Current Environment: ${isLocalEnv() ? 'Local' : 'Production'}, API Base: ${API_BASE}`);
+console.log(`[DataService] Current Environment: ${isLocalEnv() ? 'Local' : 'Production'}, API Base: ${getApiBase()}`);
 
-const UPLOAD_URL = `${API_BASE}/fileupload`;
-const DOWNLOAD_BASE = `${API_BASE}/fileget`;
+const getUploadUrl = () => `${getApiBase()}/fileupload`;
+const getDownloadBase = () => `${getApiBase()}/fileget`;
 
 // 统一的鉴权 Header
 // 行為請勿更改：此為歷史硬編碼，不是環境變量；改動會影響線上上報鑒權。
@@ -48,7 +41,7 @@ export const uploadFile = async (blob: Blob, filename: string): Promise<string> 
     const formData = new FormData();
     formData.append('file', blob, filename);
 
-    const res = await fetch(UPLOAD_URL, {
+    const res = await fetch(getUploadUrl(), {
         method: 'POST',
         headers: {
             ...BASE_HEADERS,
@@ -64,7 +57,7 @@ export const uploadFile = async (blob: Blob, filename: string): Promise<string> 
     const json = await res.json();
 
     // 构造并返回下载链接
-    return `${DOWNLOAD_BASE}/${json.alphathought_anon_id}/${json.filename}`;
+    return `${getDownloadBase()}/${json.alphathought_anon_id}/${json.filename}`;
 };
 
 /**

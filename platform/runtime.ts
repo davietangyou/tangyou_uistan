@@ -43,10 +43,10 @@ const webRuntimeAdapter: RuntimeAdapter = {
         return DEFAULT_PUBLIC_ORIGIN;
     },
     getUploadApiBase(): string {
-        if (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+        if (!this.isNative && typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
             return 'http://localhost:8002';
         }
-        return '';
+        return DEFAULT_PUBLIC_ORIGIN;
     },
     getDeviceInfo(): DeviceInfo {
         return {
@@ -57,10 +57,9 @@ const webRuntimeAdapter: RuntimeAdapter = {
         };
     },
     getClientHeaders(): Record<string, string> {
-        return {
-            'X-Client-Platform': this.platform,
-            'X-App-Version': this.appVersion,
-        };
+        // Web requests carry no extra headers so existing HTTP contracts stay byte-for-byte unchanged.
+        // Native adapters override this to attach X-Client-Platform and X-App-Version.
+        return {};
     },
 };
 

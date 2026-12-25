@@ -48,7 +48,7 @@
 | Google 原生 | 按钮与取证入口已接；**未完成真实登录** | 尚未建立 Google iOS OAuth Client ID（`GOOGLE_IOS_CLIENT_ID` / `VITE_GOOGLE_IOS_CLIENT_ID`） |
 | Apple 原生 | 按钮与取证入口已接；**未完成真实登录** | 禁止用真实账号登录生产；另：Apple `.p8` 尚未写入 Worker（idToken 校验本身不依赖 `.p8`，但 authorizationCode 换 refresh、删号撤销需要） |
 
-## 四点五、模拟器（云 Mac）亲自核对
+## 四点五、模拟器亲自核对（云 Mac）
 
 云 Mac `bc-a9cac8ab`（iPhone 27.2 模拟器，`CODE_SIGNING_ALLOWED=NO`）。截图在仓库外：`/workspace/tangyou_artifacts/ios_stage04/shots/`。以下为取回后亲自看到的画面，不是只听报告。
 

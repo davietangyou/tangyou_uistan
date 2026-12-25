@@ -3,6 +3,7 @@
  * 優先支援系統原生分享（例如直接發給子女 WhatsApp 或存至「檔案」），不支援時自動降級為瀏覽器下載。
  */
 import React, { useRef, useState } from 'react';
+import { safeReload } from '../../../platform/navigation';
 import { Download, Share2, Upload } from 'lucide-react';
 import { appConfirm, Button, flashToast } from '../../../components/ui';
 import {
@@ -88,7 +89,7 @@ export const LocalBackupCard: React.FC<{ onRestored?: () => void }> = ({ onResto
             restoreLocalBackup(parsed.payload);
             flashToast('已成功還原健康紀錄');
             if (onRestored) onRestored();
-            setTimeout(() => window.location.reload(), 250);
+            void safeReload(250);
         } catch {
             flashToast('讀取備份檔案失敗，請重試');
         } finally {

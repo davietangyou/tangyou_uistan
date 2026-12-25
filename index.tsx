@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client';
 import App from './App';
 import {applyDataEpoch} from './domain/dataEpoch';
 import {localStore} from './domain/localStore';
+import {bootstrapPlatform} from './platform';
 
 // ------------------------------------------------
 // 預防在受限的 Iframe Sandbox 中調用 alert/confirm 等彈窗引發「Script error」或 SecurityError DOMException
@@ -21,20 +22,26 @@ try {
 }
 // ------------------------------------------------
 
-// One-time local data wipe for this build (UI only; see domain/dataEpoch.ts). Skip on /care readonly route.
-const isCareRoute = typeof window !== 'undefined' && window.location.pathname.replace(/\/+$/, '') === '/care';
-if (!isCareRoute) {
-    localStore.onDataEpochApplied(applyDataEpoch());
+async function mountApp() {
+    await bootstrapPlatform();
+
+    // One-time local data wipe for this build (UI only; see domain/dataEpoch.ts). Skip on /care readonly route.
+    const isCareRoute = typeof window !== 'undefined' && window.location.pathname.replace(/\/+$/, '') === '/care';
+    if (!isCareRoute) {
+        localStore.onDataEpochApplied(applyDataEpoch());
+    }
+
+    const rootElement = document.getElementById('root');
+    if (!rootElement) {
+        throw new Error("Could not find root element to mount to");
+    }
+
+    const root = ReactDOM.createRoot(rootElement);
+    root.render(
+        <React.StrictMode>
+            <App/>
+        </React.StrictMode>
+    );
 }
 
-const rootElement = document.getElementById('root');
-if (!rootElement) {
-    throw new Error("Could not find root element to mount to");
-}
-
-const root = ReactDOM.createRoot(rootElement);
-root.render(
-    <React.StrictMode>
-        <App/>
-    </React.StrictMode>
-);
+void mountApp();

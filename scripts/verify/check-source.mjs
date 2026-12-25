@@ -39,6 +39,7 @@ const RULES = [
     { id: 'storage-only-in-domain', re: /\b(localStorage|sessionStorage)\s*\./g, allow: (f) => f === 'domain/storage.ts', allowLine: (line) => /\bsessionStorage\.(setItem|getItem|removeItem)\('ds:focus-other-saved-questions'/.test(line) },
     { id: 'fetch-only-in-services-server', re: /(^|[^.\w])fetch\s*\(/g, allow: (f) => /^(services|server|cloudflare)\//.test(f) || f === 'server.ts', allowLine: (line, f) => f === 'review/ReviewPacketPage.tsx' && !/\/api\//.test(line) },
     { id: 'gemini-path-only-in-services-server', re: /['"`]\/api\/gemini\//g, allow: (f) => /^(services|server)\//.test(f) },
+    { id: 'no-raw-reload', re: /\blocation\.reload\s*\(/g, allow: (f) => f === 'platform/navigation.ts' },
 ];
 const violations = [];
 const scanned = files(repoRoot).sort();

@@ -1,4 +1,5 @@
 import { ackDeviceRemoteWipe } from './authApi';
+import { safeReload } from '../platform/navigation';
 /**
  * 前端無頭同步引擎（第三期核心交付；零可見 UI 改動，為第四期衝突彈窗與登入介面預留完整狀態與回調接口）。
  *
@@ -626,7 +627,7 @@ class SyncEngine {
                 setRemoteWipeNotice();
                 this.lastError = err.code;
                 void ackDeviceRemoteWipe(devId).finally(() => {
-                    if (typeof window !== 'undefined') window.location.reload();
+                    if (typeof window !== 'undefined') void safeReload();
                 });
                 return;
             }

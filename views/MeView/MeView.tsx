@@ -5,6 +5,7 @@
  * The old 保存修改 bar is gone: every section saves itself.
  */
 import React, { useContext, useEffect, useState } from 'react';
+import { safeReload } from '../../platform/navigation';
 import { AlertTriangle, Check, ChevronRight, Cloud, Info, Pill, Trash2, User, UserRound, Users, Utensils } from 'lucide-react';
 import type { UserProfile } from '../../utils/types';
 import { View } from '../../utils/types';
@@ -108,7 +109,7 @@ export const MeView: React.FC<MeViewProps> = ({ profile, setProfile, setView, is
                 try { await signOutAccount(); } catch { /* 離線時仍繼續清理本機 */ }
             }
             localStore.clearLocalAccountData();
-            window.location.reload();
+            await safeReload();
         });
     };
 

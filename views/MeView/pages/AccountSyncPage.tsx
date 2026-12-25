@@ -4,6 +4,7 @@
  * 繁體中文介面，完整兼容大字體模式。
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { safeReload } from '../../../platform/navigation';
 import {
     AlertTriangle,
     CheckCircle2,
@@ -474,7 +475,7 @@ export const AccountSyncPage: React.FC<AccountSyncPageProps> = ({
                 syncEngine.onLoggedOut();
             }
             localStore.clearLocalAccountData();
-            window.location.reload();
+            await safeReload();
         } finally {
             setGovBusy(false);
         }

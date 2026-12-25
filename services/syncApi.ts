@@ -164,7 +164,7 @@ function syncFetch(path: string, init: RequestInit): Promise<Response> {
     if (init.headers) {
         new Headers(init.headers).forEach((v, k) => mergedHeaders.set(k, v));
     }
-    return fetch(resolveApiUrl(path), { ...authInit, ...init, headers: mergedHeaders });
+    return fetch(resolveApiUrl(path), { ...init, ...authInit, headers: mergedHeaders });
 }
 
 export async function registerDevice(input: {

@@ -7,6 +7,7 @@ import { Capacitor } from '@capacitor/core';
 import { Directory, Encoding, Filesystem } from '@capacitor/filesystem';
 import { registerStorageDriver, type StorageDriver } from '../domain/storage';
 import { registerRuntimeAdapter, type RuntimeAdapter } from './runtime';
+import { registerAuthAdapter, type AuthAdapter } from './auth';
 
 const PUBLIC_ORIGIN = 'https://tangyou-app.alphathought.org';
 const KV_DIR = 'dia_kv';
@@ -191,6 +192,28 @@ function createFilesystemStorageDriver(): StorageDriver {
   };
 }
 
+
+function createIosAuthAdapter(): AuthAdapter {
+  // Stage 03: until Keychain bearer tokens land, native requests should not rely on
+  // WebView cookies. CapacitorHttp (enabled in capacitor.config) bypasses CORS;
+  // credentials:omit avoids depending on Allow-Credentials that production does not send.
+  return {
+    supportedMethods: ['google', 'apple'],
+    getRequestAuthInit() {
+      return { credentials: 'omit' };
+    },
+    captureAuthResponse() {
+      // Bearer capture lands with native login stage.
+    },
+    clearAuthToken() {
+      // Keychain clear lands with native login stage.
+    },
+    async acquireNativeSocialCredential() {
+      return null;
+    },
+  };
+}
+
 async function runIosNetworkProbe(runtime: RuntimeAdapter): Promise<void> {
   // Stage 03 research: one-shot read-only probe via services/authApi (no raw fetch here).
   // Does not create users or write production data.
@@ -269,6 +292,7 @@ export async function registerNativeShell(): Promise<void> {
 
   const runtime = createIosRuntimeAdapter();
   registerRuntimeAdapter(runtime);
+  registerAuthAdapter(createIosAuthAdapter());
   registerStorageDriver(createFilesystemStorageDriver());
   // Fire-and-forget: must not block first paint. Stage 03 network verification.
   void runIosNetworkProbe(runtime);

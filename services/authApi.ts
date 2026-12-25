@@ -78,8 +78,8 @@ async function fetchWithTimeout(url: string, init: RequestInit): Promise<Respons
     }
     try {
         const res = await fetch(resolveApiUrl(url), {
-            ...authInit,
             ...init,
+            ...authInit,
             headers: mergedHeaders,
             signal: controller.signal,
         });

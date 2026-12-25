@@ -19,6 +19,14 @@ const config: CapacitorConfig = {
     preferredContentMode: 'mobile',
     // Scheme/name stay on App ID hk.billincon.tangyou; no Android project in this stage.
   },
+  plugins: {
+    // Stage 03: WebView fetch to production uses credentials:include, but Worker CORS
+    // does not send Access-Control-Allow-Credentials. Patching fetch through native HTTP
+    // avoids CORS rejection without changing production CORS. Web builds ignore this.
+    CapacitorHttp: {
+      enabled: true,
+    },
+  },
 };
 
 export default config;

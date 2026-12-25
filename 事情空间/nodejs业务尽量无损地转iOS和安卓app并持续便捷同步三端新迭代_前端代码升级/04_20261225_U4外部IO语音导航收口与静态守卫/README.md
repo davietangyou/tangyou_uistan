@@ -3,6 +3,7 @@
 - **开始日期**：2026-12-25
 - **状态**：已完成代码实现、staging 验收、合并 `main` 与生产发布验证
 - **工作分支**：`upgrade/u4-io-speech-nav-guards`
+- **生产部署版本**：`ef753470-0133-4427-a49e-c66f0553ad5d`（回滚版本：`9f0abc15-57cb-4fb7-b4bd-5a0ca1a4f1ec`）
 - **Staging 部署版本**：`b46ea487-8b80-4888-a709-d0fb591b2dca`
 
 ---

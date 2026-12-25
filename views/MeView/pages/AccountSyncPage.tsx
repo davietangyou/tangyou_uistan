@@ -1035,7 +1035,7 @@ export const AccountSyncPage: React.FC<AccountSyncPageProps> = ({
                         open={privacySheetOpen}
                         onClose={() => setPrivacySheetOpen(false)}
                         title="私隱政策與雲端同步條款"
-                        hint={`版本：${PRIVACY_CONSENT_VERSION} · 依循香港《個人資料（私隱）條例》（PDPO）`}
+                        hint="版本：v1.3-20261225 · 依循香港《個人資料（私隱）條例》（PDPO）"
                     >
                         <div className="acct-sheet-body acct-privacy-body">
                             <p>1. <strong>自願使用</strong>：你不登入也可完整使用糖友導航；只有在你主動登入後，資料才會上傳至雲端進行跨裝置同步。</p>

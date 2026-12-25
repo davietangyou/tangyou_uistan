@@ -7,7 +7,7 @@ import { SyncApiError } from './syncApi';
 import { getClientHeaders, resolveApiUrl } from '../platform/runtime';
 import { captureAuthResponse, clearAuthToken, getRequestAuthInit } from '../platform/auth';
 
-export const PRIVACY_CONSENT_VERSION = 'v1.3-20261225';
+export const PRIVACY_CONSENT_VERSION = 'v1.2-20261225';
 const AUTH_REQUEST_TIMEOUT_MS = 15_000;
 
 export interface AuthUser {

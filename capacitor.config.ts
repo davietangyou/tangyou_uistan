@@ -27,6 +27,10 @@ const config: CapacitorConfig = {
       enabled: true,
     },
     // Stage 04: only Google + Apple; omit Facebook/Twitter/etc. to keep the iOS binary lean.
+    // Stage 05: iOS left-edge swipe emits edgeGesture; nativeBootstrap closes the top sub-page via dispatchBack.
+    App: {
+      enableEdgeGestureHandler: true,
+    },
     SocialLogin: {
       providers: {
         google: true,

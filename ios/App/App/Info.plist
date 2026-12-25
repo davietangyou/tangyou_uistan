@@ -20,6 +20,10 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>需要使用麥克風，以便把你說的話轉成文字。</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>需要使用語音辨識，以便把你說的話轉成文字。</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

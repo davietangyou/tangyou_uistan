@@ -15,6 +15,11 @@ const webSpeechAdapter: SpeechAdapter = {
     },
 };
 
+/** Browser constructor only, regardless of the registered adapter (used by the native adapter to prefer Web Speech). */
+export function getBrowserSpeechRecognitionConstructor(): SpeechRecognitionCtor | null {
+    return webSpeechAdapter.getSpeechRecognitionConstructor();
+}
+
 let currentSpeech: SpeechAdapter = webSpeechAdapter;
 
 export function registerSpeechAdapter(adapter: SpeechAdapter): void {

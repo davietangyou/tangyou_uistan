@@ -3,7 +3,7 @@
  * 優先支援系統原生分享（例如直接發給子女 WhatsApp 或存至「檔案」），不支援時自動降級為瀏覽器下載。
  */
 import React, { useRef, useState } from 'react';
-import { saveTextFile } from '../../../platform/io';
+import { saveTextFile, shareFile } from '../../../platform/io';
 import { safeReload } from '../../../platform/navigation';
 import { Download, Share2, Upload } from 'lucide-react';
 import { appConfirm, Button, flashToast } from '../../../components/ui';
@@ -25,27 +25,21 @@ export const LocalBackupCard: React.FC<{ onRestored?: () => void }> = ({ onResto
             const payload = exportLocalBackupPayload();
             const jsonText = JSON.stringify(payload, null, 2);
             const filename = buildLocalBackupFilename();
-            const blob = new Blob([jsonText], { type: 'application/json;charset=utf-8' });
-
-            // 優先嘗試原生系統分享（方便直接傳給子女或存到手機「檔案」）
-            const nav = navigator as Navigator & {
-                canShare?: (data?: ShareData) => boolean;
-            };
-            try {
-                const file = new File([blob], filename, { type: 'application/json' });
-                if (typeof nav.share === 'function' && (!nav.canShare || nav.canShare({ files: [file] }))) {
-                    await nav.share({
-                        title: '糖友健康紀錄備份',
-                        text: '這是我從糖友導航匯出的健康紀錄備份，可妥善保存或日後還原。',
-                        files: [file],
-                    });
-                    flashToast('已開啟分享，請選擇儲存或發送給家人');
-                    return;
-                }
-            } catch (err) {
-                // 用戶主動取消分享時不報錯、不重複下載
-                if (err instanceof Error && err.name === 'AbortError') return;
+            // 優先嘗試系統分享（方便直接傳給子女或存到手機「檔案」）；實作收口至 platform/io
+            // 網頁：Web Share 帶檔案，行為與收口前一致。iOS 殼：原生分享面板。
+            const outcome = await shareFile({
+                filename,
+                content: jsonText,
+                mimeType: 'application/json',
+                title: '糖友健康紀錄備份',
+                text: '這是我從糖友導航匯出的健康紀錄備份，可妥善保存或日後還原。',
+            });
+            if (outcome === 'shared') {
+                flashToast('已開啟分享，請選擇儲存或發送給家人');
+                return;
             }
+            // 用戶主動取消分享時不報錯、不重複下載
+            if (outcome === 'cancelled') return;
 
             // 降級為瀏覽器下載（收口至 platform/io）
             await saveTextFile(filename, jsonText, 'application/json');

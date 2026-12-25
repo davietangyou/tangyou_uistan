@@ -3,11 +3,16 @@
  * Only loaded when VITE_APP_SHELL=capacitor. Web builds must not import this module
  * at top level so the default web adapters stay untouched.
  */
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import { Directory, Encoding, Filesystem } from '@capacitor/filesystem';
 import { registerStorageDriver, type StorageDriver } from '../domain/storage';
 import { registerRuntimeAdapter, type RuntimeAdapter } from './runtime';
 import { registerAuthAdapter, type AuthAdapter } from './auth';
+import { registerIoAdapter, type IoAdapter, type ShareFileOutcome, type ShareFilePayload, type SharePayload } from './io';
+import { webIoAdapter } from './io';
+import { getBrowserSpeechRecognitionConstructor, registerSpeechAdapter, type SpeechAdapter, type SpeechRecognitionCtor } from './speech';
+import { dispatchBack } from './navigation';
+import { transcribeAudio } from '../services/geminiService';
 
 const PUBLIC_ORIGIN = 'https://tangyou-app.alphathought.org';
 const KV_DIR = 'dia_kv';
@@ -401,7 +406,298 @@ export async function registerNativeShell(): Promise<void> {
   registerRuntimeAdapter(runtime);
   registerAuthAdapter(createIosAuthAdapter());
   registerStorageDriver(createFilesystemStorageDriver());
+  registerIoAdapter(createIosIoAdapter());
+  registerSpeechAdapter(createIosSpeechAdapter());
+  void installIosEdgeBack();
 
   // Hydrate Bearer before any authenticated fetch; SocialLogin init is lazy on first login.
   await hydrateBearerFromKeychain();
+}
+
+// ---------------------------------------------------------------------------
+// Stage 05: IO (system share / file share / print), speech fallback, edge back.
+// ---------------------------------------------------------------------------
+
+const SHARE_DIR = 'dia_share';
+
+function safeFilename(filename: string): string {
+  const cleaned = filename.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').trim();
+  return cleaned || 'tangyou-export.txt';
+}
+
+function isShareCancelled(err: unknown): boolean {
+  if (!err || typeof err !== 'object') return false;
+  const e = err as { name?: string; message?: string };
+  if (e.name === 'AbortError') return true;
+  return typeof e.message === 'string' && /cancel/i.test(e.message);
+}
+
+function abortError(): Error {
+  const err = new Error('Share canceled');
+  err.name = 'AbortError';
+  return err;
+}
+
+/** Write text to Cache/dia_share and return its file:// URI for the system share sheet. */
+async function writeShareFile(filename: string, content: string): Promise<string> {
+  const path = `${SHARE_DIR}/${safeFilename(filename)}`;
+  await Filesystem.writeFile({
+    path,
+    directory: Directory.Cache,
+    data: content,
+    encoding: Encoding.UTF8,
+    recursive: true,
+  });
+  const { uri } = await Filesystem.getUri({ path, directory: Directory.Cache });
+  return uri;
+}
+
+async function presentFileShare(uri: string, title?: string): Promise<'shared' | 'cancelled'> {
+  const { Share } = await import('@capacitor/share');
+  try {
+    // Share the file only: adding text can make some targets drop the attachment.
+    await Share.share({ files: [uri], ...(title ? { title } : {}) });
+    return 'shared';
+  } catch (err) {
+    if (isShareCancelled(err)) return 'cancelled';
+    throw err;
+  }
+}
+
+function createIosIoAdapter(): IoAdapter {
+  return {
+    copyText(text: string): Promise<boolean> {
+      return webIoAdapter.copyText(text);
+    },
+    async share(data: SharePayload): Promise<boolean> {
+      const { Share } = await import('@capacitor/share');
+      try {
+        await Share.share({
+          ...(data.title ? { title: data.title } : {}),
+          ...(data.text ? { text: data.text } : {}),
+          ...(data.url ? { url: data.url } : {}),
+        });
+        return true;
+      } catch (err) {
+        // Callers treat AbortError as "user cancelled" and otherwise fall back to copy.
+        if (isShareCancelled(err)) throw abortError();
+        return false;
+      }
+    },
+    async shareFile(payload: ShareFilePayload): Promise<ShareFileOutcome> {
+      try {
+        const uri = await writeShareFile(payload.filename, payload.content);
+        return await presentFileShare(uri, payload.title);
+      } catch {
+        return 'unavailable';
+      }
+    },
+    async saveTextFile(filename: string, content: string): Promise<void> {
+      // WKWebView ignores <a download>, so "save" means: hand the file to the system share sheet
+      // (「儲存到檔案」、AirDrop、傳給家人). Cancelling the sheet is not an error.
+      try {
+        const uri = await writeShareFile(filename, content);
+        await presentFileShare(uri);
+      } catch {
+        // Never throw into UI code that does not expect saveTextFile to fail.
+      }
+    },
+    async printReport(): Promise<void> {
+      // window.print() is a no-op in WKWebView; TangyouPrint (ios/App/App/CapacitorView.swift)
+      // presents UIPrintInteractionController with the web view's print formatter.
+      try {
+        await TangyouPrint.print();
+      } catch {
+        await webIoAdapter.printReport();
+      }
+    },
+  };
+}
+
+const TangyouPrint = registerPlugin<{ print(): Promise<void> }>('TangyouPrint');
+
+type SpeechHandler = ((event: any) => void) | null;
+
+/**
+ * Minimal SpeechRecognition-shaped wrapper over the existing Gemini transcription path
+ * (MediaRecorder -> /api/gemini/transcribe-audio). Used only when WKWebView has no Web Speech.
+ * stop() = finish and transcribe; abort() = discard.
+ */
+class GeminiFallbackRecognition {
+  lang = 'zh-HK';
+  continuous = false;
+  interimResults = false;
+  maxAlternatives = 1;
+  onstart: SpeechHandler = null;
+  onresult: SpeechHandler = null;
+  onerror: SpeechHandler = null;
+  onend: SpeechHandler = null;
+
+  private recorder: MediaRecorder | null = null;
+  private stream: MediaStream | null = null;
+  private chunks: Blob[] = [];
+  private discarded = false;
+  private ended = false;
+
+  private releaseStream(): void {
+    this.stream?.getTracks().forEach((t) => t.stop());
+    this.stream = null;
+  }
+
+  private finish(): void {
+    if (this.ended) return;
+    this.ended = true;
+    this.releaseStream();
+    try {
+      this.onend?.({ type: 'end' });
+    } catch {
+      // UI handler errors must not break the shell.
+    }
+  }
+
+  private fail(error: string): void {
+    try {
+      this.onerror?.({ type: 'error', error });
+    } catch {
+      // ignore
+    }
+    this.finish();
+  }
+
+  start(): void {
+    void this.startAsync();
+  }
+
+  private async startAsync(): Promise<void> {
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+      this.fail('audio-capture');
+      return;
+    }
+    try {
+      this.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch (err) {
+      const name = (err as { name?: string })?.name;
+      this.fail(name === 'NotAllowedError' || name === 'SecurityError' ? 'not-allowed' : 'audio-capture');
+      return;
+    }
+    if (this.discarded) {
+      this.finish();
+      return;
+    }
+    try {
+      const recorder = new MediaRecorder(this.stream);
+      this.recorder = recorder;
+      recorder.ondataavailable = (event) => {
+        if (event.data && event.data.size > 0) this.chunks.push(event.data);
+      };
+      recorder.onstop = () => {
+        void this.onStopped(recorder.mimeType || this.chunks[0]?.type || 'audio/mp4');
+      };
+      recorder.onerror = () => this.fail('audio-capture');
+      recorder.start();
+      try {
+        this.onstart?.({ type: 'start' });
+      } catch {
+        // ignore
+      }
+    } catch {
+      this.fail('audio-capture');
+    }
+  }
+
+  private async onStopped(mimeType: string): Promise<void> {
+    if (this.discarded) {
+      this.finish();
+      return;
+    }
+    try {
+      const blob = new Blob(this.chunks, { type: mimeType });
+      const base64 = await blobToBase64(blob);
+      const text = (await transcribeAudio(base64, mimeType.split(';')[0] || mimeType)).trim();
+      if (this.discarded) {
+        this.finish();
+        return;
+      }
+      if (text) {
+        const alternative = { transcript: text, confidence: 1 };
+        const result = Object.assign([alternative], { isFinal: true });
+        this.onresult?.({ type: 'result', resultIndex: 0, results: [result] });
+      }
+      this.finish();
+    } catch {
+      if (!this.discarded) this.fail('network');
+      else this.finish();
+    }
+  }
+
+  stop(): void {
+    const recorder = this.recorder;
+    if (recorder && recorder.state !== 'inactive') {
+      try {
+        recorder.stop();
+        return;
+      } catch {
+        // fall through
+      }
+    }
+    this.discarded = true;
+    this.finish();
+  }
+
+  abort(): void {
+    this.discarded = true;
+    const recorder = this.recorder;
+    if (recorder && recorder.state !== 'inactive') {
+      try {
+        recorder.stop();
+        return;
+      } catch {
+        // fall through
+      }
+    }
+    this.finish();
+  }
+}
+
+function blobToBase64(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const result = String(reader.result || '');
+      resolve(result.split(',')[1] || '');
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+}
+
+function createIosSpeechAdapter(): SpeechAdapter {
+  return {
+    getSpeechRecognitionConstructor(): SpeechRecognitionCtor | null {
+      const webCtor = getBrowserSpeechRecognitionConstructor();
+      if (webCtor) return webCtor;
+      if (navigator.mediaDevices?.getUserMedia && typeof MediaRecorder !== 'undefined') {
+        return GeminiFallbackRecognition as unknown as SpeechRecognitionCtor;
+      }
+      return null;
+    },
+  };
+}
+
+/**
+ * iOS has no hardware back button. With App.enableEdgeGestureHandler, the left screen-edge
+ * swipe reports `commit`; close the top sub-page through the existing dispatchBack handlers.
+ * If nothing is open, do nothing (never exit the app).
+ */
+async function installIosEdgeBack(): Promise<void> {
+  try {
+    const { App } = await import('@capacitor/app');
+    await App.addListener('edgeGesture', (event) => {
+      if (event.phase !== 'commit' || event.swipeEdge !== 'left') return;
+      dispatchBack();
+    });
+    await App.toggleEdgeGestureHandler({ enabled: true });
+  } catch {
+    // Edge back is an enhancement; in-app back buttons keep working without it.
+  }
 }

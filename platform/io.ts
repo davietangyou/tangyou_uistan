@@ -4,14 +4,30 @@ export interface SharePayload {
     url?: string;
 }
 
+export interface ShareFilePayload {
+    filename: string;
+    content: string;
+    mimeType?: string;
+    title?: string;
+    text?: string;
+}
+
+/**
+ * shared: the system share sheet was opened and finished.
+ * cancelled: the user dismissed the share sheet (caller should not fall back to download).
+ * unavailable: file sharing is not supported here, or failed for a reason other than cancel.
+ */
+export type ShareFileOutcome = 'shared' | 'cancelled' | 'unavailable';
+
 export interface IoAdapter {
     copyText(text: string): Promise<boolean>;
     share(data: SharePayload): Promise<boolean>;
+    shareFile(payload: ShareFilePayload): Promise<ShareFileOutcome>;
     saveTextFile(filename: string, content: string, mimeType?: string): Promise<void>;
     printReport(): Promise<void>;
 }
 
-const webIoAdapter: IoAdapter = {
+export const webIoAdapter: IoAdapter = {
     async copyText(text: string): Promise<boolean> {
         if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
             try {
@@ -43,6 +59,28 @@ const webIoAdapter: IoAdapter = {
             return true;
         }
         return false;
+    },
+    // Moved verbatim from LocalBackupCard so the web export path behaves exactly as before.
+    async shareFile(payload: ShareFilePayload): Promise<ShareFileOutcome> {
+        const mimeType = payload.mimeType ?? 'application/json';
+        const blob = new Blob([payload.content], { type: `${mimeType};charset=utf-8` });
+        const nav = navigator as Navigator & {
+            canShare?: (data?: ShareData) => boolean;
+        };
+        try {
+            const file = new File([blob], payload.filename, { type: mimeType });
+            if (typeof nav.share === 'function' && (!nav.canShare || nav.canShare({ files: [file] }))) {
+                await nav.share({
+                    title: payload.title,
+                    text: payload.text,
+                    files: [file],
+                });
+                return 'shared';
+            }
+        } catch (err) {
+            if (err instanceof Error && err.name === 'AbortError') return 'cancelled';
+        }
+        return 'unavailable';
     },
     async saveTextFile(filename: string, content: string, mimeType = 'text/plain;charset=utf-8'): Promise<void> {
         if (typeof document === 'undefined') return;
@@ -77,6 +115,10 @@ export function share(data: SharePayload): Promise<boolean> {
     return currentIo.share(data);
 }
 
+export function shareFile(payload: ShareFilePayload): Promise<ShareFileOutcome> {
+    return currentIo.shareFile(payload);
+}
+
 export function saveTextFile(filename: string, content: string, mimeType?: string): Promise<void> {
     return currentIo.saveTextFile(filename, content, mimeType);
 }
@@ -88,6 +130,7 @@ export function printReport(): Promise<void> {
 export const io = {
     copyText,
     share,
+    shareFile,
     saveTextFile,
     printReport,
 };

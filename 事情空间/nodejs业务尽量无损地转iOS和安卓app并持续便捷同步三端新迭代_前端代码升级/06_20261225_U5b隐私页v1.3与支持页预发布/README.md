@@ -1,7 +1,7 @@
 # 阶段 06：U5b 隐私页 v1.3 与支持页（预发布）
 
 - **开始日期**：2026-12-25
-- **状态**：已完成隐私页 v1.3 与支持页，并部署 staging 供 Davie 查看；**未合并 `main`、未部署线上**
+- **状态**：已按 Davie 2026-12-25 19:53 的决定合并 `main` 并发布线上（`main` @ `4a7a26e`，线上版本 `5e7245de-9d03-4ab5-b00c-d05d583759f1`）。同意判断版本保持 `v1.2-20261225`，老用户不会再次看到同意确认层；页面与条款弹窗显示 v1.3。
 - **工作分支**：`upgrade/u5b-privacy-v1.3-support`（切自 `main` @ `d4a6678`）
 - **Staging 部署版本**：`4b0f4f0e-d5b9-4447-b675-57e0f060ba84`
 - **Davie 原话（2026-12-25 19:46 北京时间）**：「隐私页 v1.3 和支持页都做，先发到预发布给我看」
@@ -16,7 +16,7 @@
 
 1. `public/privacy.html`：版本 v1.2-20261225 → v1.3-20261225；两处联络邮箱 `davie12580@gmail.com` → `business@billincon.hk`；运营方信息新增「註冊地址」；条款新增第 7 条「使用 Apple 登入（iOS App）」（含私密转发邮箱与注销时撤销授权）与第 8 条「第三方 AI 處理（Google Gemini）」。运营方保持 Billincon Technology Limited（碧麟科技（香港）有限公司）。
 2. `views/MeView/pages/AccountSyncPage.tsx`：条款摘要弹窗同步新增第 7、8 条（精简版）。
-3. `services/authApi.ts`：`PRIVACY_CONSENT_VERSION` 由 `v1.2-20261225` 改为 `v1.3-20261225`，使弹窗与「已同意版本」显示 v1.3。
+3. `services/authApi.ts`：预发布时曾把 `PRIVACY_CONSENT_VERSION` 改为 `v1.3-20261225`；上线前按 Davie 决定改回 `v1.2-20261225`，条款摘要弹窗的版本行改为写死的 v1.3。
 4. 新增 `public/support.html`：静态资源默认提供 `/support`，无需改 Worker 或 wrangler 配置。
 
 ## 三、验收

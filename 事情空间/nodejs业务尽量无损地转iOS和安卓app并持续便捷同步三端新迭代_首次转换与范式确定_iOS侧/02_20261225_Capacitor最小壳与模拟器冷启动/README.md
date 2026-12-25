@@ -1,39 +1,40 @@
 # 阶段 02：Capacitor 最小壳与模拟器冷启动
 
-> 状态：进行中（本机壳与构建接线已完成；模拟器冷启动待云 Mac 结果）  
-> 时间：2026-12-25（北京时间）  
+> 状态：已完成  
+> 时间：2026-12-25 21:24–21:53（北京时间）  
 > 分支：`research/ios-first-conversion`  
-> 范围：仅 iOS。不展开安卓。不部署线上或预发布。
+> 本阶段提交：`77737d7`（壳与接线）+ 本收口文档提交  
+> 云 Mac：`bc-8af2bdab-07b0-4161-83de-5b86bde66d3a`  
+> 范围：仅 iOS。未展开安卓。未部署线上或预发布。未合 main。
 
-## 目标
+## 目标与结果
 
-1. 核验后再钉 Capacitor 版本。
-2. 引入最小 iOS 壳和构建接线。
-3. 在模拟器里冷启动，看到与网页一致的糖友界面。
-4. 如果做得到，确认匿名记一笔血糖后仍在。
-5. 可以开始注册 storage / runtime 适配器，但不改变网页默认行为。
+| 目标 | 结果 |
+|---|---|
+| 核验后再钉 Capacitor 版本 | **钉 Capacitor 9.2.1**（`filesystem` 9.0.0）。云 Mac 上 `xcodebuild` BUILD SUCCEEDED；社交登录插件 peer 已是 `^9.0.0`，本阶段未装该插件 |
+| 引入最小 iOS 壳和构建接线 | 已有 `capacitor.config.ts`、`ios/`、`build:capacitor` / `cap:sync`、`platform/nativeBootstrap.ts` |
+| 模拟器冷启动看到糖友界面 | **是**。iPhone 27.2 / iOS 27.2；欢迎页 OCR 与截图均为 DiaGuide HK / 歡迎使用 糖友導航 / 開始使用 |
+| 匿名记一笔血糖后仍在 | **做到了**。记 6.5 mmol/L 后杀进程再开，首页仍显示该笔（见云 Mac 报告；血糖过程截图未单独回传槽位） |
+| 注册 storage/runtime 且网页默认不变 | 仅 `VITE_APP_SHELL=capacitor` 时注册；默认 web build 无 `nativeBootstrap` chunk；`tsc` 与 source hygiene 通过 |
 
 ## 本阶段产物
 
 | 文件 | 说明 |
 |---|---|
-| [研究笔记.md](./研究笔记.md) | 版本核验、接线说明、模拟器结果 |
+| [研究笔记.md](./研究笔记.md) | 版本钉定、接线、模拟器核验细节 |
 | [迭代治理元认知操作系统/](./迭代治理元认知操作系统/README.md) | 本阶段思考方式 |
 | [历史记录/](./历史记录/索引.md) | 只追加 |
 
-## 本机已完成（待模拟器核验后收口）
+截图不进仓库，在：
 
-- 候选版本：Capacitor **9.2.1**（`@capacitor/core` / `cli` / `ios`），`@capacitor/filesystem@9.0.0`。`@capgo/capacitor-social-login@9.0.3` 的 peer 已是 `^9.0.0`，因此冷启动优先核验 Cap 9，不再默认退回 Cap 8。
-- `capacitor.config.ts`：`appId=hk.billincon.tangyou`，`appName=糖友導航`，`webDir=dist`。
-- 脚本：`build:capacitor`、`cap:sync`。
-- `platform/nativeBootstrap.ts`：仅在 `VITE_APP_SHELL=capacitor` 时动态加载；注册 iOS runtime（绝对 API 地址 + 客户端头）与 Filesystem 存储驱动。
-- `npx cap add ios` 已生成 `ios/`，Bundle ID 已是 `hk.billincon.tangyou`。
-- 默认 `npm run build` 仍通过；Cap 构建产物含 `nativeBootstrap-*.js`，网页构建不含该 chunk。
-- `tsc --noEmit` 与 source hygiene 通过。
+- `/workspace/tangyou_artifacts/ios_stage02/shots/01-cold-start.png`
+- `/workspace/tangyou_artifacts/ios_stage02/shots/02-after-settle.png`
+- `/workspace/tangyou_artifacts/ios_stage02/report.txt`
 
-## 约束（摘要）
+## 网页端
 
-- 网页端体验保持一致；尽量不改业务代码。
-- 不写测试代码；截图进 `/workspace/tangyou_artifacts/`，不进仓库。
-- 不部署、不合 main；只在本研究分支提交推送。
-- 密钥与电话号码不入仓、不进文档正文。
+未改业务逻辑。`index.tsx` 仅增加受环境变量保护的分支。默认 `npm run build` 行为应与升级后网页一致。
+
+## 下一步（建议）
+
+阶段 03 可做：登录适配器（原生 Google / Apple + Keychain Bearer）、账号页按钮、IO/返回键壳侧接线；真机前再写入 Apple 私钥与建立 Google iOS Client ID。仍不展开安卓。

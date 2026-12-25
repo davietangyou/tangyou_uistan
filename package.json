@@ -12,7 +12,7 @@
     "verify": "node scripts/verify/run.mjs",
     "cf:dev": "vite build && npx --yes wrangler@4.168.0 dev",
     "cf:deploy": "vite build && npx --yes wrangler@4.168.0 deploy",
-    "build:capacitor": "VITE_APP_SHELL=capacitor vite build",
+    "build:capacitor": "VITE_APP_SHELL=capacitor VITE_SYNC_ENABLED=true vite build",
     "cap:sync": "npm run build:capacitor && npx cap sync ios"
   },
   "dependencies": {

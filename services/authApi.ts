@@ -8,6 +8,8 @@ import { getClientHeaders, resolveApiUrl } from '../platform/runtime';
 import { captureAuthResponse, clearAuthToken, getRequestAuthInit } from '../platform/auth';
 
 export const PRIVACY_CONSENT_VERSION = 'v1.2-20261225';
+/** 僅用於賬號頁「已同意版本」的展示，與私隱頁、條款彈窗顯示的 v1.3 保持一致；不參與同意判斷，也不寫入本機或服務端。 */
+export const PRIVACY_CONSENT_DISPLAY_VERSION = 'v1.3-20261225';
 const AUTH_REQUEST_TIMEOUT_MS = 15_000;
 
 export interface AuthUser {

@@ -31,6 +31,7 @@ import {
     formatAuthErrorMessage,
     probeAuthSession,
     PRIVACY_CONSENT_VERSION,
+    PRIVACY_CONSENT_DISPLAY_VERSION,
     revokeDeviceById,
     updateDeviceAlias,
     sendEmailLoginOtp,
@@ -962,7 +963,7 @@ export const AccountSyncPage: React.FC<AccountSyncPageProps> = ({
                                 <section className="acct-card" aria-label="私隱與同步條款">
                                     <h2 className="acct-card-title">私隱與同步條款</h2>
                                     <p className="acct-muted">
-                                        已同意版本：{user.privacyConsentVersion || PRIVACY_CONSENT_VERSION}（香港 PDPO 合規）
+                                        已同意版本：{PRIVACY_CONSENT_DISPLAY_VERSION}（香港 PDPO 合規）
                                     </p>
                                     <button
                                         type="button"

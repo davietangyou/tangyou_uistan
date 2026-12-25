@@ -1,6 +1,6 @@
 # 阶段 04：原生登录闭环
 
-> 状态：进行中（客户端已落地；真实登录未在生产跑通）。  
+> 状态：客户端与模拟器 UI 已收口；真实登录未在生产跑通。  
 > 时间：2026-12-25（北京时间）  
 > 分支：`research/ios-first-conversion`  
 > 范围：仅 iOS。不改生产 Worker / DNS / Route / CORS / D1，不推送远端。
@@ -48,13 +48,28 @@
 | Google 原生 | 按钮与取证入口已接；**未完成真实登录** | 尚未建立 Google iOS OAuth Client ID（`GOOGLE_IOS_CLIENT_ID` / `VITE_GOOGLE_IOS_CLIENT_ID`） |
 | Apple 原生 | 按钮与取证入口已接；**未完成真实登录** | 禁止用真实账号登录生产；另：Apple `.p8` 尚未写入 Worker（idToken 校验本身不依赖 `.p8`，但 authorizationCode 换 refresh、删号撤销需要） |
 
+## 四点五、模拟器（云 Mac）亲自核对
+
+云 Mac `bc-a9cac8ab`（iPhone 27.2 模拟器，`CODE_SIGNING_ALLOWED=NO`）。截图在仓库外：`/workspace/tangyou_artifacts/ios_stage04/shots/`。以下为取回后亲自看到的画面，不是只听报告。
+
+| 截图 | 亲眼所见 |
+|---|---|
+| `01-welcome.jpg` | 歡迎使用 / 糖友導航 / 開始使用 |
+| `02-home.jpg` | 最新血糖 6.5 mmol/L · 今天 07:16 · 起床空腹 · 正常（杀进程再开后仍在，见云 Mac 报告与同屏） |
+| `03-account-anonymous.jpg` | 使用 Google 賬戶登入、使用 Apple 登入、郵箱驗證碼（電郵地址 + 發送 6 位驗證碼）；**没有**「無法連線至雲端同步服務」 |
+| `04-after-apple-cancel.jpg` | 点 Apple → 私隱同意后出现 `ASAuthorizationError error 1000`；**系统 Apple 面板没有出现**，因此「取消面板」未能演习；页面仍显示三种登录入口、未崩溃 |
+| `05-after-google-tap.jpg` | 「Google 原生登入尚未完成設定，請暫時使用郵箱驗證碼。」；**没有** WebView 内 Google 网页跳转；三种入口仍在 |
+
+云 Mac 报告原文：`/workspace/tangyou_artifacts/ios_stage04/report.txt`。
+
 ## 五、需要 Davie 处理的事
 
 1. 在 Google Cloud 项目 `tangyou-app` 为 Bundle ID `hk.billincon.tangyou` 建立 **iOS OAuth Client ID**，把公开的 Client ID 配进：
    - 构建环境 `VITE_GOOGLE_IOS_CLIENT_ID`（可选再配 `VITE_GOOGLE_WEB_CLIENT_ID` 作 iOSServerClientId）
    - Worker 密钥/变量 `GOOGLE_IOS_CLIENT_ID`（idToken audience）
 2. 将已保管的 Apple Key ID `K9SRP7SP4B` 与 `.p8`、Team ID `8L4FANPDS4` 写入 Worker（`wrangler secret`），**不入仓、不进聊天正文**。本阶段未代写生产密钥。
-3. 真机联调授权后再验：三种登录都能建会话、退出后本机记录仍在、同步能通。
+3. 真机（或带签名的模拟器构建）联调：本轮 `CODE_SIGNING_ALLOWED=NO` 下 Apple 系统面板未出现（error 1000），需在 entitlements 真正打进包之后再验取消面板与 idToken。
+4. 真机联调授权后再验：三种登录都能建会话、退出后本机记录仍在、同步能通。
 
 ## 六、目录
 

@@ -87,3 +87,17 @@ maven-wrapper.jar
 # Cloudflare Workers（wrangler 本地密鑰與本地狀態，不進入倉庫）
 .dev.vars*
 .wrangler
+
+# === Capacitor / iOS（Pods 与本地 Xcode 用户态不入仓；ios/ 工程本身入仓）===
+ios/App/Pods
+ios/App/App/public
+ios/DerivedData
+ios/build
+**/xcuserdata/
+*.xcuserstate
+*.xccheckout
+*.moved-aside
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM

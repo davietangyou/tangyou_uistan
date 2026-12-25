@@ -23,6 +23,12 @@ try {
 // ------------------------------------------------
 
 async function mountApp() {
+    // Capacitor shell only: register native adapters before hydrate. Web builds leave this branch out.
+    if (import.meta.env.VITE_APP_SHELL === 'capacitor') {
+        const { registerNativeShell } = await import('./platform/nativeBootstrap');
+        await registerNativeShell();
+    }
+
     await bootstrapPlatform();
 
     // One-time local data wipe for this build (UI only; see domain/dataEpoch.ts). Skip on /care readonly route.

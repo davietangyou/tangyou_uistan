@@ -11,9 +11,15 @@
     "lint": "tsc --noEmit",
     "verify": "node scripts/verify/run.mjs",
     "cf:dev": "vite build && npx --yes wrangler@4.168.0 dev",
-    "cf:deploy": "vite build && npx --yes wrangler@4.168.0 deploy"
+    "cf:deploy": "vite build && npx --yes wrangler@4.168.0 deploy",
+    "build:capacitor": "VITE_APP_SHELL=capacitor vite build",
+    "cap:sync": "npm run build:capacitor && npx cap sync ios"
   },
   "dependencies": {
+    "@capacitor/cli": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/ios": "^9.2.1",
     "@google/genai": "^3.6.1",
     "better-auth": "^1.7.32",
     "drizzle-orm": "^0.45.4",

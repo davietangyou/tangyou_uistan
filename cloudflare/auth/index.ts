@@ -16,6 +16,7 @@ import { emailOTP } from "better-auth/plugins/email-otp";
 import { drizzle } from "drizzle-orm/d1";
 import * as schema from "../db/schema.ts";
 import type { WorkerEnv } from "../env.ts";
+import { NATIVE_APP_ORIGINS } from "../sync/security.ts";
 import { CloudflareEmailSender, EmailSendError } from "./emailSender.ts";
 import {
     assertEmailOtpNotRateLimited,
@@ -87,7 +88,7 @@ export function createAuth(env: WorkerEnv) {
         baseURL,
         basePath: "/api/auth",
         secret,
-        trustedOrigins: [trustedOrigin],
+        trustedOrigins: [trustedOrigin, ...NATIVE_APP_ORIGINS],
         database: drizzleAdapter(db, {
             provider: "sqlite",
             schema: authSchema,

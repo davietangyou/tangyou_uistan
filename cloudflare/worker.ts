@@ -22,6 +22,7 @@ import {
 import { handleDevicesRequest } from "./sync/devices.ts";
 import { handleSyncRequest } from "./sync/engine.ts";
 import {
+    isAllowedNativeOrigin,
     isSyncEnabled,
     syncDisabledResponse,
 } from "./sync/security.ts";
@@ -145,14 +146,52 @@ async function proxyUpload(request: Request, env: WorkerEnv, url: URL): Promise<
     }
 }
 
+const NATIVE_CORS_ALLOW_METHODS = "GET, POST, PATCH, PUT, DELETE, OPTIONS";
+const NATIVE_CORS_ALLOW_HEADERS =
+    "Authorization, Content-Type, X-Device-Id, X-Client-Platform, X-App-Version, fixed-pwd, check-same-md5";
+const NATIVE_CORS_EXPOSE_HEADERS = "set-auth-token, Retry-After";
+
+function isCorsWrappedPath(pathname: string): boolean {
+    return pathname === "/api" || pathname.startsWith("/api/") || pathname.startsWith(UPLOAD_PATH_PREFIX);
+}
+
+function buildNativePreflightResponse(origin: string): Response {
+    return new Response(null, {
+        status: 204,
+        headers: {
+            "Access-Control-Allow-Origin": origin,
+            "Access-Control-Allow-Methods": NATIVE_CORS_ALLOW_METHODS,
+            "Access-Control-Allow-Headers": NATIVE_CORS_ALLOW_HEADERS,
+            "Access-Control-Expose-Headers": NATIVE_CORS_EXPOSE_HEADERS,
+            "Access-Control-Max-Age": "86400",
+            Vary: "Origin",
+        },
+    });
+}
+
+function withNativeCorsHeaders(response: Response, origin: string): Response {
+    const headers = new Headers(response.headers);
+    headers.set("Access-Control-Allow-Origin", origin);
+    headers.set("Access-Control-Expose-Headers", NATIVE_CORS_EXPOSE_HEADERS);
+    const vary = headers.get("Vary");
+    if (!vary) {
+        headers.set("Vary", "Origin");
+    } else if (!vary.toLowerCase().includes("origin")) {
+        headers.set("Vary", `${vary}, Origin`);
+    }
+    return new Response(response.body, {
+        status: response.status,
+        statusText: response.statusText,
+        headers,
+    });
+}
+
 function matchesPrefix(pathname: string, prefix: string): boolean {
     return pathname === prefix || pathname.startsWith(`${prefix}/`);
 }
 
-export default {
-    async fetch(request: Request, env: WorkerEnv): Promise<Response> {
-        const url = new URL(request.url);
-        const { pathname } = url;
+async function routeRequest(request: Request, env: WorkerEnv, url: URL): Promise<Response> {
+    const { pathname } = url;
 
         if (matchesPrefix(pathname, "/api/auth")) {
             if (!isSyncEnabled(env)) return syncDisabledResponse();
@@ -198,6 +237,20 @@ export default {
         if (pathname.startsWith(UPLOAD_PATH_PREFIX)) {
             return proxyUpload(request, env, url);
         }
-        return env.ASSETS.fetch(request);
+    return env.ASSETS.fetch(request);
+}
+
+export default {
+    async fetch(request: Request, env: WorkerEnv): Promise<Response> {
+        const url = new URL(request.url);
+        const origin = request.headers.get("origin");
+        const wrapNativeCors = isCorsWrappedPath(url.pathname) && isAllowedNativeOrigin(origin);
+
+        if (wrapNativeCors && request.method === "OPTIONS") {
+            return buildNativePreflightResponse(origin);
+        }
+
+        const response = await routeRequest(request, env, url);
+        return wrapNativeCors ? withNativeCorsHeaders(response, origin) : response;
     },
 };

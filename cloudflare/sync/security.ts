@@ -12,6 +12,23 @@ import type { WorkerEnv } from "../env.ts";
 
 export const PROTOCOL_VERSION = 1;
 
+/** 白名單原生 App WebView Origin（僅 Capacitor iOS/Android，絕不使用通配符 *）。 */
+export const NATIVE_APP_ORIGINS: readonly string[] = [
+    "capacitor://localhost",
+    "https://localhost",
+];
+
+export function isAllowedNativeOrigin(origin: string | null | undefined): origin is string {
+    return typeof origin === "string" && NATIVE_APP_ORIGINS.includes(origin);
+}
+
+export function hasBearerAuthorization(request: Request): boolean {
+    const authz = request.headers.get("authorization");
+    if (typeof authz !== "string") return false;
+    const trimmed = authz.trim();
+    return trimmed.length > 7 && trimmed.slice(0, 7).toLowerCase() === "bearer ";
+}
+
 const DEVICE_ID_PATTERN = /^[a-zA-Z0-9._:-]{4,128}$/;
 
 export function isSyncEnabled(env: WorkerEnv): boolean {
@@ -71,6 +88,22 @@ export function validateWriteOrigin(request: Request, env: WorkerEnv): Response 
     }
 
     const origin = request.headers.get("origin");
+
+    // 雙軌校驗（U5a）：原生 App 使用 Bearer Token（無瀏覽器 Cookie 自動攜帶風險），
+    // 僅允許白名單原生 Origin（capacitor://localhost / https://localhost）或無 Origin 的原生客戶端通過，
+    // 實際 Token 仍由後續 requireSession() 透過 Better Auth 嚴格鑑權。
+    if (hasBearerAuthorization(request)) {
+        if (origin && origin !== expectedOrigin && !isAllowedNativeOrigin(origin)) {
+            return jsonResponse(403, {
+                code: "INVALID_ORIGIN",
+                error: "請求來源不受信任。",
+                protocol_version: PROTOCOL_VERSION,
+            });
+        }
+        return null;
+    }
+
+    // 軌道 A（Web Cookie）：維持原樣嚴格同源 + Sec-Fetch-Site 縱深校驗，防 CSRF。
     if (!origin || origin !== expectedOrigin) {
         return jsonResponse(403, {
             code: "INVALID_ORIGIN",

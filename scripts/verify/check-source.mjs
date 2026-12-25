@@ -27,8 +27,11 @@ function files(dir, acc = []) {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
         if (SKIP.has(e.name)) continue;
         const full = path.join(dir, e.name);
+        const rel = path.relative(repoRoot, full).replace(/\\/g, '/');
+        // Capacitor sync copies dist into ios/App/App/public (gitignored). Do not scan build output.
+        if (rel === 'ios/App/App/public' || rel.startsWith('ios/App/App/public/') || rel.startsWith('ios/App/Pods/')) continue;
         if (e.isDirectory()) files(full, acc);
-        else if (/\.(ts|tsx|js|mjs|jsx)$/.test(e.name) && !e.name.endsWith('.d.ts')) acc.push(path.relative(repoRoot, full));
+        else if (/\.(ts|tsx|js|mjs|jsx)$/.test(e.name) && !e.name.endsWith('.d.ts')) acc.push(rel);
     }
     return acc;
 }

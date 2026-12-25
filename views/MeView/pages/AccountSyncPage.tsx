@@ -46,6 +46,7 @@ import { PageLayer } from './PageLayer';
 import { SubPageHeader } from './AboutPage';
 import { AccountSwitchSheet } from './AccountSwitchSheet';
 import { LocalBackupCard } from './LocalBackupCard';
+import { CaregiverLinksCard } from '../components/CaregiverLinksCard';
 import { PrivacyConsentSheet } from './PrivacyConsentSheet';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -890,6 +891,9 @@ export const AccountSyncPage: React.FC<AccountSyncPageProps> = ({
                                     <p className="acct-footnote">移除裝置後，對方會退出登入，但本機資料不會被刪除。</p>
                                 </section>
 
+                                {/* 階段 07（V-04 選 B）：限時只讀照護連結 */}
+                                <CaregiverLinksCard />
+
                                 {/* I-04：已登入時同樣支援一鍵匯出/還原本機備份檔案 */}
                                 <LocalBackupCard />
 
@@ -1035,6 +1039,7 @@ export const AccountSyncPage: React.FC<AccountSyncPageProps> = ({
                             <p>3. <strong>儲存與安全</strong>：雲端資料存放於受存取控制的亞太區雲端資料庫（Cloudflare D1），全程 HTTPS 加密傳輸，嚴格按賬戶隔離。</p>
                             <p>4. <strong>你的控制權與查閱權（PDPO DPP6）</strong>：無論是否登入，你均可隨時在本頁一鍵匯出完整本機備份檔案；登入後可隨時斷開裝置或對遺失手機發出「下次連網自動清除本機紀錄」指令（離線狀態下無法物理攔截），亦可隨時清空雲端或註銷雲端賬戶（本機資料完整保留）。</p>
                     <p>5. <strong>資料保留期限（PDPO DPP2）</strong>：雲端資料僅於賬戶有效期間保存；已刪除的血糖／糖化軟刪除紀錄將於 90 天後自動永久清理，自動合併歷史快照將於 30 天後自動清理；註銷賬戶後所有雲端資料立即永久刪除。</p>
+                    <p>6. <strong>限時只讀照護連結（選用）</strong>：登入後你可主動產生限時只讀連結分享給家人（預設 24 小時、最長 7 天自動失效，亦可隨時一鍵撤銷）。該連結僅顯示近 30 天血糖、糖化、用藥、病症與覆診問題摘要，不含賬戶郵箱、裝置清單與 AI 問診對話；服務端僅保存隨機令牌雜湊值及查看次數／最後查看時間。任何持有有效連結的人於有效期內均可只讀查閱，請只傳送予信任的家人。</p>
                             <Button variant="primary" fullWidth onClick={() => setPrivacySheetOpen(false)}>
                                 我明白了
                             </Button>

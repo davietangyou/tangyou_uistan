@@ -5,7 +5,7 @@
  */
 import { SyncApiError } from './syncApi';
 
-export const PRIVACY_CONSENT_VERSION = 'v1.1-20261225';
+export const PRIVACY_CONSENT_VERSION = 'v1.2-20261225';
 const AUTH_REQUEST_TIMEOUT_MS = 15_000;
 
 export interface AuthUser {

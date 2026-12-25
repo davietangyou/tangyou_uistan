@@ -15,6 +15,13 @@ import {useTabScrollMemory} from './components/useTabScrollMemory';
 import {forgetAllSubPages} from './components/shell/subPageHistory';
 
 const LazyReviewPacketPage = React.lazy(() => import('./review/ReviewPacketPage'));
+const LazyCaregiverReadonlyPage = React.lazy(() => import('./views/CaregiverView/CaregiverReadonlyPage'));
+
+function isCaregiverLinkRoute(): boolean {
+    if (typeof window === 'undefined' || !isFrontendSyncEnabled()) return false;
+    const p = window.location.pathname.replace(/\/+$/, '');
+    return p === '/care';
+}
 
 type ReviewPacketMode = 'E1' | 'E2' | 'E3' | 'E4' | 'E5' | 'ALL';
 
@@ -168,6 +175,14 @@ const App: React.FC = () => {
             window.removeEventListener('keydown', onKeyDown);
         };
     }, []);
+
+    if (isCaregiverLinkRoute()) {
+        return (
+            <Suspense fallback={<div style={{ padding: 24, fontFamily: 'sans-serif', fontSize: 18 }}>正在載入家人健康摘要…</div>}>
+                <LazyCaregiverReadonlyPage />
+            </Suspense>
+        );
+    }
 
     if (reviewPacketMode) {
         return (

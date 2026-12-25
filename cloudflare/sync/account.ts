@@ -9,6 +9,7 @@
 import { and, eq, isNull } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import * as schema from "../db/schema.ts";
+import { revokeAppleRefreshToken } from "../auth/apple.ts";
 import type { WorkerEnv } from "../env.ts";
 import {
     jsonResponse,
@@ -186,6 +187,22 @@ export async function handleAccountRequest(
                 error: "僅支持 POST 方法。",
                 protocol_version: PROTOCOL_VERSION,
             });
+        }
+
+        // U5b：若該賬戶綁定了 Apple 且保存了 refresh_token，先向 Apple 撤銷授權。
+        // 撤銷失敗或 Apple 配置缺失都不阻止刪號。沒有 Apple 賬戶的用戶（網頁端 Google / 郵箱驗證碼）不會觸發任何外部請求。
+        try {
+            const appleRows = await db
+                .select({ refreshToken: schema.account.refreshToken })
+                .from(schema.account)
+                .where(and(eq(schema.account.userId, userId), eq(schema.account.providerId, "apple")))
+                .limit(1);
+            const appleRefreshToken = appleRows[0]?.refreshToken;
+            if (appleRefreshToken) {
+                await revokeAppleRefreshToken(env, appleRefreshToken);
+            }
+        } catch {
+            console.error(JSON.stringify({ event: "apple_revoke_skipped" }));
         }
 
         const nowMs = Date.now();

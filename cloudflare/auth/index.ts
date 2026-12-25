@@ -13,11 +13,17 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { bearer } from "better-auth/plugins/bearer";
 import { emailOTP } from "better-auth/plugins/email-otp";
+import { and, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import * as schema from "../db/schema.ts";
 import type { WorkerEnv } from "../env.ts";
 import { NATIVE_APP_ORIGINS } from "../sync/security.ts";
 import { CloudflareEmailSender, EmailSendError } from "./emailSender.ts";
+import {
+    APPLE_BUNDLE_ID,
+    exchangeAppleAuthorizationCode,
+    getAppleServerConfig,
+} from "./apple.ts";
 import {
     assertEmailOtpNotRateLimited,
     EmailOtpRateLimitError,
@@ -82,6 +88,16 @@ export function createAuth(env: WorkerEnv) {
     const hasGoogleOAuth = Boolean(
         env.GOOGLE_CLIENT_ID?.trim() && env.GOOGLE_CLIENT_SECRET?.trim()
     );
+    // U5b：配置了 iOS 客戶端 ID 時，Google idToken 的 audience 同時接受網頁與 iOS 客戶端；未配置時保持原字符串不變。
+    const googleIosClientId = env.GOOGLE_IOS_CLIENT_ID?.trim() || "";
+    const webGoogleClientId = (env.GOOGLE_CLIENT_ID || "").trim();
+    const googleClientId: string | string[] = googleIosClientId
+        ? [webGoogleClientId, googleIosClientId]
+        : webGoogleClientId;
+    // U5b：Apple 原生 idToken 登入只需校驗 Apple 公鑰與 audience（Bundle ID），不需要 client secret。
+    // client secret 僅在網頁跳轉授權與 authorizationCode 換取 refresh_token 時使用；此處不配置，
+    // 網頁端的 Apple 跳轉授權因此不可用（網頁端本就不提供 Apple 登入入口），
+    // 而原生 idToken 登入、Worker 啟動與現有 Google / 郵箱驗證碼登入均不受影響。
 
     return betterAuth({
         appName: "糖友",
@@ -126,30 +142,46 @@ export function createAuth(env: WorkerEnv) {
                 trustedProviders: [],
             },
         },
-        socialProviders: hasGoogleOAuth
-            ? {
-                  google: {
-                      clientId: env.GOOGLE_CLIENT_ID!.trim(),
-                      clientSecret: env.GOOGLE_CLIENT_SECRET!.trim(),
-                      mapProfileToUser: (profile) => {
-                          if (profile.email_verified !== true) {
-                              throw new APIError("FORBIDDEN", {
-                                  code: "GOOGLE_EMAIL_NOT_VERIFIED",
-                                  message:
-                                      "該 Google 賬號的郵箱尚未完成驗證，請改用郵箱驗證碼登入。",
-                              });
-                          }
-                          const normalized = normalizeEmail(profile.email);
-                          return {
-                              email: normalized,
-                              emailVerified: true,
-                              name: profile.name?.trim() || normalized.split("@")[0] || "糖友",
-                              image: profile.picture,
-                          };
+        socialProviders: {
+            ...(hasGoogleOAuth
+                ? {
+                      google: {
+                          clientId: googleClientId,
+                          clientSecret: env.GOOGLE_CLIENT_SECRET!.trim(),
+                          mapProfileToUser: (profile: { email_verified?: boolean; email: string; name?: string; picture?: string }) => {
+                              if (profile.email_verified !== true) {
+                                  throw new APIError("FORBIDDEN", {
+                                      code: "GOOGLE_EMAIL_NOT_VERIFIED",
+                                      message:
+                                          "該 Google 賬號的郵箱尚未完成驗證，請改用郵箱驗證碼登入。",
+                                  });
+                              }
+                              const normalized = normalizeEmail(profile.email);
+                              return {
+                                  email: normalized,
+                                  emailVerified: true,
+                                  name: profile.name?.trim() || normalized.split("@")[0] || "糖友",
+                                  image: profile.picture,
+                              };
+                          },
                       },
-                  },
-              }
-            : undefined,
+                  }
+                : {}),
+            apple: {
+                clientId: APPLE_BUNDLE_ID,
+                appBundleIdentifier: APPLE_BUNDLE_ID,
+                mapProfileToUser: (profile: { email_verified?: unknown; email?: string }) => {
+                    const verified = profile.email_verified === true || profile.email_verified === "true";
+                    if (!verified) {
+                        throw new APIError("FORBIDDEN", {
+                            code: "APPLE_EMAIL_NOT_VERIFIED",
+                            message: "該 Apple 賬號的郵箱尚未完成驗證，請改用郵箱驗證碼登入。",
+                        });
+                    }
+                    return { emailVerified: true };
+                },
+            },
+        },
         databaseHooks: {
             user: {
                 create: {
@@ -269,6 +301,31 @@ export function createAuth(env: WorkerEnv) {
     });
 }
 
+/**
+ * Apple 登入成功後，用 authorizationCode 換取 refresh_token 並寫入該用戶 apple 賬戶行的 refresh_token 列。
+ * 任何失敗都不影響已完成的登入。
+ */
+async function storeAppleRefreshToken(
+    env: WorkerEnv,
+    response: Response,
+    authorizationCode: string
+): Promise<void> {
+    try {
+        const data = (await response.clone().json()) as { user?: { id?: unknown } };
+        const userId = typeof data?.user?.id === "string" ? data.user.id : "";
+        if (!userId) return;
+        const refreshToken = await exchangeAppleAuthorizationCode(env, authorizationCode);
+        if (!refreshToken) return;
+        const db = drizzle(env.DB, { schema });
+        await db
+            .update(schema.account)
+            .set({ refreshToken, updatedAt: new Date() })
+            .where(and(eq(schema.account.userId, userId), eq(schema.account.providerId, "apple")));
+    } catch {
+        console.error(JSON.stringify({ event: "apple_refresh_token_store_failed" }));
+    }
+}
+
 export async function handleAuthRequest(request: Request, env: WorkerEnv): Promise<Response> {
     try {
         const url = new URL(request.url);
@@ -307,8 +364,37 @@ export async function handleAuthRequest(request: Request, env: WorkerEnv): Promi
             }
         }
 
+        // U5b：原生 Apple 登入可附帶一次性 authorizationCode（頂層 authorizationCode 字段）。
+        // Better Auth 不處理該字段，這裡先讀出，登入成功後再向 Apple 換取 refresh_token。
+        const isSocialSignIn =
+            request.method.toUpperCase() === "POST" &&
+            url.pathname.replace(/\/+$/, "") === "/api/auth/sign-in/social";
+        let appleAuthorizationCode: string | null = null;
+        if (isSocialSignIn && env.DB && getAppleServerConfig(env)) {
+            try {
+                const body = (await request.clone().json()) as {
+                    provider?: unknown;
+                    authorizationCode?: unknown;
+                };
+                if (
+                    body?.provider === "apple" &&
+                    typeof body.authorizationCode === "string" &&
+                    body.authorizationCode.length > 0 &&
+                    body.authorizationCode.length <= 2048
+                ) {
+                    appleAuthorizationCode = body.authorizationCode;
+                }
+            } catch {
+                // 解析失敗交給 Better Auth 返回標準錯誤
+            }
+        }
+
         const auth = createAuth(env);
         const response = await auth.handler(request);
+
+        if (appleAuthorizationCode && response.ok) {
+            await storeAppleRefreshToken(env, response, appleAuthorizationCode);
+        }
 
         // 僅當 send_email 真正發送成功（hooks.after 未拋 503）且回 200 時，回傳明確的發送成功標記與 30 秒冷卻時長
         if (isSendOtpPath && response.status === 200) {

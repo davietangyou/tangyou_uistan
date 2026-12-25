@@ -53,6 +53,16 @@ export interface WorkerEnv {
     GOOGLE_CLIENT_ID?: string;
     /** Google OAuth 2.0 客戶端密鑰（通過 wrangler secret put 注入） */
     GOOGLE_CLIENT_SECRET?: string;
+    /** iOS App 的 Google OAuth 客戶端 ID（非機密，可選）。未配置時 Google 登入行為與原先完全一致。 */
+    GOOGLE_IOS_CLIENT_ID?: string;
+    /** Apple Developer Team ID（可選；用於簽發 Apple client secret）。 */
+    APPLE_TEAM_ID?: string;
+    /** Sign in with Apple 密鑰 ID（可選）。 */
+    APPLE_KEY_ID?: string;
+    /** Sign in with Apple .p8 私鑰內容（PKCS#8 PEM，通過 wrangler secret put 注入）。 */
+    APPLE_PRIVATE_KEY?: string;
+    /** Apple client_id（可選；默認 iOS Bundle ID hk.billincon.tangyou）。 */
+    APPLE_CLIENT_ID?: string;
     /** 發件人地址，默認 noreply@mail.alphathought.org */
     EMAIL_FROM?: string;
     /** 可選郵件標題前綴，例如測試環境可設為 "[測試] " */

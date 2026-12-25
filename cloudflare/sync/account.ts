@@ -6,7 +6,7 @@
  * - POST /api/account/wipe-data：清空賬戶雲端全部健康資料並推進 account_wipe_epoch，令其他已登入裝置同步清空（D-07）。
  * - POST /api/account/delete：級聯刪除雲端賬戶與全部雲端同步資料，僅保留匿名合規審計事件；本機資料由前端保留（D-09 / D-17）。
  */
-import { eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import * as schema from "../db/schema.ts";
 import type { WorkerEnv } from "../env.ts";
@@ -128,6 +128,15 @@ export async function handleAccountRequest(
             db.delete(schema.chatMessages).where(eq(schema.chatMessages.userId, userId)),
             db.delete(schema.accountMetaKv).where(eq(schema.accountMetaKv.userId, userId)),
             db.delete(schema.syncAppliedOps).where(eq(schema.syncAppliedOps.userId, userId)),
+            db
+                .update(schema.caregiverShareLinks)
+                .set({ revokedAt: nowMs })
+                .where(
+                    and(
+                        eq(schema.caregiverShareLinks.userId, userId),
+                        isNull(schema.caregiverShareLinks.revokedAt)
+                    )
+                ),
             prev
                 ? db
                       .update(schema.accountSyncState)

@@ -15,6 +15,10 @@ import { createApp } from "../server/app.ts";
 import { handleAuthRequest } from "./auth/index.ts";
 import type { WorkerEnv } from "./env.ts";
 import { handleAccountRequest } from "./sync/account.ts";
+import {
+    handleCareLinkPublicViewRequest,
+    handleCareLinksManageRequest,
+} from "./sync/careLinks.ts";
 import { handleDevicesRequest } from "./sync/devices.ts";
 import { handleSyncRequest } from "./sync/engine.ts";
 import {
@@ -165,6 +169,27 @@ export default {
         if (matchesPrefix(pathname, "/api/sync")) {
             if (!isSyncEnabled(env)) return syncDisabledResponse();
             return handleSyncRequest(request, env, url);
+        }
+        if (matchesPrefix(pathname, "/api/care-links")) {
+            if (!isSyncEnabled(env)) return syncDisabledResponse();
+            return handleCareLinksManageRequest(request, env, url);
+        }
+        if (matchesPrefix(pathname, "/api/care")) {
+            if (!isSyncEnabled(env)) return syncDisabledResponse();
+            return handleCareLinkPublicViewRequest(request, env, url);
+        }
+        if (pathname === "/care" || pathname === "/care/") {
+            const assetRes = await env.ASSETS.fetch(request);
+            const headers = new Headers(assetRes.headers);
+            headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+            headers.set("Cache-Control", "no-store, private");
+            headers.set("Referrer-Policy", "no-referrer");
+            headers.set("X-Content-Type-Options", "nosniff");
+            return new Response(assetRes.body, {
+                status: assetRes.status,
+                statusText: assetRes.statusText,
+                headers,
+            });
         }
 
         if (pathname === "/api" || pathname.startsWith("/api/")) {

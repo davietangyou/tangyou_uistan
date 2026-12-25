@@ -340,3 +340,38 @@ export const profileFieldHistory = sqliteTable(
     index("idx_profile_field_history_user_created").on(t.userId, t.createdAt),
   ]
 );
+
+export const caregiverShareLinks = sqliteTable(
+  "caregiver_share_links",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    tokenHash: text("token_hash").notNull().unique(),
+    label: text("label"),
+    scope: text("scope").notNull().default("summary_30d"),
+    createdAt: integer("created_at").notNull(),
+    expiresAt: integer("expires_at").notNull(),
+    revokedAt: integer("revoked_at"),
+    viewCount: integer("view_count").notNull().default(0),
+    lastViewedAt: integer("last_viewed_at"),
+    createdByDevice: text("created_by_device"),
+  },
+  (t) => [
+    index("idx_caregiver_share_links_user_active").on(
+      t.userId,
+      t.revokedAt,
+      t.expiresAt
+    ),
+  ]
+);
+
+export const caregiverViewRateLimits = sqliteTable(
+  "caregiver_view_rate_limits",
+  {
+    ipHash: text("ip_hash").primaryKey(),
+    windowStart: integer("window_start").notNull(),
+    count: integer("count").notNull(),
+  }
+);

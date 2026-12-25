@@ -26,6 +26,15 @@ const config: CapacitorConfig = {
     CapacitorHttp: {
       enabled: true,
     },
+    // Stage 04: only Google + Apple; omit Facebook/Twitter/etc. to keep the iOS binary lean.
+    SocialLogin: {
+      providers: {
+        google: true,
+        apple: true,
+        facebook: false,
+        twitter: false,
+      },
+    },
   },
 };
 

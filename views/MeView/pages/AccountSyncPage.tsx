@@ -4,7 +4,8 @@
  * 繁體中文介面，完整兼容大字體模式。
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { getSupportedAuthMethods } from '../../../platform/auth';
+import { acquireNativeSocialCredential, getSupportedAuthMethods } from '../../../platform/auth';
+import { isNative } from '../../../platform/runtime';
 import { safeReload } from '../../../platform/navigation';
 import {
     AlertTriangle,
@@ -38,6 +39,7 @@ import {
     signInWithEmailOtp,
     signOutAccount,
     startGoogleSignIn,
+    signInWithNativeSocialCredential,
     submitPrivacyConsent,
     wipeCloudAccountData,
     type AuthUser,
@@ -139,7 +141,7 @@ export const AccountSyncPage: React.FC<AccountSyncPageProps> = ({
     const [privacyAgreed, setPrivacyAgreed] = useState(
         () => getAgreedPrivacyVersion() === PRIVACY_CONSENT_VERSION
     );
-    const [pendingConsentAction, setPendingConsentAction] = useState<'google' | 'otp' | null>(null);
+    const [pendingConsentAction, setPendingConsentAction] = useState<'google' | 'apple' | 'otp' | null>(null);
     const [privacySheetOpen, setPrivacySheetOpen] = useState(false);
     const [email, setEmail] = useState('');
     const [otpStep, setOtpStep] = useState<'email' | 'otp'>('email');
@@ -148,6 +150,7 @@ export const AccountSyncPage: React.FC<AccountSyncPageProps> = ({
     const [otpCooldown, setOtpCooldown] = useState(0);
     const supportedMethods = getSupportedAuthMethods();
     const supportsGoogle = supportedMethods.includes('google');
+    const supportsApple = supportedMethods.includes('apple');
     const [authBusy, setAuthBusy] = useState(false);
     const [authError, setAuthError] = useState<string | null>(null);
 
@@ -287,6 +290,34 @@ export const AccountSyncPage: React.FC<AccountSyncPageProps> = ({
         actionLockRef.current = true;
         setAuthBusy(true);
         try {
+            // iOS：原生 SDK → idToken → 已有後端；網頁仍走跳轉，體驗不變。
+            if (isNative()) {
+                try {
+                    const credential = await acquireNativeSocialCredential('google');
+                    if (!credential) {
+                        setAuthError('Google 原生登入暫時不可用，請改用郵箱驗證碼。');
+                        return;
+                    }
+                    const res = await signInWithNativeSocialCredential(credential);
+                    const signedInUser = res.user ?? (await fetchAuthSession())?.user;
+                    if (!signedInUser) {
+                        throw new Error('登入驗證成功但未能讀取賬戶資訊，請重試。');
+                    }
+                    await finalizeUserSignIn(signedInUser, true);
+                    flashToast('已成功登入');
+                } catch (err) {
+                    if (err && typeof err === 'object' && (err as { code?: string }).code === 'USER_CANCELLED') {
+                        return;
+                    }
+                    if (err && typeof err === 'object' && (err as { code?: string }).code === 'GOOGLE_IOS_CLIENT_ID_MISSING') {
+                        setAuthError('Google 原生登入尚未完成設定，請暫時使用郵箱驗證碼。');
+                        return;
+                    }
+                    setAuthError(formatAuthErrorMessage(err, 'Google 登入暫時不可用，請改用郵箱驗證碼。'));
+                }
+                return;
+            }
+
             const callbackURL = `${window.location.origin}${window.location.pathname}?auth_callback=1`;
             const res = await startGoogleSignIn(callbackURL);
             if (res.url) {
@@ -296,6 +327,39 @@ export const AccountSyncPage: React.FC<AccountSyncPageProps> = ({
             setAuthError('未能取得 Google 登入連結，請稍後再試。');
         } catch (err) {
             setAuthError(formatAuthErrorMessage(err, 'Google 登入暫時不可用，請改用郵箱驗證碼。'));
+        } finally {
+            actionLockRef.current = false;
+            setAuthBusy(false);
+        }
+    };
+
+    const handleAppleLogin = async (bypassConsentCheck = false) => {
+        if (actionLockRef.current || authBusy) return;
+        setAuthError(null);
+        if (!privacyAgreed && !bypassConsentCheck) {
+            setPendingConsentAction('apple');
+            return;
+        }
+        actionLockRef.current = true;
+        setAuthBusy(true);
+        try {
+            const credential = await acquireNativeSocialCredential('apple');
+            if (!credential) {
+                setAuthError('Apple 登入暫時不可用，請改用郵箱驗證碼。');
+                return;
+            }
+            const res = await signInWithNativeSocialCredential(credential);
+            const signedInUser = res.user ?? (await fetchAuthSession())?.user;
+            if (!signedInUser) {
+                throw new Error('登入驗證成功但未能讀取賬戶資訊，請重試。');
+            }
+            await finalizeUserSignIn(signedInUser, true);
+            flashToast('已成功登入');
+        } catch (err) {
+            if (err && typeof err === 'object' && (err as { code?: string }).code === 'USER_CANCELLED') {
+                return;
+            }
+            setAuthError(formatAuthErrorMessage(err, 'Apple 登入暫時不可用，請改用郵箱驗證碼。'));
         } finally {
             actionLockRef.current = false;
             setAuthBusy(false);
@@ -593,6 +657,16 @@ export const AccountSyncPage: React.FC<AccountSyncPageProps> = ({
                                         data-verify="login-google-btn"
                                     >
                                         使用 Google 賬戶登入
+                                    </Button>)}
+
+                                    {supportsApple && (<Button
+                                        variant="secondary"
+                                        fullWidth
+                                        disabled={authBusy}
+                                        onClick={() => void handleAppleLogin()}
+                                        data-verify="login-apple-btn"
+                                    >
+                                        使用 Apple 登入
                                     </Button>)}
 
                                     <div className="acct-divider">
@@ -1074,6 +1148,7 @@ export const AccountSyncPage: React.FC<AccountSyncPageProps> = ({
                     setPrivacyAgreed(true);
                     setAgreedPrivacyVersion(PRIVACY_CONSENT_VERSION);
                     if (action === 'google') void handleGoogleLogin(true);
+                    if (action === 'apple') void handleAppleLogin(true);
                     if (action === 'otp') void handleSendOtp(true);
                 }}
             />

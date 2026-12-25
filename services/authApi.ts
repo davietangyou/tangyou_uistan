@@ -5,7 +5,7 @@
  */
 import { SyncApiError } from './syncApi';
 import { getClientHeaders, resolveApiUrl } from '../platform/runtime';
-import { captureAuthResponse, clearAuthToken, getRequestAuthInit } from '../platform/auth';
+import { captureAuthResponse, clearAuthToken, getRequestAuthInit, type NativeSocialCredential } from '../platform/auth';
 
 export const PRIVACY_CONSENT_VERSION = 'v1.2-20261225';
 /** 僅用於賬號頁「已同意版本」的展示，與私隱頁、條款彈窗顯示的 v1.3 保持一致；不參與同意判斷，也不寫入本機或服務端。 */
@@ -242,6 +242,36 @@ export async function startGoogleSignIn(callbackURL: string): Promise<{ url?: st
         body: { provider: 'google', callbackURL },
     });
 }
+
+/** 原生 Google / Apple：用 SDK 取得的 idToken 直呼已有 social 登入 API（不走網頁跳轉）。 */
+export async function signInWithNativeSocialCredential(
+    credential: NativeSocialCredential
+): Promise<{ user: AuthUser }> {
+    const body: Record<string, unknown> = {
+        provider: credential.provider,
+        idToken: {
+            token: credential.idToken,
+        },
+    };
+    if (credential.provider === 'apple') {
+        if (credential.authorizationCode) {
+            // Worker 自訂頂層字段：登入成功後用 authorizationCode 換 refresh_token。
+            body.authorizationCode = credential.authorizationCode;
+        }
+        if (credential.fullName) {
+            body.name = credential.fullName;
+        }
+        if (credential.email) {
+            // 僅首次授權可能帶回；後端若忽略多餘字段也無害。
+            body.email = credential.email;
+        }
+    }
+    return requestAuthJson<{ user: AuthUser }>('/api/auth/sign-in/social', {
+        method: 'POST',
+        body,
+    });
+}
+
 
 /** 退出登入（D-06 / D-15：只清會話，本機資料完整保留）。 */
 export async function signOutAccount(): Promise<void> {

@@ -193,25 +193,194 @@ function createFilesystemStorageDriver(): StorageDriver {
 }
 
 
+const BEARER_TOKEN_KEY = 'auth_bearer_token';
+const KEYCHAIN_PREFIX = 'tangyou_';
+
+/** In-memory Bearer cache. getRequestAuthInit is sync; hydrate before first request. */
+let bearerToken: string | null = null;
+let socialLoginReady: Promise<void> | null = null;
+
+function readEnv(name: string): string {
+  try {
+    const env = import.meta.env as Record<string, string | undefined>;
+    return (env[name] || '').trim();
+  } catch {
+    return '';
+  }
+}
+
+function headerGet(res: Response, name: string): string | null {
+  const direct = res.headers.get(name);
+  if (direct) return direct;
+  // CapacitorHttp / some runtimes may vary header casing.
+  const lower = name.toLowerCase();
+  for (const [k, v] of res.headers.entries()) {
+    if (k.toLowerCase() === lower && v) return v;
+  }
+  return null;
+}
+
+async function configureSecureStorage(): Promise<void> {
+  const { SecureStorage, KeychainAccess } = await import('@aparajita/capacitor-secure-storage');
+  await SecureStorage.setKeyPrefix(KEYCHAIN_PREFIX);
+  // Do not sync session tokens via iCloud Keychain.
+  await SecureStorage.setSynchronize(false);
+  await SecureStorage.setDefaultKeychainAccess(KeychainAccess.afterFirstUnlockThisDeviceOnly);
+}
+
+async function hydrateBearerFromKeychain(): Promise<void> {
+  try {
+    await configureSecureStorage();
+    const { SecureStorage } = await import('@aparajita/capacitor-secure-storage');
+    const value = await SecureStorage.get(BEARER_TOKEN_KEY, false, false);
+    bearerToken = typeof value === 'string' && value.length > 0 ? value : null;
+  } catch {
+    bearerToken = null;
+  }
+}
+
+async function persistBearerToken(token: string | null): Promise<void> {
+  try {
+    await configureSecureStorage();
+    const { SecureStorage, KeychainAccess } = await import('@aparajita/capacitor-secure-storage');
+    if (!token) {
+      await SecureStorage.remove(BEARER_TOKEN_KEY, false);
+      return;
+    }
+    await SecureStorage.set(
+      BEARER_TOKEN_KEY,
+      token,
+      false,
+      false,
+      KeychainAccess.afterFirstUnlockThisDeviceOnly
+    );
+  } catch {
+    // Keychain write failure must not crash the shell; in-memory token still used this session.
+  }
+}
+
+function ensureSocialLoginInitialized(): Promise<void> {
+  if (!socialLoginReady) {
+    socialLoginReady = (async () => {
+      const { SocialLogin } = await import('@capgo/capacitor-social-login');
+      const iosClientId = readEnv('VITE_GOOGLE_IOS_CLIENT_ID');
+      const webClientId = readEnv('VITE_GOOGLE_WEB_CLIENT_ID');
+      const initOptions: {
+        apple: { clientId: string; useProperTokenExchange: boolean };
+        google?: {
+          iOSClientId: string;
+          iOSServerClientId?: string;
+          mode: 'online';
+        };
+      } = {
+        // clientId is only a plugin discriminator on iOS; OS uses the App ID entitlement.
+        apple: {
+          clientId: 'hk.billincon.tangyou',
+          useProperTokenExchange: true,
+        },
+      };
+      if (iosClientId) {
+        initOptions.google = {
+          iOSClientId: iosClientId,
+          mode: 'online',
+          ...(webClientId ? { iOSServerClientId: webClientId } : {}),
+        };
+      }
+      await SocialLogin.initialize(initOptions);
+    })().catch((err) => {
+      // Allow retry on next acquire attempt.
+      socialLoginReady = null;
+      throw err;
+    });
+  }
+  return socialLoginReady;
+}
+
+function isUserCancelled(err: unknown): boolean {
+  if (!err || typeof err !== 'object') return false;
+  const code = (err as { code?: unknown }).code;
+  if (code === 'USER_CANCELLED') return true;
+  const message = String((err as { message?: unknown }).message || '').toLowerCase();
+  return message.includes('cancel') || message.includes('cancelled') || message.includes('canceled');
+}
+
 function createIosAuthAdapter(): AuthAdapter {
-  // Stage 03: until Keychain bearer tokens land, native requests should not rely on
-  // WebView cookies. CapacitorHttp (enabled in capacitor.config) bypasses CORS;
-  // credentials:omit avoids depending on Allow-Credentials that production does not send.
+  // Stage 03 left credentials:omit because production CORS has no Allow-Credentials.
+  // Stage 04: session after login is Bearer from Keychain, never Cookie, never localStorage.
   return {
-    // iOS 登录方式按阶段 01 结论：OTP + 原生 Google + Apple。账号页目前只按 supportedMethods 决定是否显示 Google，
-    // OTP 表单始终渲染；仍保留 'otp'，避免以后按 supportedMethods 过滤时丢掉邮箱验证码登录。
+    // iOS: OTP + native Google + Apple (D-01). Web adapter stays otp+google only.
     supportedMethods: ['otp', 'google', 'apple'],
     getRequestAuthInit() {
-      return { credentials: 'omit' };
+      const headers: Record<string, string> = {};
+      if (bearerToken) {
+        headers.Authorization = `Bearer ${bearerToken}`;
+      }
+      return { credentials: 'omit', headers };
     },
-    captureAuthResponse() {
-      // Bearer capture lands with native login stage.
+    async captureAuthResponse(res: Response) {
+      const token = headerGet(res, 'set-auth-token');
+      if (!token) return;
+      bearerToken = token;
+      await persistBearerToken(token);
     },
-    clearAuthToken() {
-      // Keychain clear lands with native login stage.
+    async clearAuthToken() {
+      bearerToken = null;
+      await persistBearerToken(null);
     },
-    async acquireNativeSocialCredential() {
-      return null;
+    async acquireNativeSocialCredential(provider: 'google' | 'apple') {
+      try {
+        await ensureSocialLoginInitialized();
+      } catch {
+        return null;
+      }
+
+      if (provider === 'google' && !readEnv('VITE_GOOGLE_IOS_CLIENT_ID')) {
+        // Client ID not provisioned yet; do not fall through to web OAuth in the WebView.
+        const err = new Error('GOOGLE_IOS_CLIENT_ID_MISSING');
+        (err as { code?: string }).code = 'GOOGLE_IOS_CLIENT_ID_MISSING';
+        throw err;
+      }
+
+      const { SocialLogin } = await import('@capgo/capacitor-social-login');
+      try {
+        if (provider === 'google') {
+          const res = await SocialLogin.login({
+            provider: 'google',
+            options: {},
+          });
+          if (res.provider !== 'google') return null;
+          const result = res.result;
+          if (!('idToken' in result) || !result.idToken) return null;
+          return { provider: 'google', idToken: result.idToken };
+        }
+
+        const res = await SocialLogin.login({
+          provider: 'apple',
+          options: {
+            scopes: ['email', 'name'],
+          },
+        });
+        if (res.provider !== 'apple') return null;
+        const result = res.result;
+        if (!result.idToken) return null;
+        const given = result.profile?.givenName || '';
+        const family = result.profile?.familyName || '';
+        const fullName = [given, family].filter(Boolean).join(' ').trim() || undefined;
+        return {
+          provider: 'apple',
+          idToken: result.idToken,
+          authorizationCode: result.authorizationCode || undefined,
+          fullName,
+          email: result.profile?.email || undefined,
+        };
+      } catch (err) {
+        if (isUserCancelled(err)) {
+          const cancelled = new Error('USER_CANCELLED');
+          (cancelled as { code?: string }).code = 'USER_CANCELLED';
+          throw cancelled;
+        }
+        throw err;
+      }
     },
   };
 }
@@ -232,4 +401,7 @@ export async function registerNativeShell(): Promise<void> {
   registerRuntimeAdapter(runtime);
   registerAuthAdapter(createIosAuthAdapter());
   registerStorageDriver(createFilesystemStorageDriver());
+
+  // Hydrate Bearer before any authenticated fetch; SocialLogin init is lazy on first login.
+  await hydrateBearerFromKeychain();
 }

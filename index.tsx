@@ -21,8 +21,11 @@ try {
 }
 // ------------------------------------------------
 
-// One-time local data wipe for this build (UI only; see domain/dataEpoch.ts).
-localStore.onDataEpochApplied(applyDataEpoch());
+// One-time local data wipe for this build (UI only; see domain/dataEpoch.ts). Skip on /care readonly route.
+const isCareRoute = typeof window !== 'undefined' && window.location.pathname.replace(/\/+$/, '') === '/care';
+if (!isCareRoute) {
+    localStore.onDataEpochApplied(applyDataEpoch());
+}
 
 const rootElement = document.getElementById('root');
 if (!rootElement) {

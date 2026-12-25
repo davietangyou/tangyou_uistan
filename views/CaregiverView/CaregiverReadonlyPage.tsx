@@ -107,7 +107,10 @@ export const CaregiverReadonlyPage: React.FC = () => {
     }, []);
 
     const pageShellStyle: React.CSSProperties = {
-        minHeight: '100vh',
+        position: 'fixed',
+        inset: 0,
+        overflowY: 'auto',
+        WebkitOverflowScrolling: 'touch',
         background: '#f6f8f7',
         color: '#111827',
         fontFamily:

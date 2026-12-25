@@ -1,8 +1,8 @@
 # 阶段 07 · 限时只读照护链接
 
-> **当前状态：待 Davie 验收与授权上线**
+> **当前状态：已上线生产**（2026-12-25 14:41 北京时间 Davie 亲测通过并授权，生产上线与冒烟详见 [阶段 09](../09_20261225_照护链接生产上线/README.md)）
 >
-> 响应 Davie 在 V-04 中的拍板（选 B：现在就做限时只读照护链接），在独立分支 `feat/caregiver-readonly-link` 上完成设计、实现、staging D1 迁移与端到端黑盒验收。C-01、C-02、C-03 三项取舍均已获 Davie 确认选 A（与当前实现一致）。生产环境 `tangyou-app` 与 `tangyou-sync-prod` 全程未触碰。
+> 响应 Davie 在 V-04 中的拍板（选 B：现在就做限时只读照护链接），在独立分支 `feat/caregiver-readonly-link` 上完成设计、实现、staging D1 迁移与端到端黑盒验收。C-01、C-02、C-03 三项取舍均已获 Davie 确认选 A（与当前实现一致）。staging 验收阶段，生产环境 `tangyou-app` 与 `tangyou-sync-prod` 全程未触碰。
 
 ## 一、元信息
 
@@ -24,9 +24,9 @@
 | 4. 门禁与本地黑盒自检 | 已完成（`bc0ce15`） | `npm run lint` 与 `npm run verify -- --no-browser` 全绿；本地 6 项 Playwright 黑盒自检全通过 |
 | 5. 合入 main 与拍板记录 | 已完成（`2257f23`） | 合入 `main` 阶段 08 收尾文档，记录 Davie 对 C-01..C-03 全部选 A |
 | 6. staging 迁移、部署与端到端验收 | 已完成 | `tangyou-sync-staging` 执行 `0003_caregiver_links.sql`，部署 `tangyou-app-staging`（`a96f38d4`），10 项黑盒验收全通过，测试数据已清空 |
-| 7. 生产合并与发布 | **待 Davie 验收与授权上线** | 须经 Davie 在 staging 亲测确认并明确授权后再合并 `main`、迁移生产 D1 并部署生产 |
+| 7. 生产合并与发布 | 已完成 | Davie 于 14:41 授权后，`main` 快进至 `7bed207`，生产 D1 执行 `0003`，部署 `tangyou-app`（`e17ee72f`），线上冒烟通过，详见阶段 09 |
 
-## 三、建议 Davie 在 staging 亲测的关注点
+## 三、当时建议 Davie 在 staging 亲测的关注点（已完成）
 
 - 在真实手机（iOS Safari / 主屏幕 PWA）登录并生成 24 小时或 7 天照护链接，通过 WhatsApp 发给另一台设备验证 `navigator.share` 与点开即看的阅读体验；
 - 体验「查看次数 / 最后查看时间」反馈与一键撤销；

@@ -198,7 +198,9 @@ function createIosAuthAdapter(): AuthAdapter {
   // WebView cookies. CapacitorHttp (enabled in capacitor.config) bypasses CORS;
   // credentials:omit avoids depending on Allow-Credentials that production does not send.
   return {
-    supportedMethods: ['google', 'apple'],
+    // iOS 登录方式按阶段 01 结论：OTP + 原生 Google + Apple。账号页目前只按 supportedMethods 决定是否显示 Google，
+    // OTP 表单始终渲染；仍保留 'otp'，避免以后按 supportedMethods 过滤时丢掉邮箱验证码登录。
+    supportedMethods: ['otp', 'google', 'apple'],
     getRequestAuthInit() {
       return { credentials: 'omit' };
     },
@@ -212,70 +214,6 @@ function createIosAuthAdapter(): AuthAdapter {
       return null;
     },
   };
-}
-
-async function runIosNetworkProbe(runtime: RuntimeAdapter): Promise<void> {
-  // Stage 03 research: one-shot read-only probe via services/authApi (no raw fetch here).
-  // Does not create users or write production data.
-  const startedAt = new Date().toISOString();
-  const origin =
-    typeof window !== 'undefined' && window.location
-      ? window.location.origin
-      : '(no-window)';
-  const href =
-    typeof window !== 'undefined' && window.location
-      ? window.location.href
-      : '(no-window)';
-  const result: Record<string, unknown> = {
-    startedAt,
-    origin,
-    href,
-    requestUrl: runtime.resolveApiUrl('/api/auth/get-session'),
-    requestHeaders: runtime.getClientHeaders(),
-    platform: runtime.platform,
-    appVersion: runtime.appVersion,
-    isNative: runtime.isNative,
-  };
-  try {
-    const { probeAuthSession } = await import('../services/authApi');
-    const probed = await probeAuthSession();
-    result.ok = !probed.networkError;
-    result.networkError = probed.networkError;
-    result.syncDisabled = probed.syncDisabled;
-    result.hasSession = Boolean(probed.session?.user);
-    result.sessionUserId = probed.session?.user?.id ?? null;
-    result.finishedAt = new Date().toISOString();
-  } catch (err) {
-    result.ok = false;
-    result.fetchError = err instanceof Error ? err.message : String(err);
-    result.finishedAt = new Date().toISOString();
-  }
-
-  const payload = JSON.stringify(result, null, 2);
-  console.log('[ios-network-probe]', payload);
-  try {
-    await Filesystem.mkdir({
-      path: 'ios_research',
-      directory: Directory.Data,
-      recursive: true,
-    });
-  } catch {
-    // may already exist
-  }
-  try {
-    await Filesystem.writeFile({
-      path: 'ios_research/network_probe.json',
-      directory: Directory.Data,
-      data: payload,
-      encoding: Encoding.UTF8,
-      recursive: true,
-    });
-  } catch (err) {
-    console.warn(
-      '[ios-network-probe] failed to write probe file',
-      err instanceof Error ? err.message : err,
-    );
-  }
 }
 
 /**
@@ -294,6 +232,4 @@ export async function registerNativeShell(): Promise<void> {
   registerRuntimeAdapter(runtime);
   registerAuthAdapter(createIosAuthAdapter());
   registerStorageDriver(createFilesystemStorageDriver());
-  // Fire-and-forget: must not block first paint. Stage 03 network verification.
-  void runIosNetworkProbe(runtime);
 }

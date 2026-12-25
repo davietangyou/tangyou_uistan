@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>技術支援 — 糖友（DiaGuide HK）</title>
+  <meta name="description" content="糖友（糖友導航 DiaGuide HK）技術支援：聯絡營運方、常見問題與刪除賬戶及資料的方法。" />
+  <style>
+    :root {
+      --bg: #f7f9f5;
+      --surface: #ffffff;
+      --surface-muted: #eff1ed;
+      --ink: #373531;
+      --ink-2: #596153;
+      --ink-3: #686c66;
+      --focus: #386341;
+      --hairline: #dce1d8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif;
+      font-size: 15px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    main {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+    }
+    .brand-title {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+    .brand-sub {
+      margin: 4px 0 0;
+      font-size: 14px;
+      color: var(--ink-2);
+    }
+    .home-link {
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 14px;
+      border-radius: 9999px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      color: var(--focus);
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .home-link:hover { background: var(--surface-muted); }
+    .card {
+      background: var(--surface);
+      border-radius: 26px;
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .card h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+    .card p {
+      margin: 0;
+      color: var(--ink);
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px 18px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: var(--surface-muted);
+      font-size: 14px;
+    }
+    .meta-label {
+      display: block;
+      font-size: 12.5px;
+      color: var(--ink-3);
+      margin-bottom: 2px;
+    }
+    .meta-value {
+      font-weight: 600;
+      color: var(--ink);
+      overflow-wrap: anywhere;
+    }
+    .meta-value a {
+      color: var(--focus);
+      text-decoration: none;
+    }
+    .meta-value a:hover { text-decoration: underline; }
+    .clauses {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .clauses p {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.7;
+    }
+    footer {
+      text-align: center;
+      font-size: 13px;
+      color: var(--ink-3);
+      padding-top: 8px;
+    }
+  </style>
+  <style>
+    .card a { color: var(--focus); font-weight: 600; text-decoration: none; }
+    .card a:hover { text-decoration: underline; }
+    .en { color: var(--ink-2); font-size: 14px; }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="brand">
+      <div>
+        <h1 class="brand-title">技術支援</h1>
+        <p class="brand-sub">糖友（糖友導航 DiaGuide HK）· Support</p>
+      </div>
+      <a class="home-link" href="https://tangyou-app.alphathought.org/">返回糖友首頁</a>
+    </header>
+
+    <section class="card" aria-label="應用與營運方資訊">
+      <h2>應用與營運方資訊</h2>
+      <div class="meta-grid">
+        <div>
+          <span class="meta-label">應用名稱</span>
+          <span class="meta-value">糖友（糖友導航 DiaGuide HK）</span>
+        </div>
+        <div>
+          <span class="meta-label">營運方</span>
+          <span class="meta-value">Billincon Technology Limited（碧麟科技（香港）有限公司）</span>
+        </div>
+        <div>
+          <span class="meta-label">支援電郵</span>
+          <span class="meta-value"><a href="mailto:business@billincon.hk">business@billincon.hk</a></span>
+        </div>
+        <div>
+          <span class="meta-label">註冊地址</span>
+          <span class="meta-value">Rm 1508 15/F GRAND PLZ OFFICE TWR 2 625 NATHAN RD, Mongkok, Kowloon, Hong Kong</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" aria-label="如何聯絡支援">
+      <h2>如何聯絡支援</h2>
+      <div class="clauses">
+        <p>如在使用糖友導航時遇到問題，或對賬戶、資料同步有任何疑問，請電郵至 <a href="mailto:business@billincon.hk">business@billincon.hk</a>。來信時可簡單說明你使用的裝置（例如 iPhone 或 Android 手機）、遇到的情況，以及畫面截圖，方便我們更快協助你。</p>
+        <p>糖友導航不登入也可完整使用；紀錄預設保存在你的裝置本機。如需家人協助查看，可使用應用內的「限時只讀照護連結」。</p>
+      </div>
+    </section>
+
+    <section class="card" aria-label="刪除賬戶與資料">
+      <h2>刪除賬戶與資料</h2>
+      <div class="clauses">
+        <p>1. <strong>刪除本機資料</strong>：在「我的」頁選擇重置，即可清除這台裝置上的個人檔案、健康紀錄及對話紀錄。</p>
+        <p>2. <strong>清空雲端資料</strong>：登入後，在「我的」→「備份紀錄與賬戶」選擇「重置賬戶所有資料（含雲端）」，會永久清空雲端資料，並同步清空所有已登入裝置上的紀錄。</p>
+        <p>3. <strong>註銷雲端賬戶</strong>：登入後，在「我的」→「備份紀錄與賬戶」選擇「註銷賬戶（僅刪雲端）」，會永久刪除雲端賬戶與所有雲端同步資料；這台裝置上的本機資料會完整保留，如不需要可再按第 1 步刪除。</p>
+        <p>4. <strong>無法登入時</strong>：如你無法登入而需要刪除雲端賬戶或資料，請以登記的電郵來信 <a href="mailto:business@billincon.hk">business@billincon.hk</a>，我們會在核實身份後協助處理。</p>
+      </div>
+    </section>
+
+    <section class="card" aria-label="私隱政策">
+      <h2>私隱政策</h2>
+      <p>有關資料收集、使用、保存與你的權利，請參閱 <a href="/privacy">私隱政策與雲端同步條款</a>。</p>
+    </section>
+
+    <section class="card" aria-label="English summary" lang="en">
+      <h2>English summary</h2>
+      <div class="clauses en">
+        <p>Tangyou (DiaGuide HK) is operated by Billincon Technology Limited（碧麟科技（香港）有限公司）. For support, email <a href="mailto:business@billincon.hk">business@billincon.hk</a>.</p>
+        <p>To delete your cloud account and synced data, sign in and go to 我的 (Me) → 備份紀錄與賬戶 (Backup &amp; Account) → 註銷賬戶 (Delete account). Local data on your device can be cleared from the 我的 (Me) page. If you cannot sign in, email us from your registered address and we will help after verifying your identity.</p>
+        <p>Privacy policy: <a href="/privacy">/privacy</a>.</p>
+      </div>
+    </section>
+
+    <footer>
+      糖友（DiaGuide HK）· Billincon Technology Limited（碧麟科技（香港）有限公司）
+    </footer>
+  </main>
+</body>
+</html>

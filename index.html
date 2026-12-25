@@ -26,6 +26,7 @@
     <!-- Consolidation (perf): start the same requests earlier. app.css still
          decides the cascade order; these only begin the downloads in parallel
          instead of after the blocking script. No new origins or URLs. -->
+    <link rel="preload" as="style" href="%BASE_URL%fonts/noto-sans-hk-tc/fonts.css">
     <link rel="preload" as="style" href="%BASE_URL%styles/tailwind.css">
     <link rel="preload" as="style" href="%BASE_URL%styles/base.css">
     <link rel="preload" as="style" href="%BASE_URL%styles/large-font.css">

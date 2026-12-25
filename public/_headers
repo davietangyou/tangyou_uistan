@@ -8,3 +8,7 @@
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 /icons/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/fonts/noto-sans-hk-tc/woff2/*
+  Cache-Control: public, max-age=31536000, immutable
+/fonts/noto-sans-hk-tc/fonts.css
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800

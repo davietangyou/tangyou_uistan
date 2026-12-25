@@ -4,6 +4,7 @@
  * 繁體中文介面，完整兼容大字體模式。
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { getSupportedAuthMethods } from '../../../platform/auth';
 import { safeReload } from '../../../platform/navigation';
 import {
     AlertTriangle,
@@ -144,6 +145,8 @@ export const AccountSyncPage: React.FC<AccountSyncPageProps> = ({
     const [otpCode, setOtpCode] = useState('');
     const [otpSentTo, setOtpSentTo] = useState<string | null>(null);
     const [otpCooldown, setOtpCooldown] = useState(0);
+    const supportedMethods = getSupportedAuthMethods();
+    const supportsGoogle = supportedMethods.includes('google');
     const [authBusy, setAuthBusy] = useState(false);
     const [authError, setAuthError] = useState<string | null>(null);
 
@@ -581,7 +584,7 @@ export const AccountSyncPage: React.FC<AccountSyncPageProps> = ({
                                         </div>
                                     )}
 
-                                    <Button
+                                    {supportsGoogle && (<Button
                                         variant="primary"
                                         fullWidth
                                         disabled={authBusy}
@@ -589,7 +592,7 @@ export const AccountSyncPage: React.FC<AccountSyncPageProps> = ({
                                         data-verify="login-google-btn"
                                     >
                                         使用 Google 賬戶登入
-                                    </Button>
+                                    </Button>)}
 
                                     <div className="acct-divider">
                                         <span>或使用郵箱驗證碼登入</span>

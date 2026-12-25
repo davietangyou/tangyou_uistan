@@ -1,4 +1,5 @@
 import {useState} from 'react';
+import { saveTextFile } from '../../platform/io';
 import type {ChatTurn, ClarificationQuestion, DecisionResult} from '../../utils/types';
 
 export function useConsultState() {
@@ -41,15 +42,11 @@ ${questionsToPrint.length > 0 ? questionsToPrint.map((q, i) => `${i + 1}. ${q}`)
 此筆記由 AI 輔助生成，僅供參考，請務必諮詢您的醫生。
     `.trim();
 
-        const blob = new Blob([content], {type: 'text/plain;charset=utf-8'});
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = `糖友問診筆記_${new Date().toLocaleDateString('zh-HK').replace(/\//g, '-')}.txt`;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(url);
+        void saveTextFile(
+            `糖友問診筆記_${new Date().toLocaleDateString('zh-HK').replace(/\//g, '-')}.txt`,
+            content,
+            'text/plain;charset=utf-8'
+        );
     };
 
     // 自動更新 Profile (Split Write-back)

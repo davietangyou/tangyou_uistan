@@ -1,5 +1,6 @@
 /** 新增／編輯問題：底部內縮白卡，支援手動及語音輸入；刪除操作隔離於編輯頁底部以防誤觸。 */
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { getSpeechRecognitionConstructor } from '../../platform/speech';
 import { Check, Mic, Square, Trash2 } from 'lucide-react';
 import { BottomSheet } from '../../components/ui';
 
@@ -88,9 +89,7 @@ export function QuestionEditorSheet({
             stopVoice();
             return;
         }
-        const Rec = typeof window !== 'undefined'
-            ? ((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition)
-            : null;
+        const Rec = getSpeechRecognitionConstructor() as (new () => any) | null;
         if (!Rec) {
             setVoiceNote('此裝置暫不支援語音輸入，請直接打字。');
             return;

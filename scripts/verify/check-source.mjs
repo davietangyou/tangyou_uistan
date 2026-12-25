@@ -40,9 +40,12 @@ const RULES = [
     { id: 'fetch-only-in-services-server', re: /(^|[^.\w])fetch\s*\(/g, allow: (f) => /^(services|server|cloudflare)\//.test(f) || f === 'server.ts', allowLine: (line, f) => f === 'review/ReviewPacketPage.tsx' && !/\/api\//.test(line) },
     { id: 'gemini-path-only-in-services-server', re: /['"`]\/api\/gemini\//g, allow: (f) => /^(services|server)\//.test(f) },
     { id: 'no-raw-reload', re: /\blocation\.reload\s*\(/g, allow: (f) => f === 'platform/navigation.ts' },
+    { id: 'no-raw-print', re: /\bwindow\.print\s*\(/g, allow: (f) => f === 'platform/io.ts' },
+    { id: 'no-raw-speech-recognition', re: /\b(?:webkit)?SpeechRecognition\b/g, allow: (f) => f === 'platform/speech.ts' },
+    { id: 'no-tailwind-cdn', re: /cdn\.tailwindcss\.com/g, allow: () => false },
 ];
 const violations = [];
-const scanned = files(repoRoot).sort();
+const scanned = [...files(repoRoot), ...(fs.existsSync(path.join(repoRoot, 'index.html')) ? ['index.html'] : [])].sort();
 for (const f of scanned) {
     const lines = stripComments(fs.readFileSync(path.join(repoRoot, f), 'utf8')).split('\n');
     for (const rule of RULES) {

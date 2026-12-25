@@ -1,3 +1,4 @@
+import { registerBackHandler } from '../../platform/navigation';
 /**
  * System back (Android back gesture / browser back) closes the top sub-page,
  * like a native app (stage S2). One history entry per open sub-page; the app
@@ -53,6 +54,17 @@ function install() {
             top.dropTimer = undefined;
         }
         top?.close();
+    });
+    registerBackHandler(() => {
+        const top = stack.pop();
+        if (!top) return false;
+        if (top.dropTimer !== undefined) {
+            window.clearTimeout(top.dropTimer);
+            top.dropTimer = undefined;
+        }
+        if (top.pushed) popBrowserHistoryQuietly();
+        top.close();
+        return true;
     });
 }
 

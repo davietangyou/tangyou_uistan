@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { getSpeechRecognitionConstructor, isWebSpeechAvailable } from '../../../platform/speech';
 import { Check as CheckIcon, ChevronDown, Plus, X as XIcon } from "lucide-react";
 import { DeviceModal } from "./DeviceModal";
 import { RecordRangePicker } from "./RecordRangePicker";
@@ -41,7 +42,7 @@ export function SymptomEntryForm({ onSave, onToast }) {
     const [voice, setVoice] = useState("idle");
     const [voiceMsg, setVoiceMsg] = useState(null);
     const recognitionRef = useRef(null);
-    const voiceSupported = typeof window !== "undefined" && ((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition);
+    const voiceSupported = isWebSpeechAvailable();
     const toggleSymptom = (s) => {
         setError(null);
         setSelected((prev) => (prev.includes(s) ? prev.filter((x) => x !== s) : [...prev, s]));
@@ -72,7 +73,8 @@ export function SymptomEntryForm({ onSave, onToast }) {
             return;
         }
         try {
-            const Rec = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+            const Rec = getSpeechRecognitionConstructor() as (new () => any) | null;
+            if (!Rec) return;
             const rec = new Rec();
             rec.lang = "zh-HK";
             rec.interimResults = false;

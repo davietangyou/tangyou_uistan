@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { printReport } from '../platform/io';
 import { Printer, Download, FileSpreadsheet, ExternalLink, ChevronDown, ChevronUp } from 'lucide-react';
 import type { ChatApiResponse } from '../utils/types.ts';
 import { extractAppDisplaySections, toCircledNumber, type FormattedResponseSections } from './formatReviewContent.ts';
@@ -308,7 +309,7 @@ function BlindedExpertView({ expertId }: { expertId: 'E1' | 'E2' | 'E3' | 'E4' |
                     </button>
                     <button
                         type="button"
-                        onClick={() => window.print()}
+                        onClick={() => void printReport()}
                         className="rp-btn rp-btn-primary"
                     >
                         <Printer size={16} />

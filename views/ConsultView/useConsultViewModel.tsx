@@ -1,4 +1,5 @@
 import {useEffect, useRef, useState} from 'react';
+import { getSpeechRecognitionConstructor } from '../../platform/speech';
 import type {ConsultViewProps} from './types';
 import type { ChatTurn, ChatMessage, ChatImageAttachment } from '../../utils/types';
 import {getConversationalChatResponse} from '../../services/geminiService';
@@ -73,8 +74,8 @@ export function useConsultViewModel(props: ConsultViewProps) {
     };
 
     const toggleQuickMemoVoice = () => {
-        const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-        if (!SpeechRecognition) {
+        const SpeechRecCtor = getSpeechRecognitionConstructor() as (new () => any) | null;
+        if (!SpeechRecCtor) {
             alert('您的設備暫不支援語音識別，請直接輸入文字噢！');
             return;
         }
@@ -88,7 +89,7 @@ export function useConsultViewModel(props: ConsultViewProps) {
         }
 
         try {
-            const recognition = new SpeechRecognition();
+            const recognition = new SpeechRecCtor();
             recognition.lang = 'zh-HK';
             recognition.interimResults = false;
             recognition.maxAlternatives = 1;
@@ -125,8 +126,8 @@ export function useConsultViewModel(props: ConsultViewProps) {
     const recognitionRef = useRef<any>(null);
 
     const toggleVoiceInput = () => {
-        const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-        if (!SpeechRecognition) {
+        const SpeechRecCtor = getSpeechRecognitionConstructor() as (new () => any) | null;
+        if (!SpeechRecCtor) {
             alert('您的瀏覽器或設備暫不支援語音識別，請直接鍵盤輸入噢！');
             return;
         }
@@ -140,7 +141,7 @@ export function useConsultViewModel(props: ConsultViewProps) {
         }
 
         try {
-            const recognition = new SpeechRecognition();
+            const recognition = new SpeechRecCtor();
             recognition.lang = 'zh-HK';
             recognition.interimResults = false;
             recognition.maxAlternatives = 1;

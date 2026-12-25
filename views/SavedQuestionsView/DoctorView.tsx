@@ -4,6 +4,7 @@
  * 方便長者直接遞手機給醫生查閱，並支援本機列印及分享。
  */
 import { useEffect, useMemo, useState } from 'react';
+import { copyText as platformCopyText, printReport, share as platformShare } from '../../platform/io';
 import { createPortal } from 'react-dom';
 import { ChevronLeft } from 'lucide-react';
 import type { GlucoseRecord, HbA1cRecord } from '../../utils/types';
@@ -151,19 +152,17 @@ export function DoctorView({
                 : ['暫未加入覆診問題']),
         ];
         const text = lines.join('\n');
-        if (navigator.share) {
-            try {
-                await navigator.share({ title: '給醫生看', text });
-                return;
-            } catch (e) {
-                if ((e as { name?: string })?.name === 'AbortError') return; /* 使用者取消分享 */
-                // 系統分享不可用（例如未獲允許）：改為複製摘要
-            }
-        }
         try {
-            await navigator.clipboard.writeText(text);
+            const shared = await platformShare({ title: '給醫生看', text });
+            if (shared) return;
+        } catch (e) {
+            if ((e as { name?: string })?.name === 'AbortError') return; /* 使用者取消分享 */
+            // 系統分享不可用（例如未獲允許）：改為複製摘要
+        }
+        const copied = await platformCopyText(text);
+        if (copied) {
             setShareNote({ tone: 'success', text: '已複製內容，可貼上傳給醫生或家人。' });
-        } catch {
+        } else {
             setShareNote({ tone: 'warn', text: '未能分享或複製內容，請直接把這一頁給醫生看。' });
         }
     };
@@ -305,7 +304,7 @@ export function DoctorView({
                 </article>
             </div>
             <footer className="question-doctor-tools">
-                <button type="button" className="question-secondary" onClick={() => window.print()}>
+                <button type="button" className="question-secondary" onClick={() => void printReport()}>
                     <span>列印／匯出</span>
                 </button>
                 <button type="button" className="question-secondary" onClick={() => void share()}>

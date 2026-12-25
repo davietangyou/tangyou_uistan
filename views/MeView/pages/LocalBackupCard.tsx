@@ -3,6 +3,7 @@
  * 優先支援系統原生分享（例如直接發給子女 WhatsApp 或存至「檔案」），不支援時自動降級為瀏覽器下載。
  */
 import React, { useRef, useState } from 'react';
+import { saveTextFile } from '../../../platform/io';
 import { safeReload } from '../../../platform/navigation';
 import { Download, Share2, Upload } from 'lucide-react';
 import { appConfirm, Button, flashToast } from '../../../components/ui';
@@ -46,15 +47,8 @@ export const LocalBackupCard: React.FC<{ onRestored?: () => void }> = ({ onResto
                 if (err instanceof Error && err.name === 'AbortError') return;
             }
 
-            // 降級為瀏覽器下載
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = filename;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            // 降級為瀏覽器下載（收口至 platform/io）
+            await saveTextFile(filename, jsonText, 'application/json');
             flashToast('已下載健康紀錄備份檔案');
         } catch {
             flashToast('匯出失敗，請稍後再試');

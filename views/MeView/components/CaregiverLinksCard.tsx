@@ -1,4 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { getPublicWebOrigin } from '../../../platform/runtime';
+import { copyText as platformCopyText, share as platformShare } from '../../../platform/io';
 import { Copy, Link2, Share2, Trash2 } from 'lucide-react';
 import { Button, appConfirm, flashToast } from '../../../components/ui';
 import {
@@ -73,7 +75,7 @@ export const CaregiverLinksCard: React.FC = () => {
         setErrorText(null);
         try {
             const res = await createCareLink(ttlHours, labelDraft);
-            const fullUrl = `${window.location.origin}${res.share_path}`;
+            const fullUrl = `${getPublicWebOrigin()}${res.share_path}`;
             setJustCreated({
                 url: fullUrl,
                 expiresAt: res.link.expires_at,
@@ -94,10 +96,10 @@ export const CaregiverLinksCard: React.FC = () => {
     };
 
     const copyText = async (text: string) => {
-        try {
-            await navigator.clipboard.writeText(text);
+        const ok = await platformCopyText(text);
+        if (ok) {
             flashToast('已複製照護連結，可貼到 WhatsApp 傳給家人');
-        } catch {
+        } else {
             flashToast('請長按上方連結手動複製');
         }
     };
@@ -105,13 +107,11 @@ export const CaregiverLinksCard: React.FC = () => {
     const handleShare = async (url: string, label: string | null) => {
         const shareTitle = label ? `糖友健康摘要（${label}）` : '糖友健康摘要（只讀）';
         const shareText = '這是我的限時只讀血糖與覆診摘要，點開即可查看，無需登入：';
-        if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
-            try {
-                await navigator.share({ title: shareTitle, text: shareText, url });
-                return;
-            } catch (err) {
-                if (err instanceof DOMException && err.name === 'AbortError') return;
-            }
+        try {
+            const shared = await platformShare({ title: shareTitle, text: shareText, url });
+            if (shared) return;
+        } catch (err) {
+            if (err instanceof DOMException && err.name === 'AbortError') return;
         }
         await copyText(url);
     };

@@ -1,4 +1,5 @@
 import React, { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { printReport } from '../../../platform/io';
 import { CalendarDays as CalendarIcon, ChevronDown as ChevronDownIcon, Expand, Plus } from "lucide-react";
 import { appConfirm } from "../../../components/ui";
 import { RecordEmpty } from "./RecordEmpty";
@@ -1082,11 +1083,9 @@ function LogList({ focus, groups, onOpenHbA1c, onOpenRecord, onDeleteRecord, onT
                     className="schedule-print"
                     type="button"
                     onClick={() => {
-                        try {
-                            window.print();
-                        } catch {
+                        void printReport().catch(() => {
                             onToast("未能開啟列印，請使用瀏覽器的列印功能。");
-                        }
+                        });
                     }}
                 >
                     列印／儲存為 PDF

@@ -56,7 +56,7 @@ grep -rl registerNativeShell dist/ ; echo "grep 退出码 $?（1 表示没有匹
 
 构建号在 `ios/App/App.xcodeproj/project.pbxproj` 里，Debug 与 Release 各有一处 `CURRENT_PROJECT_VERSION`，两处一起加 1。App Store Connect 不接受同一个版本下重复的构建号。
 
-- `CURRENT_PROJECT_VERSION`：每次上传都递增（目前为 `2`，下一次为 `3`）。
+- `CURRENT_PROJECT_VERSION`：每次上传都递增（目前为 `3`，下一次为 `4`）。
 - `MARKETING_VERSION`：对外版本号（目前为 `1.0`）。只在对外版本变化时修改；修改后构建号可以从 1 重新开始。
 
 ```bash
@@ -91,9 +91,9 @@ grep -n 'contentInset\|backgroundColor' ios/App/App/capacitor.config.json
 **签名材料的边界**
 
 - 受保护、不触碰：Billincon Rice Demo / Expo 在用的发布证书 `9667VWS6FF` 与描述文件 `97Y6753RBD`。
-- 当前糖友有效的发布证书：`LTT77D3WUM`（到期 2027-12-26）；对应的 App Store 描述文件：`S3VMDZYK8R`「Tangyou App Store GrokBuild 2」。
-- 苹果账号最多同时保有 3 张 iOS Distribution 证书。目前是 2 张（`9667VWS6FF`、`LTT77D3WUM`）。
-- 发布证书的私钥只存在于创建它的那台机器上。换一台新的云 Mac 时，如果本机没有 `LTT77D3WUM` 的私钥，就无法复用它。上一轮新云 Mac 正是因此吊销了旧的糖友临时证书 `7AFD6YP8Z7`，另建了 `LTT77D3WUM`。遇到这种情况，先看清账号里有哪些证书，只处理糖友自己的临时证书，不动 `9667VWS6FF`；是否新建证书，事先与 Davie 确认。
+- 当前糖友有效的发布证书：`MRQHFFZ592`（到期 2027-12-27）；对应的 App Store 描述文件：`6MYVHWJ6B5`「Tangyou App Store GrokBuild 3」。
+- 苹果账号最多同时保有 3 张 iOS Distribution 证书。目前是 2 张（`9667VWS6FF`、`MRQHFFZ592`）。
+- 发布证书的私钥只存在于创建它的那台机器上。换一台新的云 Mac 时，如果本机没有当前糖友发布证书的私钥，就无法复用它。此前两轮新云 Mac 都是因此吊销了旧的糖友发布证书（先是 `7AFD6YP8Z7`，后是 `LTT77D3WUM`），另建了新证书。遇到这种情况，先看清账号里有哪些证书，只处理糖友自己的临时证书，不动 `9667VWS6FF`；是否新建证书，事先与 Davie 确认。
 - 签名用的 App Store Connect API 密钥是 `MTPDY7H8DD`。私钥 `.p8` 只临时放到构建机的 `~/.appstoreconnect/private_keys/AuthKey_MTPDY7H8DD.p8`（权限 600），不入仓、不进聊天。
 
 **归档**
@@ -128,7 +128,7 @@ xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
   <key>signingCertificate</key><string>iPhone Distribution</string>
   <key>provisioningProfiles</key>
   <dict>
-    <key>hk.billincon.tangyou</key><string>Tangyou App Store GrokBuild 2</string>
+    <key>hk.billincon.tangyou</key><string>Tangyou App Store GrokBuild 3</string>
   </dict>
   <key>uploadSymbols</key><true/>
   <key>manageAppVersionAndBuildNumber</key><false/>
@@ -197,8 +197,8 @@ xcrun altool --upload-app -f ~/tangyou-ios-build/export/App.ipa -t ios \
 ## 四、当前范式尚未覆盖的边界
 
 - **原生登录真机闭环**：`platform/` 的原生登录适配已经写好，但 Google iOS OAuth Client ID 尚未新建，线上 Worker 的 Apple 登录密钥尚未写入。Email OTP、Sign in with Apple、Google 原生登录、云端同步与照护链接，都还没有在真机上完整走过。Davie 于 2026-12-27 决定暂不配置。
-- **语音二次点击**：识别有延迟时，二次点击会出现手感或状态冲突。属于后续体验打磨项，不是套壳阻断。
+- **语音二次点击**：识别有延迟时，二次点击会出现手感或状态冲突。已在代码中修复并随 `1.0 (3)` 上传内部 TestFlight，等待真机复测。
 - **iPad 真机**：只要求能打开。iPad 模拟器已看到启动图并进入主界面，真机 iPad 未测。
 - **安卓侧**：尚未开始，也没有用安卓交叉验证这套分层。`capacitor.config.ts` 里预留了 `androidScheme`，仓库里还没有安卓工程。
 - **公开发布**：目前只到内部 TestFlight。开发者账号目前是个人（Individual）身份，转为公司（Organization，Billincon Technology Limited）的申请已提交、等待 Apple 处理；公开发布需要等转换完成后再安排。
-- **合并状态**：截至本手册定稿，全部改动在本地分支 `research/ios-first-conversion`，尚未合并 `main`，也尚未推送。
+- **合并状态**：本手册定稿后，改动已快进合入 `main` 并推送 GitHub；语音二次点击修复也已合入 `main`。

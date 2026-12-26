@@ -88,13 +88,56 @@ grep -n 'contentInset\|backgroundColor' ios/App/App/capacitor.config.json
 
 打包需要 macOS 与 Xcode，可以在本地 Mac 或云端 Mac 上完成。之前两次上传都在云端 Mac 上完成（macOS 26.6.2，Xcode 27.2）。
 
-**签名材料的边界**
+**签名材料：优先复用同一张长期发布证书**
 
-- 受保护、不触碰：Billincon Rice Demo / Expo 在用的发布证书 `9667VWS6FF` 与描述文件 `97Y6753RBD`。
-- 当前糖友有效的发布证书：`MRQHFFZ592`（到期 2027-12-27）；对应的 App Store 描述文件：`6MYVHWJ6B5`「Tangyou App Store GrokBuild 3」。
-- 苹果账号最多同时保有 3 张 iOS Distribution 证书。目前是 2 张（`9667VWS6FF`、`MRQHFFZ592`）。
-- 发布证书的私钥只存在于创建它的那台机器上。换一台新的云 Mac 时，如果本机没有当前糖友发布证书的私钥，就无法复用它。此前两轮新云 Mac 都是因此吊销了旧的糖友发布证书（先是 `7AFD6YP8Z7`，后是 `LTT77D3WUM`），另建了新证书。遇到这种情况，先看清账号里有哪些证书，只处理糖友自己的临时证书，不动 `9667VWS6FF`；是否新建证书，事先与 Davie 确认。
+- 受保护、不触碰：Billincon Rice Demo / Expo 在用的发布证书 `9667VWS6FF` 与描述文件 `97Y6753RBD`。任何情况下都不吊销、不修改它们。
+- 当前糖友长期可复用的发布证书：`AVDT8U36AQ`（到期 2027-12-27 03:48 北京时间）。对应的 App Store 描述文件：`2Y7K3RX269`「Tangyou App Store Reusable」（`ACTIVE`，UUID `5de347e1-90d8-44b9-9838-00169236195b`）。
+- 苹果账号最多同时保有 3 张 iOS Distribution 证书。目前是 2 张（`9667VWS6FF`、`AVDT8U36AQ`）。
+- 这张证书的私钥已经导出成加密 `.p12`，以后换云端 Mac 时直接导入复用，不再因为新机器没有旧私钥就吊销重签。Davie 于 2026-12-27 确认采用这个做法。此前的临时糖友证书 `MRQHFFZ592` 已吊销，它对应的描述文件 `6MYVHWJ6B5` 已变为 `INVALID`；更早的无效糖友描述文件 `DT4T65D725`、`S3VMDZYK8R` 一并忽略，不删除。吊销旧证书不影响已经上传并处理完成的 TestFlight 构建。
 - 签名用的 App Store Connect API 密钥是 `MTPDY7H8DD`。私钥 `.p8` 只临时放到构建机的 `~/.appstoreconnect/private_keys/AuthKey_MTPDY7H8DD.p8`（权限 600），不入仓、不进聊天。
+
+**可复用材料的存放位置（只在本机私密目录，不入仓）**
+
+目录 `/home/box/.secrets/apple/`（目录权限 700，文件权限 600）：
+
+| 文件 | 用途 |
+|---|---|
+| `tangyou-ios-dist.p12` | 加密的发布证书与私钥，导入构建机钥匙串 |
+| `tangyou-ios-dist.p12.pass` | `.p12` 的密码。只从文件读取，不打印、不写进仓库或聊天 |
+| `tangyou-ios-dist.key` | 生成该证书时的私钥 |
+| `tangyou-ios-dist.csr` | 申请该证书时的 CSR |
+| `tangyou-ios-dist.cer` / `tangyou-ios-dist.pem` | 证书本身（DER / PEM） |
+| `tangyou-appstore-reusable.mobileprovision` | 描述文件「Tangyou App Store Reusable」 |
+
+这些文件、以及 `.p12` 密码，都不能复制进 `/workspace/tangyou_uistan`。
+
+**在新的云端 Mac 上导入复用**
+
+把上面的 `.p12`、密码文件和 `.mobileprovision` 私下放到构建机的临时目录（权限 600），不要经过仓库。然后导入专用签名钥匙串，避免 `codesign` 卡在登录钥匙串授权上：
+
+```bash
+# 密码只从文件读入变量，不要 echo
+P12_PASS="$(cat /path/to/tangyou-ios-dist.p12.pass)"
+# KC_PASS 是这台构建机上专用签名钥匙串的临时密码，现场生成即可，不是 .p12 密码，也不入仓
+KC_PASS="$(openssl rand -base64 24)"
+security create-keychain -p "$KC_PASS" tangyou-signing.keychain
+security unlock-keychain -p "$KC_PASS" tangyou-signing.keychain
+security import /path/to/tangyou-ios-dist.p12 -k tangyou-signing.keychain \
+  -P "$P12_PASS" -T /usr/bin/codesign -T /usr/bin/security
+security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KC_PASS" tangyou-signing.keychain
+security find-identity -v -p codesigning tangyou-signing.keychain
+# 预期能看到 iPhone Distribution: Yiwei Zheng (8L4FANPDS4)
+
+mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
+cp /path/to/tangyou-appstore-reusable.mobileprovision \
+  ~/Library/MobileDevice/Provisioning\ Profiles/5de347e1-90d8-44b9-9838-00169236195b.mobileprovision
+```
+
+导入成功后，导出 IPA 时使用手动签名，描述文件名称写 `Tangyou App Store Reusable`。不要为了换机器而吊销 `AVDT8U36AQ`，也不要新建另一张发布证书。
+
+**应急兜底（仅当证书过期、或本机私密目录里的 `.p12` 丢失时）**
+
+旧的做法是吊销糖友自己的临时发布证书再重新签发。只有在长期证书过期或可复用材料丢失、并且 Davie 事先确认之后，才走这条路。操作前先看清账号里的证书清单，只处理糖友自己的证书，绝对不动 `9667VWS6FF` 与 `97Y6753RBD`。重新签发后，应再次导出加密 `.p12` 存回 `/home/box/.secrets/apple/`，避免下一次又重复吊销。
 
 **归档**
 
@@ -128,7 +171,7 @@ xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
   <key>signingCertificate</key><string>iPhone Distribution</string>
   <key>provisioningProfiles</key>
   <dict>
-    <key>hk.billincon.tangyou</key><string>Tangyou App Store GrokBuild 3</string>
+    <key>hk.billincon.tangyou</key><string>Tangyou App Store Reusable</string>
   </dict>
   <key>uploadSymbols</key><true/>
   <key>manageAppVersionAndBuildNumber</key><false/>
@@ -156,7 +199,7 @@ xcrun altool --upload-app -f ~/tangyou-ios-build/export/App.ipa -t ios \
 
 **上传后清理**
 
-删除构建机上的临时 `.p8` 和任何临时的密钥 base64、CSR 私钥文件，并用 `ls` 确认已不存在。归档、IPA 和日志可以留在构建机上，但不放进仓库。
+删除构建机上的临时 `.p8`、临时拷贝过去的 `.p12`、密码文件、描述文件，以及任何临时的密钥 base64、CSR 私钥文件，并用 `ls` 确认已不存在。本机私密目录 `/home/box/.secrets/apple/` 里的长期材料保留，不要删。归档、IPA 和日志可以留在构建机上，但不放进仓库。
 
 ### 第 5 步：在 App Store Connect 确认处理结果
 

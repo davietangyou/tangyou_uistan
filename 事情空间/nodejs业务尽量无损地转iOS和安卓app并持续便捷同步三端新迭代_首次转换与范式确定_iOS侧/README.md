@@ -15,7 +15,7 @@
 > | 未完成 | 安卓侧尚未开始，这套分层还没有经过安卓交叉验证 |
 > | 未完成 | 公开发布：目前只到内部 TestFlight；开发者账号由个人转为公司（Billincon Technology Limited）的申请尚待 Apple 处理 |
 > | 线上状态 | 网页生产环境未因本事情改变；没有改动生产 Worker、DNS、Route 或线上密钥 |
-> | 关键标识（非敏感） | Bundle ID `hk.billincon.tangyou`；App Store Connect Apple ID `6852302265`；Team ID `8L4FANPDS4`；当前糖友发布证书 `MRQHFFZ592`、描述文件 `6MYVHWJ6B5`（Rice Demo 的 `9667VWS6FF` / `97Y6753RBD` 受保护，不动） |
+> | 关键标识（非敏感） | Bundle ID `hk.billincon.tangyou`；App Store Connect Apple ID `6852302265`；Team ID `8L4FANPDS4`；当前糖友长期可复用发布证书 `AVDT8U36AQ`、描述文件 `2Y7K3RX269`「Tangyou App Store Reusable」（材料在本机私密目录 `/home/box/.secrets/apple/`，不入仓；Rice Demo 的 `9667VWS6FF` / `97Y6753RBD` 受保护，不动） |
 >
 > **下一棒接手动作**
 > 1. 先读 [iOS日常同步与发布SOP.md](./iOS日常同步与发布SOP.md)，了解日常前端迭代如何同步到 iOS 并上传内部 TestFlight。

@@ -15,7 +15,10 @@ const config: CapacitorConfig = {
     androidScheme: 'https',
   },
   ios: {
-    contentInset: 'automatic',
+    contentInset: 'never',
+    // Stage 06: native web view background matches the page colour #F7F9F5,
+    // so the home-indicator area does not show a white band.
+    backgroundColor: '#F7F9F5',
     preferredContentMode: 'mobile',
     // Scheme/name stay on App ID hk.billincon.tangyou; no Android project in this stage.
   },

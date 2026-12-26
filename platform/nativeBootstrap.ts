@@ -538,6 +538,7 @@ class GeminiFallbackRecognition {
   private chunks: Blob[] = [];
   private discarded = false;
   private ended = false;
+  private stopRequested = false;
 
   private releaseStream(): void {
     this.stream?.getTracks().forEach((t) => t.stop());
@@ -631,6 +632,9 @@ class GeminiFallbackRecognition {
   }
 
   stop(): void {
+    // 已經按過停止、正在等轉寫結果：忽略重複的停止，不要把這一次當成丟棄
+    if (this.stopRequested && !this.discarded) return;
+    this.stopRequested = true;
     const recorder = this.recorder;
     if (recorder && recorder.state !== 'inactive') {
       try {

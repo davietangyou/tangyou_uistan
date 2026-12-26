@@ -6,8 +6,9 @@ import { BottomSheet } from '../../components/ui';
 
 const VOICE_OPENING = '正在開啟語音輸入，如瀏覽器詢問，請允許使用麥克風。';
 const VOICE_LISTENING = '正在聆聽，請說出您想問的問題⋯';
+const VOICE_PROCESSING = '正在辨識，請稍候⋯';
 /** 語音結束後收起「正在開啟／正在聆聽」，保留結果或錯誤提示。 */
-const clearPendingVoiceNote = (note: string | null) => (note === VOICE_OPENING || note === VOICE_LISTENING ? null : note);
+const clearPendingVoiceNote = (note: string | null) => (note === VOICE_OPENING || note === VOICE_LISTENING || note === VOICE_PROCESSING ? null : note);
 
 export function QuestionEditorSheet({
     open,
@@ -51,13 +52,71 @@ export function QuestionEditorSheet({
     const [listening, setListening] = useState(false);
     const [voiceNote, setVoiceNote] = useState<string | null>(null);
 
+    const [processing, setProcessing] = useState(false);
+    // 語音階段與序號：停止後等結果期間為 processing；關閉或逾時會換序號，舊一次遲到的回呼不再改動畫面
+    const voicePhaseRef = useRef<'idle' | 'listening' | 'processing'>('idle');
+    const voiceSessionRef = useRef(0);
+    const voiceEndTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+    const clearVoiceEndTimer = () => {
+        if (voiceEndTimerRef.current) {
+            clearTimeout(voiceEndTimerRef.current);
+            voiceEndTimerRef.current = null;
+        }
+    };
+
+    /** 關閉編輯頁或離開時：結束這一次語音（之後遲到的結果不再寫入）。 */
     const stopVoice = () => {
+        voiceSessionRef.current += 1;
+        clearVoiceEndTimer();
+        voicePhaseRef.current = 'idle';
         try {
             recognitionRef.current?.stop();
         } catch { /* ignore */ }
         recognitionRef.current = null;
         setListening(false);
+        setProcessing(false);
         setVoiceNote(clearPendingVoiceNote);
+    };
+
+    /** 這一次語音自然結束或出錯：回到待機。 */
+    const finishVoice = (session: number) => {
+        if (session !== voiceSessionRef.current) return;
+        clearVoiceEndTimer();
+        voicePhaseRef.current = 'idle';
+        recognitionRef.current = null;
+        setListening(false);
+        setProcessing(false);
+        setVoiceNote(clearPendingVoiceNote);
+    };
+
+    /** 使用者按「停止」：保留這一次，等辨識結果回來；期間忽略再點，逾時仍未結束就回到待機。 */
+    const requestStopVoice = () => {
+        const session = voiceSessionRef.current;
+        voicePhaseRef.current = 'processing';
+        setListening(false);
+        setProcessing(true);
+        setVoiceNote(VOICE_PROCESSING);
+        try {
+            recognitionRef.current?.stop();
+        } catch {
+            finishVoice(session);
+            return;
+        }
+        clearVoiceEndTimer();
+        voiceEndTimerRef.current = setTimeout(() => {
+            voiceEndTimerRef.current = null;
+            if (session !== voiceSessionRef.current) return;
+            voiceSessionRef.current += 1;
+            try {
+                recognitionRef.current?.abort?.();
+            } catch { /* ignore */ }
+            recognitionRef.current = null;
+            voicePhaseRef.current = 'idle';
+            setListening(false);
+            setProcessing(false);
+            setVoiceNote(clearPendingVoiceNote);
+        }, 15000);
     };
 
     useEffect(() => {
@@ -85,8 +144,9 @@ export function QuestionEditorSheet({
     }, [open, area]);
 
     const toggleVoice = () => {
-        if (listening) {
-            stopVoice();
+        if (voicePhaseRef.current === 'processing') return; // 辨識中：忽略重複點擊
+        if (voicePhaseRef.current === 'listening' || listening) {
+            requestStopVoice();
             return;
         }
         const Rec = getSpeechRecognitionConstructor() as (new () => any) | null;
@@ -99,12 +159,14 @@ export function QuestionEditorSheet({
             recognition.lang = 'zh-HK';
             recognition.continuous = false;
             recognition.interimResults = false;
+            const session = ++voiceSessionRef.current;
             recognition.onstart = () => {
-                if (recognitionRef.current !== recognition) return; // 已按「停止」的舊一次，不再改動按鈕
+                if (session !== voiceSessionRef.current || voicePhaseRef.current !== 'listening') return; // 已按「停止」或舊一次，不再改動按鈕
                 setListening(true);
                 setVoiceNote(VOICE_LISTENING);
             };
             recognition.onresult = (event: any) => {
+                if (session !== voiceSessionRef.current) return; // 已被取代的舊一次，結果不再寫入
                 const transcript = event?.results?.[0]?.[0]?.transcript?.trim();
                 if (transcript) {
                     const current = valueRef.current.trim();
@@ -114,6 +176,11 @@ export function QuestionEditorSheet({
                 }
             };
             recognition.onerror = (event: any) => {
+                if (session !== voiceSessionRef.current) return;
+                clearVoiceEndTimer();
+                voicePhaseRef.current = 'idle';
+                recognitionRef.current = null;
+                setProcessing(false);
                 setListening(false);
                 const denied = event?.error === 'not-allowed' || event?.error === 'service-not-allowed';
                 setVoiceNote(denied
@@ -121,17 +188,17 @@ export function QuestionEditorSheet({
                     : '未能辨識語音，請再試一次或直接打字。');
             };
             recognition.onend = () => {
-                if (recognitionRef.current !== recognition) return; // 舊一次遲到的結束，不影響新一次語音
-                recognitionRef.current = null;
-                setListening(false);
-                setVoiceNote(clearPendingVoiceNote);
+                finishVoice(session); // 舊一次遲到的結束，不影響新一次語音
             };
             recognitionRef.current = recognition;
+            voicePhaseRef.current = 'listening';
             recognition.start();
             // 按下即見「停止」與提示：等待麥克風權限期間也不會像沒反應（onstart 再換成「正在聆聽」）
             setListening(true);
             setVoiceNote(VOICE_OPENING);
         } catch {
+            voicePhaseRef.current = 'idle';
+            recognitionRef.current = null;
             setListening(false);
             setVoiceNote('暫未能啟動語音輸入，請直接打字。');
         }
@@ -169,13 +236,15 @@ export function QuestionEditorSheet({
                             />
                             <button
                                 type="button"
-                                className={`question-voice-btn${listening ? ' is-listening' : ''}`}
+                                className={`question-voice-btn${listening || processing ? ' is-listening' : ''}`}
                                 aria-pressed={listening}
-                                aria-label={listening ? '停止語音輸入' : '開始語音輸入'}
+                                aria-busy={processing || undefined}
+                                disabled={processing}
+                                aria-label={processing ? '正在辨識語音' : listening ? '停止語音輸入' : '開始語音輸入'}
                                 onClick={toggleVoice}
                             >
-                                {listening ? <Square size={18} aria-hidden /> : <Mic size={20} aria-hidden />}
-                                <span>{listening ? '停止' : '語音'}</span>
+                                {listening || processing ? <Square size={18} aria-hidden /> : <Mic size={20} aria-hidden />}
+                                <span>{processing ? '辨識中' : listening ? '停止' : '語音'}</span>
                             </button>
                         </div>
                         {voiceNote && (

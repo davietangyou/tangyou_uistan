@@ -5,7 +5,7 @@ import {Icon} from '../../components/ui';
 
 /** Hidden file input and the composer (attachment preview, textarea, tools, send). */
 export function Composer({vm}: {vm: ConsultViewModel}) {
-    const {attachedImage, chatInput, chatLoading, fileInputRef, handleSendChatMessage, isListening, setAttachedImage, setChatInput, toggleVoiceInput} = vm;
+    const {attachedImage, chatInput, chatLoading, fileInputRef, handleSendChatMessage, isListening, isVoiceProcessing, setAttachedImage, setChatInput, toggleVoiceInput} = vm;
 
     const canSend = !((!chatInput.trim() && !attachedImage) || chatLoading);
 
@@ -157,14 +157,16 @@ export function Composer({vm}: {vm: ConsultViewModel}) {
                         <button
                             type="button"
                             onClick={toggleVoiceInput}
-                            title={isListening ? "正在聆聽語音... 點擊結束" : "點擊開始語音輸入"}
-                            aria-label={isListening ? "正在聆聽語音... 點擊結束" : "點擊開始語音輸入"}
+                            disabled={isVoiceProcessing}
+                            aria-busy={isVoiceProcessing || undefined}
+                            title={isVoiceProcessing ? "辨識中…" : isListening ? "正在聆聽語音... 點擊結束" : "點擊開始語音輸入"}
+                            aria-label={isVoiceProcessing ? "辨識中…" : isListening ? "正在聆聽語音... 點擊結束" : "點擊開始語音輸入"}
                             aria-pressed={isListening}
-                            className={`ds-consult-tool ds-consult-voice ds-control${isListening ? ' is-listening' : ''}`}
+                            className={`ds-consult-tool ds-consult-voice ds-control${isListening || isVoiceProcessing ? ' is-listening' : ''}`}
                         >
-                            <Icon name={isListening ? 'stop' : 'mic'} />
+                            <Icon name={isListening || isVoiceProcessing ? 'stop' : 'mic'} />
                             <span className="ds-sr-only">
-                                {isListening ? '錄音中... 點擊結束' : '語音輸入'}
+                                {isVoiceProcessing ? '辨識中…' : isListening ? '錄音中... 點擊結束' : '語音輸入'}
                             </span>
                         </button>
 

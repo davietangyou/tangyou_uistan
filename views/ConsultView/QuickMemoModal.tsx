@@ -7,6 +7,7 @@ export function QuickMemoModal({vm}: {vm: ConsultViewModel}) {
     const {
         isQuickMemoOpen,
         isQuickMemoListening,
+        isQuickMemoProcessing,
         profile,
         quickMemoInput,
         saveDoctorQuestions,
@@ -44,7 +45,7 @@ export function QuickMemoModal({vm}: {vm: ConsultViewModel}) {
     const NoteIcon = uiIcons.note;
     const CloseIcon = uiIcons.close;
     const AddIcon = uiIcons.add;
-    const MicIcon = isQuickMemoListening ? uiIcons.stop : uiIcons.mic;
+    const MicIcon = isQuickMemoListening || isQuickMemoProcessing ? uiIcons.stop : uiIcons.mic;
     const CheckIcon = uiIcons.check;
     const Chevron = uiIcons.forward;
     const canSave = Boolean(quickMemoInput.trim());
@@ -86,11 +87,13 @@ export function QuickMemoModal({vm}: {vm: ConsultViewModel}) {
                         <button
                             type="button"
                             onClick={toggleQuickMemoVoice}
+                            disabled={isQuickMemoProcessing}
+                            aria-busy={isQuickMemoProcessing || undefined}
                             aria-pressed={isQuickMemoListening}
-                            className={`ds-consult-tool ds-consult-voice ds-control${isQuickMemoListening ? ' is-listening' : ''}`}
+                            className={`ds-consult-tool ds-consult-voice ds-control${isQuickMemoListening || isQuickMemoProcessing ? ' is-listening' : ''}`}
                         >
                             <MicIcon {...icon} />
-                            <span className="t-label">{isQuickMemoListening ? "正在聆聽..." : "語音輸入"}</span>
+                            <span className="t-label">{isQuickMemoProcessing ? "辨識中…" : isQuickMemoListening ? "正在聆聽..." : "語音輸入"}</span>
                         </button>
                     </div>
 

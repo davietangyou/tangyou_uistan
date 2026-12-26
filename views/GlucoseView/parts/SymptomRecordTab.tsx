@@ -42,6 +42,18 @@ export function SymptomEntryForm({ onSave, onToast }) {
     const [voice, setVoice] = useState("idle");
     const [voiceMsg, setVoiceMsg] = useState(null);
     const recognitionRef = useRef(null);
+    const voiceRef = useRef("idle");
+    const voiceEndTimerRef = useRef(null);
+    const setVoiceState = (next) => {
+        voiceRef.current = typeof next === "function" ? next(voiceRef.current) : next;
+        setVoice(voiceRef.current);
+    };
+    const clearVoiceEndTimer = () => {
+        if (voiceEndTimerRef.current) {
+            clearTimeout(voiceEndTimerRef.current);
+            voiceEndTimerRef.current = null;
+        }
+    };
     const voiceSupported = isWebSpeechAvailable();
     const toggleSymptom = (s) => {
         setError(null);
@@ -59,6 +71,7 @@ export function SymptomEntryForm({ onSave, onToast }) {
         setCustomText("");
     };
     const cancelVoice = () => {
+        clearVoiceEndTimer();
         const current = recognitionRef.current;
         recognitionRef.current = null;
         try {
@@ -66,9 +79,10 @@ export function SymptomEntryForm({ onSave, onToast }) {
         } catch {}
     };
     const startVoice = () => {
+        if (voiceRef.current === "processing") return; // 辨識中：忽略重複點擊，不丟棄正在辨識的這一次
         cancelVoice();
         if (!voiceSupported) {
-            setVoice("failure");
+            setVoiceState("failure");
             setVoiceMsg("此裝置不支援語音輸入，請直接打字。");
             return;
         }
@@ -80,48 +94,60 @@ export function SymptomEntryForm({ onSave, onToast }) {
             rec.interimResults = false;
             rec.maxAlternatives = 1;
             recognitionRef.current = rec;
-            setVoice("recording");
+            setVoiceState("recording");
             setVoiceMsg("正在聆聽，請說出不適⋯⋯");
             rec.onstart = () => {
                 if (recognitionRef.current !== rec) return;
-                setVoice("recording");
+                setVoiceState("recording");
                 setVoiceMsg("正在聆聽，請說出不適⋯⋯");
             };
             rec.onresult = (e) => {
                 if (recognitionRef.current !== rec) return;
                 const text = e.results?.[0]?.[0]?.transcript ?? "";
                 setCustomText((prev) => (prev ? `${prev} ${text}` : text));
-                setVoice("success");
+                setVoiceState("success");
                 setVoiceMsg("已辨識，請確認後按「加入」。");
             };
             rec.onerror = () => {
                 if (recognitionRef.current !== rec) return;
-                setVoice("failure");
+                setVoiceState("failure");
                 setVoiceMsg("語音辨識失敗，請直接打字。");
             };
             rec.onend = () => {
                 if (recognitionRef.current !== rec) return;
+                clearVoiceEndTimer();
                 recognitionRef.current = null;
-                setVoice((v) => (v === "recording" || v === "processing" ? "idle" : v));
+                setVoiceState((v) => (v === "recording" || v === "processing" ? "idle" : v));
             };
             rec.start();
         } catch {
             cancelVoice();
-            setVoice("failure");
+            setVoiceState("failure");
             setVoiceMsg("語音辨識失敗，請直接打字。");
         }
     };
     const stopVoice = () => {
-        if (!recognitionRef.current) return;
-        setVoice("processing");
+        const rec = recognitionRef.current;
+        if (!rec || voiceRef.current === "processing") return;
+        setVoiceState("processing");
         setVoiceMsg("正在處理⋯⋯");
         try {
-            recognitionRef.current.stop();
+            rec.stop();
         } catch {
             cancelVoice();
-            setVoice("failure");
+            setVoiceState("failure");
             setVoiceMsg("語音辨識失敗，請直接打字。");
+            return;
         }
+        // 停止後若遲遲沒有結束事件，逾時回到待機，避免一直停在「正在處理」
+        clearVoiceEndTimer();
+        voiceEndTimerRef.current = setTimeout(() => {
+            voiceEndTimerRef.current = null;
+            if (recognitionRef.current !== rec || voiceRef.current !== "processing") return;
+            cancelVoice();
+            setVoiceState("idle");
+            setVoiceMsg(null);
+        }, 15000);
     };
     useEffect(() => () => cancelVoice(), []);
     const setNow = () => {
@@ -155,7 +181,7 @@ export function SymptomEntryForm({ onSave, onToast }) {
         setSelected([]);
         setCustomText("");
         setError(null);
-        setVoice("idle");
+        setVoiceState("idle");
         setVoiceMsg(null);
         setNow();
     };
@@ -220,11 +246,13 @@ export function SymptomEntryForm({ onSave, onToast }) {
                         <button
                             type="button"
                             onClick={voice === "recording" ? stopVoice : startVoice}
-                            aria-label={voice === "recording" ? "停止語音輸入" : "開始語音輸入"}
+                            disabled={voice === "processing"}
+                            aria-busy={voice === "processing" || undefined}
+                            aria-label={voice === "processing" ? "正在辨識語音" : voice === "recording" ? "停止語音輸入" : "開始語音輸入"}
                             aria-pressed={voice === "recording"}
                             className={`symptom-secondary ${voice === "recording" ? "symptom-recording" : ""}`}
                         >
-                            {voice === "recording" ? "停止" : "語音"}
+                            {voice === "processing" ? "辨識中" : voice === "recording" ? "停止" : "語音"}
                         </button>
                         <button
                             type="button"

@@ -12,6 +12,9 @@ import {
     CHAT_ERROR_REPLY_PREFIX,
 } from './consultText';
 
+/** 按下停止後等待辨識結果的最長時間；超過仍未結束就回到待機，避免按鈕一直停在「辨識中」。 */
+const VOICE_RESULT_TIMEOUT_MS = 15000;
+
 export function useConsultViewModel(props: ConsultViewProps) {
     const {
         loading,
@@ -45,6 +48,11 @@ export function useConsultViewModel(props: ConsultViewProps) {
     };
 
     // 清空歷史對話處理
+    useEffect(() => () => {
+        if (voiceEndTimerRef.current) clearTimeout(voiceEndTimerRef.current);
+        if (quickMemoEndTimerRef.current) clearTimeout(quickMemoEndTimerRef.current);
+    }, []);
+
     const handleClearChatHistory = () => {
         // 重置為預設歡迎訊息
         chatMessagesRef.current = DEFAULT_CHAT_MESSAGES;
@@ -65,12 +73,53 @@ export function useConsultViewModel(props: ConsultViewProps) {
     const [quickMemoInput, setQuickMemoInput] = useState('');
     const [isQuickMemoListening, setIsQuickMemoListening] = useState(false);
     const quickMemoRecRef = useRef<any>(null);
+    // 語音階段：idle 待機／listening 聆聽中（含剛按下、尚未開始）／processing 已停止、等辨識結果
+    const quickMemoPhaseRef = useRef<'idle' | 'listening' | 'processing'>('idle');
+    const quickMemoSessionRef = useRef(0);
+    const quickMemoEndTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const [isQuickMemoProcessing, setIsQuickMemoProcessing] = useState(false);
 
     const showToast = (msg: string) => {
         setToastMessage(msg);
         setTimeout(() => {
             setToastMessage(prev => prev === msg ? null : prev);
         }, 2800);
+    };
+
+    const clearQuickMemoEndTimer = () => {
+        if (quickMemoEndTimerRef.current) {
+            clearTimeout(quickMemoEndTimerRef.current);
+            quickMemoEndTimerRef.current = null;
+        }
+    };
+
+    /** 這一次語音結束：回到待機。 */
+    const finishQuickMemoVoice = (session: number) => {
+        if (session !== quickMemoSessionRef.current) return;
+        clearQuickMemoEndTimer();
+        quickMemoPhaseRef.current = 'idle';
+        quickMemoRecRef.current = null;
+        setIsQuickMemoListening(false);
+        setIsQuickMemoProcessing(false);
+    };
+
+    /** 已停止、等待辨識結果：期間忽略點擊；若遲遲沒有結束事件，逾時後強制回到待機。 */
+    const markQuickMemoProcessing = (session: number) => {
+        if (session !== quickMemoSessionRef.current || quickMemoPhaseRef.current === 'processing') return;
+        quickMemoPhaseRef.current = 'processing';
+        setIsQuickMemoListening(false);
+        setIsQuickMemoProcessing(true);
+        clearQuickMemoEndTimer();
+        quickMemoEndTimerRef.current = setTimeout(() => {
+            quickMemoEndTimerRef.current = null;
+            if (session !== quickMemoSessionRef.current) return;
+            quickMemoSessionRef.current += 1; // 之後遲到的結果或結束事件不再寫入
+            try { quickMemoRecRef.current?.abort?.(); } catch { /* ignore */ }
+            quickMemoRecRef.current = null;
+            quickMemoPhaseRef.current = 'idle';
+            setIsQuickMemoListening(false);
+            setIsQuickMemoProcessing(false);
+        }, VOICE_RESULT_TIMEOUT_MS);
     };
 
     const toggleQuickMemoVoice = () => {
@@ -80,24 +129,35 @@ export function useConsultViewModel(props: ConsultViewProps) {
             return;
         }
 
-        if (isQuickMemoListening) {
-            if (quickMemoRecRef.current) {
-                quickMemoRecRef.current.stop();
+        if (quickMemoPhaseRef.current === 'processing') return; // 辨識中：忽略重複點擊
+
+        if (quickMemoPhaseRef.current === 'listening') {
+            const session = quickMemoSessionRef.current;
+            markQuickMemoProcessing(session);
+            try {
+                quickMemoRecRef.current?.stop();
+            } catch (e) {
+                console.error(e);
+                finishQuickMemoVoice(session);
             }
-            setIsQuickMemoListening(false);
             return;
         }
 
         try {
             const recognition = new SpeechRecCtor();
+            const session = ++quickMemoSessionRef.current;
             recognition.lang = 'zh-HK';
             recognition.interimResults = false;
             recognition.maxAlternatives = 1;
 
-            recognition.onstart = () => setIsQuickMemoListening(true);
-            recognition.onerror = () => setIsQuickMemoListening(false);
-            recognition.onend = () => setIsQuickMemoListening(false);
+            recognition.onstart = () => {
+                if (session !== quickMemoSessionRef.current || quickMemoPhaseRef.current !== 'listening') return;
+                setIsQuickMemoListening(true);
+            };
+            recognition.onerror = () => finishQuickMemoVoice(session);
+            recognition.onend = () => finishQuickMemoVoice(session);
             recognition.onresult = (event: any) => {
+                if (session !== quickMemoSessionRef.current) return;
                 const transcript = event.results?.[0]?.[0]?.transcript;
                 if (transcript) {
                     setQuickMemoInput(prev => prev ? `${prev} ${transcript}` : transcript);
@@ -105,9 +165,14 @@ export function useConsultViewModel(props: ConsultViewProps) {
             };
 
             quickMemoRecRef.current = recognition;
+            quickMemoPhaseRef.current = 'listening';
             recognition.start();
+            // 按下即視為聆聽中：等待麥克風啟動期間再點一次是「停止」，不會再開一個
+            setIsQuickMemoListening(true);
         } catch (e) {
             console.error(e);
+            quickMemoPhaseRef.current = 'idle';
+            quickMemoRecRef.current = null;
             setIsQuickMemoListening(false);
         }
     };
@@ -124,6 +189,46 @@ export function useConsultViewModel(props: ConsultViewProps) {
     // 🎤 語音輸入狀態
     const [isListening, setIsListening] = useState(false);
     const recognitionRef = useRef<any>(null);
+    const voicePhaseRef = useRef<'idle' | 'listening' | 'processing'>('idle');
+    const voiceSessionRef = useRef(0);
+    const voiceEndTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const [isVoiceProcessing, setIsVoiceProcessing] = useState(false);
+
+    const clearVoiceEndTimer = () => {
+        if (voiceEndTimerRef.current) {
+            clearTimeout(voiceEndTimerRef.current);
+            voiceEndTimerRef.current = null;
+        }
+    };
+
+    /** 這一次語音結束：回到待機。 */
+    const finishVoiceInput = (session: number) => {
+        if (session !== voiceSessionRef.current) return;
+        clearVoiceEndTimer();
+        voicePhaseRef.current = 'idle';
+        recognitionRef.current = null;
+        setIsListening(false);
+        setIsVoiceProcessing(false);
+    };
+
+    /** 已停止、等待辨識結果：期間忽略點擊；若遲遲沒有結束事件，逾時後強制回到待機。 */
+    const markVoiceProcessing = (session: number) => {
+        if (session !== voiceSessionRef.current || voicePhaseRef.current === 'processing') return;
+        voicePhaseRef.current = 'processing';
+        setIsListening(false);
+        setIsVoiceProcessing(true);
+        clearVoiceEndTimer();
+        voiceEndTimerRef.current = setTimeout(() => {
+            voiceEndTimerRef.current = null;
+            if (session !== voiceSessionRef.current) return;
+            voiceSessionRef.current += 1; // 之後遲到的結果或結束事件不再寫入
+            try { recognitionRef.current?.abort?.(); } catch { /* ignore */ }
+            recognitionRef.current = null;
+            voicePhaseRef.current = 'idle';
+            setIsListening(false);
+            setIsVoiceProcessing(false);
+        }, VOICE_RESULT_TIMEOUT_MS);
+    };
 
     const toggleVoiceInput = () => {
         const SpeechRecCtor = getSpeechRecognitionConstructor() as (new () => any) | null;
@@ -132,27 +237,36 @@ export function useConsultViewModel(props: ConsultViewProps) {
             return;
         }
 
-        if (isListening) {
-            if (recognitionRef.current) {
-                recognitionRef.current.stop();
+        if (voicePhaseRef.current === 'processing') return; // 辨識中：忽略重複點擊
+
+        if (voicePhaseRef.current === 'listening') {
+            const session = voiceSessionRef.current;
+            markVoiceProcessing(session);
+            try {
+                recognitionRef.current?.stop();
+            } catch (e) {
+                console.error(e);
+                finishVoiceInput(session);
             }
-            setIsListening(false);
             return;
         }
 
         try {
             const recognition = new SpeechRecCtor();
+            const session = ++voiceSessionRef.current;
             recognition.lang = 'zh-HK';
             recognition.interimResults = false;
             recognition.maxAlternatives = 1;
 
             recognition.onstart = () => {
+                if (session !== voiceSessionRef.current || voicePhaseRef.current !== 'listening') return;
                 setIsListening(true);
             };
 
             recognition.onerror = (event: any) => {
+                if (session !== voiceSessionRef.current) return;
                 console.error('Speech recognition error', event);
-                setIsListening(false);
+                finishVoiceInput(session);
                 if (event.error === 'not-allowed') {
                     alert('請先在瀏覽器允許麥克風啟用權限噢！');
                 } else if (event.error !== 'no-speech') {
@@ -161,10 +275,11 @@ export function useConsultViewModel(props: ConsultViewProps) {
             };
 
             recognition.onend = () => {
-                setIsListening(false);
+                finishVoiceInput(session);
             };
 
             recognition.onresult = (event: any) => {
+                if (session !== voiceSessionRef.current) return;
                 const transcript = event.results?.[0]?.[0]?.transcript;
                 if (transcript) {
                     setChatInput(prev => prev ? `${prev} ${transcript}` : transcript);
@@ -172,9 +287,14 @@ export function useConsultViewModel(props: ConsultViewProps) {
             };
 
             recognitionRef.current = recognition;
+            voicePhaseRef.current = 'listening';
             recognition.start();
+            // 按下即視為聆聽中：等待麥克風啟動期間再點一次是「停止」，不會再開一個
+            setIsListening(true);
         } catch (e) {
             console.error(e);
+            voicePhaseRef.current = 'idle';
+            recognitionRef.current = null;
             setIsListening(false);
         }
     };
@@ -345,6 +465,7 @@ export function useConsultViewModel(props: ConsultViewProps) {
         setQuickMemoInput,
         isQuickMemoListening,
         setIsQuickMemoListening,
+        isQuickMemoProcessing,
         quickMemoRecRef,
         showToast,
         toggleQuickMemoVoice,
@@ -363,6 +484,7 @@ export function useConsultViewModel(props: ConsultViewProps) {
         setOtherCustomText,
         isListening,
         setIsListening,
+        isVoiceProcessing,
         recognitionRef,
         toggleVoiceInput,
         renderBulletPoints,

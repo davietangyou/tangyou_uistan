@@ -2,6 +2,7 @@
 
 > 定稿时间：2026-12-27（北京时间）
 > 依据：阶段 02～06 的实际转换与两次内部 TestFlight 上传（`1.0 (1)`、`1.0 (2)`），以及 2026-12-27 02:35 真机第一批匿名核心链路验收（6 项通过）。
+> 更新：2026-12-30（北京时间），按 `1.0 (4)` 长期证书首次实跑补充原生登录配置、中间证书与手动签名归档。
 > 当前进度与交接总览见本目录 [README.md](./README.md) 顶部。
 
 这份手册回答一个问题：网页前端做了一次框架内的正常迭代之后，怎样用尽量少的动作把它同步到 iOS App，并送到内部 TestFlight。
@@ -30,7 +31,7 @@
 | 新增、升级或移除 Capacitor 插件 | `package.json`、`ios/App/CapApp-SPM/Package.swift`，之后 `npx cap sync ios` | 插件升级后需要重新真机冒烟 |
 | 安全区、原生底色、URL scheme、插件开关 | `capacitor.config.ts` | 改完要 `cap:sync`，生成的 `ios/App/App/capacitor.config.json` 不入仓 |
 | 签名、Bundle ID、Team、设备范围、出口合规 | `project.pbxproj`、`Info.plist`、`App.entitlements` | 属于账号与发布层面的变更，改之前先与 Davie 对齐 |
-| 原生登录凭据（Google iOS Client ID 等） | 构建时的环境变量、Xcode 工程 URL scheme | 见第五节，目前尚未配置 |
+| 原生登录凭据（Google iOS Client ID 等） | `package.json` 的 `build:capacitor`、`ios/App/App/Info.plist` 的 `CFBundleURLTypes`、生产 Worker 的 secrets | 2026-12-30 已配置，随 `1.0 (4)` 上传内部 TestFlight。详见本手册第 3 步 |
 
 判断不清时，可以先看改动是否落在 `ios/`、`capacitor.config.ts`、`platform/`。落在这三处的，就不只是「前端框架内正常迭代」，打包后值得多做一轮真机冒烟。
 
@@ -56,7 +57,7 @@ grep -rl registerNativeShell dist/ ; echo "grep 退出码 $?（1 表示没有匹
 
 构建号在 `ios/App/App.xcodeproj/project.pbxproj` 里，Debug 与 Release 各有一处 `CURRENT_PROJECT_VERSION`，两处一起加 1。App Store Connect 不接受同一个版本下重复的构建号。
 
-- `CURRENT_PROJECT_VERSION`：每次上传都递增（目前为 `3`，下一次为 `4`）。
+- `CURRENT_PROJECT_VERSION`：每次上传都递增（目前为 `4`，下一次为 `5`）。
 - `MARKETING_VERSION`：对外版本号（目前为 `1.0`）。只在对外版本变化时修改；修改后构建号可以从 1 重新开始。
 
 ```bash
@@ -74,8 +75,14 @@ npm run cap:sync
 它底层执行的是：
 
 ```bash
-VITE_APP_SHELL=capacitor VITE_SYNC_ENABLED=true vite build && npx cap sync ios
+VITE_GOOGLE_IOS_CLIENT_ID=235420385902-s7vvu9jkfiql45qinjgu4e49un17tg62.apps.googleusercontent.com VITE_APP_SHELL=capacitor VITE_SYNC_ENABLED=true vite build && npx cap sync ios
 ```
+
+原生登录配置（2026-12-30 起）：
+
+- Google iOS OAuth Client ID 建在 Google Cloud 项目 `tangyou-app`（`235420385902`），是公开值。`ios/App/App/Info.plist` 的 `CFBundleURLTypes` / `CFBundleURLSchemes` 为 `com.googleusercontent.apps.235420385902-s7vvu9jkfiql45qinjgu4e49un17tg62`。两处与上面的构建变量成对使用。
+- 生产 Worker `tangyou-app` 已写入 `APPLE_TEAM_ID`、`APPLE_KEY_ID`、`APPLE_PRIVATE_KEY`、`GOOGLE_IOS_CLIENT_ID`，连同原有密钥共 7 项 secret。这些值通过 `wrangler secret put` 设置，`GOOGLE_IOS_CLIENT_ID` 不再重复写进 `wrangler.jsonc` 的 `vars`。
+- 经授权部署生产 Worker 之前，先看 `wrangler.jsonc`，再运行标准网页 `npm run build`，并确认 `dist/` 不含 `registerNativeShell` 等原生壳标记；`cap:sync` 之后的 `dist/` 是 App 构建，不适合直接部署到网页生产环境。
 
 同步后可以核对生成的配置（该文件不入仓）：
 
@@ -90,9 +97,9 @@ grep -n 'contentInset\|backgroundColor' ios/App/App/capacitor.config.json
 
 **签名材料：优先复用同一张长期发布证书**
 
-- 受保护、不触碰：Billincon Rice Demo / Expo 在用的发布证书 `9667VWS6FF` 与描述文件 `97Y6753RBD`。任何情况下都不吊销、不修改它们。
+- Rice Demo 的 App、发布证书 `9667VWS6FF` 与描述文件 `97Y6753RBD` 已于 2026-12-27 经 Davie 授权移除；开发者账号的 Identifiers 中只剩它无法删除的 Bundle ID `com.grokmacdemo.rniphonedemo`。
 - 当前糖友长期可复用的发布证书：`AVDT8U36AQ`（到期 2027-12-27 03:48 北京时间）。对应的 App Store 描述文件：`2Y7K3RX269`「Tangyou App Store Reusable」（`ACTIVE`，UUID `5de347e1-90d8-44b9-9838-00169236195b`）。
-- 苹果账号最多同时保有 3 张 iOS Distribution 证书。目前是 2 张（`9667VWS6FF`、`AVDT8U36AQ`）。
+- 苹果账号最多同时保有 3 张 iOS Distribution 证书。2026-12-30 核对时只有 1 张（`AVDT8U36AQ`）。该证书已在 `1.0 (4)` 首次实际使用成功。
 - 这张证书的私钥已经导出成加密 `.p12`，以后换云端 Mac 时直接导入复用，不再因为新机器没有旧私钥就吊销重签。Davie 于 2026-12-27 确认采用这个做法。此前的临时糖友证书 `MRQHFFZ592` 已吊销，它对应的描述文件 `6MYVHWJ6B5` 已变为 `INVALID`；更早的无效糖友描述文件 `DT4T65D725`、`S3VMDZYK8R` 一并忽略，不删除。吊销旧证书不影响已经上传并处理完成的 TestFlight 构建。
 - 签名用的 App Store Connect API 密钥是 `MTPDY7H8DD`。私钥 `.p8` 只临时放到构建机的 `~/.appstoreconnect/private_keys/AuthKey_MTPDY7H8DD.p8`（权限 600），不入仓、不进聊天。
 
@@ -133,27 +140,46 @@ cp /path/to/tangyou-appstore-reusable.mobileprovision \
   ~/Library/MobileDevice/Provisioning\ Profiles/5de347e1-90d8-44b9-9838-00169236195b.mobileprovision
 ```
 
-导入成功后，导出 IPA 时使用手动签名，描述文件名称写 `Tangyou App Store Reusable`。不要为了换机器而吊销 `AVDT8U36AQ`，也不要新建另一张发布证书。
+`1.0 (4)` 构建时，新的云端 Mac 只有一张已过期的 Apple WWDR 中间证书，导入 `.p12` 后 `security find-identity -v` 显示 0 个有效身份。遇到这种情况，可以把 Apple 公开的 WWDR G3 中间证书导入同一个临时钥匙串，再检查一次。签名前也需要把专用钥匙串加入用户钥匙串列表，原有钥匙串继续保留在列表中。
+
+```bash
+curl -fsSL -o /path/to/AppleWWDRCAG3.cer https://www.apple.com/certificateauthority/AppleWWDRCAG3.cer
+security import /path/to/AppleWWDRCAG3.cer -k tangyou-signing.keychain
+security find-identity -v -p codesigning tangyou-signing.keychain
+```
+
+`1.0 (4)` 构建时，描述文件还同时复制了一份到 `~/Library/Developer/Xcode/UserData/Provisioning Profiles`，清理时两处副本一起删除。
+
+导入成功后，归档和导出 IPA 时都使用手动签名，描述文件名称写 `Tangyou App Store Reusable`。不要为了换机器而吊销 `AVDT8U36AQ`，也不要新建另一张发布证书。
 
 **应急兜底（仅当证书过期、或本机私密目录里的 `.p12` 丢失时）**
 
-旧的做法是吊销糖友自己的临时发布证书再重新签发。只有在长期证书过期或可复用材料丢失、并且 Davie 事先确认之后，才走这条路。操作前先看清账号里的证书清单，只处理糖友自己的证书，绝对不动 `9667VWS6FF` 与 `97Y6753RBD`。重新签发后，应再次导出加密 `.p12` 存回 `/home/box/.secrets/apple/`，避免下一次又重复吊销。
+旧的做法是吊销糖友自己的临时发布证书再重新签发。只有在长期证书过期或可复用材料丢失、并且 Davie 事先确认之后，才走这条路。操作前先看清账号里的证书清单，只处理糖友自己的证书，不动其他 App 的证书与描述文件。重新签发后，应再次导出加密 `.p12` 存回 `/home/box/.secrets/apple/`，避免下一次又重复吊销。
 
 **归档**
+
+`1.0 (4)` 起，归档直接使用长期发布证书和描述文件手动签名。新的云端 Mac 没有开发证书，以前的自动签名（`-allowProvisioningUpdates`、`CODE_SIGN_STYLE=Automatic`）会额外新建开发证书和开发描述文件；此前三次构建各产生了一张开发证书。
+
+先在构建机本地的 `ios/App/App.xcodeproj/project.pbxproj` 中，只把 App 目标的 Release 配置改为手动签名。写在目标本身，可以避免命令行全局参数影响 Swift Package 的资源包：
+
+```text
+CODE_SIGN_STYLE = Manual;
+CODE_SIGN_IDENTITY = "iPhone Distribution";
+"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
+PROVISIONING_PROFILE_SPECIFIER = "Tangyou App Store Reusable";
+```
+
+这项改动只留在构建机上，不提交回仓库。然后执行：
 
 ```bash
 npm ci && npm run cap:sync
 xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
   -destination 'generic/platform=iOS' \
   -archivePath ~/tangyou-ios-build/App.xcarchive \
-  -allowProvisioningUpdates \
-  -authenticationKeyPath ~/.appstoreconnect/private_keys/AuthKey_MTPDY7H8DD.p8 \
-  -authenticationKeyID MTPDY7H8DD \
-  -authenticationKeyIssuerID <Issuer ID> \
-  DEVELOPMENT_TEAM=8L4FANPDS4 CODE_SIGN_STYLE=Automatic archive
+  DEVELOPMENT_TEAM=8L4FANPDS4 archive
 ```
 
-成功时输出 `** ARCHIVE SUCCEEDED **`。工程里没有写 `DEVELOPMENT_TEAM`，所以命令行带上 `DEVELOPMENT_TEAM=8L4FANPDS4`。
+归档命令不带 `-allowProvisioningUpdates`。上传时仍需要 ASC API 密钥。成功时输出 `** ARCHIVE SUCCEEDED **`。工程里没有写 `DEVELOPMENT_TEAM`，所以命令行带上 `DEVELOPMENT_TEAM=8L4FANPDS4`。
 
 **手动签名导出 IPA**
 
@@ -199,7 +225,7 @@ xcrun altool --upload-app -f ~/tangyou-ios-build/export/App.ipa -t ios \
 
 **上传后清理**
 
-删除构建机上的临时 `.p8`、临时拷贝过去的 `.p12`、密码文件、描述文件，以及任何临时的密钥 base64、CSR 私钥文件，并用 `ls` 确认已不存在。本机私密目录 `/home/box/.secrets/apple/` 里的长期材料保留，不要删。归档、IPA 和日志可以留在构建机上，但不放进仓库。
+临时签名钥匙串可以用 `security delete-keychain tangyou-signing.keychain` 删除。删除构建机上的临时 `.p8`、临时拷贝过去的 `.p12`、密码文件、描述文件，以及任何临时的密钥 base64、CSR 私钥文件，并用 `ls` 确认已不存在。本机私密目录 `/home/box/.secrets/apple/` 里的长期材料保留，不要删。归档、IPA 和日志可以留在构建机上，但不放进仓库。
 
 ### 第 5 步：在 App Store Connect 确认处理结果
 
@@ -235,13 +261,14 @@ xcrun altool --upload-app -f ~/tangyou-ios-build/export/App.ipa -t ios \
 | 同步入口消失 | `build:capacitor` 不设 `VITE_SYNC_ENABLED` 时，同步开关关闭，「備份紀錄與賬戶」「已有備份？取回紀錄」等入口不出现 | `VITE_SYNC_ENABLED=true` 已显式写在 `build:capacitor` 里，不要删掉。手动构建壳产物时也要带上 |
 | 敏感文件入仓 | 私钥、截图、构建产物一旦提交，难以彻底清除 | `.p8`、`.ipa`、截图、归档和导出目录不入仓。`dist/`、`ios/App/App/public/`、`*.ipa`、`*.dSYM` 已在 `.gitignore` 中；提交前看一眼 `git status` |
 | 自动签名归档失败 | 工程级 `CODE_SIGN_IDENTITY = "iPhone Developer"`，团队没有登记设备时报 `Your team has no devices` | 账号里已登记占位设备 `GrokBuild-CI-Dummy`，不需要再加设备 |
+| 原生登录返回 `Missing or null Origin` | iOS 的 CapacitorHttp 不发送 `Origin`，但 URLSession 会带上之前保存的 Cookie，Better Auth 因此要求 Origin | `cloudflare/auth/index.ts` 只对没有 `Origin`、没有 `Sec-Fetch-*`、且带 `X-Client-Platform: ios-app`（或 `android-app`）的请求补上白名单原生 Origin；其他请求仍走原有校验 |
 | 上传构建号重复 | 同一版本下构建号重复会被拒收 | 每次上传前升 `CURRENT_PROJECT_VERSION` |
 
 ## 四、当前范式尚未覆盖的边界
 
-- **原生登录真机闭环**：`platform/` 的原生登录适配已经写好，但 Google iOS OAuth Client ID 尚未新建，线上 Worker 的 Apple 登录密钥尚未写入。Email OTP、Sign in with Apple、Google 原生登录、云端同步与照护链接，都还没有在真机上完整走过。Davie 于 2026-12-27 决定暂不配置。
-- **语音二次点击**：识别有延迟时，二次点击会出现手感或状态冲突。已在代码中修复并随 `1.0 (3)` 上传内部 TestFlight，等待真机复测。
+- **原生登录真机闭环**：Google iOS OAuth Client ID 与生产 Worker 的 Apple、Google 登录配置已于 2026-12-30 写入，`1.0 (4)` 已在内部 TestFlight。Davie 真机测试时 Apple 登录遇到 `Missing or null Origin`，后端兼容修复已部署，线上黑盒检查通过。等待 Davie 在真机上复测 Sign in with Apple、Google 原生登录、Email OTP、云端同步与照护链接。
+- **语音二次点击**：识别有延迟时，二次点击会出现手感或状态冲突。已在代码中修复并随 `1.0 (3)` 上传内部 TestFlight；Davie 测试 `1.0 (3)` 后反馈感觉还行，有问题再反馈。
 - **iPad 真机**：只要求能打开。iPad 模拟器已看到启动图并进入主界面，真机 iPad 未测。
 - **安卓侧**：尚未开始，也没有用安卓交叉验证这套分层。`capacitor.config.ts` 里预留了 `androidScheme`，仓库里还没有安卓工程。
 - **公开发布**：目前只到内部 TestFlight。开发者账号目前是个人（Individual）身份，转为公司（Organization，Billincon Technology Limited）的申请已提交、等待 Apple 处理；公开发布需要等转换完成后再安排。
-- **合并状态**：本手册定稿后，改动已快进合入 `main` 并推送 GitHub；语音二次点击修复也已合入 `main`。
+- **合并状态**：本手册定稿后，改动已快进合入 `main` 并推送 GitHub；语音二次点击修复、`1.0 (4)` 的原生登录配置与原生 Origin 兼容修复也已按 Davie 的授权合入 `main`。

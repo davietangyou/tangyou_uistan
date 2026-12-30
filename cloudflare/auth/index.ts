@@ -326,7 +326,38 @@ async function storeAppleRefreshToken(
     }
 }
 
-export async function handleAuthRequest(request: Request, env: WorkerEnv): Promise<Response> {
+/**
+ * 原生 App（CapacitorHttp 走 iOS URLSession）發出的 /api/auth/* 請求不帶 Origin，
+ * 但 URLSession 會自動附帶先前響應寫入的 Cookie。Better Auth 見到 Cookie 就要求 Origin，
+ * 於是原生登入被 403「Missing or null Origin」擋下。
+ *
+ * 僅在同時滿足以下條件時，補上該平台已在白名單中的原生 Origin，再交給 Better Auth：
+ * - 完全沒有 Origin 頭（瀏覽器的 POST 一定帶 Origin）；
+ * - 沒有任何 Sec-Fetch-* 頭（瀏覽器發出的請求會帶）；
+ * - X-Client-Platform 為原生殼自己加上的 ios-app / android-app。
+ * 其餘請求原樣傳遞，網頁端的 Origin / CSRF 校驗不變。
+ */
+const NATIVE_PLATFORM_ORIGINS: Readonly<Record<string, string>> = {
+    "ios-app": "capacitor://localhost",
+    "android-app": "https://localhost",
+};
+
+function withNativeOriginIfMissing(request: Request): Request {
+    const headers = request.headers;
+    if (headers.has("origin")) return request;
+    if (headers.has("sec-fetch-site") || headers.has("sec-fetch-mode") || headers.has("sec-fetch-dest")) {
+        return request;
+    }
+    const platform = (headers.get("x-client-platform") || "").trim().toLowerCase();
+    const nativeOrigin = NATIVE_PLATFORM_ORIGINS[platform];
+    if (!nativeOrigin || !NATIVE_APP_ORIGINS.includes(nativeOrigin)) return request;
+    const patched = new Headers(headers);
+    patched.set("origin", nativeOrigin);
+    return new Request(request, { headers: patched });
+}
+
+export async function handleAuthRequest(originalRequest: Request, env: WorkerEnv): Promise<Response> {
+    const request = withNativeOriginIfMissing(originalRequest);
     try {
         const url = new URL(request.url);
         const isSendOtpPath =

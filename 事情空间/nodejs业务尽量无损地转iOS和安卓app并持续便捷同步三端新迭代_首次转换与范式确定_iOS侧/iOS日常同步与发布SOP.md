@@ -2,7 +2,7 @@
 
 > 定稿时间：2026-12-27（北京时间）
 > 依据：阶段 02～06 的实际转换与两次内部 TestFlight 上传（`1.0 (1)`、`1.0 (2)`），以及 2026-12-27 02:35 真机第一批匿名核心链路验收（6 项通过）。
-> 更新：2026-12-30（北京时间），按 `1.0 (4)` 长期证书首次实跑补充原生登录配置、中间证书与手动签名归档。
+> 更新：2026-12-30（北京时间），按 `1.0 (4)` 长期证书首次实跑与真机 Google / Apple 原生登录验收通过，补全发版工具路径、钥匙串命令、`.p12` 导出参数、前后端协同发布顺序与登录冒烟项。
 > 当前进度与交接总览见本目录 [README.md](./README.md) 顶部。
 
 这份手册回答一个问题：网页前端做了一次框架内的正常迭代之后，怎样用尽量少的动作把它同步到 iOS App，并送到内部 TestFlight。
@@ -83,6 +83,7 @@ VITE_GOOGLE_IOS_CLIENT_ID=235420385902-s7vvu9jkfiql45qinjgu4e49un17tg62.apps.goo
 - Google iOS OAuth Client ID 建在 Google Cloud 项目 `tangyou-app`（`235420385902`），是公开值。`ios/App/App/Info.plist` 的 `CFBundleURLTypes` / `CFBundleURLSchemes` 为 `com.googleusercontent.apps.235420385902-s7vvu9jkfiql45qinjgu4e49un17tg62`。两处与上面的构建变量成对使用。
 - 生产 Worker `tangyou-app` 已写入 `APPLE_TEAM_ID`、`APPLE_KEY_ID`、`APPLE_PRIVATE_KEY`、`GOOGLE_IOS_CLIENT_ID`，连同原有密钥共 7 项 secret。这些值通过 `wrangler secret put` 设置，`GOOGLE_IOS_CLIENT_ID` 不再重复写进 `wrangler.jsonc` 的 `vars`。
 - 经授权部署生产 Worker 之前，先看 `wrangler.jsonc`，再运行标准网页 `npm run build`，并确认 `dist/` 不含 `registerNativeShell` 等原生壳标记；`cap:sync` 之后的 `dist/` 是 App 构建，不适合直接部署到网页生产环境。
+- **若本次迭代同时改动了后端（`cloudflare/`）与前端/iOS**：先经 Davie 明确授权部署生产 Worker（先跑标准网页 `npm run build`，再执行 `npx wrangler deploy --config wrangler.jsonc --env "" --name tangyou-app`，不得改动 DNS 或 Route），确认线上接口正常后再打 iOS 包上传 TestFlight。由于 iOS 不做热更新，后端接口变更需对尚未升级的旧版 App 保持向后兼容。
 
 同步后可以核对生成的配置（该文件不入仓）：
 
@@ -93,7 +94,14 @@ grep -n 'contentInset\|backgroundColor' ios/App/App/capacitor.config.json
 
 ### 第 4 步：在 Mac 上打包 Release Archive、签名导出 IPA、上传 TestFlight
 
-打包需要 macOS 与 Xcode，可以在本地 Mac 或云端 Mac 上完成。之前两次上传都在云端 Mac 上完成（macOS 26.6.2，Xcode 27.2）。
+打包需要 macOS 与 Xcode，可以在本地 Mac 或云端 Mac 上完成。截至 `1.0 (4)`，前 4 次上传均在云端 Mac 上完成（macOS 26.6.2，Xcode 27.2）。
+
+**发版工具链与关键标识（本机环境，不入仓）**
+
+- 启动云端 Mac：在 `/workspace/grok-mac-demo/repo` 下执行 `/home/box/.local/bin/grok cloud send`。
+- App Store Connect API 密钥：Key ID `MTPDY7H8DD`，Issuer ID `7b9b77a1-83b1-4db3-901b-4ab4f5a37beb`，私钥本机路径 `/home/box/Downloads/AuthKey_MTPDY7H8DD.p8`。
+- App Store Connect 应用 ID：`6852302265`（Bundle ID `hk.billincon.tangyou`，Bundle ID 资源 ID `F78J6956JF`，Team ID `8L4FANPDS4`）。
+- 查询 ASC 构建与证书状态的 Python 环境：`/workspace/company-apple-conversion/.venv-asc/bin/python`。
 
 **签名材料：优先复用同一张长期发布证书**
 
@@ -115,8 +123,9 @@ grep -n 'contentInset\|backgroundColor' ios/App/App/capacitor.config.json
 | `tangyou-ios-dist.csr` | 申请该证书时的 CSR |
 | `tangyou-ios-dist.cer` / `tangyou-ios-dist.pem` | 证书本身（DER / PEM） |
 | `tangyou-appstore-reusable.mobileprovision` | 描述文件「Tangyou App Store Reusable」 |
+| `AuthKey_K9SRP7SP4B.p8` | Sign in with Apple 私钥（Key ID `K9SRP7SP4B`，已写入生产 Worker `APPLE_PRIVATE_KEY`） |
 
-这些文件、以及 `.p12` 密码，都不能复制进 `/workspace/tangyou_uistan`。
+这些文件、以及 `.p12` 密码，都不能复制进 `/workspace/tangyou_uistan`。若本机发生重置或重建，发版前需先核对 `/home/box/.secrets/apple/` 与 `/home/box/Downloads/AuthKey_MTPDY7H8DD.p8` 是否仍在。
 
 **在新的云端 Mac 上导入复用**
 
@@ -132,6 +141,8 @@ security unlock-keychain -p "$KC_PASS" tangyou-signing.keychain
 security import /path/to/tangyou-ios-dist.p12 -k tangyou-signing.keychain \
   -P "$P12_PASS" -T /usr/bin/codesign -T /usr/bin/security
 security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KC_PASS" tangyou-signing.keychain
+# 将专用钥匙串加入用户搜索列表，同时保留原有钥匙串（避免丢失系统根证书或找不到身份）
+security list-keychains -d user -s tangyou-signing.keychain $(security list-keychains -d user | tr -d '"')
 security find-identity -v -p codesigning tangyou-signing.keychain
 # 预期能看到 iPhone Distribution: Yiwei Zheng (8L4FANPDS4)
 
@@ -140,7 +151,7 @@ cp /path/to/tangyou-appstore-reusable.mobileprovision \
   ~/Library/MobileDevice/Provisioning\ Profiles/5de347e1-90d8-44b9-9838-00169236195b.mobileprovision
 ```
 
-`1.0 (4)` 构建时，新的云端 Mac 只有一张已过期的 Apple WWDR 中间证书，导入 `.p12` 后 `security find-identity -v` 显示 0 个有效身份。遇到这种情况，可以把 Apple 公开的 WWDR G3 中间证书导入同一个临时钥匙串，再检查一次。签名前也需要把专用钥匙串加入用户钥匙串列表，原有钥匙串继续保留在列表中。
+`1.0 (4)` 构建时，新的云端 Mac 只有一张已过期的 Apple WWDR 中间证书，导入 `.p12` 后 `security find-identity -v` 显示 0 个有效身份。遇到这种情况，把 Apple 公开的 WWDR G3 中间证书导入同一个临时钥匙串，再检查一次即可：
 
 ```bash
 curl -fsSL -o /path/to/AppleWWDRCAG3.cer https://www.apple.com/certificateauthority/AppleWWDRCAG3.cer
@@ -154,7 +165,14 @@ security find-identity -v -p codesigning tangyou-signing.keychain
 
 **应急兜底（仅当证书过期、或本机私密目录里的 `.p12` 丢失时）**
 
-旧的做法是吊销糖友自己的临时发布证书再重新签发。只有在长期证书过期或可复用材料丢失、并且 Davie 事先确认之后，才走这条路。操作前先看清账号里的证书清单，只处理糖友自己的证书，不动其他 App 的证书与描述文件。重新签发后，应再次导出加密 `.p12` 存回 `/home/box/.secrets/apple/`，避免下一次又重复吊销。
+旧的做法是吊销糖友自己的临时发布证书再重新签发。只有在长期证书过期或可复用材料丢失、并且 Davie 事先确认之后，才走这条路。操作前先看清账号里的证书清单，只处理糖友自己的证书，不动其他 App 的证书与描述文件。重新签发后，应再次导出加密 `.p12` 存回 `/home/box/.secrets/apple/`，避免下一次又重复吊销。注意 OpenSSL 3 默认加密算法不被 macOS `security import` 接受，导出时需指定 macOS 兼容参数（`PBE-SHA1-3DES` + `sha1` MAC）：
+
+```bash
+openssl pkcs12 -export \
+  -inkey tangyou-ios-dist.key -in tangyou-ios-dist.pem \
+  -out tangyou-ios-dist.p12 -passout file:tangyou-ios-dist.p12.pass \
+  -keypbe PBE-SHA1-3DES -certpbe PBE-SHA1-3DES -macalg sha1
+```
 
 **归档**
 
@@ -218,7 +236,7 @@ xcodebuild -exportArchive -archivePath ~/tangyou-ios-build/App.xcarchive \
 
 ```bash
 xcrun altool --upload-app -f ~/tangyou-ios-build/export/App.ipa -t ios \
-  --apiKey MTPDY7H8DD --apiIssuer <Issuer ID>
+  --apiKey MTPDY7H8DD --apiIssuer 7b9b77a1-83b1-4db3-901b-4ab4f5a37beb
 ```
 
 成功时输出 `UPLOAD SUCCEEDED with no errors`。一行 `Failed to create URL for 'CDUploaderStateInfoResumeFilePath'` 之前两次都出现过，不影响上传成功。
@@ -247,6 +265,7 @@ xcrun altool --upload-app -f ~/tangyou-ios-build/export/App.ipa -t ios \
 4. 拍照或选图能打开，不闪退。
 5. 语音说一句话能转成文字。
 6. 导出、分享备份或覆诊单，系统分享或打印面板能拉起。
+7. 若改动涉及登录、同步、网络层或 `platform/`：额外验证 Sign in with Apple、Google 原生登录、邮箱验证码登录，以及登录后的数据云同步与退出/注销入口。
 
 这次改动涉及的页面，另外单独看一眼。
 
@@ -266,7 +285,7 @@ xcrun altool --upload-app -f ~/tangyou-ios-build/export/App.ipa -t ios \
 
 ## 四、当前范式尚未覆盖的边界
 
-- **原生登录真机闭环**：Google iOS OAuth Client ID 与生产 Worker 的 Apple、Google 登录配置已于 2026-12-30 写入，`1.0 (4)` 已在内部 TestFlight。Davie 真机测试时 Apple 登录遇到 `Missing or null Origin`，后端兼容修复已部署，线上黑盒检查通过。等待 Davie 在真机上复测 Sign in with Apple、Google 原生登录、Email OTP、云端同步与照护链接。
+- **原生登录真机闭环**：Google iOS OAuth Client ID 与生产 Worker 的 Apple、Google 登录配置以及后端原生 `Origin` 兼容修复均已于 2026-12-30 完成并上线。Davie 已在 `1.0 (4)` 真机上验证 **Sign in with Apple 与 Google 原生登录均通过**；其余邮箱验证码、跨设备云同步取回、只读照护链接与应用内注销可随后续使用继续补测。
 - **语音二次点击**：识别有延迟时，二次点击会出现手感或状态冲突。已在代码中修复并随 `1.0 (3)` 上传内部 TestFlight；Davie 测试 `1.0 (3)` 后反馈感觉还行，有问题再反馈。
 - **iPad 真机**：只要求能打开。iPad 模拟器已看到启动图并进入主界面，真机 iPad 未测。
 - **安卓侧**：尚未开始，也没有用安卓交叉验证这套分层。`capacitor.config.ts` 里预留了 `androidScheme`，仓库里还没有安卓工程。

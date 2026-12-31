@@ -37,9 +37,10 @@ const ConsultView = Consult.TabView;
 const MeView = Me.TabView;
 const SavedQuestionsView = SavedQuestions.TabView;
 
-function usePrefetchViews() {
+function usePrefetchViews(isOnboarding: boolean) {
     const [prewarm, setPrewarm] = useState<readonly View[]>([]);
     useEffect(() => {
+        if (isOnboarding) return;
         const w = window as Window & {requestIdleCallback?: (cb: () => void, o?: {timeout: number}) => number; cancelIdleCallback?: (id: number) => void};
         let warmId: number | undefined;
         let live = true;
@@ -72,7 +73,7 @@ function usePrefetchViews() {
                 if (warmId != null) window.clearTimeout(warmId);
             }
         };
-    }, []);
+    }, [isOnboarding]);
     return prewarm;
 }
 
@@ -85,7 +86,7 @@ const paneFallback = <div className="ds-view-pending" aria-busy="true" />;
  * 首頁 and 首次設定 still mount fresh on every visit.
  */
 export function ViewRouter({logic}: {logic: AppLogic}) {
-    const prewarm = usePrefetchViews();
+    const prewarm = usePrefetchViews(logic.view === View.Onboarding);
     const renderView = (v: View) => {
         switch (v) {
             case View.Onboarding: return <OnboardingView {...logic} />;

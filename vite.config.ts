@@ -98,6 +98,14 @@ function bundleAppCss(): Plugin {
       if (fs.existsSync(distStyles)) {
         fs.rmSync(distStyles, { recursive: true, force: true });
       }
+      // Capacitor iOS bundle does not expose the clinical ?review_packet web route;
+      // drop ~1.5 MB of static review-packet JSON/CSV from native builds only (Web untouched).
+      if (process.env.VITE_APP_SHELL === 'capacitor') {
+        const distReview = path.resolve(__dirname, outDir, 'review-packet');
+        if (fs.existsSync(distReview)) {
+          fs.rmSync(distReview, { recursive: true, force: true });
+        }
+      }
     },
   };
 }

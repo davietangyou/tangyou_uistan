@@ -1,3 +1,4 @@
+import React from 'react';
 import {ErrorRetry} from './ErrorRetry';
 import type {ConsultViewModel} from './useConsultViewModel';
 import type {ChatMessage, ChatOptionComparison} from '../../utils/types';
@@ -15,6 +16,21 @@ import {useChatAnchor} from './useChatAnchor';
  * shortcuts live in their own files next to this one (pure moves, Stage 11).
  * SafetyCard and AnswerSummary stay in this file: their locked copy is pinned
  * to ChatPanel.tsx by the verify locked-copy contract. */
+const MARKDOWN_COMPONENTS = {
+    p: ({node: _node, ...props}: React.ComponentPropsWithoutRef<'p'> & {node?: unknown}) => <p {...props} />,
+    strong: ({node: _node, ...props}: React.ComponentPropsWithoutRef<'strong'> & {node?: unknown}) => <strong {...props} />,
+    ul: ({node: _node, ...props}: React.ComponentPropsWithoutRef<'ul'> & {node?: unknown}) => <ul {...props} />,
+    li: ({node: _node, ...props}: React.ComponentPropsWithoutRef<'li'> & {node?: unknown}) => <li {...props} />,
+};
+
+const MemoMarkdown = React.memo(function MemoMarkdown({content}: {content: string}) {
+    const normalized = React.useMemo(
+        () => content.replace(/\\n/g, '\n').replace(/<br\s*\/?>/gi, '\n'),
+        [content],
+    );
+    return <ReactMarkdown components={MARKDOWN_COMPONENTS}>{normalized}</ReactMarkdown>;
+});
+
 export function ChatPanel({vm}: {vm: ConsultViewModel}) {
     const {chatLoading, chatMessages} = vm;
     const panelRef = useChatAnchor(chatMessages, chatLoading);
@@ -63,16 +79,7 @@ export function ChatPanel({vm}: {vm: ConsultViewModel}) {
                                         {/* 1. 溫暖同理開頭與親切點題 (Empathetic Opening) */}
                                         {msg.content && (
                                             <div className="ds-consult-sec ds-consult-md t-body">
-                                                <ReactMarkdown
-                                                    components={{
-                                                        p: ({node, ...props}) => <p {...props} />,
-                                                        strong: ({node, ...props}) => <strong {...props} />,
-                                                        ul: ({node, ...props}) => <ul {...props} />,
-                                                        li: ({node, ...props}) => <li {...props} />,
-                                                    }}
-                                                >
-                                                    {msg.content.replace(/\\n/g, '\n').replace(/<br\s*\/?>/gi, '\n')}
-                                                </ReactMarkdown>
+                                                <MemoMarkdown content={msg.content} />
                                             </div>
                                         )}
 

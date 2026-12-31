@@ -77,6 +77,17 @@ function viewPark(): HTMLElement {
 }
 
 /** A page that stays mounted; its DOM moves between the stage and a parking spot. */
+/**
+ * Skip re-rendering parked (inactive) tabs while they remain off-document.
+ * Allows the initial mount, the active->inactive cleanup render, and all active renders.
+ */
+const FreezeWhenParked = React.memo(
+    function FreezeWhenParked({active: _active, children}: {active: boolean; children: React.ReactNode}) {
+        return <>{children}</>;
+    },
+    (prev, next) => !prev.active && !next.active,
+);
+
 function KeptPane({active, children, prelayout = false}: {active: boolean; children: React.ReactNode; prelayout?: boolean}) {
     const [host] = useState(() => {
         const el = document.createElement('div');
@@ -109,7 +120,9 @@ function KeptPane({active, children, prelayout = false}: {active: boolean; child
             <div ref={slotRef} className="ds-view-slot" hidden={!active} />
             {createPortal(
                 <ViewActiveContext.Provider value={active}>
-                    <PaneInner>{children}</PaneInner>
+                    <FreezeWhenParked active={active}>
+                        <PaneInner>{children}</PaneInner>
+                    </FreezeWhenParked>
                 </ViewActiveContext.Provider>,
                 host,
             )}

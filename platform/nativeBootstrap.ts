@@ -12,6 +12,7 @@ import { registerIoAdapter, type IoAdapter, type ShareFileOutcome, type ShareFil
 import { webIoAdapter } from './io';
 import { getBrowserSpeechRecognitionConstructor, registerSpeechAdapter, type SpeechAdapter, type SpeechRecognitionCtor } from './speech';
 import { dispatchBack } from './navigation';
+import { bootstrapPlatform } from './index';
 import { transcribeAudio } from '../services/geminiService';
 
 const PUBLIC_ORIGIN = 'https://tangyou-app.alphathought.org';
@@ -73,9 +74,14 @@ function decodeKey(name: string): string {
 
 function createFilesystemStorageDriver(): StorageDriver {
   const mem = new Map<string, string>();
+  // Pending dirty keys coalesced across rapid setItem/removeItem calls (null = delete).
+  const pendingWrites = new Map<string, string | null>();
+  let dirEnsured = false;
+  let drainScheduled = false;
   let flushChain: Promise<void> = Promise.resolve();
 
   async function ensureDir(): Promise<void> {
+    if (dirEnsured) return;
     try {
       await Filesystem.mkdir({
         path: KV_DIR,
@@ -85,6 +91,7 @@ function createFilesystemStorageDriver(): StorageDriver {
     } catch {
       // Directory may already exist.
     }
+    dirEnsured = true;
   }
 
   async function writeAtomic(key: string, value: string): Promise<void> {
@@ -125,8 +132,33 @@ function createFilesystemStorageDriver(): StorageDriver {
     }
   }
 
-  function enqueueFlush(task: () => Promise<void>): Promise<void> {
-    flushChain = flushChain.then(task, task);
+  async function drainPending(): Promise<void> {
+    while (pendingWrites.size > 0) {
+      const batch = [...pendingWrites.entries()];
+      pendingWrites.clear();
+      const hasWrite = batch.some(([, v]) => v !== null);
+      if (hasWrite) await ensureDir();
+      for (const [key, value] of batch) {
+        if (value === null) await deleteKeyFile(key);
+        else await writeAtomic(key, value);
+      }
+    }
+  }
+
+  function scheduleDrain(): Promise<void> {
+    if (!drainScheduled) {
+      drainScheduled = true;
+      flushChain = flushChain.then(
+        async () => {
+          drainScheduled = false;
+          await drainPending();
+        },
+        async () => {
+          drainScheduled = false;
+          await drainPending();
+        },
+      );
+    }
     return flushChain;
   }
 
@@ -135,26 +167,23 @@ function createFilesystemStorageDriver(): StorageDriver {
       return mem.has(key) ? (mem.get(key) as string) : null;
     },
     setItem(key: string, value: string): void {
+      if (mem.get(key) === value) return;
       mem.set(key, value);
-      void enqueueFlush(async () => {
-        await ensureDir();
-        await writeAtomic(key, value);
-      });
+      pendingWrites.set(key, value);
+      void scheduleDrain();
     },
     removeItem(key: string): void {
       mem.delete(key);
-      void enqueueFlush(async () => {
-        await deleteKeyFile(key);
-      });
+      pendingWrites.set(key, null);
+      void scheduleDrain();
     },
     clear(): void {
       const keys = [...mem.keys()];
       mem.clear();
-      void enqueueFlush(async () => {
-        for (const key of keys) {
-          await deleteKeyFile(key);
-        }
-      });
+      for (const key of keys) {
+        pendingWrites.set(key, null);
+      }
+      void scheduleDrain();
     },
     listKeys(): string[] {
       return [...mem.keys()];
@@ -166,33 +195,35 @@ function createFilesystemStorageDriver(): StorageDriver {
           path: KV_DIR,
           directory: Directory.Data,
         });
-        for (const entry of listing.files) {
-          const name = typeof entry === 'string' ? entry : entry.name;
-          if (!name || name.endsWith('.tmp')) continue;
-          const key = decodeKey(name);
-          try {
-            const read = await Filesystem.readFile({
-              path: `${KV_DIR}/${name}`,
-              directory: Directory.Data,
-              encoding: Encoding.UTF8,
-            });
-            const data = typeof read.data === 'string' ? read.data : '';
-            mem.set(key, data);
-          } catch {
-            // skip unreadable keys
-          }
-        }
+        const names = listing.files
+          .map((entry) => (typeof entry === 'string' ? entry : entry.name))
+          .filter((name): name is string => Boolean(name && !name.endsWith('.tmp')));
+        await Promise.all(
+          names.map(async (name) => {
+            const key = decodeKey(name);
+            try {
+              const read = await Filesystem.readFile({
+                path: `${KV_DIR}/${name}`,
+                directory: Directory.Data,
+                encoding: Encoding.UTF8,
+              });
+              const data = typeof read.data === 'string' ? read.data : '';
+              mem.set(key, data);
+            } catch {
+              // skip unreadable keys
+            }
+          }),
+        );
       } catch {
         // empty store on first launch
       }
     },
     async flush(): Promise<void> {
-      await enqueueFlush(async () => {
-        await ensureDir();
-        for (const [key, value] of mem) {
-          await writeAtomic(key, value);
-        }
-      });
+      if (pendingWrites.size > 0) {
+        await scheduleDrain();
+      } else {
+        await flushChain;
+      }
     },
   };
 }
@@ -410,8 +441,9 @@ export async function registerNativeShell(): Promise<void> {
   registerSpeechAdapter(createIosSpeechAdapter());
   void installIosEdgeBack();
 
-  // Hydrate Bearer before any authenticated fetch; SocialLogin init is lazy on first login.
-  await hydrateBearerFromKeychain();
+  // Hydrate Keychain Bearer and Filesystem KV store in parallel before React mounts;
+  // bootstrapPlatform() in index.tsx will reuse the already-resolved hydration promise.
+  await Promise.all([hydrateBearerFromKeychain(), bootstrapPlatform()]);
 }
 
 // ---------------------------------------------------------------------------

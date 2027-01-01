@@ -325,7 +325,7 @@ export function RecordsOverview({
             xTicks: dayTicks,
         };
     }, [records, curveRange, today0, domainEnd]);
-    const hba1cTrend = useMemo(() => buildHbA1cTrendModel(hba1cRecords), [hba1cRecords]);
+    const hba1cTrend = useMemo(() => ((tab === "analysis" && measure === "hba1c") || fullscreen === "hba1c" ? buildHbA1cTrendModel(hba1cRecords) : null), [tab, measure, fullscreen, hba1cRecords]);
     const latestInRange = records
         .filter((r) => r.value > 0 && r.timestamp >= curve.start && r.timestamp <= domainEnd)
         .reduce((latest, r) => (!latest || r.timestamp > latest.timestamp ? r : latest), null);
@@ -335,7 +335,7 @@ export function RecordsOverview({
     const rangeStats = useMemo(() => {
         return computeStats(glucoseRecordsInStatsRange(records, statsRange, today0));
     }, [records, statsRange, today0]);
-    const logGroups = useMemo(() => groupHealthLog(records, hba1cRecords, symptomFilter), [records, hba1cRecords, symptomFilter]);
+    const logGroups = useMemo(() => (tab === "log" ? groupHealthLog(records, hba1cRecords, symptomFilter) : []), [tab, records, hba1cRecords, symptomFilter]);
     return (
         <>
             <div data-record-tab={tab} className="glucose-scope record-overview">

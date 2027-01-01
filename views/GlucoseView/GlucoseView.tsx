@@ -7,6 +7,7 @@
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import type {GlucoseViewProps} from './types';
 import {SubPage} from '../../components/shell/SubPage';
+import {useViewActive} from '../../components/shell/viewPane';
 import {Toast} from '../../components/ui';
 import {RxLargeFont, useRxClass} from './parts/DeviceModal';
 import {RecordsOverview, type VerifyFocus} from './parts/RecordsOverview';
@@ -46,16 +47,18 @@ function Records({glucoseRecords, setGlucoseRecords, hba1cRecords, setHba1cRecor
     const [entry, setEntry] = useState<Entry | null>(null);
     const [entryKey, setEntryKey] = useState(0);
     const [entryOpen, setEntryOpen] = useState(false);
+    const isActive = useViewActive();
     const [keepForm, setKeepForm] = useState(false);
     useEffect(() => {
+        if (!isActive || keepForm) return;
         const w = window as Window & {requestIdleCallback?: (cb: () => void, o?: {timeout: number}) => number; cancelIdleCallback?: (id: number) => void};
         const run = () => setKeepForm(true);
-        const id = w.requestIdleCallback ? w.requestIdleCallback(run, {timeout: 1800}) : window.setTimeout(run, 200);
+        const id = w.requestIdleCallback ? w.requestIdleCallback(run, {timeout: 600}) : window.setTimeout(run, 120);
         return () => {
             if (w.requestIdleCallback) w.cancelIdleCallback?.(id);
             else window.clearTimeout(id);
         };
-    }, []);
+    }, [isActive, keepForm]);
     const open = (next: Entry) => {
         setEntry(next);
         setEntryKey((k) => k + 1);

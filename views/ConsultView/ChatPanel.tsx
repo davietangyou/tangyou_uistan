@@ -18,14 +18,11 @@ import {useChatAnchor} from './useChatAnchor';
  * to ChatPanel.tsx by the verify locked-copy contract. */
 const MemoMarkdown = SimpleMarkdown;
 
-export function ChatPanel({vm}: {vm: ConsultViewModel}) {
-    const {chatLoading, chatMessages} = vm;
-    const panelRef = useChatAnchor(chatMessages, chatLoading);
-
-    const isWelcomeOnly = chatMessages.length <= 1 && !chatLoading;
-
-    return (
-            <div ref={panelRef} className={`ds-consult-panel${isWelcomeOnly ? ' is-welcome' : ''}`}>
+const ChatThread = React.memo(
+    function ChatThread({vm, isWelcomeOnly}: {vm: ConsultViewModel; isWelcomeOnly: boolean}) {
+        const {chatLoading, chatMessages} = vm;
+        return (
+            <>
                 {/* 歡迎與對話歷史 */}
                 <div className={`ds-consult-thread${isWelcomeOnly ? ' is-welcome' : ''}`} data-verify="chat-thread">
                     {chatMessages.map((msg, index) => {
@@ -109,6 +106,38 @@ export function ChatPanel({vm}: {vm: ConsultViewModel}) {
                     <Icon name="privacy" size={18} />
                     <span>專業聲明：建議主要圍繞糖尿病及相關日常管理，參考香港官方醫療相關機構公開指引，僅供覆診前備忘及與醫生商討參考，不作個別醫療診斷或治療依據。</span>
                 </p>
+
+            </>
+        );
+    },
+    (prev, next) => {
+        const a = prev.vm;
+        const b = next.vm;
+        if (prev.isWelcomeOnly !== next.isWelcomeOnly) return false;
+        if (a.chatMessages !== b.chatMessages) return false;
+        if (a.chatLoading !== b.chatLoading) return false;
+        const aHasDraft = Boolean(a.chatInput.trim() || a.attachedImage);
+        const bHasDraft = Boolean(b.chatInput.trim() || b.attachedImage);
+        if (aHasDraft !== bHasDraft) return false;
+        if (a.chatSavedQs !== b.chatSavedQs) return false;
+        if (a.expandedDetailedSections !== b.expandedDetailedSections) return false;
+        if (a.expandedDiscussionPoints !== b.expandedDiscussionPoints) return false;
+        if (a.isOtherSelected !== b.isOtherSelected) return false;
+        if (a.otherCustomText !== b.otherCustomText) return false;
+        if (a.selectedPreferenceOptions !== b.selectedPreferenceOptions) return false;
+        return true;
+    },
+);
+
+export function ChatPanel({vm}: {vm: ConsultViewModel}) {
+    const {chatLoading, chatMessages} = vm;
+    const panelRef = useChatAnchor(chatMessages, chatLoading);
+
+    const isWelcomeOnly = chatMessages.length <= 1 && !chatLoading;
+
+    return (
+            <div ref={panelRef} className={`ds-consult-panel${isWelcomeOnly ? ' is-welcome' : ''}`}>
+                <ChatThread vm={vm} isWelcomeOnly={isWelcomeOnly} />
 
                 {/* S4b: composer last, sticky above the bottom bar (chat-app layout). */}
                 <Composer vm={vm} />

@@ -24,9 +24,11 @@ export function useChatAnchor(messages: ChatMessage[], waiting: boolean) {
     // then every anchor is instant (R2-5: a long history used to glide through
     // the whole conversation on first entry).
     const settled = useRef(false);
+    const lastAnchoredAt = useRef(-Infinity);
     const anchor = useCallback((smooth = false) => {
         const root = panel.current;
         if (!root?.isConnected) return;
+        lastAnchoredAt.current = performance.now();
         if (!settled.current) smooth = false;
         settled.current = true;
         const items = root.querySelectorAll<HTMLElement>('.ds-consult-msg');
@@ -45,8 +47,11 @@ export function useChatAnchor(messages: ChatMessage[], waiting: boolean) {
         if (composer) {
             // Use the painted box (sticky), not style.bottom; minus any
             // keyboard glide still running, so we aim at where it rests.
-            const t = getComputedStyle(composer).transform;
-            const glide = t && t !== 'none' ? new DOMMatrixReadOnly(t).m42 : 0;
+            let glide = 0;
+            if (document.documentElement.hasAttribute('data-kb-chat')) {
+                const t = getComputedStyle(composer).transform;
+                glide = t && t !== 'none' ? new DOMMatrixReadOnly(t).m42 : 0;
+            }
             bandBottom = composer.getBoundingClientRect().top - glide - 12;
         }
         let target = bottom - bandBottom;
@@ -76,10 +81,13 @@ export function useChatAnchor(messages: ChatMessage[], waiting: boolean) {
     // A layout effect, so it is listening before the tab-scroll memory (a
     // parent layout effect) announces the page on its very first mount.
     useLayoutEffect(() => {
+        let shownRaf = 0;
         const onShown = (e: Event) => {
             if ((e as CustomEvent).detail !== 'CONSULT') return;
-            anchor(false); // before the first paint: no flash of the oldest messages
-            requestAnimationFrame(() => anchor(false)); // and once more after late layout
+            const now = performance.now();
+            if (now - lastAnchoredAt.current > 16) anchor(false); // before the first paint: no flash of the oldest messages
+            cancelAnimationFrame(shownRaf);
+            shownRaf = requestAnimationFrame(() => anchor(false)); // once more after late layout if height changed
         };
         const onRetap = (e: Event) => {
             if ((e as CustomEvent).detail !== 'CONSULT') return;
@@ -88,6 +96,7 @@ export function useChatAnchor(messages: ChatMessage[], waiting: boolean) {
         window.addEventListener('ds:view-shown', onShown);
         window.addEventListener('ds:tab-retap', onRetap);
         return () => {
+            cancelAnimationFrame(shownRaf);
             window.removeEventListener('ds:view-shown', onShown);
             window.removeEventListener('ds:tab-retap', onRetap);
         };

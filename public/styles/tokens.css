@@ -103,11 +103,11 @@
   --ds-shadow-nav: 0 3px 10px rgba(55, 53, 49, 0.06);
   --ds-shadow-fab: 0 3px 12px rgba(55, 53, 49, 0.08); /* S5 (07-03 B4): as light as the nav */
   --ds-shadow-button: 0 2px 8px rgba(55, 53, 49, 0.08);
-  --ds-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ds-ease: cubic-bezier(0.32, 0.72, 0, 1);
   --ds-ease-exit: cubic-bezier(0.4, 0, 1, 1);
   --ds-duration-fast: 120ms;
   --ds-duration: 200ms;
-  --ds-duration-slow: 240ms;
+  --ds-duration-slow: 220ms;
   /* Keyboard: close to iOS / modern Android IME rise (~300ms, ease-out). */
   --ds-kb-ease: cubic-bezier(0.4, 0, 0.2, 1);
   --ds-kb-duration: 240ms;

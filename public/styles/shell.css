@@ -217,7 +217,8 @@
   height: var(--shell-tab-h);
   border-radius: 18px;
   background: var(--c-action);
-  transform: translateX(calc(var(--nav-index, 0) * (100% + 2px)));
+  transform: translate3d(calc(var(--nav-index, 0) * (100% + 2px)), 0, 0);
+  will-change: transform;
   /* D7: same clock as the reference's later override (200ms / ease-in),
        not the leftover 280ms / .22,.7,.25,1 on its first rule. */
   transition: transform var(--ds-duration) var(--ds-ease);

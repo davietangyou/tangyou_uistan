@@ -217,7 +217,7 @@
     size: A4 landscape;
     margin: 14mm;
   }
-  body:has(.rx [data-record-tab="log"]) {
+  body:has(:where(.ds-view-slot:not([hidden])) .rx [data-record-tab="log"]) {
     display: block !important;
     height: auto !important;
     min-height: 0 !important;
@@ -229,12 +229,12 @@
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
   }
-  body:has(.rx [data-record-tab="log"])::before,
-  body:has(.rx [data-record-tab="log"])::after,
-  body:has(.rx [data-record-tab="log"]) > :not(.health-log-print) {
+  body:has(:where(.ds-view-slot:not([hidden])) .rx [data-record-tab="log"])::before,
+  body:has(:where(.ds-view-slot:not([hidden])) .rx [data-record-tab="log"])::after,
+  body:has(:where(.ds-view-slot:not([hidden])) .rx [data-record-tab="log"]) > :not(.health-log-print) {
     display: none !important;
   }
-  body:has(.rx [data-record-tab="log"]) > .health-log-print {
+  body:has(:where(.ds-view-slot:not([hidden])) .rx [data-record-tab="log"]) > .health-log-print {
     display: block;
     page: health-log;
   }

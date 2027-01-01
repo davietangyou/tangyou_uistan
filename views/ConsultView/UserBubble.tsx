@@ -1,5 +1,5 @@
 import type {ChatMessage} from '../../utils/types';
-import ReactMarkdown from 'react-markdown';
+import {SimpleMarkdown} from './SimpleMarkdown';
 import {Icon} from '../../components/ui';
 import {PREFERENCE_SUBMITTED_MARKER} from './consultText';
 
@@ -60,16 +60,7 @@ export function UserBubble({msg}: {msg: ChatMessage}) {
                     </div>
                 ) : (
                     <div className="ds-consult-md">
-                        <ReactMarkdown
-                            components={{
-                                p: ({node, ...props}) => <p {...props} />,
-                                strong: ({node, ...props}) => <strong {...props} />,
-                                ul: ({node, ...props}) => <ul {...props} />,
-                                li: ({node, ...props}) => <li {...props} />,
-                            }}
-                        >
-                            {msg.content ? msg.content.replace(/\\n/g, '\n').replace(/<br\s*\/?>/gi, '\n') : ''}
-                        </ReactMarkdown>
+                        <SimpleMarkdown content={msg.content || ''} />
                     </div>
                 )}
             </div>

@@ -2,7 +2,7 @@ import React from 'react';
 import {ErrorRetry} from './ErrorRetry';
 import type {ConsultViewModel} from './useConsultViewModel';
 import type {ChatMessage, ChatOptionComparison} from '../../utils/types';
-import ReactMarkdown from 'react-markdown';
+import {SimpleMarkdown} from './SimpleMarkdown';
 import {Icon, SlowWaitNote} from '../../components/ui';
 import {AnswerDetails} from './AnswerDetails';
 import {Composer} from './Composer';
@@ -16,20 +16,7 @@ import {useChatAnchor} from './useChatAnchor';
  * shortcuts live in their own files next to this one (pure moves, Stage 11).
  * SafetyCard and AnswerSummary stay in this file: their locked copy is pinned
  * to ChatPanel.tsx by the verify locked-copy contract. */
-const MARKDOWN_COMPONENTS = {
-    p: ({node: _node, ...props}: React.ComponentPropsWithoutRef<'p'> & {node?: unknown}) => <p {...props} />,
-    strong: ({node: _node, ...props}: React.ComponentPropsWithoutRef<'strong'> & {node?: unknown}) => <strong {...props} />,
-    ul: ({node: _node, ...props}: React.ComponentPropsWithoutRef<'ul'> & {node?: unknown}) => <ul {...props} />,
-    li: ({node: _node, ...props}: React.ComponentPropsWithoutRef<'li'> & {node?: unknown}) => <li {...props} />,
-};
-
-const MemoMarkdown = React.memo(function MemoMarkdown({content}: {content: string}) {
-    const normalized = React.useMemo(
-        () => content.replace(/\\n/g, '\n').replace(/<br\s*\/?>/gi, '\n'),
-        [content],
-    );
-    return <ReactMarkdown components={MARKDOWN_COMPONENTS}>{normalized}</ReactMarkdown>;
-});
+const MemoMarkdown = SimpleMarkdown;
 
 export function ChatPanel({vm}: {vm: ConsultViewModel}) {
     const {chatLoading, chatMessages} = vm;

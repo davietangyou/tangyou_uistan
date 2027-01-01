@@ -1,6 +1,6 @@
 import type {ConsultViewModel} from './useConsultViewModel';
 import type {ChatMessage, ChatOptionComparison} from '../../utils/types';
-import ReactMarkdown from 'react-markdown';
+import {SimpleMarkdown} from './SimpleMarkdown';
 import {Icon} from '../../components/ui';
 
 /** Detailed explanation and doctor-question disclosures, plus the legacy comparison fallback. */
@@ -36,17 +36,7 @@ export function AnswerDetails({vm, msg, index}: {vm: ConsultViewModel; msg: Chat
 
                     {isDetailedExpanded && (
                         <div className="ds-consult-fold-body ds-consult-md t-body">
-                            <ReactMarkdown
-                                components={{
-                                    p: ({children}) => <p>{children}</p>,
-                                    ul: ({children}) => <ul>{children}</ul>,
-                                    ol: ({children}) => <ol>{children}</ol>,
-                                    li: ({children}) => <li>{children}</li>,
-                                    strong: ({children}) => <strong>{children}</strong>,
-                                }}
-                            >
-                                {msg.detailedVersion.generalExplanation.replace(/\\n/g, '\n').replace(/<br\s*\/?>/gi, '\n')}
-                            </ReactMarkdown>
+                            <SimpleMarkdown content={msg.detailedVersion.generalExplanation} />
                         </div>
                     )}
                 </div>

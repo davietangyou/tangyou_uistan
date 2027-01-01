@@ -79,7 +79,7 @@ export const useSpeechFocus = () => {
 
                 // B. 填入文字到输入框 (DOM 操作)
                 const input = lastFocusedRef.current;
-                if (input && document.body.contains(input)) {
+                if (input && document.body.contains(input) && !input.closest('[inert], [hidden]')) {
                     const start = input.selectionStart || 0;
                     const end = input.selectionEnd || 0;
                     const value = input.value;
@@ -147,7 +147,7 @@ export const useSpeechFocus = () => {
         }
 
         // 检查是否有聚焦的输入框
-        if (!lastFocusedRef.current || !document.body.contains(lastFocusedRef.current)) {
+        if (!lastFocusedRef.current || !document.body.contains(lastFocusedRef.current) || lastFocusedRef.current.closest('[inert], [hidden]')) {
             setShowFocusToast(true);
             setTimeout(() => setShowFocusToast(false), 3000);
             return;

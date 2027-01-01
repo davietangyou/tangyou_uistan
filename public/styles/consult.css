@@ -2044,7 +2044,7 @@ html[data-keyboard] .ds-consult-composer {
    (html[data-kb-canvas]); the capsule sticks to its bottom and its nav
    clearance eases to 0 with the same 240ms curve, so nothing jumps.
    ============================================================================= */
-.ds-shell-column:has(.ds-consult) .ds-shell-footer {
+html[data-active-view="CONSULT"] .ds-shell-column .ds-shell-footer {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -2055,7 +2055,7 @@ html[data-keyboard] .ds-consult-composer {
   white-space: nowrap;
   border: 0;
 }
-.ds-view-stage:has(.ds-consult) {
+html[data-active-view="CONSULT"] .ds-view-stage {
   display: flex;
   flex-direction: column;
   min-height: calc(var(--device-vh, 100dvh) - var(--shell-header-h, 0px));
@@ -2065,9 +2065,9 @@ html[data-keyboard] .ds-consult-composer {
 /* Kept-alive consult lives in .ds-view-slot > .ds-view-pane > .ds-view-body.
    Those wrappers must also fill, or .ds-consult's min-height: 100% resolves
    against an auto-height parent and the capsule never reaches the nav. */
-.ds-view-stage:has(.ds-consult) > .ds-view-slot:not([hidden]),
-.ds-view-stage:has(.ds-consult) .ds-view-pane,
-.ds-view-stage:has(.ds-consult) .ds-view-body {
+html[data-active-view="CONSULT"] .ds-view-stage > .ds-view-slot:not([hidden]),
+html[data-active-view="CONSULT"] .ds-view-stage > .ds-view-slot:not([hidden]) .ds-view-pane,
+html[data-active-view="CONSULT"] .ds-view-stage > .ds-view-slot:not([hidden]) .ds-view-body {
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
@@ -2105,7 +2105,7 @@ html[data-keyboard] .ds-consult-composer {
   transition-duration: var(--ds-kb-motion, 0ms);
   transition-timing-function: var(--ds-kb-ease, ease);
 }
-html[data-kb-canvas] .ds-view-stage:has(.ds-consult) {
+html[data-kb-canvas][data-active-view="CONSULT"] .ds-view-stage {
   min-height: calc(var(--ds-canvas-h, 100svh) - var(--shell-header-h, 0px));
 }
 html[data-kb-chat] .ds-consult {

@@ -76,7 +76,7 @@ html {
   );
 }
 
-.ds-view-stage > * {
+.ds-view-stage > :not([hidden]) {
   animation: ds-view-in var(--ds-duration-slow) var(--ds-ease) both;
 }
 
@@ -90,7 +90,7 @@ html {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ds-view-stage > * {
+  .ds-view-stage > :not([hidden]) {
     animation: none;
   }
 }
@@ -201,11 +201,11 @@ html:has(.ds-sheet-scrim, .ds-consult-memo-backdrop, .ds-app-dialog-backdrop)
    Backwards fill: once arrived the page keeps no animated style, so fixed
    sub-pages and sheets inside it stay sized to the screen. Reduced motion: none.
    ============================================================================= */
-html[data-tab-dir] .ds-view-stage > * {
+html[data-tab-dir] .ds-view-stage > :not([hidden]) {
   animation-fill-mode: backwards;
 }
 @media (prefers-reduced-motion: reduce) {
-  html[data-tab-dir] .ds-view-stage > * {
+  html[data-tab-dir] .ds-view-stage > :not([hidden]) {
     animation: none;
   }
 }

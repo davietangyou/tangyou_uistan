@@ -1,5 +1,4 @@
 import React, {useCallback, useLayoutEffect, useMemo, useRef, useState} from 'react';
-import {createPortal} from 'react-dom';
 import {View} from '../../utils/types';
 import {ViewActiveContext, ViewPaneContext, type ViewPaneApi} from './viewPane';
 
@@ -65,20 +64,8 @@ function FreshPane({children}: {children: React.ReactNode}) {
     );
 }
 
-/** Off-screen, in-document parking lot used to pre-layout 紀錄 (D6). */
-function viewPark(): HTMLElement {
-    const existing = document.querySelector('.ds-view-park');
-    if (existing instanceof HTMLElement) return existing;
-    const el = document.createElement('div');
-    el.className = 'ds-view-park';
-    el.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(el);
-    return el;
-}
-
-/** A page that stays mounted; its DOM moves between the stage and a parking spot. */
 /**
- * Skip re-rendering parked (inactive) tabs while they remain off-document.
+ * Skip re-rendering parked (inactive) tabs while they remain hidden.
  * Allows the initial mount, the active->inactive cleanup render, and all active renders.
  */
 const FreezeWhenParked = React.memo(
@@ -88,45 +75,29 @@ const FreezeWhenParked = React.memo(
     (prev, next) => !prev.active && !next.active,
 );
 
-function KeptPane({active, children, prelayout = false}: {active: boolean; children: React.ReactNode; prelayout?: boolean}) {
-    const [host] = useState(() => {
-        const el = document.createElement('div');
-        el.className = 'ds-view-pane';
-        return el;
-    });
-    const slotRef = useRef<HTMLDivElement>(null);
-
-    useLayoutEffect(() => {
-        const slot = slotRef.current;
-        if (!slot) return;
-        host.inert = !active;
-        if (active) {
-            if (host.parentNode !== slot) slot.appendChild(host);
-        } else if (prelayout) {
-            const park = viewPark();
-            if (host.parentNode !== park) park.appendChild(host);
-        } else if (host.parentNode) {
-            host.parentNode.removeChild(host);
-        }
-    }, [active, host, prelayout]);
-
-    useLayoutEffect(() => () => {
-        host.parentNode?.removeChild(host);
-    }, [host]);
-
+/**
+ * A page that stays mounted in place inside its slot.
+ * When inactive, the slot stays in the document with hidden + inert +
+ * content-visibility: hidden (plus off-screen visibility: hidden fallback for
+ * iOS 16–17), avoiding DOM detach/reparenting and preserving layout state for
+ * instant warm tab switches.
+ */
+function KeptPane({active, children}: {active: boolean; children: React.ReactNode}) {
     return (
-        <>
-            {/* The slot re-enters display each time the page is shown, which replays the tab fade. */}
-            <div ref={slotRef} className="ds-view-slot" hidden={!active} />
-            {createPortal(
+        <div
+            className="ds-view-slot"
+            hidden={!active}
+            inert={!active || undefined}
+            aria-hidden={!active || undefined}
+        >
+            <div className="ds-view-pane">
                 <ViewActiveContext.Provider value={active}>
                     <FreezeWhenParked active={active}>
                         <PaneInner>{children}</PaneInner>
                     </FreezeWhenParked>
-                </ViewActiveContext.Provider>,
-                host,
-            )}
-        </>
+                </ViewActiveContext.Provider>
+            </div>
+        </div>
     );
 }
 
@@ -152,6 +123,7 @@ function useTabDirection(view: View) {
         const from = TAB_ORDER.indexOf(prevRef.current);
         const to = TAB_ORDER.indexOf(view);
         const root = document.documentElement;
+        root.dataset.activeView = view;
         if (from >= 0 && to >= 0 && from !== to) root.dataset.tabDir = to > from ? 'fwd' : 'back';
         else delete root.dataset.tabDir;
         prevRef.current = view;
@@ -177,7 +149,7 @@ export function ViewStage({view, renderView, prewarm}: ViewStageProps) {
         <>
             {!isKeptAlive(view) && <FreshPane key={view}>{renderView(view)}</FreshPane>}
             {visitedRef.current.map((v) => (
-                <KeptPane key={v} active={v === view} prelayout={v === View.Glucose}>
+                <KeptPane key={v} active={v === view}>
                     {renderView(v)}
                 </KeptPane>
             ))}

@@ -27,7 +27,7 @@ export function useChatAnchor(messages: ChatMessage[], waiting: boolean) {
     const lastAnchoredAt = useRef(-Infinity);
     const anchor = useCallback((smooth = false) => {
         const root = panel.current;
-        if (!root?.isConnected) return;
+        if (!root?.isConnected || root.closest('[hidden], [inert]')) return;
         lastAnchoredAt.current = performance.now();
         if (!settled.current) smooth = false;
         settled.current = true;

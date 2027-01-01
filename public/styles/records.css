@@ -324,8 +324,8 @@
 
 /* Page: the reference 紀錄 page has no app header row, an 18px gutter, the
    #f7f9f5 page colour and 18/28 medium body text. */
-.ds-shell-canvas:has(.ds-records-rx),
-.ds-shell-canvas:has(.ds-records-rx) .ds-shell-column {
+html[data-active-view="GLUCOSE"] .ds-shell-canvas,
+html[data-active-view="GLUCOSE"] .ds-shell-canvas .ds-shell-column {
   background: #f7f9f5;
 }
 .ds-records-rx {

@@ -12,6 +12,7 @@ import React from 'react';
 import {View, type ConsultStep} from '../utils/types';
 import {Droplet, Home, List, MessageSquare, UserRound, type LucideIcon} from 'lucide-react';
 import {scrollRoot} from './shell/scrollRoot';
+import {hapticSelection} from '../platform/haptics';
 
 interface NavigationProps {
     view: View;
@@ -59,6 +60,7 @@ export const Navigation: React.FC<NavigationProps> = ({view, setView, setConsult
                                 // back to its resting place, as in native apps: the top of
                                 // the page; for 問 AI the newest message (useChatAnchor).
                                 if (isActive) returnToRest(item.v);
+                                else hapticSelection();
                                 setView(item.v);
                                 if (isAi) setConsultStep?.('INPUT');
                             }}

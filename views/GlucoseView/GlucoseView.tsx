@@ -17,6 +17,7 @@ import {GlucoseForm} from './parts/GlucoseForm';
 import {HbA1cForm} from './parts/HbA1cForm';
 import {RecordMissing} from './parts/RecordMissing';
 import {appConfirm} from '../../components/ui';
+import {hapticImpact, hapticNotification} from '../../platform/haptics';
 import {
     addGlucose, deleteGlucose, deleteHbA1c, saveHbA1c, toRxGlucose, toRxHbA1c, updateGlucose,
     type RxGlucoseInput,
@@ -60,6 +61,7 @@ function Records({glucoseRecords, setGlucoseRecords, hba1cRecords, setHba1cRecor
         };
     }, [isActive, keepForm]);
     const open = (next: Entry) => {
+        hapticImpact('light');
         setEntry(next);
         setEntryKey((k) => k + 1);
         setEntryOpen(true);
@@ -87,6 +89,7 @@ function Records({glucoseRecords, setGlucoseRecords, hba1cRecords, setHba1cRecor
         if (entry?.kind === 'glucose' && entry.mode === 'edit') {
             setGlucoseRecords(updateGlucose(glucoseRef.current, entry.id, input));
             setFocus({kind: 'glucose', id: entry.id});
+            hapticNotification('success');
             close();
             setToast('已成功儲存修改');
         } else {
@@ -94,6 +97,7 @@ function Records({glucoseRecords, setGlucoseRecords, hba1cRecords, setHba1cRecor
             setGlucoseRecords(next);
             const id = newId(glucoseRef.current, next);
             if (id) setFocus({kind: 'glucose', id});
+            hapticNotification('success');
             close();
             setToast('已成功記錄血糖');
         }

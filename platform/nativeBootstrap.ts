@@ -12,6 +12,7 @@ import { registerIoAdapter, type IoAdapter, type ShareFileOutcome, type ShareFil
 import { webIoAdapter } from './io';
 import { getBrowserSpeechRecognitionConstructor, registerSpeechAdapter, type SpeechAdapter, type SpeechRecognitionCtor } from './speech';
 import { dispatchBack } from './navigation';
+import { registerHapticsAdapter, type HapticsAdapter, type HapticImpactStyle, type HapticNotificationType } from './haptics';
 import { bootstrapPlatform } from './index';
 import { transcribeAudio } from '../services/geminiService';
 
@@ -463,6 +464,7 @@ export async function registerNativeShell(): Promise<void> {
   registerStorageDriver(createFilesystemStorageDriver());
   registerIoAdapter(createIosIoAdapter());
   registerSpeechAdapter(createIosSpeechAdapter());
+  registerHapticsAdapter(createIosHapticsAdapter());
   void installIosEdgeBack();
 
   // Hydrate Keychain Bearer and Filesystem KV store in parallel before React mounts;
@@ -760,4 +762,26 @@ async function installIosEdgeBack(): Promise<void> {
   } catch {
     // Edge back is an enhancement; in-app back buttons keep working without it.
   }
+}
+
+interface TangyouHapticsNativePlugin {
+  selection(): void;
+  impact(options?: { style?: HapticImpactStyle }): void;
+  notification(options?: { type?: HapticNotificationType }): void;
+}
+
+const TangyouHaptics = registerPlugin<TangyouHapticsNativePlugin>('TangyouHaptics');
+
+function createIosHapticsAdapter(): HapticsAdapter {
+  return {
+    selection() {
+      if (Capacitor.isNativePlatform()) TangyouHaptics.selection();
+    },
+    impact(style: HapticImpactStyle = 'light') {
+      if (Capacitor.isNativePlatform()) TangyouHaptics.impact({ style });
+    },
+    notification(type: HapticNotificationType = 'success') {
+      if (Capacitor.isNativePlatform()) TangyouHaptics.notification({ type });
+    },
+  };
 }

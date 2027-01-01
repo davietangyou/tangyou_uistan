@@ -37,7 +37,7 @@
   --record-control: 16px;
   --record-entry-title: 28px;
   --font-sans:
-    "PingFang TC", "Noto Sans TC", system-ui, -apple-system, "PingFang HK",
+    "PingFang TC", "Noto Sans HK", system-ui, -apple-system, "PingFang HK",
     "Microsoft JhengHei", sans-serif;
   --app-safe-top: env(safe-area-inset-top, 0px);
   --motion-ease-in: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -1089,7 +1089,7 @@
 .rx:is(.record-entry-page, .hba1c-entry) {
   background: #f7f9f5;
   --color-app-bg: #f7f9f5;
-  font-family: "Noto Sans TC", var(--font-sans);
+  font-family: "Noto Sans HK", var(--font-sans);
 }
 .rx :is(.record-entry-page, .hba1c-entry) header > div,
 .rx:is(.record-entry-page, .hba1c-entry) header > div {
@@ -1269,7 +1269,7 @@
   padding: 20px;
   border-radius: 26px;
   background: white;
-  font-family: "Noto Sans TC", var(--font-sans);
+  font-family: "Noto Sans HK", var(--font-sans);
   color: #373531;
 }
 .rx .record-confirm-panel h2,
@@ -1759,7 +1759,7 @@
 }
 .rx :is(.glucose-scope, .record-entry, .hba1c-entry, .record-time-picker),
 .rx:is(.glucose-scope, .record-entry, .hba1c-entry, .record-time-picker) {
-  font-family: "Noto Sans TC", var(--font-sans);
+  font-family: "Noto Sans HK", var(--font-sans);
   font-weight: 400;
   --glucose-body: var(--record-body);
   --glucose-help: var(--record-help);
@@ -2084,7 +2084,7 @@
 }
 .rx .app-bottom-nav .hm-nav,
 .rx.app-bottom-nav .hm-nav {
-  font-family: "Noto Sans TC", var(--font-sans);
+  font-family: "Noto Sans HK", var(--font-sans);
   font-size: 16px;
   line-height: 1.3;
   font-weight: 500;
@@ -2191,7 +2191,7 @@
   padding: 11px 14px;
   border-radius: 17px;
   font-size: 0.98rem;
-  font-weight: 650;
+  font-weight: 700;
 }
 .rx .med-photo-button,
 .rx.med-photo-button {
@@ -2837,7 +2837,7 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  font-family: "Noto Sans TC", sans-serif;
+  font-family: "Noto Sans HK", sans-serif;
 }
 .rx .record-range-picker h2,
 .rx.record-range-picker h2 {

@@ -35,7 +35,7 @@
   --record-control: 16px;
   --record-entry-title: 28px;
   --font-sans:
-    "PingFang TC", "Noto Sans TC", system-ui, -apple-system, "PingFang HK",
+    "PingFang TC", "Noto Sans HK", system-ui, -apple-system, "PingFang HK",
     "Microsoft JhengHei", sans-serif;
   --app-safe-top: env(safe-area-inset-top, 0px);
   --motion-ease-in: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -309,7 +309,7 @@
   --q-purple-soft: #f0eaf5;
   color: #373531;
   font:
-    400 var(--q-body)/1.5 "Noto Sans TC",
+    400 var(--q-body)/1.5 "Noto Sans HK",
     var(--font-sans);
 }
 .rx .questions-scope :is(button, input, textarea),
@@ -833,7 +833,7 @@
   background: white;
   color: #373531;
   font:
-    400 var(--q-body)/1.5 "Noto Sans TC",
+    400 var(--q-body)/1.5 "Noto Sans HK",
     var(--font-sans);
   resize: none;
 }

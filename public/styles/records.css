@@ -108,7 +108,7 @@
   height: 24px;
 }
 .ds-subpage.rx-entry-page .ds-subpage-title {
-  font-family: "Noto Sans TC", "PingFang TC", system-ui, sans-serif;
+  font-family: "Noto Sans HK", "PingFang TC", system-ui, sans-serif;
   font-size: 24px;
   line-height: 36px;
   font-weight: 700;
@@ -152,7 +152,7 @@
 /* Print: only the health-log sheet (portaled to body), A4 landscape. */
 .health-log-print {
   display: none;
-  font-family: "Noto Sans TC", var(--font-sans, sans-serif);
+  font-family: "Noto Sans HK", var(--font-sans, sans-serif);
   color: #373531;
   font-size: 12pt;
   font-weight: 400;
@@ -387,7 +387,7 @@ html:has(.rx.rx-lf) {
   padding: 20px;
   border-radius: 26px;
   background: #fff;
-  font-family: "Noto Sans TC", var(--font-sans);
+  font-family: "Noto Sans HK", var(--font-sans);
   color: #373531;
 }
 .ds-app-dialog-record .ds-app-dialog-title {

@@ -243,7 +243,7 @@
   border-radius: 18px;
   background: transparent;
   color: var(--c-ink-3);
-  font-family: "Noto Sans TC", var(--ds-font);
+  font-family: "Noto Sans HK", var(--ds-font);
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;

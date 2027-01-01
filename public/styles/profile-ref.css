@@ -36,7 +36,7 @@
   --record-control: 16px;
   --record-entry-title: 28px;
   --font-sans:
-    "PingFang TC", "Noto Sans TC", system-ui, -apple-system, "PingFang HK",
+    "PingFang TC", "Noto Sans HK", system-ui, -apple-system, "PingFang HK",
     "Microsoft JhengHei", sans-serif;
   --app-safe-top: env(safe-area-inset-top, 0px);
   --motion-ease-in: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -98,7 +98,7 @@
   font-size: var(--profile-body);
   font-weight: 400;
   line-height: 1.5;
-  font-family: "Noto Sans TC", var(--font-sans);
+  font-family: "Noto Sans HK", var(--font-sans);
   container-type: inline-size;
 }
 .rx.rx-lf .profile-scope,
@@ -1144,7 +1144,7 @@
 .rx .profile-overview,
 .rx.profile-overview {
   background: transparent;
-  font-family: "Noto Sans TC", var(--font-sans);
+  font-family: "Noto Sans HK", var(--font-sans);
 }
 .rx .profile-overview > .profile-overview-content,
 .rx.profile-overview > .profile-overview-content {

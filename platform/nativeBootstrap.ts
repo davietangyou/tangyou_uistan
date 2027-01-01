@@ -132,17 +132,40 @@ function createFilesystemStorageDriver(): StorageDriver {
     }
   }
 
-  async function drainPending(): Promise<void> {
+  // Failed writes are retained so a later flush can retry them before reloading.
+  const failedWrites = new Map<string, string | null>();
+
+  async function drainPending(retryFailed = false): Promise<void> {
+    if (retryFailed && failedWrites.size > 0) {
+      const retry = new Map(failedWrites);
+      for (const [key, value] of pendingWrites) retry.set(key, value);
+      failedWrites.clear();
+      pendingWrites.clear();
+      for (const [key, value] of retry) pendingWrites.set(key, value);
+    }
+
+    let hadError = false;
+    let firstError: unknown;
     while (pendingWrites.size > 0) {
       const batch = [...pendingWrites.entries()];
       pendingWrites.clear();
       const hasWrite = batch.some(([, v]) => v !== null);
       if (hasWrite) await ensureDir();
       for (const [key, value] of batch) {
-        if (value === null) await deleteKeyFile(key);
-        else await writeAtomic(key, value);
+        try {
+          if (value === null) await deleteKeyFile(key);
+          else await writeAtomic(key, value);
+          failedWrites.delete(key);
+        } catch (error) {
+          failedWrites.set(key, value);
+          if (!hadError) {
+            hadError = true;
+            firstError = error;
+          }
+        }
       }
     }
+    if (hadError) throw firstError;
   }
 
   function scheduleDrain(): Promise<void> {
@@ -219,11 +242,12 @@ function createFilesystemStorageDriver(): StorageDriver {
       }
     },
     async flush(): Promise<void> {
-      if (pendingWrites.size > 0) {
-        await scheduleDrain();
-      } else {
-        await flushChain;
-      }
+      // Always allow an explicit flush to recover after an earlier queue failure.
+      const task = async () => {
+        await drainPending(true);
+      };
+      flushChain = flushChain.then(task, task);
+      await flushChain;
     },
   };
 }

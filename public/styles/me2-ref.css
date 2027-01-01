@@ -839,9 +839,7 @@
 .rx.med-wizard-actions {
   z-index: 40;
   bottom: max(10px, env(safe-area-inset-bottom));
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  background: #f6f4f1f0;
+  background: #f6f4f1fa;
   border: 1px solid #d3d7d0e6;
   border-radius: 24px;
   grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);

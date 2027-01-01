@@ -88,9 +88,7 @@
   gap: 12px;
   padding: calc(6px + var(--device-safe-top, env(safe-area-inset-top, 0px)))
     18px 6px;
-  background: rgb(247 249 245 / 0.95);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  background: rgb(247 249 245 / 0.97);
 }
 .ds-subpage.rx-entry-page .ds-subpage-back {
   width: 48px;

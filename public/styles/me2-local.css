@@ -47,7 +47,6 @@ html[data-keyboard] .rx.ds-ref-page-layer {
     var(--color-app-bg, #f5f6f6) 95%,
     transparent
   );
-  backdrop-filter: blur(4px);
 }
 .rx .ds-ref-subheader-row {
   margin-inline: auto;

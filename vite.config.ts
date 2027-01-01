@@ -57,7 +57,12 @@ function bundleAppCss(): Plugin {
       let m: RegExpExecArray | null;
       while ((m = importRe.exec(appCss)) !== null) {
         const target = m[2];
-        if (target.includes('fonts.css')) continue; // loaded via <link rel="stylesheet"> right before app bundle
+        if (target.includes('fonts.css')) {
+          const fontsPath = path.resolve(stylesDir, target);
+          const fontsCss = fs.readFileSync(fontsPath, 'utf8').replace(/url\(\.\/woff2\//g, 'url(../fonts/noto-sans-hk-tc/woff2/');
+          parts.push(fontsCss);
+          continue;
+        }
         const filePath = path.resolve(stylesDir, target);
         parts.push(fs.readFileSync(filePath, 'utf8'));
       }
@@ -87,7 +92,7 @@ function bundleAppCss(): Plugin {
       let out = html.replace(/[ \t]*<link\s+rel="preload"\s+as="style"\s+href="[^"]*(?:styles\/[^"]+|fonts\.css)">\r?\n?/g, '');
       out = out.replace(
         /<link\s+rel="stylesheet"\s+href="([^"]*)styles\/app\.css">/,
-        `<link rel="stylesheet" href="$1fonts/noto-sans-hk-tc/fonts.css">\n    <link rel="stylesheet" href="$1${bundledFileName}">`,
+        `<link rel="stylesheet" href="$1${bundledFileName}">`,
       );
       out = out.replace(/^\s*<link\s+rel="stylesheet"\s+href="[^"]*styles\/tailwind\.css">\s*\r?\n?/gm, '');
       return out;
@@ -97,6 +102,10 @@ function bundleAppCss(): Plugin {
       const distStyles = path.resolve(__dirname, outDir, 'styles');
       if (fs.existsSync(distStyles)) {
         fs.rmSync(distStyles, { recursive: true, force: true });
+      }
+      const distFontsCss = path.resolve(__dirname, outDir, 'fonts/noto-sans-hk-tc/fonts.css');
+      if (fs.existsSync(distFontsCss)) {
+        fs.rmSync(distFontsCss, { force: true });
       }
       // Capacitor iOS bundle does not expose the clinical ?review_packet web route;
       // drop ~1.5 MB of static review-packet JSON/CSV from native builds only (Web untouched).
